@@ -67,7 +67,7 @@ function ana(f: Flow): [ReactNode, ReactNode?] {
   if (!f.order) return [<Wait>Reading the order</Wait>]
   if (f.step === 'parcel') return [<Arrival f={f} />, arrivalFoot(f)]
   if (f.step === 'court') return [<Case f={f} />, caseFoot(f)]
-  return [<End f={f} />, <><Again /><a className="btn plain" data-guide="to-club" href={f.place === 'club' ? '#/shop' : '#/shop/club'}>{f.place === 'club' ? `Try the ${goods()}` : 'Try the club'}</a><a className="btn plain" data-guide="to-attack" href="#/attack">Attack it</a></>]
+  return [<End f={f} />, <><Again /><a className="btn plain" data-guide="to-club" onClick={tooSoon} href={f.place === 'club' ? '#/shop' : '#/shop/club'}>{f.place === 'club' ? `Try the ${goods()}` : 'Try the club'}</a><a className="btn plain" data-guide="to-attack" onClick={tooSoon} href="#/attack">Attack it</a></>]
 }
 
 function Facts({ f }: P) {
@@ -132,10 +132,12 @@ function Cut({ text, before }: { text: string; before?: string }) {
   const { caught, forAI } = look(text, before)
   return caught.length ? <small className="p-cut">Your AI hears: {forAI}</small> : null
 }
-/** The end comes by itself. A finger that is still on the button before it must not start a new order. */
+/** The end comes by itself. A finger that is still on the button before it must not start a new order or leave the page. */
+let endSince = 0
+const tooSoon = (e: { preventDefault(): void }) => { if (Date.now() - endSince < 1200) e.preventDefault() }
 function Again() {
   const [ready, setReady] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setReady(true), 1200); return () => clearTimeout(t) }, [])
+  useEffect(() => { endSince = Date.now(); const t = setTimeout(() => setReady(true), 1200); return () => clearTimeout(t) }, [])
   return <B at="again" off={!ready} go={again}>Buy again</B>
 }
 function Bubbles({ f, side }: P & { side: 'ana' | 'shop' }) {
@@ -288,7 +290,7 @@ function caseFoot(f: Flow) {
   if (f.order!.order.state === 4) return <B at="next" go={() => goTo('end')}>See the end</B>
   const must = mustAccept(f)
   if (!must.length) return null
-  return <>{f.practice && <B kind="quiet" at="final" go={waitForFinalRuling}>Nobody accepts, 37 hours pass</B>}{must.includes('buyer') && <B kind="fact" at="accept" go={() => accept('buyer')}>I accept</B>}</>
+  return <>{f.practice && <B kind="quiet" at="final" go={waitForFinalRuling}>{must.includes('buyer') ? 'Nobody accepts, 37 hours pass' : '37 hours pass'}</B>}{must.includes('buyer') && <B kind="fact" at="accept" go={() => accept('buyer')}>I accept</B>}</>
 }
 function End({ f }: P) {
   const o = f.order!, heard = o.order.disputeId > 0n, tx = lastTx(useFeed(), 'acceptRuling', 'settleByRuling', 'confirmArrival', 'refund', 'settleByTime', 'pack')
