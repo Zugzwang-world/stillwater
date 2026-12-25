@@ -22,6 +22,9 @@ const say = (id: string, who: Line['who'], text: string) => set(id, { lines: [..
 const keyOf = (net: Net, shop: Shop) => `${net.deployment.run}/${shop.id}`
 export const useChat = (net: Net, shop: Shop): Chat =>
   useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => at(keyOf(net, shop)).state)
+/** The same conversation for code that is not a React part, such as the shop's steps. */
+export const getChat = (net: Net, shop: Shop): Chat => at(keyOf(net, shop)).state
+export const watchChat = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
 export function startAgain(net: Net, shop: Shop) { chats.delete(keyOf(net, shop)); set(keyOf(net, shop), {}) }
 
 /** Her rules changed after this conversation began, so the assistant was told something older. */

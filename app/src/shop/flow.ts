@@ -1,0 +1,428 @@
+// What happens in the shop, step by step, kept apart from how it looks. The screens read this and
+// call it. A reload in the middle finds the order again, because its number is kept on the device.
+import { useSyncExternalStore } from 'react'
+import { getChat, isOld, startAgain, tell, watchChat, type Line } from '../chat.ts'
+import { BIRTHDAY, CHEST, PIN, SHOULDERS, SLEEVE, WAIST, dateOf, facts } from '../facts.ts'
+import { connect, errorName, inWords, post, usdc, type Net } from '../net.ts'
+import { ask, type Asked } from '../orders.ts'
+import { linenHouse, riverClub, shops, type Choice, type Shop } from '../shops.ts'
+import type { Order, Terms } from '../stillwater.ts'
+import { choiceOf, factOf, fits, forgetEverything, getVault, noRules, rulesFor, saveFacts, saveRules as sealRules, settleIn, type Rules, type Word } from '../vaultStore.ts'
+import type { Switch } from '../../../zk/vault.ts'
+import { reducedMotion } from '../look/motion.ts'
+
+export type Place = 'shirt' | 'club'
+export type StepId = 'facts' | 'rules' | 'buy' | 'proof' | 'parcel' | 'court' | 'end'
+export const STEPS: StepId[] = ['facts', 'rules', 'buy', 'proof', 'parcel', 'court', 'end']
+/** never: nothing. check: the size (or the age), nothing else. check and deliver: also her name and address. */
+export type Preset = 'never' | 'check' | 'check and deliver'
+export type Packing = 'right' | 'wrong size' | 'mismatch'
+export type JurorAnswer = 'yes' | 'no' | 'refuse'
+export type Sheet = 'received' | 'told' | 'case' | 'talk' | 'sent'
+/** The proof, moment by moment: the fish rise, a ring widens, the contract holds the money. */
+export type Phase = '' | 'rising' | 'ring' | 'held'
+export type Busy = '' | 'sealing' | 'reading' | 'saving' | 'talking' | 'proving' | 'testing' | 'packing' | 'opening' | 'voting' | 'settling' | 'waiting'
+
+export interface OrderView {
+  id: number; order: Order; terms: Terms; choice: Choice
+  /** 0 the jurors refused, 1 the shop kept its promise, 2 it did not. Set once there is a ruling. */
+  ruling?: number
+  ending?: { toBuyer: bigint; toShop: bigint; reason: string }
+  caseText?: string
+}
+/** The old-proof test: a fresh proof is accepted, a rule changes, the same proof is refused. */
+export type OldProof = '' | 'fresh' | 'changed' | 'refused'
+
+export interface Flow {
+  place: Place
+  shop: Shop
+  net: Net | null
+  practice: boolean // simulated jurors, an ID office and play money
+  step: StepId
+  done: StepId[] // finished steps. Any of them can be opened again
+  busy: Busy
+  error: string // one plain sentence, or empty
+  typed: Record<number, string>
+  words: Record<Word, string>
+  sealed: boolean // what is typed is what is sealed
+  rules: Rules
+  rulesSaved: boolean
+  heard: string // what Claude made of her sentence
+  lines: Line[]
+  sent: readonly unknown[]
+  phase: Phase
+  asked?: Asked
+  old: OldProof
+  order?: OrderView
+  packed?: Packing
+  statement: string
+  accepted: ('buyer' | 'shop')[] // after a refusal both sides have to accept
+  sheet?: Sheet
+}
+
+// ---------------------------------------------------------------- the store
+
+const shopOf = (place: Place) => (place === 'club' ? riverClub : linenHouse)
+export const factLines = [CHEST, WAIST, SHOULDERS, SLEEVE, BIRTHDAY, PIN]
+const anaFacts: Record<number, string> = { [CHEST]: '98.3', [WAIST]: '81.2', [SHOULDERS]: '45.1', [SLEEVE]: '61.2', [BIRTHDAY]: '2003-04-17', [PIN]: '4827' }
+const anaWords: Record<Word, string> = { name: 'Ana Velasco', address: '14 Ratchaphruek Lane 3, Chiang Mai 50200' }
+
+const asTyped = (n: number, value?: number) => (value === undefined ? '' : n === BIRTHDAY ? dateOf(value) : n === PIN ? facts[n].show(value) : (value / 10).toFixed(1))
+const typedNow = () => Object.fromEntries(factLines.map((n) => [n, asTyped(n, factOf(getVault(), n))]))
+const hasFacts = () => factLines.some((n) => factOf(getVault(), n) !== undefined)
+
+function start(place: Place): Flow {
+  const shop = shopOf(place)
+  const v = getVault()
+  const best = shop.choices.find((c) => fits(v, shop, c)) ?? shop.choices.find((c) => c.key === 'M') ?? shop.choices[0]
+  return {
+    place, shop, net: null, practice: true, step: 'facts', done: [], busy: '', error: '',
+    typed: typedNow(), words: { ...v.words }, sealed: hasFacts(),
+    rules: v.rules[shop.id] ?? { ...noRules(shop), choice: best.key }, rulesSaved: Boolean(v.rules[shop.id]), heard: '',
+    lines: [], sent: [], phase: '', old: '', statement: '', accepted: [],
+  }
+}
+let flow: Flow = start('shirt')
+const listeners = new Set<() => void>()
+const set = (change: Partial<Flow>) => { flow = { ...flow, ...change }; keep(); listeners.forEach((l) => l()) }
+export const drive = {
+  get: (): Flow => flow,
+  /** Called after every change. Returns the function that stops it. */
+  subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } },
+}
+export const useFlow = () => useSyncExternalStore(drive.subscribe, drive.get)
+
+const beat = (ms: number) => new Promise<void>((r) => setTimeout(r, reducedMotion() ? Math.min(ms, 60) : ms))
+/** Long enough for the scene to have moved to a new step. */
+const settled = () => beat(950)
+
+/** Waits until something is true of the conversation with her agent. */
+const untilChat = (test: () => boolean) => new Promise<void>((resolve) => {
+  if (test()) return resolve()
+  const stop = watchChat(() => { if (test()) { stop(); resolve() } })
+})
+
+// ---------------------------------------------------------------- kept on the device, for a reload
+
+const KEY = 'stillwater.shop'
+const pack_ = (value: unknown) => JSON.stringify(value, (_, v) => (typeof v === 'bigint' ? { $n: String(v) } : v))
+const unpack = (text: string) => JSON.parse(text, (_, v) => (v && typeof v === 'object' && typeof v.$n === 'string' ? BigInt(v.$n) : v))
+const all = (): Record<string, any> => { try { return unpack(localStorage.getItem(KEY)!) ?? {} } catch { return {} } }
+function keep() {
+  if (!flow.net) return
+  const { step, done, order, packed, statement, accepted, asked, lines, sent, phase } = flow
+  const mine = { step, done, orderId: order?.id, packed, statement, accepted, lines, sent, phase: phase === 'held' ? phase : '', asked: asked && { ...asked, shop: 0, choice: asked.choice.key, at: +asked.at } }
+  const { run } = flow.net.deployment
+  const others = Object.fromEntries(Object.entries(all()).filter(([k]) => k.startsWith(run))) // an older practice copy is gone
+  try { localStorage.setItem(KEY, pack_({ ...others, [`${run}/${flow.place}`]: mine })) } catch { /* no room: only a reload would miss it */ }
+}
+
+async function restore(net: Net, place: Place) {
+  const was = all()[`${net.deployment.run}/${place}`]
+  const fresh = start(place)
+  const next: Flow = { ...fresh, net, practice: net.deployment.network === 'practice' }
+  if (hasFacts()) { next.done = ['facts']; next.step = 'rules' }
+  if (hasFacts() && fresh.rulesSaved) { next.done = ['facts', 'rules']; next.step = 'buy' }
+  if (was) {
+    const { orderId, asked, step, ...rest } = was
+    Object.assign(next, rest)
+    if (asked) next.asked = { ...asked, shop: next.shop, choice: choiceOf(next.shop, asked.choice), at: new Date(asked.at) }
+    if (orderId !== undefined) next.order = await readOrder(net, next.shop, orderId).catch(() => undefined)
+    const lost = !next.order && ['proof', 'parcel', 'court', 'end'].includes(step)
+    next.step = lost ? 'buy' : step
+    if (lost) next.done = next.done.filter((s) => s === 'facts' || s === 'rules')
+  }
+  flow = next
+  set({})
+}
+
+// ---------------------------------------------------------------- moving around
+
+let line: Promise<Net> | undefined
+let asking = 0
+/** Opens the shirt or the club, and goes on where this visitor was. Returns when it is on screen. */
+export async function enter(place: Place) {
+  const want = place === 'club' ? '#/shop/club' : '#/shop'
+  if (!location.hash.startsWith('#/shop') && !location.hash.startsWith('#/judge')) location.hash = want
+  if (flow.net && flow.place === place) return
+  const mine = ++asking
+  if (flow.place !== place) { flow = start(place); set({}) }
+  try {
+    line ??= connect().then(async (net) => { await settleIn(net); return net })
+    const net = await line
+    if (mine === asking) await restore(net, place)
+  } catch (e) { line = undefined; if (mine === asking) fail(e, () => enter(place)) }
+  await settled()
+}
+
+export const canOpen = (step: StepId) => step === flow.step || flow.done.includes(step)
+/** Opens the current step or any finished one. Gives false for a step that is not reached yet. */
+export async function goTo(step: StepId): Promise<boolean> {
+  if (!canOpen(step)) return false
+  if (step !== flow.step) { finish(); set({ step, sheet: undefined, error: '' }); await settled() }
+  return true
+}
+/** The furthest step stays open when she looks back at an earlier one. */
+const finish = () => { if (!flow.done.includes(flow.step)) set({ done: [...flow.done, flow.step] }) }
+async function next(step: StepId) { finish(); set({ step, error: '', sheet: undefined }); await settled() }
+
+/** Forgets everything on this device: facts, rules and this order. */
+export async function startFresh() {
+  const { net, place, practice } = flow
+  if (net) for (const shop of shops) startAgain(net, shop)
+  forgetEverything()
+  localStorage.removeItem(KEY)
+  flow = { ...start(place), net, practice, sealed: false }
+  set({})
+  await settled()
+}
+/** The same facts and rules, and a new order. */
+export async function again() {
+  if (flow.net) startAgain(flow.net, flow.shop)
+  set({ ...cleared, done: ['facts', 'rules'], step: 'buy' })
+  await settled()
+}
+const cleared = { lines: [], sent: [], phase: '' as Phase, asked: undefined, old: '' as OldProof, order: undefined, packed: undefined, statement: '', accepted: [], error: '', sheet: undefined, busy: '' as Busy }
+
+let again_: (() => unknown) | undefined
+/** Does the step that failed once more. */
+export async function retry() { const f = again_; set({ error: '' }); await f?.() }
+function fail(e: unknown, once?: () => unknown) { again_ = once; set({ busy: '', error: sentence(e) }) }
+const sentence = (e: unknown) => {
+  if (errorName(e) === 'TooLate') return 'The three days for a complaint are over.'
+  const said = typeof e === 'string' ? e : inWords(e)
+  return /[.?]$/.test(said) ? said : `${said}.`
+}
+/** Runs one action: says that it is busy, and turns a failure into one sentence with a way on. */
+async function run(busy: Busy, what: (net: Net) => Promise<void>, once: () => unknown) {
+  if (!flow.net || flow.busy) return
+  set({ busy, error: '' })
+  try { await what(flow.net); set({ busy: '' }) } catch (e) { await reread().catch(() => {}); fail(e, once) }
+}
+
+// ---------------------------------------------------------------- 1 facts
+
+export const wrongFacts = () => factLines.filter((n) => flow.typed[n] && facts[n].read(flow.typed[n]) === null)
+export const typeFact = (n: number, text: string) => set({ typed: { ...flow.typed, [n]: text }, sealed: false, error: '' })
+export const typeWord = (w: Word, text: string) => set({ words: { ...flow.words, [w]: text }, sealed: false, error: '' })
+/** Fills in the example. The fish appear one after the other. */
+export async function fillAna() {
+  for (const n of [...factLines, 'name', 'address'] as (number | Word)[]) {
+    if (typeof n === 'number') typeFact(n, anaFacts[n]); else typeWord(n, anaWords[n])
+    await beat(90)
+  }
+  await beat(500)
+}
+/** Saves the facts and seals them on this device. */
+export const seal = () => run('sealing', async (net) => {
+  const wrong = wrongFacts()
+  if (wrong.length) throw new Error(`Please check: ${wrong.map((n) => facts[n].name.toLowerCase()).join(', ')}.`)
+  if (!factLines.some((n) => flow.typed[n])) throw new Error('Type a fact first, or use Ana.')
+  await Promise.all([beat(1200), saveFacts(net, Object.fromEntries(factLines.map((n) => [n, flow.typed[n] ? facts[n].read(flow.typed[n])! : undefined])), flow.words)])
+  const best = flow.shop.choices.find((c) => fits(getVault(), flow.shop, c))
+  set({ sealed: true, busy: '', rules: flow.rulesSaved || !best ? flow.rules : { ...flow.rules, choice: best.key } })
+  await beat(1100)
+  await next('rules')
+}, seal)
+
+// ---------------------------------------------------------------- 2 rules
+
+export const setSwitch = (n: number, to: Switch) => set({ rules: { ...flow.rules, switches: { ...flow.rules.switches, [n]: to } }, rulesSaved: false, heard: '' })
+export const setWord = (w: Word, to: 'never' | 'share') => set({ rules: { ...flow.rules, words: { ...flow.rules.words, [w]: to } }, rulesSaved: false, heard: '' })
+export async function chooseSize(key: string) { set({ rules: { ...flow.rules, choice: key }, rulesSaved: false }); await beat(400) }
+export async function setRules(preset: Preset) {
+  const { shop } = flow
+  const to = preset === 'never' ? 'never' as const : 'prove' as const
+  const out = preset === 'check and deliver' && shop.delivers ? 'share' as const : 'never' as const
+  set({ rules: { ...flow.rules, switches: Object.fromEntries(shop.asks.map((n) => [n, to])), words: { name: out, address: out } }, rulesSaved: false, heard: '' })
+  await beat(900)
+}
+/** Her own sentence. Claude sets the depths, and she still has to save them. */
+export const sayRules = (says: string) => run('reading', async () => {
+  const s = await post('/api/suggest', { shopId: flow.shop.id, says })
+  set({ rules: { ...flow.rules, switches: s.switches, words: s.words }, rulesSaved: false, heard: s.note })
+  await beat(900)
+}, () => sayRules(says))
+export const saveRules = () => run('saving', async (net) => {
+  await Promise.all([beat(900), sealRules(net, flow.shop, flow.rules)])
+  set({ rulesSaved: true, busy: '' })
+  await next('buy')
+}, saveRules)
+/** For the delivery: her name and address go to this shop, and nothing else changes. */
+export async function shareForDelivery() {
+  if (!flow.net) return
+  const rules: Rules = { ...rulesFor(getVault(), flow.shop), words: { name: 'share', address: 'share' } }
+  await sealRules(flow.net, flow.shop, rules)
+  set({ rules, rulesSaved: true })
+}
+
+// ---------------------------------------------------------------- 3 buy
+
+export const starter = (shop: Shop) => (shop.item.startsWith('ticket') ? `Get me a ${shop.item}` : 'Buy me this shirt')
+const mirror = () => { if (!flow.net) return; const c = getChat(flow.net, flow.shop); if (c.lines.length) set({ lines: c.lines, sent: c.sent }) }
+watchChat(mirror)
+
+/** Says "Buy me this shirt" and waits. 'approval': the offer is on her screen. 'stopped': her agent
+ *  asks something back, or has ended. Read `lines`. */
+export const buy = () => say(starter(flow.shop))
+export async function say(text: string): Promise<'approval' | 'stopped'> {
+  const { net, shop } = flow
+  if (!net || !text.trim() || getChat(net, shop).working) return 'stopped'
+  if (isOld(net, shop) || (!flow.lines.length && getChat(net, shop).lines.length)) startAgain(net, shop)
+  set({ busy: 'talking', error: '' })
+  const talk = tell(net, shop, text.trim(), (asked) => set({ asked }))
+  void talk.then(() => {
+    const last = getChat(net, shop).lines.at(-1)
+    if (flow.busy === 'talking') set({ busy: '' })
+    if (last?.who === 'app' && flow.step === 'buy' && !getChat(net, shop).paid.length) fail(last.text, () => { startAgain(net, shop); set({ lines: [], sent: [] }); return say(text) })
+  })
+  await untilChat(() => !getChat(net, shop).working || Boolean(getChat(net, shop).approval))
+  const offered = Boolean(getChat(net, shop).approval)
+  set({ busy: '' })
+  if (offered) await beat(600)
+  return offered ? 'approval' : 'stopped'
+}
+
+/** Her own tap. The vault proves, the contract checks and holds the money. */
+export async function approve({ share = false } = {}) {
+  const { net, shop } = flow
+  if (!net) return
+  const chat = () => getChat(net, shop)
+  const { approval } = chat()
+  if (!approval || flow.busy) return
+  const before = chat().paid.length
+  try { if (share) await shareForDelivery() } catch (e) { return fail(e, () => approve({ share })) }
+  finish()
+  set({ step: 'proof', phase: 'rising', busy: 'proving', error: '', asked: undefined, old: '', order: undefined })
+  await beat(1300)
+  approval.decide(true)
+  await untilChat(() => chat().step === 'pay' || chat().paid.length > before || (!chat().approval && !chat().step && chat().lines.at(-1)?.who === 'app'))
+  if (flow.asked) { set({ phase: 'ring' }); await beat(1500) }
+  await untilChat(() => chat().paid.length > before || (!chat().step && !chat().approval))
+  const id = chat().paid.at(-1)
+  if (chat().paid.length === before || id === undefined) {
+    const why = [...chat().lines].reverse().find((l) => l.who === 'app')?.text ?? 'Nothing was paid.'
+    set({ step: 'rules', phase: '', done: flow.done.filter((s) => s !== 'buy') })
+    return fail(why, () => goTo('buy'))
+  }
+  try { set({ order: await readOrder(net, shop, id) }) } catch (e) { return fail(e, reread) }
+  set({ phase: 'held', busy: '' })
+  await beat(1400)
+}
+export async function decline() {
+  if (!flow.net) return
+  getChat(flow.net, flow.shop).approval?.decide(false)
+  await beat(300)
+}
+
+// ---------------------------------------------------------------- 4 proof
+
+export async function openSheet(sheet: Sheet) { set({ sheet }); await beat(500) }
+export async function closeSheet() { set({ sheet: undefined }); await beat(250) }
+
+/** A fresh proof counts. Then one rule changes, and the same proof is refused. The rule goes back after. */
+export const tryOldProof = () => run('testing', async (net) => {
+  const { shop } = flow
+  const saved = rulesFor(getVault(), shop)
+  set({ old: '' })
+  const a = await ask(net, shop, choiceOf(shop, saved.choice))
+  const now = () => net.s.refusal(net.deployment.people.ana, a.termsId, a.answer, a.keep, a.number)
+  const first = await now()
+  if (first) throw new Error(`The contract refused the fresh proof (${first}).`)
+  set({ old: 'fresh' }); await beat(1500)
+  const fact = shop.asks[0]
+  await sealRules(net, shop, { ...saved, switches: { ...saved.switches, [fact]: 'never' } })
+  set({ old: 'changed' }); await beat(1500)
+  const then = await now()
+  await sealRules(net, shop, saved)
+  if (then !== 'OldProof') throw new Error('The contract still took the old proof.')
+  set({ old: 'refused' }); await beat(1200)
+}, tryOldProof)
+
+// ---------------------------------------------------------------- the order, read from the contract
+
+async function readOrder(net: Net, shop: Shop, id: number): Promise<OrderView> {
+  const { s, deployment } = net
+  const order = await s.order(BigInt(id))
+  const [terms, court, ending, caseText] = await Promise.all([
+    s.terms(order.termsId),
+    order.disputeId ? s.courtCase(order.disputeId) : undefined,
+    order.state === 4 ? s.ending(BigInt(id), BigInt(deployment.block)) : undefined,
+    order.disputeId ? s.deal.read('caseText', [BigInt(id)]) : undefined,
+  ])
+  const choice = shop.choices.find((c) => deployment.offers[shop.id][c.key] === Number(order.termsId)) ?? shop.choices[0]
+  return { id, order, terms, choice, ruling: court?.ruling === undefined ? undefined : Number(court.ruling), ending, caseText }
+}
+async function reread() { if (flow.net && flow.order) set({ order: await readOrder(flow.net, flow.shop, flow.order.id) }) }
+export const money = (amount?: bigint) => (amount === undefined ? '' : usdc(amount))
+
+const orderId = () => BigInt(flow.order!.id)
+/** Goes to the end picture once the money has moved, after a moment to see it move. */
+async function maybeEnd() { await reread(); if (flow.order?.order.state === 4) { set({ busy: '' }); await beat(2400); await next('end') } }
+
+// ---------------------------------------------------------------- 5 parcel
+
+/** The visitor plays the shop. A wrong size is refunded by the contract at once. */
+export const pack = (what: Packing) => run('packing', async (net) => {
+  const { shop, order } = flow
+  if (flow.step !== 'parcel') { set({ busy: '' }); await next('parcel'); set({ busy: 'packing' }) }
+  const other = shop.choices.find((c) => c.key !== order!.choice.key && c.key === 'L') ?? shop.choices.find((c) => c.key !== order!.choice.key)
+  if (what === 'wrong size' && !other) throw new Error('This shop has only one thing to give.')
+  const packed = what === 'wrong size' ? BigInt(net.deployment.offers[shop.id][other!.key]) : order!.order.termsId
+  set({ packed: what })
+  await Promise.all([beat(1600), net.s.deal.send(order!.terms.shop, 'pack', [orderId(), packed])])
+  await maybeEnd()
+}, () => pack(what))
+/** "It arrived, all good." The shop is paid. */
+export const arrived = () => run('settling', async (net) => { await net.s.deal.send(net.deployment.people.ana, 'confirmArrival', [orderId()]); await maybeEnd() }, arrived)
+/** The shop gives the money back by itself. */
+export const refund = () => run('settling', async (net) => { await net.s.deal.send(flow.order!.terms.shop, 'refund', [orderId()]); await maybeEnd() }, refund)
+/** Nobody says anything. Before packing the buyer gets the money back, after it the shop is paid. */
+export const waitThreeDays = () => run('waiting', async (net) => {
+  await Promise.all([beat(1800), post('/practice/wait', { seconds: 3 * 86_400 + 60 })])
+  await net.s.deal.send(flow.order!.terms.shop, 'settleByTime', [orderId()])
+  await maybeEnd()
+}, waitThreeDays)
+
+// ---------------------------------------------------------------- 6 court
+
+export const usualStatement = (shop: Shop) => (shop.delivers ? 'The shirt I received does not match the chart.' : 'I was not let in as promised.')
+export const typeStatement = (statement: string) => set({ statement })
+export const openCase = (text = flow.statement) => run('opening', async (net) => {
+  if (flow.step !== 'court') { set({ busy: '' }); await next('court'); set({ busy: 'opening' }) }
+  const fee: bigint = await net.s.deal.read('caseFee')
+  await Promise.all([beat(1400), net.s.deal.send(net.deployment.people.ana, 'openCase', [orderId(), text.trim() || usualStatement(flow.shop)], fee)])
+  set({ statement: text })
+  await reread(); await beat(500)
+}, () => openCase(text))
+/** The simulated jurors, answered by the visitor. The case itself runs in Kleros' own contracts. */
+export const juror = (answer: JurorAnswer) => run('voting', async () => {
+  await Promise.all([beat(2200), post('/practice/jurors', { caseId: String(flow.order!.order.disputeId), answer: { yes: 1, no: 2, refuse: 0 }[answer] })])
+  await reread(); await beat(1300)
+}, () => juror(answer))
+
+/** Who still has to accept the ruling before the money moves. */
+export const mustAccept = (f: Flow): ('buyer' | 'shop')[] => {
+  const r = f.order?.ruling
+  if (r === undefined || f.order!.order.state !== 3) return []
+  return (r === 1 ? ['buyer' as const] : r === 2 ? ['shop' as const] : ['buyer' as const, 'shop' as const]).filter((w) => !f.accepted.includes(w))
+}
+/** The side that lost accepts. After a refusal both sides do. Without `who`, everybody who has to. */
+export const accept = (who?: 'buyer' | 'shop') => run('settling', async (net) => {
+  for (const side of who ? [who] : mustAccept(flow)) {
+    await net.s.deal.send(side === 'buyer' ? net.deployment.people.ana : flow.order!.terms.shop, 'acceptRuling', [orderId()])
+    set({ accepted: [...flow.accepted, side] })
+    await beat(500)
+  }
+  await maybeEnd()
+}, () => accept(who))
+/** Nobody accepts. After 37 hours the time to appeal is over and the ruling is final. */
+export const waitForFinalRuling = () => run('waiting', async (net) => {
+  await Promise.all([beat(1800), post('/practice/wait', { seconds: 37 * 3600 })])
+  await net.s.deal.send(net.deployment.people.ana, 'settleByRuling', [orderId()])
+  await maybeEnd()
+}, waitForFinalRuling)
+
+/** On to the next step from a button: the parcel after the proof, the court when something is wrong. */
+export const toParcel = () => next('parcel')
+export const toCourt = () => next('court')
