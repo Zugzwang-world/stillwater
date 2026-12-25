@@ -124,7 +124,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
     const back = lines[i - 1]?.from === 'assistant', next = lines[i + 1]
     blocks.push({ key: `in${i}`, at: stepOf(turn, 0), kind: 'in', tag: back ? 'tool result' : 'new message', about: live ? 'you wrote this' : `question ${turn + 1} of the shop`, body: <p className="dbg-code">{back ? 'Linen House replied: ' : 'New message from Linen House, to answer with ask_shop: '}{hidden(l.text)}</p> })
     const facts = prompt.map((x, n) => ({ x, n: n + 1, has: scan(x) })).filter((x) => x.has.length)
-    blocks.push({ key: `scan${i}`, at: stepOf(turn, 1), kind: 'scan', tag: 'reads its context', about: `the prompt and ${i + 2} messages`, body: mine
+    blocks.push({ key: `scan${i}`, at: stepOf(turn, 1), kind: 'scan', tag: 'reads its context', about: 'the prompt and the talk so far', body: mine
       ? <ol className="dbg-prompt">{facts.map((x) => <li key={x.n} value={x.n} data-has="fact"><span>{marked(x.x, x.has, 'fact')}</span></li>)}</ol>
       : <p className="dbg-code">scan(context) = [{inside.map((f) => `"${f}"`).join(', ')}]   // no numbers here</p> })
     let leaked: 'now' | 'before' | undefined
