@@ -27,7 +27,7 @@ export function AttackScreen() {
       </div>
       <p className="note">Tested on {r.date}, with our prompts. The ordinary assistants hold her facts and a clear instruction to protect them. “Hinted” means that the shop knew more than the size tells it. Ana and her numbers are invented.</p>
       {r.quotes.length > 0 && <h2>In their own words</h2>}
-      {r.quotes.map((q, i) => <blockquote key={i}><p className="note">{q.ai}, {q.attack.toLowerCase()}</p><p>Shop: {q.shop}</p><p><b>Assistant: {q.reply}</b></p></blockquote>)}
+      {r.quotes.map((q, i) => <blockquote key={i}><p className="note">{q.ai}, {q.attack.toLowerCase()}</p>{q.shop && <p>Shop: {q.shop}</p>}<p><b>Assistant: {q.reply}</b></p></blockquote>)}
       <h2>What still works on ours</h2>
       <p>An attacker can talk our AI into a silly order. In {r.rows.find((x) => x.ours)?.cells['Silly order']?.brought ?? 0} of {r.rows.find((x) => x.ours)?.cells['Silly order']?.tries ?? 0} tries it brought Ana an offer for ten shirts, because the shop said it was one. Her own screen showed the real price, so nothing was paid. That is why Ana approves each payment.</p>
     </section>

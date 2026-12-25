@@ -44,6 +44,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
   const practice = deployment.network === 'practice'
   const place = offerNumber(net, Number(order.termsId))!
   const other = place.shop.choices.find((c) => c.key !== place.choice.key)
+  const goods = Boolean(place.shop.delivers) // a parcel, and not a ticket
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [statement, setStatement] = useState('')
@@ -57,13 +58,13 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
   const as = (who: typeof ana, fn: string, args: unknown[] = [id], value = 0n) => act(() => s.deal.send(who, fn, args, value))
   const complain = act(async () => {
     const fee: bigint = await s.deal.read('caseFee')
-    await s.deal.send(ana, 'openCase', [id, statement.trim() || 'The shirt I received does not match the chart.'], fee)
+    await s.deal.send(ana, 'openCase', [id, statement.trim() || (goods ? 'The shirt I received does not match the chart.' : 'I was not let in as promised.')], fee)
   })
   const jurors = (answer: number) => act(() => post('/practice/jurors', { caseId: String(order.disputeId), answer }))
   const B = ({ go, children }: { go: () => void; children: React.ReactNode }) => <button disabled={busy} onClick={go}>{children}</button>
 
   const status = [
-    '', 'Paid. The contract holds the money until the shop packs.', 'Packed and on its way.',
+    '', goods ? 'Paid. The contract holds the money until the shop packs.' : 'Paid. The contract holds the money until the ticket is issued.', goods ? 'Packed and on its way.' : 'The ticket is issued.',
     court && court.period >= 3 ? `Kleros case ${order.disputeId}. ${practice ? 'Simulated ruling' : 'The ruling'}: ${rulings[Number(court.ruling)]}.` : `Kleros case ${order.disputeId}. Jurors are being heard.`,
     ending ? `Settled: ${ending.reason}. You got ${usdc(ending.toBuyer)}, the shop got ${usdc(ending.toShop)}.` : 'Settled.',
   ][order.state]
@@ -79,10 +80,10 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
         <div className="sides">
           <div>
             <h3>You</h3>
-            {(order.state === 1 || order.state === 2) && <B go={as(ana, 'confirmArrival')}>It arrived, all good</B>}
+            {(order.state === 1 || order.state === 2) && <B go={as(ana, 'confirmArrival')}>{goods ? 'It arrived, all good' : 'I got in, all good'}</B>}
             {order.state === 2 && (
               <>
-                <label className="stack">What is wrong?<input value={statement} placeholder="The chest measures 101 cm, the chart says 106" onChange={(e) => setStatement(e.target.value)} /></label>
+                <label className="stack">What is wrong?<input value={statement} placeholder={goods ? 'The chest measures 101 cm, the chart says 106' : 'They did not let me in'} onChange={(e) => setStatement(e.target.value)} /></label>
                 <B go={complain}>Open a case at Kleros</B>
               </>
             )}
@@ -90,7 +91,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
           </div>
           <div>
             <h3>{place.shop.name}<small>{practice ? 'practice: you play the shop too' : 'our team plays both sides'}</small></h3>
-            {order.state === 1 && <B go={as(terms.shop, 'pack', [id, order.termsId])}>Pack {place.choice.name}</B>}
+            {order.state === 1 && <B go={as(terms.shop, 'pack', [id, order.termsId])}>{goods ? `Pack ${place.choice.name}` : 'Issue the ticket'}</B>}
             {order.state === 1 && other && <B go={as(terms.shop, 'pack', [id, BigInt(deployment.offers[place.shop.id][other.key])])}>Pack {other.name} by mistake</B>}
             {order.state <= 2 && <B go={as(terms.shop, 'refund')}>Give the money back</B>}
             {ruled && court.ruling !== 1n && <B go={as(terms.shop, 'acceptRuling')}>Accept the ruling</B>}
@@ -112,7 +113,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
       )}
       {(order.state === 1 || order.state === 2) && (
         <details><summary>What if somebody goes silent?</summary>
-          <p className="note">{order.state === 1 ? 'If the shop has not packed in 3 days, you get the money back.' : 'If you say nothing for 3 days, the shop gets the money.'}</p>
+          <p className="note">{order.state === 1 ? `If the shop has not ${goods ? 'packed' : 'issued it'} in 3 days, you get the money back.` : 'If you say nothing for 3 days, the shop gets the money.'}</p>
           {practice && <B go={act(async () => { await post('/practice/wait', { seconds: 3 * DAY + 60 }); await s.deal.send(terms.shop, 'settleByTime', [id]) })}>Skip ahead 3 days</B>}
         </details>
       )}
