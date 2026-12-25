@@ -1,0 +1,15 @@
+.tide { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; contain: strict; }
+.tide[data-page] { position: fixed; z-index: 100; }
+.tide > div { position: absolute; inset: -4px 0 -20px; background: var(--water-2); will-change: transform; }
+.tide > div + div { background: var(--water); }
+.tide .crest { position: absolute; left: -30%; bottom: calc(100% - 1px); width: 160%; height: 34px; fill: var(--water-2); animation: slosh .75s linear both; }
+.tide > div + div .crest { fill: var(--water); animation-direction: reverse; }
+.tide:not([data-page]) .crest { height: 20px; }
+.tide .foam { fill: none; stroke: var(--on-water-soft); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.tide > div:first-child .foam { display: none; }
+.tide .fish { position: absolute; width: clamp(54px, 7vw, 104px); fill: var(--sky-hour); animation: shoal .8s linear both; }
+.tide .fish:nth-of-type(2) { left: 16%; top: 24%; } .tide .fish:nth-of-type(3) { left: 58%; top: 40%; scale: .8; } .tide .fish:nth-of-type(4) { left: 30%; top: 62%; scale: .7; }
+.tide .fish:nth-of-type(5) { left: 76%; top: 72%; } .tide .fish:nth-of-type(6) { left: 44%; top: 12%; scale: .55; }
+.tide:not([data-page]) .fish { width: 54px; }
+@keyframes shoal { to { transform: translateX(110px); } }
+@keyframes slosh { from { transform: translateX(-9%); } to { transform: translateX(9%); } }

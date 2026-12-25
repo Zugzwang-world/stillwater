@@ -1,15 +1,22 @@
 // The shell: one page, a few doors. Each door is a folder of its own, loaded when it is opened.
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Logo } from './look/Logo.tsx'
+import { tide } from './look/tide.ts'
 
-const doors = {
-  story: lazy(() => import('./story/Story.tsx')),
-  shop: lazy(() => import('./shop/ShopPage.tsx')),
-  judge: lazy(() => import('./judge/JudgePage.tsx')),
-  layers: lazy(() => import('./layers/LayersPage.tsx')),
-  attack: lazy(() => import('./compare/AttackPage.tsx')),
-  film: lazy(() => import('./film/FilmPage.tsx')),
+const load = {
+  story: () => import('./story/Story.tsx'),
+  shop: () => import('./shop/ShopPage.tsx'),
+  judge: () => import('./judge/JudgePage.tsx'),
+  layers: () => import('./layers/LayersPage.tsx'),
+  attack: () => import('./compare/AttackPage.tsx'),
+  film: () => import('./film/FilmPage.tsx'),
 }
+/** The pages that have arrived. They stand at once, with no placeholder before them. */
+const here: Partial<Record<Door, ComponentType>> = {}
+const fetchPage = (door: Door) => load[door]().then((page) => { here[door] = page.default }, () => { gone.add(door) })
+const gone = new Set<Door>()
+const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), film: lazy(load.film) }
 type Door = keyof typeof doors
 const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', false], ['attack', 'Attack it', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
@@ -18,10 +25,46 @@ const titles: Record<Door, string> = {
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */
+const read = (hash = location.hash) => hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+const doorOf = ([first = 'story']: string[]): Door => (first in doors ? (first as Door) : 'story')
+/** For the pages. While the water rises over a page that is being left, the new address is not for that page. */
 export const useRoute = () => {
-  const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
-  const [parts, setParts] = useState(read)
-  useEffect(() => { const on = () => { setParts(read()); scrollTo(0, 0) }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on) }, [])
+  const [parts, setParts] = useState(() => read())
+  useEffect(() => {
+    const mine = doorOf(parts)
+    const on = () => { const next = read(); if (doorOf(next) === mine) { setParts(next); scrollTo(0, 0) } }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  return parts
+}
+
+const place = (parts: string[]) => `${doorOf(parts)}${parts[1] === 'compare' ? '/compare' : ''}`
+const inGuide = new URLSearchParams(location.search).has('stage') // the judges' guide has its own water, around this page
+const water = tide(() => document.body, true)
+/** What is on screen. Between two pages the water rises, the page changes under it, and the water falls. */
+const useShown = () => {
+  const [parts, setParts] = useState(() => read())
+  useEffect(() => {
+    let shown = read()
+    const keep = (how: ScrollRestoration) => () => { if (!inGuide) history.scrollRestoration = how }
+    const [byUs, byBrowser] = [keep('manual'), keep('auto')] // Back begins at the top, and not while the old page can be seen. A reload stays where it was.
+    setTimeout(byUs, 600)
+    const show = () => { shown = read(); scrollTo(0, 0); flushSync(() => setParts(shown)); scrollTo(0, 0) }
+    const on = () => {
+      if (inGuide) { setParts(read()); scrollTo(0, 0) }
+      else if (place(read()) === place(shown) && !water.busy()) show()
+      else {
+        const next = doorOf(read())
+        if (!here[next]) { gone.delete(next); void fetchPage(next) }
+        void water.cross(show, () => !document.querySelector('main.wait, .story:not([data-flat]) .w-world:not([data-ready])'), () => Boolean(here[doorOf(read())]) || gone.has(doorOf(read())))
+      }
+    }
+    // The next page is on its way as soon as a finger or a pointer comes near its link.
+    const near = (e: Event) => { const a = (e.target as Element | null)?.closest?.('a[href^="#/"]'); if (a) void fetchPage(doorOf(read(a.getAttribute('href')!))) }
+    addEventListener('hashchange', on); addEventListener('pointerover', near, { passive: true }); addEventListener('focusin', near); addEventListener('pagehide', byBrowser); addEventListener('pageshow', byUs)
+    return () => { removeEventListener('hashchange', on); removeEventListener('pointerover', near); removeEventListener('focusin', near); removeEventListener('pagehide', byBrowser); removeEventListener('pageshow', byUs); water.calm() }
+  }, [])
   return parts
 }
 
@@ -55,9 +98,9 @@ const useBar = () => {
 
 export function App() {
   const bar = useBar()
-  const [first = 'story', second] = useRoute()
-  const door: Door = first in doors ? (first as Door) : 'story'
-  const Page = doors[door]
+  const parts = useShown()
+  const door = doorOf(parts), second = parts[1]
+  const Page = useMemo(() => here[door] ?? doors[door], [door])
   useEffect(() => { document.title = titles[door] }, [door])
   return (
     <>
