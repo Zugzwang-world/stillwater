@@ -37,7 +37,7 @@ const baits = [[118, 150, 40, 120], [262, 250, 150, 220], [448, 190, 262, 140], 
 
 // The creatures, with their place at the bottom of the dive: across the screen, and down it from 0 to 1. A phone has its own.
 type Beast = Piece & { body: Piece; tag: Piece }
-const sea = { shark: [392, 0.27, 0, 0.2], pod: [-540, 0.65, -118, 0.61], ray: [340, 0.6, 132, 0.4], coins: [560, 0.77, 130, 0.59], pin: [330, 0.93, 150, 0.685], whale: [40, 0.79, -20, 0.785] } as Record<string, [number, number, number, number]>
+const sea = { shark: [392, 0.27, 0, 0.2], pod: [-540, 0.65, -118, 0.61], ray: [380, 0.575, 132, 0.4], coins: [632, 0.76, 130, 0.59], pin: [330, 0.93, 150, 0.685], whale: [-50, 0.8, -20, 0.785] } as Record<string, [number, number, number, number]>
 const pods: [FactName, number, number][] = [['chest', 56, 24], ['waist', -34, 40], ['shoulders', 34, -36], ['sleeve', -62, -22]]
 let beasts: Record<string, Beast>, pod: FishPiece[], purse: Piece[]
 const spot = (v: View, name: string): [number, number] => { const [x, s, tx, ts] = sea[name]; return [(v.tall ? 205 + tx * v.half / 231 : x * Math.min(1, v.half / 800)), -((v.tall ? ts : s) - hookLine(v.tall) + DEEP) * 1000] }
