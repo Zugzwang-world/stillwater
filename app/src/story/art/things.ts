@@ -1,4 +1,5 @@
 // The things of the story: fish, bowl, hook, parcel, shirt, chart, tape, scales, coin and raft.
+import { vendor } from '../../vendor/vendor.ts'
 import { art, dot, line, mix, path, rect, type Art, tone } from '../paint.ts'
 
 /** The glass bowl. Three drawings so that the water can fall inside it. Each box 170 by 160; the water fills y 40 to 150. */
@@ -19,6 +20,10 @@ export const shirt = (c: string, d: string, stitch: string, o: { ghost?: boolean
   if (o.ghost) return art(260, 250, `<path d="${body}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="14 10" stroke-linejoin="round"/>`)
   return art(260, 250, `${path(body, c)}${path('M130 38 C150 38 168 32 176 20 L220 40 L252 118 L210 136 L198 108 V236 H140 C150 170 146 100 130 38 Z', d)}${path('M84 20 C94 44 166 44 176 20 L166 14 C156 28 104 28 94 14 Z', stitch)}${line('M130 40 V228', stitch, 2)}${[64, 96, 128, 160, 192].map((y) => dot(130, y, 3.2, stitch)).join('')}${line('M62 108 C60 98 58 92 56 88 M198 108 C200 98 202 92 204 88', stitch, 2)}${rect(156, 84, 26, 30, 'none', `stroke="${stitch}" stroke-width="2"`)}`)
 }
+
+/** The real shirt in its own colour, which comes from the vendor's file. A wrong one is told by the tape and the votes, not by its colour. */
+export const tint = () => vendor.tint ?? '#9b1b3c'
+export const ownShirt = (): Art => shirt(tint(), mix(tint(), 'ink', 0.3), mix(tint(), 'paper', 0.42))
 
 /** A parcel in brown paper; the lid is its own drawing. Box 150 by 92, lid 162 by 30. */
 const kraft = () => mix(mix('sky-sun', 'leak-2', 0.26), 'mist', 0.24)

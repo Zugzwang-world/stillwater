@@ -1,5 +1,6 @@
 // 1. The hook. She stands at the water at the blue hour. What the water shows is her agent.
 import type { FactName } from '../../look/Fish.tsx'
+import { Mark } from '../../look/marks.tsx'
 import { ray, shark, weeds, whale } from '../art/ocean.ts'
 import { coin, drop, lantern } from '../art/things.ts'
 import { fish, hookPiece, hue, person, plain, type FishPiece, type Person } from '../cast.ts'
@@ -160,8 +161,9 @@ export const HookLines = ({ tall }: { tall: boolean }) => (
       <Say isTall={tall} wide={['Your secrets', 'stay still.']} />
     </div>
     <div className="w-start">
-      <p>A vault for AI shoppers. Zero-knowledge proofs answer the shop. Kleros settles the parcel.</p>
-      <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a></p>
+      <p className="w-plain">Your AI shops for you. The shop learns that size M fits, not your exact measurements.</p>
+      <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a>
+        <span className="w-with"><Mark of="claude" size={20} label="Claude" /><Mark of="arbitrum" size={20} label="Arbitrum" /><Mark of="kleros" size={20} label="Kleros" /></span></p>
     </div>
   </section>
 )

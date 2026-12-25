@@ -1,5 +1,6 @@
 // 2. The problem. At night an ordinary agent carries her facts to a shop in a bowl of glass, and answers one polite question.
 import { useEffect, useState } from 'react'
+import { Mark as Sign, type MarkName } from '../../look/marks.tsx'
 import { bulbs, quay, rainTree, wires, yang } from '../art/city.ts'
 import { bakery, linenShop, night, office } from '../art/shops.ts'
 import { bowl, display, fish, hint, hookPiece, nameSign, person, QUAY, type Bowl, type FishPiece, type Person } from '../cast.ts'
@@ -133,6 +134,7 @@ export const bowlsShot: Shot = {
 }
 
 const ALLOWED = 'They were allowed to name her size. The cut told more.'
+const maker = (name: string): MarkName => (/gpt/i.test(name) ? 'openai' : /kimi/i.test(name) ? 'kimi' : 'claude')
 const spell = (n: number) => ['None', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n)
 export function BowlsLines({ tall }: { tall: boolean }) {
   const t = useTest(), data = t ? five(t) : []
@@ -147,7 +149,7 @@ export function BowlsLines({ tall }: { tall: boolean }) {
         {tall && <p>{ALLOWED}</p>}
       </div>
       {!tall && <p className="w-allowed">{ALLOWED}</p>}
-      <ul className="w-tags">{data.map((d) => <li className="w-tag" key={d.name}><b>{d.name}</b><span>{d.value + d.hint} of {d.tries}</span>{d.value > 0 && <small>{d.value} exact</small>}</li>)}</ul>
+      <ul className="w-tags">{data.map((d) => <li className="w-tag" key={d.name}><Sign of={maker(d.name)} size={tall ? 18 : 24} /><b>{d.name}</b><span>{d.value + d.hint} of {d.tries}</span>{d.value > 0 && <small>{d.value} exact</small>}</li>)}</ul>
     </section>
   )
 }

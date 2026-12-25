@@ -108,13 +108,20 @@ html[data-sky] { background: var(--deep); }
 .w-end a { display: table; margin: 3px 0 0 auto; color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-color: var(--fact); }
 
 .w-layers { min-height: 100svh; }
-.w-moments { min-height: 400svh; }
-.w-live { min-height: 100svh; }
+.w-moments, .w-lake { min-height: 100svh; }
+.w-tryit { margin: 0; padding: 20px var(--side) clamp(26px, 4vh, 44px); background: var(--deep); color: var(--on-water); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; font: 700 clamp(20px, 2.1vw, 30px)/1.2 var(--display); letter-spacing: -.02em; }
+.w-impact { background: var(--deep); } .w-impact > .w-swell { color: color-mix(in srgb, var(--sky-night) 65%, var(--water-2)); }
+.w-foot { display: flex; align-items: end; justify-content: space-between; gap: 32px; padding: clamp(24px, 4vh, 40px) var(--side); color: var(--on-water); font-size: 15px; line-height: 1.4; border-top: 1.5px solid color-mix(in srgb, var(--on-water-soft) 30%, transparent); }
+.w-foot p { margin: 0; } .w-foot a { display: table; margin: 3px 0 0 auto; color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-color: var(--fact); }
+.w-plain { font-size: clamp(17px, 2.45vh, 22px); font-weight: 600; line-height: 1.3; }
+.w-with { display: inline-flex; align-items: center; gap: 18px; margin-left: 10px; font-size: 15px; color: var(--on-water); }
+.w-tag .mark { justify-self: center; } .w-rule .mark { vertical-align: -.16em; }
 
 /* A phone gets its own pictures. */
 .story[data-tall] {
   .w-hook, .w-close { --size: clamp(34px, min(11.6vw, 5.7vh), 54px); }
   .w-ways { gap: 10px; } .w-close .w-ways { top: calc(var(--line) + var(--size) * 2.5); }
+  .w-with { display: none; } .w-plain { font-size: min(17px, 4.35vw); } .w-foot { flex-direction: column; align-items: start; gap: 12px; } .w-foot a { margin: 4px 0 0; }
   .w-start { font-size: min(14.5px, 3.75vw); bottom: max(14px, 1.9vh); gap: 10px; } .w-start .btn { padding: 13px 17px; }
   .w-ways .btn { padding: 15px 17px; font-size: 16px; }
   .w-walk, .w-buy { --top: max(66px, 8.6vh); --size: clamp(29px, min(10.2vw, 4.75vh), 46px); }
@@ -178,7 +185,7 @@ html[data-sky] { background: var(--deep); }
   display: flex; flex-direction: column;
   .w-world { display: contents; }
   .w-film { display: none; }
-  .w-inside { order: 2; } .w-compare { order: 3; } .w-try { order: 5; }
+  .w-inside { order: 2; } .w-compare { order: 3; } .w-impact { order: 5; }
   .w-swell { display: none; }
   .w-flat { --line: calc(100% - 19.8vw); order: 1; position: relative; display: grid; align-items: end; overflow: hidden; color: var(--on-water); background: linear-gradient(var(--sky-hour) var(--line), var(--water) var(--line) 88%, var(--water-2) 88%); }
   .w-flat[data-of=others] { order: 4; } .w-flat[data-of=close] { order: 6; }

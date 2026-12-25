@@ -1,6 +1,7 @@
 // 5. The wrong shirt. The scales weigh the shirt, the chart and the tape. The fish stay below.
+import { Mark } from '../../look/marks.tsx'
 import { quay } from '../art/city.ts'
-import { beam, chartBoard, coin, jurors, lid, pan, parcel, post, raft, shirt, tape, vote } from '../art/things.ts'
+import { beam, chartBoard, coin, jurors, lid, pan, ownShirt, parcel, post, raft, shirt, tape, vote } from '../art/things.ts'
 import { fish, hue, person, QUAY, type FishPiece, type Person } from '../cast.ts'
 import { mix, tone } from '../paint.ts'
 import type { Shot, View } from '../stage.ts'
@@ -27,7 +28,7 @@ export const courtShot: Shot = {
     votes = VOTES.map(() => k.piece('vote', vote, { z: 12, ay: 0 })); bench = k.piece('jurors', jurors, { z: 10.5, ay: 0, cut: 1 })
     she = person(k, 'ana', 'phone', { y: QUAY, z: 4, seen: 'above', sx: -0.74 }); agent = person(k, 'agent', 'phone', { y: QUAY, z: 4, seen: 'mirror', sx: -0.74 })
     top = k.piece('lid', () => lid(), { y: 84, ax: 0.02, ay: 0.1, x: -78 }); box = new Piece({ z: 12 }).add(k.piece('parcel', () => parcel()), top)
-    wrong = k.piece('shirt-wrong', () => shirt(tone('leak'), mix('leak', 'leak-2', 0.6), mix('leak', 'paper', 0.5)), { z: 11, ay: 0.5 })
+    wrong = k.piece('shirt-wrong', () => ownShirt(), { z: 11, ay: 0.5 })
     right = k.piece('shirt-chart', () => shirt(mix('paper', 'mist', 0.1), '', '', { ghost: true }), { z: 13, ay: 0.5 })
     stand = k.piece('post', () => post(), { z: 6, ay: 0, cut: 1 }); bar = k.piece('beam', () => beam(), { z: 8, ay: 0.5, cut: 1 })
     pans = [0, 1].map(() => k.piece('pan', () => pan(), { z: 7, ay: 1, cut: 1 }))
@@ -77,7 +78,7 @@ export const CourtLines = ({ tall }: { tall: boolean }) => (
     <h2 className="w-sr">The shirt gets measured, not the person.</h2>
     <div className="w-above" aria-hidden="true"><Say isTall={tall} wide={['The shirt gets', 'measured,']} /></div>
     <div className="w-below" aria-hidden="true"><Say isTall={tall} wide={['not the person.']} /></div>
-    <p className="w-rule"><b>Three Kleros jurors decide.</b> <b>Ana gets her money back.</b></p>
+    <p className="w-rule"><b><Mark of="kleros" size={tall ? 20 : 26} /> Three Kleros jurors decide.</b> <b>Ana gets her money back.</b></p>
     <p className="w-note">Her exact measurements never reach the court. The jurors here are simulated.</p>
     <p className="w-sr">The parcel holds a shirt that does not match the chart. Scales rise from the water and weigh the shirt against the chart and the tape. All three votes say that it does not match, and the money crosses the water back to Ana.</p>
   </section>
