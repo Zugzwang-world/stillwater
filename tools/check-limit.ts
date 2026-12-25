@@ -85,10 +85,11 @@ check(Math.abs(costOf('claude-sonnet-5-6', { input_tokens: 1e6, output_tokens: 1
 {
   const purse = openPurse(slowStore(), { day: 10, visitor: 1.5 })
   const all = await Promise.allSettled(Array.from({ length: 200 }, () => purse.take('one', 0.05)))
-  const n = all.filter((r) => r.status === 'fulfilled').length
+  const through = all.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  const n = through.length
   check(n === 30, `one visitor with 200 calls at the same moment: ${n} get through, which is $1.50`)
   check(await purse.take('two', 0.05).then(() => true), 'another visitor is still served')
-  await (all[0] as PromiseFulfilledResult<(n: number) => Promise<void>>).value(0.001)
+  await through[0](0.001)
   check(Math.abs(purse.used('one') - 1.451) < 1e-9, 'and after a call the real cost counts')
 }
 const broken = openPurse({ get: async () => { throw new Error('gone') }, set: async () => {} })
