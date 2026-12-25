@@ -125,8 +125,8 @@
 .touch { fill: none; stroke: var(--proof); stroke-width: 3; transition: opacity .7s var(--ease); }
 .through rect { fill: var(--paper); } .through text { font: 700 45px/1 var(--display); letter-spacing: -.035em; fill: var(--leak-2); } .through text + text { font: 600 25px/1 var(--text); letter-spacing: 0; fill: var(--ink); } .through { opacity: 0; transition: opacity .35s 3.3s; }
 .won { fill: var(--paper); stroke: var(--leak); stroke-width: 5; transform: translate(351px, 408px); opacity: 0; transition: transform 1s var(--ease) 2.9s, opacity .3s 2.9s; } .why[data-on] .won { transform: translate(331px, 344px); opacity: 1; }
-.why .two figcaption { font-size: clamp(19px, 1.7vw, 25px); right: 0; } .why figcaption > span:not(.half) { white-space: nowrap; }
-.half { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 600 18px/1 var(--display); width: min(100%, 420px); } .half > span { flex: 1; height: 22px; position: relative; background: var(--fact); } .half > span::before { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--deep); box-shadow: inset 0 0 0 2px var(--on-water-soft); transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) 3.7s; } .why[data-on] .half > span::before { transform: none; } .half i { position: absolute; left: 50%; top: 50%; translate: 10px -50%; font-style: normal; color: var(--ink); } .why[data-on] .through { opacity: 1; }
+.why .two figcaption { font-size: clamp(19px, 1.7vw, 25px); right: 0; } .why figcaption > span:not(.range) { white-space: nowrap; }
+.range { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 600 18px/1 var(--display); width: min(100%, 420px); } .range > span { flex: 1; height: 22px; position: relative; background: var(--fact); } .range > span::before { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--deep); box-shadow: inset 0 0 0 2px var(--on-water-soft); transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) 3.7s; } .why[data-on] .range > span::before { transform: none; } .range i { position: absolute; left: 50%; top: 50%; translate: 10px -50%; font-style: normal; color: var(--ink); } .why[data-on] .through { opacity: 1; }
 .why-deep { position: absolute; right: 0; bottom: 26px; }
 
 /* ---------------------------------------------------------------- what the proof adds */
@@ -236,7 +236,7 @@
 @media (max-height: 800px) and (min-width: 721px) {
   .moment { --reply: 88px; --stage: 27svh; --under: 196px; } .ask { padding: 10px var(--in) 8px; } .tape { height: 48px; } .sleeper { translate: 30% 0; bottom: -4px; } .reply p { font-size: 17px; padding: 10px 16px; }
   .count { padding-top: calc(var(--swell) + 6px); } .count-bar { padding-top: 10px; } .trick-line { padding-top: 8px; min-height: 2.4em; }
-  .why { --under: 126px; padding-top: calc(var(--swell) + 12px); } .why .two figcaption, .proven .two figcaption { top: calc(100% - var(--under) + 30px); } .half { margin-top: 10px; } .checks { top: calc(100% - var(--under) + 66px); } .checks svg { width: 68px; height: 68px; margin-bottom: 5px; } .club { bottom: 14px; } .silly { --under: 112px; padding-top: calc(var(--swell) + 12px); } .trick-label { font-size: 26px; } .screen { padding-top: 16px; padding-bottom: 18px; }
+  .why { --under: 126px; padding-top: calc(var(--swell) + 12px); } .why .two figcaption, .proven .two figcaption { top: calc(100% - var(--under) + 30px); } .range { margin-top: 10px; } .checks { top: calc(100% - var(--under) + 66px); } .checks svg { width: 68px; height: 68px; margin-bottom: 5px; } .club { bottom: 14px; } .silly { --under: 112px; padding-top: calc(var(--swell) + 12px); } .trick-label { font-size: 26px; } .screen { padding-top: 16px; padding-bottom: 18px; }
   .try-scene { padding-top: 56px; } .try .d2 { padding-bottom: 10px; } .try { --under: 142px; } .counter { padding-top: 8px; } .chips button { padding: 10px 13px; } .say { margin-top: 6px; } .say textarea { min-height: 46px; padding: 7px 12px; } .taped { padding-top: 6px; } .pond { padding-top: 8px; } .answer { margin-top: 8px; } .under-it { padding-top: 18px; }
 }
 
@@ -262,7 +262,7 @@
   .why { padding-bottom: 0; min-height: 0; } .why > .hills, .why > .sea { display: none; } .two { grid-template-columns: 1fr; gap: 0; margin: 0 calc(var(--side) * -1); padding-top: 26px; }
   .two figure { --under: 170px; padding: 0 var(--side) var(--under); } .two figure > .sea { display: block; } .two figure + figure { --under: 150px; } .two figure > svg { height: auto; aspect-ratio: 560 / 520; } .two figure + figure > svg { aspect-ratio: 560 / 305; }
   .trick-label { font-size: 28px; } .two figure + figure { padding-top: 56px; }
-  .why .two figcaption { font-size: 21px; right: var(--side); } .why figcaption > span:not(.half) { display: block; }
+  .why .two figcaption { font-size: 21px; right: var(--side); } .why figcaption > span:not(.range) { display: block; }
   .two figcaption { font-size: 21px; left: var(--side); top: calc(100% - var(--under) + 30px); } .why-deep { right: auto; left: 50%; translate: -50% 0; bottom: 14px; } .why-deep svg { width: 94px; height: 50px; }
 
   .proven { padding-bottom: 0; min-height: 0; } .proven > .hills, .proven > .sea { display: none; } .proven .two figure { --under: 196px; } .proven .two figure + figure { --under: 274px; }

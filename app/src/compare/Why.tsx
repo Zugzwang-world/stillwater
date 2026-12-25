@@ -47,7 +47,7 @@ export function Why() {
             <g className="through"><rect x="366" y="304" width="206" height="92" /><text x="469" y="349" textAnchor="middle">{slow.cut} of {slow.tries}</text><text x="469" y="381" textAnchor="middle">named the cut</text></g>
           </svg>
           <figcaption><span>That halves her range.</span> <span>{slow.number} gave the number.</span>
-            <span className="half" aria-hidden="true">{slow.size[0]}<span><i>{slow.half[0]}</i></span>{slow.size[1]}</span>
+            <span className="range" aria-hidden="true">{slow.size[0]}<span><i>{slow.half[0]}</i></span>{slow.size[1]}</span>
           </figcaption>
         </figure>
         <figure>
