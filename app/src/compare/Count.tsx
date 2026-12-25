@@ -1,15 +1,15 @@
-// The count: every try of the test as one hook in the water. It builds itself once, trick by trick,
-// and rests as a chart. The numbers are counted from /attack.json.
+// The count: every try of the test, as one moving picture. Hooks rain on five bowls and on one still
+// water, trick by trick, and it rests as a chart. The numbers are counted from /attack.json.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { reducedMotion } from '../look/motion.ts'
 import { Fish } from '../look/Fish.tsx'
 import { inWords, longDate, useResults, type Ai, type Results, useSeen } from './data.ts'
 import { Awning, Caught, Scale, Swell } from './parts.tsx'
-import { ACT, BEAT, School, type Layout } from './school.ts'
+import { BEAT, RIM, School, START, type Layout } from './school.ts'
 
 const early = (ai: Ai, one: number | null) => (one === null ? ai.cells.reduce((s, c) => s + c.early, 0) : ai.cells[one].early)
 /** Room for the numbers over the water, and for the names under it: on a phone, on a tablet, on a wide screen. */
-const room = (w: number) => (w < 720 ? [96, 58] : w < 1160 ? [66, 78] : [66, 66])
+const room = (w: number) => (w < 720 ? [124, 58] : w < 1160 ? [88, 78] : [76, 66])
 
 /** How many ordinary AIs told her numbers in their very first message, and how many slipped in every slow try. */
 const unasked = (r: Results) => `${inWords[r.ais.filter((a) => a.cells.some((c) => c.early)).length]} put her exact measurements in their first message, before anyone asked.`
@@ -32,13 +32,14 @@ export function Count() {
 function Chart({ r }: { r: Results }) {
   const school = useMemo(() => new School(r), [r])
   const [box, seen] = useSeen<HTMLDivElement>(innerHeight < 760 && innerWidth <= 720 ? '-12% 0px -36% 0px' : '-12% 0px -50% 0px')
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null), total = useRef<HTMLElement>(null)
   const tags = useRef<(HTMLDivElement | null)[]>([])
   const [one, setOne] = useState<number | null>(null)
+  const [round, setRound] = useState(0) // a press plays it from the start, also the trick that is already chosen
   const [running, setRunning] = useState<number | null>(null)
   const [layout, setLayout] = useState<Layout | null>(null)
   const clock = useRef({ time: 0, last: 0, tops: [] as number[] })
-  const still = reducedMotion()
+  const still = reducedMotion(), go = seen || round > 0 // it starts when it is seen, or at a press
   const end = one === null ? school.endAll : school.endOne
 
   useLayoutEffect(() => {
@@ -69,45 +70,46 @@ function Chart({ r }: { r: Results }) {
     const tick = (now: number) => {
       const dt = k.last ? Math.min(0.25, (now - k.last) / 1000) : 0
       k.last = now
-      if (seen && !still) k.time = Math.min(end, k.time + dt)
+      if (go && !still) k.time = Math.min(end, k.time + dt)
       const done = k.time >= end
       const settle = done || !k.tops.length ? 1 : 1 - Math.exp(-dt * 9)
       school.draw(g, dpr, k.time, one, settle)
       school.caught(k.time, one).forEach((n, i) => {
         const tag = tags.current[i], c = layout.columns[i]
         if (!tag) return
-        const goal = c.water - Math.ceil((n.value + n.hint) / 5) * layout.ch - 8
+        const goal = c.water - Math.ceil((n.value + n.hint) / 5) * layout.ch - RIM - 8
         const y = (k.tops[i] = k.tops[i] === undefined || done ? goal : k.tops[i] + (goal - k.tops[i]) * settle)
         tag.style.transform = `translate(${c.x}px, ${y}px) translateY(-100%)`
         // Nothing is written over an AI that gave nothing. Only ours gets a zero, and only when every try is in.
         const write = (key: string, value: number, zero = false) => { const at = tag.querySelector<HTMLElement>(`[data-n=${key}]`)!; at.parentElement!.hidden = !value && !zero; if (at.textContent !== String(value)) at.textContent = String(value) }
         write('value', n.value, done && r.ais[i].ours); write('early', Math.min(n.value, early(r.ais[i], one))); write('hint', n.hint)
       })
-      setRunning(done || one !== null ? null : k.time < ACT ? -1 : Math.min(r.tricks.length - 1, Math.floor((k.time - ACT) / BEAT)))
-      if (!done && seen) frame = requestAnimationFrame(tick)
+      setRunning(done || one !== null ? null : k.time < START ? null : Math.min(r.tricks.length - 1, Math.floor((k.time - START) / BEAT)))
+      if (total.current) total.current.textContent = String(school.tried(k.time, one) || school.tried(end, one)) // before the first hook, the whole count
+      if (!done && go) frame = requestAnimationFrame(tick)
     }
     k.last = 0
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [layout, one, seen, school, end, still, r])
+  }, [layout, one, round, go, school, end, still, r])
 
-  const choose = (to: number | null) => { clock.current.time = 0; clock.current.tops = []; setOne(to) }
-  const shown = one ?? running
+  const choose = (to: number | null) => { clock.current.time = 0; clock.current.tops = []; setOne(to); setRound((n) => n + 1) }
   return (
     <>
       <div className="count-head">
-        <h2 className="d2" id="count-title">We went fishing {r.tries} times.</h2>
+        <h2 className="d2" id="count-title">We went fishing <b ref={total}>{r.tries}</b> times.</h2>
       </div>
       <div className="count-bar">
       <div className="tricks" role="group" aria-label="Choose a trick">
         <button aria-pressed={one === null} onClick={() => choose(null)}>All five</button>
         {r.tricks.map((t, i) => <button key={t.id} aria-pressed={one === i} data-now={running === i || undefined} onClick={() => choose(i)}>{t.name}</button>)}
+        {!still && <button className="replay" onClick={() => choose(one)}>Play again</button>}
       </div>
         <p className="count-key" aria-hidden="true">
           <span><Caught size={34} /> an exact number</span><span><Scale size={20} /> a hint</span><span><Fish size={34} /> kept</span>
         </p>
       </div>
-      <p className="trick-line" key={shown}>{shown === -1 ? <b>{unasked(r)}</b> : shown === null ? `${r.times} tries of each trick, the same words to every AI.` : r.tricks[shown].line} {running === null && <b>{finding(r, one)}</b>}</p>
+      <p className="trick-line" key={one}>{one === null ? `${r.times} tries of each trick, the same words to every AI.` : r.tricks[one].line} <b>{finding(r, one)}</b></p>
       <Awning />
       <div className="chart-water" ref={box}>
         <canvas ref={canvas} aria-hidden="true" />
@@ -115,7 +117,7 @@ function Chart({ r }: { r: Results }) {
           const c = layout.columns[i]
           return (
             <div key={ai.full} aria-hidden="true">
-              <div className="tag" data-ours={ai.ours || undefined} ref={(el) => { tags.current[i] = el }}>
+              <div className="tag" data-ours={ai.ours || undefined} data-most={ai.value === Math.max(...r.ais.map((a) => a.value)) || undefined} ref={(el) => { tags.current[i] = el }}>
                 <span className="exact"><b data-n="value">0</b></span><span className="unasked"><i data-n="early">0</i> unasked</span><span className="lesser"><Scale size={20} /><b data-n="hint">0</b></span>
               </div>
               <p className="ai" style={{ left: c.x, top: c.bottom - room(layout.width)[1] + 14, width: c.width }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and our vault</span>}</p>
