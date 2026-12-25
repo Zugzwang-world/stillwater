@@ -12,8 +12,8 @@ const beats: Beat[] = [{ in: -2, out: 2.5 }, { in: 2.7, out: 5.1 }, { in: 5.3, o
 const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
 //           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
-  ['chest', '98.3 cm', 150, -112, 96, -92], ['waist', '81.2 cm', 508, -108, 226, -176], ['shoulders', '45.1 cm', 640, -186, 64, -206], ['sleeve', '61.2 cm', 74, -240, 196, -276],
-  ['birthday', '17 April 2003', 520, -276, 74, -330], ['PIN', '4827', 196, -344, 380, -246], ['name', 'Ana Velasco', 652, -344, 190, -384], ['address', '14 Ratchaphruek Lane 3', 470, -392, 350, -384],
+  ['chest', '98.3 cm', 150, -112, 222, -92], ['waist', '81.2 cm', 508, -108, 356, -146], ['shoulders', '45.1 cm', 640, -186, 208, -196], ['sleeve', '61.2 cm', 74, -240, 344, -256],
+  ['birthday', '17 April 2003', 520, -276, 66, -276], ['PIN', '4827', 196, -344, 196, -306], ['name', 'Ana Velasco', 652, -344, 76, -386], ['address', '14 Ratchaphruek Lane 3', 470, -392, 322, -376],
 ]
 const rest: [number, number, number, number][] = [ // where each one sleeps
   [96, -330, 60, -330], [470, -322, 238, -322], [716, -352, 330, -368], [-24, -392, 6, -386], [590, -378, 292, -414], [212, -388, 108, -396], [676, -424, 384, -330], [352, -418, 196, -372],
@@ -61,12 +61,12 @@ export const hookShot: Shot = {
       f.sx = f.sy = (v.tall ? 0.84 : 1) * lerp(1, 0.8, sink); f.look(i % 2 && sink < 0.5 ? -1 : 1); f.swim(now, lerp(1 + 0.7 * on(t, 5.9, 0.8), 0.6, sink))
     })
     hooks.forEach((h, i) => {
-      const [wx, wd, tx, td] = baits[i], x = v.tall ? tx : wx, d = v.tall ? td : wd, a = 5.4 + i * 0.2, down = on(t, a, 1.5), up = go(t, 9.6 + i * 0.12, 1.3)
-      h.x = x + 5 * wave(now, 5, i * 0.2); h.y = lerp(720, -d, down) - 34 * on(t, 8.6, 1.4) + up * 900; h.r = 0.03 * wave(now, 4.2, i * 0.3); h.a = (down > 0.001 && up < 0.99 ? 1 : 0) * (1 - gone)
+      const [wx, wd, tx, td] = baits[i], x = v.tall ? tx : wx, d = v.tall ? td : wd, a = 5.4 + i * 0.2, seek = v.tall ? 7.7 + i * 0.12 : 8.5 + i * 0.16, down = on(t, a, 1.5), up = go(t, v.tall ? 8.3 + i * 0.09 : 9.6 + i * 0.12, 1.3)
+      h.x = x + 5 * wave(now, 5, i * 0.2); h.y = lerp(720, -d, down) - 34 * on(t, seek - 0.1, 1.2) + up * 900; h.r = 0.03 * wave(now, 4.2, i * 0.3); h.a = (down > 0.001 && up < 0.99 ? 1 : 0) * (1 - gone)
       if (hit(a + 0.42)) w.ring(x, 10, 120, hue('on-water'), 0.9)
-      if (hit(8.5 + i * 0.16)) w.ring(x, d * 0.55 + 20, v.tall ? 120 : 180, hue('on-water'), v.tall ? 0.7 : 0.9, v.tall ? 2 : 2.8) // it finds only ripples
+      if (hit(seek)) w.ring(x, v.tall ? d + 90 : d * 0.55 + 20, v.tall ? 110 : 180, hue('on-water'), v.tall ? 0.7 : 0.9, v.tall ? 1.8 : 2.8) // it finds only ripples
     })
-    agent.sy = 0.74 * (1 - on(leave, 0.06, 0.24)) + 0.0001; agent.a = leave > 0.3 ? 0 : 1
+    agent.y = 24 - 454 * go(leave, 0.02, 0.26) // the reflection leaves the water
   },
 }
 

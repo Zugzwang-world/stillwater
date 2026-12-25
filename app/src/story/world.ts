@@ -193,7 +193,7 @@ export class World {
   private stripN = 0
 
   size(w: number, h: number) {
-    const dpr = Math.min(devicePixelRatio || 1, this.sharp)
+    const dpr = Math.min(devicePixelRatio || 1, this.sharp, Math.max(1, Math.sqrt(9e6 / (w * h)))) // a very large screen gets no more than nine million points
     if (w === this.W && h === this.H && dpr === this.dpr) return
     this.W = w; this.H = h; this.dpr = dpr; this.U = h / 1000
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr)

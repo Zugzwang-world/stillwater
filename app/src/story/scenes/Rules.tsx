@@ -13,12 +13,13 @@ import { Piece } from '../world.ts'
 export const HOME = 6900
 type Depth = 0 | 1 | 2 // never, prove, share
 const value = '98.3 cm'
-const place = (v: View) => v.tall ? { shop: HOME + 52, k: 0.8, line: 0.5, fishX: HOME + 96, size: 168 } : { shop: HOME + 400, k: 1.02, line: 0.43, fishX: HOME + 60, size: 214 }
+const place = (v: View) => v.tall ? { shop: HOME + 52 + (v.half - 231) * 0.6, k: 0.8, line: 0.5, fishX: HOME + 96 + (v.half - 231) * 0.6, size: 168 } : { shop: HOME + 400, k: 1.02, line: 0.43, fishX: HOME + 60, size: 214 }
 const depths = (v: View) => [v.tall ? -400 : -430, v.tall ? -46 : -52, v.tall ? 118 : 150]
 
 const state = { depth: 0 as Depth, drag: null as number | null, y: -430, x: 0, vy: 0, touched: false, since: 0, seen: 0 as Depth, tell: (_: Depth) => {} }
 export const setDepth = (d: Depth, byHand = true) => { if (byHand) state.touched = true; if (d !== state.depth) { state.depth = d; state.since = 0; state.tell(d) } }
 
+let turned = [1, 0, 0]
 let f: FishPiece, who: Piece, boards: Piece[], shopPiece: Piece, trees: Piece[], ground: Piece
 export const rulesShot: Shot = {
   id: 'rules', move: 0.8, hold: 1, length: 9,
@@ -37,7 +38,7 @@ export const rulesShot: Shot = {
     boards = [board('board-0', '', mix('mist-2', 'sky-hour', 0.3)), board('board-1', 'Size M fits', tone('proof')), board('board-2', value, tone('fact'))]
     f = fish(k, 'chest', value, { z: 42 }, 214)
     w.add(ground, shopPiece, who, ...trees, ...boards, f)
-    Object.assign(state, { depth: 0, drag: null, touched: false, seen: 0 })
+    Object.assign(state, { depth: 0, drag: null, touched: false, seen: 0 }); turned = [1, 0, 0]
   },
   act({ t, v, w, el, now, dt, come, leave, still }) {
     const g = place(v), ys = depths(v)
@@ -63,12 +64,13 @@ export const rulesShot: Shot = {
     f.put({ x: state.x + 6 * wave(now, 6.4), y: state.y + 5 * wave(now, 4.8), sx: s, sy: s, r: clamp(state.vy / 900, -0.5, 0.5) + (seen === 2 ? 0.1 : 0.02 * wave(now, 5)), a: on(come, 0.3, 0.5), under: seen !== 2 })
     f.swim(now, 1 + Math.min(1.6, Math.abs(state.vy) / 240)); f.body.tint = [...hue(mix('water-2', 'deep', 0.4)), 0.16 * clamp(-state.y / 430)]
     if (f.label) f.label.a = 1
-    boards.forEach((b, i) => { const want = i === seen ? 1 : 0; b.a = still ? want : lerp(b.a, want, 1 - Math.exp(-dt * 11)); b.put({ x: g.shop - 4, y: QUAY + 246 * g.k + (1 - b.a) * (i > seen ? -10 : 10), sx: g.k, sy: g.k }) })
+    // The sign turns over to its next side.
+    boards.forEach((b, i) => { const want = i === seen ? 1 : 0; turned[i] = still ? want : lerp(turned[i], want, 1 - Math.exp(-dt * 9)); const side = clamp(turned[i] * 2 - 1); b.put({ a: side > 0.01 ? 1 : 0, x: g.shop - 4, y: QUAY + 246 * g.k, sx: g.k, sy: g.k * side }) })
     who.put({ x: g.shop + 122 * g.k, y: QUAY + 2, sx: 0.86 * g.k, sy: 0.86 * g.k, r: still ? 0 : lerp(who.r, seen === 0 ? -0.05 : seen === 1 ? 0.03 : 0.12, 1 - Math.exp(-dt * 5)) })
     const gone = 1 - on(leave, 0, 0.3), here = on(come, 0.55, 0.45) * gone
     show(el.querySelector<HTMLElement>('.w-depths'), here, 0)
     const grab = el.querySelector<HTMLElement>('.w-grab')
-    if (grab) { grab.style.transform = `translate3d(${((f.x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${(g.line * v.H - f.y * v.U).toFixed(1)}px, 0) translate(-50%, -50%)`; show(el.querySelector<HTMLElement>('.w-nudge'), here * (state.touched ? 0 : on(t, 7.8, 0.7)), 0) }
+    if (grab) { grab.style.transform = `translate3d(${((f.x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${(g.line * v.H - f.y * v.U).toFixed(1)}px, 0) translate(-50%, -50%)`; const nudge = el.querySelector<HTMLElement>('.w-nudge'); show(nudge, here * (state.touched ? 0 : on(t, 7.8, 0.7)), 0); if (nudge) nudge.style.transform = `translate3d(${((f.x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${(g.line * v.H - (f.y - 84 * s) * v.U).toFixed(1)}px, 0) translate(-50%, 0)` }
     void over
   },
 }

@@ -39,6 +39,8 @@ export const buyShot: Shot = {
     left.x = X + g.edge; right.x = sx - 226 * g.k; shop.put({ x: sx, sx: -g.k, sy: g.k })
     tree[0].put({ x: X + g.she - (v.tall ? 30 : 190), sx: 1.25, sy: 1.35 }); tree[1].put({ x: X + g.she - (v.tall ? 90 : 330), sx: 1.2, sy: 1.2 })
     she.x = agent.x = X + g.she; she.breathe(now); agent.breathe(now)
+    // Her arm holds out the money, lets go, and comes up once more for the parcel.
+    const arm = 1.25 * (1 - go(t, 0.1, 0.7) + go(t, 5.1, 0.8) - 0.62 * go(t, 7.5, 0.6) + 0.62 * go(t, 8.7, 0.8)); she.arm.r = agent.arm.r = arm + 0.02 * wave(now, 4)
     // Ask: the shop lowers its chart to the water.
     const ask = on(t, 0.3, 1.1), back = go(t, 3.9, 0.9), by = lerp(900, v.tall ? 74 : 60, ask) + back * 800
     board.put({ x: mid, y: by, sx: s * 1.15, sy: s * 1.15, r: 0.02 * wave(now, 4), a: ask > 0.01 && back < 0.99 ? 1 : 0 }); cord.put({ x: mid, y: by + 170 * s, a: board.a }); ok.put({ x: mid + 52 * s, y: by + 150 * s, sx: s * on(t, 3, 0.5), sy: s * on(t, 3, 0.5), a: board.a * on(t, 3, 0.4) })
@@ -51,7 +53,7 @@ export const buyShot: Shot = {
     boat.put({ x: bx, y: 4 + bob, sx: g.raft, sy: g.raft, a: on(t, 4, 0.5) * (1 - 0) })
     const drop = go(t, 4.7, 0.8), take = go(t, 9.6, 0.8), hand: [number, number] = [X + g.she + 88, QUAY + 356], deck: [number, number] = [bx, 26 * g.raft + bob], till: [number, number] = [X + g.door, QUAY + 60 * g.k]
     const [mx, my] = take > 0 ? arc(deck, till, take, 90) : arc(hand, deck, drop, 60)
-    money.put({ x: mx, y: my, sx: s * 0.95, sy: s * 0.95, a: on(t, 0, 0.4) * (1 - on(t, 10.2, 0.4)), r: drop > 0 && drop < 1 ? drop * 6.28 : 0 })
+    money.put({ x: mx, y: my, sx: s * 0.95, sy: s * 0.95, a: on(t, 0.55, 0.35) * (1 - on(t, 10.2, 0.4)), r: drop > 0 && drop < 1 ? drop * 6.28 : 0 })
     if (hit(5.45)) w.ring(bx, 14, 170 * g.raft + 40, hue('on-water'), 1, 3)
     // The parcel crosses the water. Then the money moves on.
     const sail = go(t, 6, 1.9), home = go(t, 7.8, 0.7), px = lerp(right.x - 60 * s, X + g.edge + 96 * s, sail)

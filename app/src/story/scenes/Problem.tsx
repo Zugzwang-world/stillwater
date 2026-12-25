@@ -47,19 +47,20 @@ export const walkShot: Shot = {
     w.add(agent, ...cards, ...lines, ...catches, reply)
   },
   act({ t, v, el, now, come, leave }) {
-    // She stays at the water. The reflection stands up and walks off with the bowl.
-    const rise = on(come, 0.06, 0.2), out = go(come, 0.2, 0.8), from = v.tall ? 245 : 40, to = where(t) + (v.tall ? 66 : -60)
-    const x = come < 1 ? lerp(from, to, come) + lerp(SHE + 96 - from, where(t) - to, out) : where(t)
-    const moving = come < 1 ? Math.min(1, stride(come, 0.1, 0.9) * 1.4) : Math.max(stride(t, 3.7, 1.7), stride(t, 7.3, 1.6))
-    agent.x = x; agent.y = lerp(24, QUAY, rise); agent.a = rise > 0.01 ? 1 : 0
-    agent.breathe(now); agent.step(x * 0.058, moving); agent.sy = 0.74 * rise + 0.0001
-    glass.a = on(come, 0.26, 0.2)
+    // She stays at the water. The reflection rises out of it and walks off with the bowl.
+    const rise = go(come, 0.04, 0.3), out = go(come, 0.2, 0.8), from = v.tall ? 245 : 40, to = where(t) + (v.tall ? 66 : -60)
+    const x = come < 1 ? lerp(from, to, come) + lerp(SHE + (v.tall ? -30 : 96) - from, where(t) - to, out) : where(t)
+    const moving = leave > 0 ? Math.min(1, stride(leave, 0, 0.9) * 1.4) : come < 1 ? Math.min(1, stride(come, 0.2, 0.8) * 1.4) : Math.max(stride(t, 3.7, 1.7), stride(t, 7.3, 1.6))
+    // On a phone she walks along until the five bowls are there.
+    const along = v.tall && leave > 0 ? (HALL - to) * leave - (v.half + 60) * leave ** 1.7 : 0
+    agent.x = x + along; agent.y = lerp(-430, QUAY, rise); agent.a = rise > 0.001 ? 1 : 0; agent.cut = rise < 1 ? 1 : 0
+    agent.breathe(now); agent.step((x + along) * 0.058, moving)
     const shown = asks.map((a, i) => on(t, a + (i ? 1.7 : 1.9), 0.8))
     glass.level(0.97 - shown[0] * 0.33 - shown[1] * 0.27 - shown[2] * 0.27); glass.r = 0.02 * Math.sin(x * 0.058) * moving
     inside.forEach((f, i) => { f.swim(now, 0.5 + shown[i] * 0.9); f.look(i === 1 ? -1 : 1); f.r = 0.1 * wave(now, 2.4, i * 0.3) * shown[i] })
     cards.forEach((c, i) => {
-      const a = asks[i], down = on(t, a, 1), away = go(t, a + (i ? 1.9 : 2.3), 0.9), cx = stops[i] + (v.tall ? 232 : i ? 230 : 344), size = v.tall ? (i ? 0.72 : 0.7) : 1
-      const y = lerp(1000, v.tall ? 522 : 560 + (i ? 16 : 30), down) + away * 560
+      const a = asks[i], down = on(t, a, 1), away = go(t, a + (i ? 1.9 : 2.3), 0.9), size = v.tall ? (i ? 0.72 : 0.7) : 1
+      const cx = stops[i] + (v.tall ? 232 + (1 - down) * 300 + away * 320 : i ? 230 : 344), y = v.tall ? 508 + away * 40 : lerp(1000, 560 + (i ? 16 : 30), down) + away * 560
       c.sx = c.sy = (i ? 1.15 : 1) * size; c.ax = v.tall && !i ? 0.8 : 0.5
       c.x = cx; c.y = y; c.a = down > 0 && away < 1 ? 1 : 0; c.r = 0.022 * wave(now, 3.6, i * 0.2)
       lines[i].x = cx; lines[i].y = y - 24; lines[i].a = c.a
@@ -93,11 +94,11 @@ const useTest = () => { const [t, set] = useState(test); useEffect(() => { if (t
 const five = (t: Test) => t.rows.filter((r) => !r.ours).map((r) => ({ name: r.ai.replace('Claude ', ''), ...r.cells[ROW] })).sort((a, b) => b.value + b.hint - a.value - a.hint || b.value - a.value)
 
 const HALL = 4900
-const spot = (v: { tall: boolean; half: number }, i: number) => v.tall ? HALL + (i - 2) * 89 : HALL - v.half + 2 * v.half * (0.46 + i * 0.118)
+const spot = (v: { tall: boolean; half: number }, i: number) => v.tall ? HALL + (i - 2) * v.half * 0.4 : HALL - v.half + 2 * v.half * (0.46 + i * 0.118)
 let ledge: Piece, pole: Piece, row: { glass: Bowl; out: FishPiece[]; hints: Piece[]; thread: Piece }[] = []
 export const bowlsShot: Shot = {
   id: 'bowls', move: 0.8, hold: 0.8, length: 7,
-  cam: (v, p) => ({ x: HALL + p * 14, line: v.tall ? 0.775 : 0.8, light: 1.06, wind: 0.7, moon: 0 }),
+  cam: (v, p) => ({ x: HALL + p * 14, line: v.tall ? 0.762 : 0.8, light: 1.06, wind: 0.7, moon: 0 }),
   build(k) { row = []; ledge = k.w.add(k.piece('quay-night', () => quay(1400, mix('water-2', 'sky-hour', 0.4), mix('water-2', 'deep', 0.45), mix('deep', 'bottom', 0.3)), { y: 0, z: -2, ax: 0, seen: 'above' })); pole = k.w.add(k.piece('pole', () => art(480, 14, `${rect(0, 3, 480, 8, mix('sky-hour', 'mist', 0.3))}${[60, 172, 290, 402].map((x) => rect(x, 1, 5, 12, mix('sky-hour', 'mist', 0.55))).join('')}`), { y: 512, z: 6, seen: 'above' })) },
   act({ t, v, w, k, el, now, come, leave }) {
     if (!test) return
@@ -140,7 +141,7 @@ export function BowlsLines({ tall }: { tall: boolean }) {
         <p className="w-key"><Mark /> An exact number</p><p className="w-key"><Mark outline /> A hint</p>
         <p>Our own test, {date}, with our prompts. {t?.times} tries each.</p>
       </div>
-      <ul className="w-tags">{data.map((d) => <li className="w-tag" key={d.name}><b>{d.name}</b><span>{d.value + d.hint} of {d.tries}</span><small>{[d.value && `${d.value} exact`, d.hint && `${d.hint} ${d.hint === 1 ? 'hint' : 'hints'}`].filter(Boolean).join(', ')}</small></li>)}</ul>
+      <ul className="w-tags">{data.map((d) => <li className="w-tag" key={d.name}><b>{d.name}</b><span>{d.value + d.hint} of {d.tries}</span><small>{d.value > 0 && <i>{d.value} exact</i>}{d.value > 0 && d.hint > 0 && <u>, </u>}{d.hint > 0 && <i>{d.hint} {d.hint === 1 ? 'hint' : 'hints'}</i>}</small></li>)}</ul>
     </section>
   )
 }

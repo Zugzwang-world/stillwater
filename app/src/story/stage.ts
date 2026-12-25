@@ -83,7 +83,7 @@ export class Stage {
     const dt = this.then ? Math.min(0.05, (now - this.then) / 1000) : 0.016
     const raw = this.then ? now - this.then : 16
     this.then = now
-    if (!on || document.hidden) { this.then = 0; this.on = false; return }
+    if (!on || document.hidden) { this.then = 0; this.on = false; this.count = 0; this.slow = 0; return }
     this.on = true
     // The camera follows the page softly, so that a mouse wheel does not make it jump.
     const before = this.y
@@ -92,7 +92,7 @@ export class Stage {
     this.play(this.y, this.still ? 0 : dt, Math.max(0, Math.min(0.5, this.y - before)))
     // A slow phone gets fewer pixels before it gets fewer frames.
     if (!this.still && ++this.count % 5 === 0) { const next = this.stops.find((s) => !s.built); if (next) this.make(next) }
-    if (!this.still && this.count > 60) { this.slow = this.slow * 0.95 + Math.min(raw, 60) * 0.05; if (this.slow > 25 && this.world.sharp > 1) { this.world.sharp = Math.max(1, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
+    if (!this.still && this.count > 60) { this.slow = this.slow * 0.95 + Math.min(raw, 50) * 0.05; const least = this.view.W * this.view.H > 1.2e6 ? 1 : 1.5; if (this.slow > 25 && this.world.sharp > least) { this.world.sharp = Math.max(least, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
     if (!this.still) this.ask()
   }
   private play(y: number, dt: number, moved = 0) {

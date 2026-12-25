@@ -35,10 +35,18 @@ export const lights = (tall: boolean): Light[] => [
 ]
 
 const each = (a: number[], b: number[], t: number) => a.map((v, i) => lerp(v, b[i], t))
+// Orange does not turn into night through brown. A sky goes through violet at dusk and through rose at dawn.
+let through: (RGB[] | null)[] | undefined
+const via = () => (through ??= [
+  [0, 1, 2, 3].map((k) => rgb(mix(mix('agent', 'sky-hour', 0.5 + k * 0.1), 'water-2', 0.12 + k * 0.1))),
+  [0.5, 0.42, 0.34, 0.24, 0.16].map((v, k) => rgb(mix(mix('agent', 'sky-hour', 0.42 + k * 0.1), 'paper', v))),
+  null, null,
+])
+const turn = (a: RGB, b: RGB, m: RGB | undefined, t: number): RGB => m ? blend(blend(a, m, t), blend(m, b, t), t) : blend(a, b, t)
 /** The light between two times of day. */
 export function lightAt(all: Light[], at: number): Light {
   const i = Math.min(all.length - 2, Math.floor(clamp(at, 0, all.length - 1))), t = clamp(at - i)
   const [a, b] = [all[i], all[i + 1]]
   const hues = (x: RGB[], y: RGB[]) => x.map((c, k) => blend(c, y[k], t))
-  return { sky: hues(a.sky, b.sky), sea: hues(a.sea, b.sea), line: blend(a.line, b.line, t), sun: each(a.sun, b.sun, t), ref: each(a.ref, b.ref, t), stars: lerp(a.stars, b.stars, t), disc: each(a.disc, b.disc, t), discC: blend(a.discC, b.discC, t) }
+  return { sky: a.sky.map((c, k) => turn(c, b.sky[k], via()[i]?.[k], t)), sea: hues(a.sea, b.sea), line: blend(a.line, b.line, t), sun: each(a.sun, b.sun, t), ref: each(a.ref, b.ref, t), stars: lerp(a.stars, b.stars, t), disc: each(a.disc, b.disc, t), discC: blend(a.discC, b.discC, t) }
 }
