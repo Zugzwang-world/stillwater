@@ -96,7 +96,7 @@ function Talk({ f }: { f: Flow }) {
   return (
     <div className="s-part">
       <h2 className="d3">{titles(f).talk}</h2>
-      {f.recorded && <p><span className="s-mark">Recorded</span> Claude could not be asked, so this is an earlier talk.</p>}
+      {f.recorded && <p><span className="s-mark">Recorded</span> Claude could not be asked, so this is an earlier talk.{(given(f).shared.length > 0 || !given(f).whole) && ' The rules in it are not the ones you set.'}</p>}
       <ol className="s-lines">{f.lines.map((l, i) => <li key={i} data-who={l.who}><b>{speaker(f)[l.who]}</b><p>{inFull(f, l)}</p></li>)}</ol>
     </div>
   )
