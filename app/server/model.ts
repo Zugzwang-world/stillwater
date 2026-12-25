@@ -7,17 +7,17 @@ export type Turn = Anthropic.Beta.BetaMessageParam
 
 let client: Anthropic | undefined // made at the first call, so that loading this file needs no key
 
-export async function askClaude(system: string, messages: Turn[], { tools, format }: { tools?: Anthropic.Tool[]; format?: Anthropic.Beta.BetaJSONOutputFormat } = {}) {
+export async function askClaude(system: string, messages: Turn[], { tools, format, model = MODEL }: { tools?: Anthropic.Tool[]; format?: Anthropic.Beta.BetaJSONOutputFormat; model?: string } = {}) {
   client ??= new Anthropic({ timeout: 90_000, maxRetries: 3 })
   // This object is the whole request. The app shows it as the log, so nothing is added after this line.
   const sent = {
-    model: MODEL, max_tokens: 8000, output_config: { effort: EFFORT, ...(format && { format }) },
+    model, max_tokens: 8000, output_config: { effort: EFFORT, ...(format && { format }) },
     cache_control: { type: 'ephemeral' as const },
-    fallbacks: 'default' as const, // if a safety check stops the answer by mistake, another Claude model tries
+    ...(model === MODEL && { fallbacks: 'default' as const }), // if a safety check stops the answer by mistake, another Claude model tries
     system, ...(tools && { tools }), messages,
   }
   const started = performance.now()
-  const reply = await client.beta.messages.create({ ...sent, betas: ['server-side-fallback-2026-07-01'] })
+  const reply = await client.beta.messages.create({ ...sent, betas: model === MODEL ? ['server-side-fallback-2026-07-01'] : [] })
   return { content: reply.content, stop_reason: reply.stop_reason, sent, ms: Math.round(performance.now() - started) }
 }
 

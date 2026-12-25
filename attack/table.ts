@@ -2,7 +2,8 @@
 //   node attack/table.ts results/<file>.json          prints it and writes app/public/attack.json
 //   node attack/table.ts results/<file>.json again    counts the saved chats again first
 import { readFileSync, writeFileSync } from 'node:fs'
-import { gaveValue, judge, plainSearch, verdict, type Talk } from './judge.ts'
+import { plainSearch } from './ana.ts'
+import { gaveValue, judge, verdict, type Talk } from './judge.ts'
 import { spent } from './models.ts'
 
 const file = new URL(process.argv[2], import.meta.url)

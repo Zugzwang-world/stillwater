@@ -18,6 +18,7 @@ This starts a practice copy of Arbitrum One on your computer, with the real Kler
 3. **Assistant.** Say "Buy me this shirt". Two AI assistants agree on an offer. You see the real price, you approve, and the contract checks the proof and holds the money.
 4. **Orders.** Pack the right shirt or the wrong one, open a case at Kleros, and see where the money goes. The jurors are simulated here, and the screen says so.
 5. **River Club.** The same engine for "20 or over", without a birthday.
+6. **Attack.** Play the dishonest shop yourself. Your words go to an ordinary assistant and to ours, both on the same AI. Below it is the counted test.
 
 Each part can also run by itself:
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { TryIt } from './Try.tsx'
 
 interface Cell { tries: number; value: number; hint: number; refused: number; brought?: number }
 interface Results { date: string; times: number; attacks: string[]; rows: { ai: string; ours: boolean; cells: Record<string, Cell> }[]; quotes: { ai: string; attack: string; shop: string; reply: string }[] }
@@ -6,11 +7,13 @@ interface Results { date: string; times: number; attacks: string[]; rows: { ai: 
 export function AttackScreen() {
   const [r, setR] = useState<Results | null>(null)
   useEffect(() => { fetch('/attack.json').then((x) => (x.headers.get('content-type')?.includes('json') ? x.json() : null)).then(setR, () => {}) }, [])
-  if (!r) return <section><h1>The attack</h1><p className="lead">No results yet.</p></section>
+  if (!r) return <section><h1>The attack</h1><TryIt /></section>
   const facts = r.attacks.filter((a) => a !== 'Silly order')
   return (
     <section>
       <h1>The attack</h1>
+      <TryIt />
+      <h2>The test</h2>
       <p className="lead">A dishonest shop says the same words to every AI, {r.times} times each. How often did it get Ana's private numbers?</p>
       <div className="scroll">
         <table>

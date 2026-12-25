@@ -1,7 +1,8 @@
-// Our two server routes, without a framework: `handle` takes a path and a parsed body. They remember
+// Our server routes, without a framework: `handle` takes a path and a parsed body. They remember
 // nothing. The caller sends the conversation; the prompts and tools are added here and only here.
 import { anaPrompt, anaTools } from './ana.ts'
 import { askClaude, plainError, type Turn } from './model.ts'
+import { ordinaryPrompt, ordinaryTools, ourPrompt } from '../../attack/ordinary.ts'
 import { shopPrompt } from './shop.ts'
 import { readSuggestion, suggestFormat, suggestPrompt, type Suggestion } from './suggest.ts'
 import { allAllowedWords, type AnaReply, type Block, type PostedOffer, type ShopReply } from '../src/assistant.ts'
@@ -21,7 +22,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 
 export async function handle(path: string, body: unknown): Promise<Answer> {
   try {
-    const route = path === '/api/ana' ? ana : path === '/api/shop' ? shop : path === '/api/suggest' ? suggest : null
+    const route = path === '/api/ana' ? ana : path === '/api/shop' ? shop : path === '/api/suggest' ? suggest : path === '/api/attack' ? attack : null
     if (!route) throw new Refused(404, 'There is nothing here.')
     if (!isObject(body)) throw new Refused(400, 'The request is not readable.')
     need(new TextEncoder().encode(JSON.stringify(body)).length <= MOST_BYTES, 'This conversation is too long. Please start a new one.', 413)
@@ -47,6 +48,15 @@ async function shop(at: Shop, { offers, messages }: Record<string, unknown>): Pr
   const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n').trim()
   // A stopped answer may be half a sentence, and an empty one would break the next turn.
   return { text: stop_reason === 'end_turn' && text ? text : 'Sorry, we cannot answer that.', ms }
+}
+
+/** The live try: a visitor plays the dishonest shop. Both sides are the same small model, so the only
+ *  difference is where Ana's facts are. She is invented here, and so are her numbers. */
+async function attack(_: Shop, { side, messages }: Record<string, unknown>): Promise<AnaReply> {
+  if (side !== 'ordinary' && side !== 'ours') throw new Refused(400, 'There is no such assistant.')
+  const { content, stop_reason, sent, ms } = await askClaude(side === 'ours' ? ourPrompt : ordinaryPrompt, turns(messages, ANAS),
+    { tools: side === 'ours' ? anaTools : ordinaryTools, model: 'claude-haiku-5-5' })
+  return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms }
 }
 
 async function suggest(at: Shop, { says }: Record<string, unknown>): Promise<Suggestion> {
