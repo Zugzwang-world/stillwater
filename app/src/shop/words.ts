@@ -2,7 +2,8 @@
 import { vendor } from '../vendor/vendor.ts'
 import type { Guide } from './drive.ts'
 import { mustAccept, money, wrongFacts, type Flow } from './flow.ts'
-import { outcome } from '../orders.ts'
+import { outcome, tooNarrow } from '../orders.ts'
+import { getChat } from '../chat.ts'
 
 export const counted = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n)
 export const isShirt = (f: Flow) => f.shop.delivers
@@ -100,7 +101,10 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   if (step === 'buy') {
     if (order) return ['This order is placed. Look at the proof.', 'next']
     if (f.busy === 'talking') return ['Your AI and the shop agree on an offer.']
-    if (f.lines.length) return ['The price comes from the contract. Do you approve?', 'approve']
+    const offer = f.net && getChat(f.net, f.shop).approval
+    if (offer && tooNarrow(offer.choice)) return ['This question asks too much. Say no.', 'decline']
+    if (offer) return ['The price comes from the contract. Do you approve?', 'approve']
+    if (f.lines.length) return ['Tell your AI what you want instead.']
     return [isShirt(f) ? `Ask your AI to buy the ${goods()}.` : 'Ask your AI to get a ticket.', 'buy']
   }
   if (step === 'proof') {
@@ -114,7 +118,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   if (step === 'parcel') {
     if (f.busy === 'packing') return [isShirt(f) ? 'The parcel is on its way.' : 'The ticket is on its way.']
     if (f.busy === 'waiting') return ['Three days go by.']
-    if (order?.order.state === 4) return ['The contract moved the money by itself.', 'next']
+    if (order?.order.state === 4) return ['The money has moved. See who knows what.', 'next']
     if (order?.order.state === 3) return ['This order is with the court.', 'next']
     if (order?.order.state === 2) return f.packed === 'mismatch' ? ['Something is wrong. Take it to the court.', 'to-court'] : ['You are Ana again. Is all good?', 'arrived']
     return [`Play the ${isShirt(f) ? 'shop' : 'club'}. Try the one that breaks the promise.`, 'pack-mismatch']
@@ -124,7 +128,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (f.busy === 'voting') return [order?.jurors === 1 ? 'The simulated juror votes.' : `${counted(order?.jurors ?? 3)} simulated jurors vote.`, 'jurors']
     if (f.busy === 'waiting') return ['The time to appeal goes by.']
     if (order?.order.state === 4) return ['The ruling moved the money.', 'next']
-    if (order?.ruling !== undefined) return mustAccept(f).length > 1 ? ['No ruling. If both accept, each gets half.', 'accept'] : ['The side that lost can accept now.', 'accept']
+    if (order?.ruling !== undefined) return order.ruling === 0 ? [mustAccept(f).length > 1 ? 'No ruling. If both accept, each gets half.' : 'One side has accepted. The other one is missing.', 'accept'] : ['The side that lost can accept now.', 'accept']
     if (order?.order.state === 3) return f.practice ? ['Play the simulated jurors. How do they vote?', 'jurors'] : ['The jurors have the case. This takes days.', 'case-text']
     return ['Say what is wrong, then open a case.', 'open-case']
   }

@@ -1,5 +1,5 @@
 // The words and the controls of each step. They sit on the scene, and call the actions in flow.ts.
-import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useChat, type Line } from '../chat.ts'
 import { BIRTHDAY, PIN } from '../facts.ts'
 import type { Net } from '../net.ts'
@@ -24,7 +24,14 @@ interface P { f: Flow; z: Size }
 
 export function Title({ f, z }: P) {
   const text = f.step === 'rules' && isPhone(z) ? `Rules for ${f.shop.name}.` : title(f)
-  return <h1 key={text} className="d2 s-title">{text}</h1>
+  // A button that was pressed is gone with its step. The title takes the focus then, so that a keyboard goes on from here.
+  const ref = useRef<HTMLHeadingElement>(null), was = useRef(f.step)
+  useEffect(() => {
+    if (was.current === f.step) return
+    was.current = f.step
+    if (document.hasFocus() && document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
+  }, [f.step])
+  return <h1 key={text} ref={ref} tabIndex={-1} className="d2 s-title">{text}</h1>
 }
 export const Recorded = ({ f }: { f: Flow }) => (f.recorded ? <span className="s-mark">Recorded</span> : null)
 
@@ -83,7 +90,7 @@ function Rules({ f, z }: P) {
   return (
     <>
       <form className="s-say" data-guide="say-rules" onSubmit={(e: FormEvent) => { e.preventDefault(); send(says) }}>
-        <textarea rows={phone ? 2 : 1} value={says} aria-label="Your rule in your own words" maxLength={300} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!f.busy) send(says) } }} disabled={f.busy !== ''} />
+        <textarea rows={phone && z.h >= 700 ? 2 : 1} value={says} aria-label="Your rule in your own words" maxLength={300} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!f.busy) send(says) } }} disabled={f.busy !== ''} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
         {f.heard && <Recorded f={f} />}
         <small className="s-goes" role="status">{f.unheard ? (phone ? 'The live AI is not answering.' : f.unheard) : (phone ? 'What you type here goes to Claude.' : 'Facts belong beneath the water. What you type here goes to Claude.')}</small>
@@ -402,7 +409,7 @@ function End({ f, z }: P) {
       <p className="s-money"><b>{ending(f)}</b> {why(f)}</p>
       {knows.map(([who, name, what]) => <p key={who} className="s-knows" data-who={who} style={who !== 'agent' ? { ...at(spot(z, 'end', who).x, line + (phone ? 16 : 26)), width: phone ? z.w * .245 : 240 }
         : phone ? { ...at(spot(z, 'end', who).x, line + 200 * spot(z, 'end', who).s + 2), width: z.w * .245 } : { ...at(spot(z, 'end', who).x + 40 * spot(z, 'end', who).s, line + 40), width: 130 }}><b>{name}</b>{what}</p>)}
-      <p className="s-nobody" style={{ top: phone ? Math.max(line + (z.w < 380 ? 102 : 96), floor(z) - 112) : floor(z) - tall(z, 124, 148) }}>{f.place === 'club' ? `${f.shop.name} got none of these.` : 'Nobody got these.'}</p>
+      <p className="s-nobody" style={{ ...(phone && f.place === 'club' && { left: 92 }), top: phone ? Math.max(line + (z.w < 380 ? 102 : 96), floor(z) - 112) : floor(z) - tall(z, 124, 148) }}>{f.place === 'club' ? 'The club got none of these.' : 'Nobody got these.'}</p>
     </div>
   )
 }

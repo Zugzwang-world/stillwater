@@ -72,6 +72,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 @keyframes s-open-ring { from { transform: scale(.15); opacity: 0; } 40% { opacity: 1; } }
 @keyframes s-join { to { transform: translateX(var(--to)); opacity: 0; } }
 @keyframes s-travel { from { transform: scale(.7); opacity: 0; } 32% { transform: none; opacity: 1; } to { transform: translateX(var(--to)) scale(2.4, 1.9); } }
+.s-title:focus { outline: none; }
 .shop[data-step=proof][data-phase=held] .s-title { animation-delay: .35s; }
 .s-bed { position: absolute; left: 0; bottom: 0; width: 100%; height: 140px; z-index: 1; fill: color-mix(in oklab, var(--bottom) 76%, var(--water)); pointer-events: none; } .s-stones { fill: color-mix(in oklab, var(--bottom) 88%, var(--water)); }
 .s-reed { transform-box: fill-box; transform-origin: 50% 100%; animation: s-reed calc(5s + var(--i) * .4s) ease-in-out infinite alternate; } @keyframes s-reed { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
@@ -119,6 +120,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-guide { position: relative; display: flex; align-items: center; gap: 12px; padding-left: 56px; max-width: 640px; }
 .shop[data-step=buy] .s-guide { max-width: 370px; }
 .s-guide[data-closed] { padding: 0; }
+@media (min-width: 900px) and (max-width: 1420px) { .shop:has(.s-approve) .s-guide:not([data-closed]) .s-x { visibility: hidden; } } /* the offer lies over it */
 .s-guide p { margin: 0; font: 600 20px/1.3 var(--text); animation: s-in .4s var(--ease) both; }
 .s-fly { position: absolute; left: 0; top: 0; z-index: 12; transition: transform 1s var(--ease); pointer-events: none; }
 .s-fly svg { display: block; animation: s-hover 2.6s ease-in-out infinite alternate; }
@@ -270,7 +272,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-dock { left: 0; right: 0; bottom: 0; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
   .s-actions { padding: 0 16px; justify-content: center; gap: 8px 10px; } .s-actions .btn { flex: 1 1 auto; justify-content: center; padding: 16px 14px; white-space: nowrap; } .s-actions .s-quiet { padding: 8px 6px; }
   .s-guide, .shop[data-step=buy] .s-guide { max-width: none; background: var(--bottom); padding: 6px 8px 6px 60px; min-height: 52px; justify-content: space-between; } .s-guide[data-closed] { padding: 2px 16px; min-height: 0; background: none; } .s-guide p { font-size: 17px; flex: 1; text-wrap: balance; } .s-fly { left: 8px; }
-  .s-tag { font-size: 15px; padding: 0 9px; } .s-tag input { font-size: 16px; padding: 7px 0 7px 7px; } .s-tag input[type=date] { font-size: 14px; } .s-tag input::-webkit-calendar-picker-indicator { display: none; }
+  .s-tag { font-size: 15px; padding: 0 9px; } .s-tag input { font-size: 16px; padding: 7px 0 7px 7px; } .s-tag input::-webkit-calendar-picker-indicator { display: none; }
   .s-say:not(.s-reply) { left: 16px; right: 16px; width: auto; top: 126px; gap: 3px 8px; } .s-say:not(.s-reply) textarea { flex: 1 0 100%; } .s-say input, .s-say textarea { font-size: 16px; padding: 12px; } .s-say textarea { padding: 5px 11px; line-height: 1.25; } .s-say .btn { padding: 14px; } .s-say:not(.s-reply) .btn { padding: 9px 18px; order: 1; } .s-say .s-mark { order: 2; } .s-small { font-size: 15px; text-align: center; } .s-approve .s-small { text-align: left; } .s-quiet { font-size: 16px; } .shop[data-step=proof] .s-dock .s-quiet { display: none; }
   .s-reply { width: 100%; }
   .s-goes { font-size: 14px; padding: 0; line-height: 1.2; } .s-fee { order: 1; flex: 1 0 100%; text-align: center; max-width: none; }
@@ -290,5 +292,5 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-money { left: 20px; right: 20px; top: 164px; font-size: 16px; } .s-knows { font-size: 14px; line-height: 1.25; } .s-knows b { font-size: 15px; } .s-nobody { font-size: 20px; }
   .s-sheet { width: 100vw; margin: auto 0 0; max-height: 86dvh; border-radius: 14px 14px 0 0; } .s-five li { grid-template-columns: 1fr auto; } .s-five span { grid-column: 1 / -1; grid-row: 2; } .s-photos { gap: 8px; } .s-photos figcaption { font-size: 14px; }
 }
-@media (max-width: 380px) { .s-say:not(.s-reply) { top: 122px; } .s-knows { font-size: 13px; } .s-knows b { font-size: 13px; white-space: nowrap; } .s-money { top: 142px; } .s-title, .shop[data-step=rules] .s-title { font-size: 26px; } .s-actions .btn { padding: 15px 9px; font-size: 16px; } .s-weigh b { font-size: 19px; } .s-doors .btn { font-size: 14px; } }
+@media (max-width: 380px) { .s-tag { padding: 0 6px; } .s-tag input[type=date] { letter-spacing: -.045em; padding-left: 3px; } .s-nobody { font-size: 18px; } .shop[data-step=end] .s-sun { opacity: 0; } .s-learns p, .s-learns b { font-size: 14px; } .s-say:not(.s-reply) { top: 122px; } .s-knows { font-size: 13px; } .s-knows b { font-size: 13px; white-space: nowrap; } .s-money { top: 142px; } .s-title, .shop[data-step=rules] .s-title { font-size: 26px; } .s-actions .btn { padding: 15px 9px; font-size: 16px; } .s-weigh b { font-size: 19px; } .s-doors .btn { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .s-touch i { opacity: 1; transform: none; } .s-wait::before { opacity: 1; transform: none; } .s-note { display: none; } .s-lamp { opacity: 1; } }

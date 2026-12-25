@@ -133,7 +133,7 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
   const line = lineY(z, f.step), low = floor(z)
   if (f.step === 'rules') {
     const at = [...movable(f.shop), PIN].includes(id)
-    if (!at) return { x: z.w * (.68 + .08 * (i % 4)), y: low - (p ? -10 : 6) + (i % 2) * 22, size: p ? 34 : 64, dim: true, off: p || z.h < 800, flip: i % 2 === 1 }
+    if (!at) return { x: z.w * (.68 + .08 * (i % 4)), y: low - (p ? -10 : 6) + (i % 2) * 22, size: p ? 34 : 64, dim: true, off: p || z.h < 1000, flip: i % 2 === 1 }
     const c = column(z, f.shop, id)
     return { x: c.x, y: depths(z)[depthOf(f, id)], size: Math.min(c.w - 6, p ? 62 : 118) }
   }
