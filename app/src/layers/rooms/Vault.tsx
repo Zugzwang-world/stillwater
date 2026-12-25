@@ -1,5 +1,6 @@
 // Twelve lines fold into one seal. Change one number by a millimetre and the whole weave is another.
 import { useMemo, useRef, useState } from 'react'
+import { reducedMotion } from '../../look/motion.ts'
 import { anasFacts, hex, vaultWith } from '../ana.ts'
 import { factsSeal } from '../../../../zk/vault.ts'
 import { CHEST, facts } from '../../facts.ts'
@@ -19,7 +20,13 @@ function View({ w, h, tall, on }: RoomProps) {
   const digits = hex(seal), old = hex(before.current)
   const changed = [...digits].filter((d, i) => d !== old[i]).length
   const step = (by: number) => { before.current = seal; setChest(chest + by); setFolded(true) }
-  useArrival(on, () => { const t = setTimeout(() => setFolded(true), 1100); return () => clearTimeout(t) })
+  const touched = useRef(false)
+  useArrival(on, () => { // the facts fold into the seal, then one millimetre changes, until somebody takes over
+    if (touched.current) return
+    const t = [setTimeout(() => { if (!touched.current) setFolded(true) }, 1100)]
+    if (!reducedMotion() && chest === anasFacts[CHEST]) t.push(setTimeout(() => { if (!touched.current) step(1) }, 3900))
+    return () => t.forEach(clearTimeout)
+  })
   const at = seat(w, h, tall), r = tall ? 128 : 236
   return (
     <>
@@ -38,13 +45,13 @@ function View({ w, h, tall, on }: RoomProps) {
       </svg>
       <div className="r-vault" style={tall ? { left: 22, right: 22, top: h * 0.605 } : { left: 80, top: h * 0.36, width: 400 }}>
         <div className="r-stepper">
-          <button type="button" aria-label="One millimetre less" onClick={() => step(-1)}>−</button>
+          <button type="button" aria-label="One millimetre less" onClick={() => { touched.current = true; step(-1) }}>−</button>
           <p aria-live="polite">Chest<b>{facts[CHEST].show(chest)}</b></p>
-          <button type="button" aria-label="One millimetre more" onClick={() => step(1)}>+</button>
+          <button type="button" aria-label="One millimetre more" onClick={() => { touched.current = true; step(1) }}>+</button>
         </div>
         <p className="r-hex" aria-label="The seal as a number">{[0, 1, 2, 3].map((row) => <span key={row}>{[...digits.slice(row * 16, row * 16 + 16)].map((d, i) => <i key={i + d} data-new={d !== old[row * 16 + i] || undefined}>{d}</i>)}</span>)}</p>
         <p className="r-note">{changed ? `One millimetre changed ${changed} of 64 digits.` : 'Change one millimetre and watch the seal.'}</p>
-        <button type="button" className="r-link" onClick={() => setFolded(!folded)}>{folded ? 'Look inside, as only she can' : 'Seal it'}</button>
+        <button type="button" className="r-link" onClick={() => { touched.current = true; setFolded(!folded) }}>{folded ? 'Look inside, as only she can' : 'Seal it'}</button>
       </div>
     </>
   )
