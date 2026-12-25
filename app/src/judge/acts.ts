@@ -64,7 +64,6 @@ export const acts: Record<string, Act> = {
     needs: 'nothing', rest: 0,
     ready: (f) => shirt(f) && ['ask', 'facts'].includes(f.step) && !f.sealed && !f.busy,
     async play(t) {
-      t.source('recorded')
       await t.stage.shop.enter('shirt', 'ask')
       // Only her phone matters now, so it is large enough to read along.
       const near = async () => { if (!t.narrow) await t.look('phone-ana', 1.5, 1500).catch(() => {}) }
@@ -76,7 +75,7 @@ export const acts: Record<string, Act> = {
         if (t.flow().step !== 'ask') return
         t.set({ say: 'Ana talks to her AI.' })
       }
-      if (!t.seen('option-linen-shirt')) await t.press('hear-ana', { still: true, or: () => {} })
+      if (!t.seen('option-linen-shirt')) { t.source('example'); await t.press('hear-ana', { still: true, or: () => {} }) }
       await near()
       await t.need('option-linen-shirt', t.present ? 60_000 : 25_000)
       await t.beat(t.present ? 2500 : 900)
