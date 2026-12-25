@@ -1,0 +1,35 @@
+.hw { overflow: visible; }
+.hw-t { font: 600 18px var(--display); fill: var(--ink); } .hw-t.soft { fill: var(--soft); } .hw-l { font: 600 24px var(--display); fill: var(--on-water); letter-spacing: -.01em; } .hw-m { font: 500 20px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.hw-strip { transition: transform 1.1s var(--ease); } .hw-life { transition: opacity .8s, transform 1.1s var(--ease); } .hw[data-end] .hw-life { opacity: 0; transform: translateX(-300px); }
+.hw-s { opacity: 0; transition: opacity .5s; } .hw-s[data-on] { opacity: 1; }
+.hw-map { transition: transform 1.4s var(--ease); font: 11px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; } .hw-map text { fill: var(--on-water-soft); transition: opacity .6s .6s; }
+.hw:not([data-end]) .hw-map text, .hw:not([data-end]) .hw-map .edge .plate, .hw:not([data-end]) .hw-map .load { opacity: 0; transition: none; } .hw:not([data-end]) .hw-map .edge > path { stroke-width: 2; }
+.hw-lens > .plate { fill: var(--deep); stroke: var(--water); stroke-width: 3; } .hw-lens[data-bad] > .plate { stroke: var(--leak); }
+.mark circle { fill: var(--fact); } .hw-map .mark text, .h-map .mark text { fill: var(--ink); font: 700 15px var(--display); text-anchor: middle; }
+.fly { offset-distance: 100%; offset-rotate: 0deg; } .slide { transform: translateX(22px); } .tap, .out { opacity: 0; } .into { opacity: .22; } .drain { opacity: 0; } .pop, .drop { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .hw-lens { animation: hw-open .9s 1s var(--ease) both; } .hw-zoom { animation: hw-in .5s 1.3s both; } .hw[data-end] .mark { animation: hw-in .4s var(--d) both; } .hw-lens .drain { opacity: 1; }
+  .hw :is(.hw-s[data-on], .hw-lens) .in { animation: hw-in .5s var(--d) both; } .hw .hw-s[data-on] .out { animation: hw-in .4s var(--d) reverse both; }
+  .hw :is(.hw-s[data-on], .hw-lens) .pop { animation: hw-pop .5s var(--d) var(--ease) both; } .hw :is(.hw-s[data-on], .hw-lens) .drop { animation: hw-drop .8s var(--d) var(--ease) both; }
+  .hw :is(.hw-s[data-on], .hw-lens) :is(.draw, .ring) { stroke-dasharray: 100 100; animation: hw-draw 1.4s var(--d) var(--ease) both; }
+  .hw .hw-s[data-on] .fly { animation: hw-in .2s var(--d) both, hw-fly var(--t) var(--d) var(--ease) both; } .hw .hw-s[data-on] .slide { animation: hw-slide .4s var(--d) var(--ease) both; }
+  .hw .hw-s[data-on] .tap { animation: hw-tap .9s var(--d) both; transform-box: fill-box; transform-origin: center; } .hw .hw-lens .into { animation: hw-into .9s var(--d) var(--ease) both; }
+  .hw .hw-lens .fill { transform-box: fill-box; transform-origin: 50% 100%; animation: hw-grow 1.4s var(--d) var(--ease) both; } .hw .hw-lens .drain { transform-box: fill-box; transform-origin: 50% 100%; animation: hw-grow 1.4s var(--d) var(--ease) reverse both; }
+}
+@media (prefers-reduced-motion: reduce) { .hw-strip, .hw-map, .hw-life, .hw-s { transition: none; } }
+@keyframes hw-in { from { opacity: 0; } to { opacity: 1; } } @keyframes hw-pop { from { opacity: 0; transform: scale(.3); } } @keyframes hw-drop { from { opacity: 0; transform: translateY(-120px); } } @keyframes hw-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes hw-fly { from { offset-distance: 0%; } to { offset-distance: 100%; } } @keyframes hw-slide { from { transform: translateX(0); } } @keyframes hw-tap { from { opacity: 0; transform: scale(1.8); } 60% { opacity: 1; } to { opacity: 0; transform: scale(.7); } }
+@keyframes hw-into { from { opacity: 1; transform: none; } to { opacity: .22; transform: translateX(26px); } } @keyframes hw-grow { from { transform: scaleY(0); } to { transform: none; } } @keyframes hw-open { from { opacity: 0; transform: scale(.12); } }
+
+.hw-link { fill: var(--fact); } .hw-link path { fill: none; stroke: var(--fact); stroke-width: 5; } .hw-link[data-bad] { fill: var(--leak); } .hw-link[data-bad] path { stroke: var(--leak); } .hw-dot { offset-distance: 100%; }
+.hw[data-end] .hw-map .name { font: 700 14px var(--display); fill: var(--on-water); } .hw-map .lane text { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .hw-link path { stroke-dasharray: 100 100; animation: hw-draw .8s .7s var(--ease) both; } .hw-link circle { animation: hw-in .3s .6s both; } .hw-link .hw-dot { animation: hw-in .1s .7s both, hw-fly .8s .7s var(--ease) both; }
+  .hw-cam { transform-origin: 460px -160px; animation: hw-cam-a 2.2s var(--ease) both; } .hw-cam[data-cam='1'] { animation-name: hw-cam-b; }
+}
+@media (prefers-reduced-motion: no-preference) { .hw[data-end][data-tall] .hw-pan { animation: hw-pan 5.5s 1.4s ease-in-out both; } }
+@keyframes hw-pan { from { transform: none; } to { transform: translateX(-860px); } }
+@keyframes hw-cam-a { from { transform: scale(1.22); } } @keyframes hw-cam-b { from { transform: scale(1.22); } }
+/* The top bar stands on the pale sky here: dark letters where the sky is. */
+body:has([data-walk='hood'] .hw:not([data-end])) .top[data-door='layers']:not([data-bar='plate']) :is(.home, .made) { color: var(--ink); }
+body:has([data-walk='hood'] .hw[data-tall]:not([data-end])) .top[data-door='layers']:not([data-bar='plate']) { color: var(--ink); }

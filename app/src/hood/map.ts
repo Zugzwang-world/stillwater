@@ -4,7 +4,7 @@ export type BoxId = 'shop' | 'agent' | 'claude' | 'vault' | 'rules' | 'prover' |
 export type EdgeId = 'talk' | 'claude' | 'ask' | 'join' | 'facts' | 'limits' | 'place' | 'question' | 'give' | 'pay' | 'approve' | 'verify' | 'accepts' | 'hold' | 'case' | 'say' | 'open' | 'draw' | 'ruling'
 export type FileId = 'answer.circom' | 'Deal.sol' | 'SharedList.sol' | 'Verifier.sol' | 'vault.ts' | 'prove.ts' | 'ana.ts' | 'shop.ts' | 'limit.ts' | 'IKleros.sol'
 /** A passage of the repository: found by its own words, so the numbers beside it cannot be wrong. */
-export interface Passage { file: FileId; from: string; lines: number; hot: string[] }
+export interface Passage { file: FileId; from: string; lines: number; hot: string[]; say: string }
 
 export const lanes = [
   { x: 10, name: 'AI' }, { x: 400, name: "Ana's browser" }, { x: 790, name: 'Arbitrum One' }, { x: 1180, name: 'Kleros V2' },
@@ -13,56 +13,47 @@ export const BOX = { w: 220, h: 50 }
 const rows = [30, 110, 190, 270]
 const box = (lane: number, row: number, name: string, sub: string, what: string, code: Passage[]) => ({ x: lanes[lane].x, y: rows[row], name, sub, what, code })
 
+/** The three to nine lines that matter, and what they do in plain words. */
 const C = {
-  climb: { file: 'answer.circom', from: "// 1. From this shop's", lines: 28, hot: ['members.root === list', 'factsSeal.in', 'rulesSeal.in', 'entryHash.in'] },
-  range: { file: 'answer.circom', from: '// 2. Exactly one of', lines: 21, hot: ['=== 0;'] },
-  tag: { file: 'answer.circom', from: '// 5. The tag.', lines: 7, hot: ['tagHash.in', 'tag <=='] },
-  signals: { file: 'answer.circom', from: 'template Answer(', lines: 18, hot: ['signal input secret', 'signal input facts', 'signal input switches', 'signal input lows', 'signal input highs'] },
-  pay: { file: 'Deal.sol', from: '/// Pays for an order and answers', lines: 17, hot: ['revert AnswerAlreadyUsed', 'revert OldProof', 'verifier.verifyProof'] },
-  hold: { file: 'Deal.sol', from: 'function _pay(uint256 termsId', lines: 13, hot: ['safeTransferFrom', 'emit OrderPaid'] },
-  question: { file: 'Deal.sol', from: "/// The shop's posted questions", lines: 12, hot: ['question |=', 'keccak256'] },
-  post: { file: 'Deal.sol', from: '/// The shop fixes its promise', lines: 17, hot: ['revert BadAsk', 'packed |='] },
-  pack: { file: 'Deal.sol', from: "/// The shop's own packing record", lines: 11, hot: ['State.Packed', 'emit ItemPacked'] },
-  open: { file: 'Deal.sol', from: '/// Either side can take a packed', lines: 24, hot: ['createDisputeForTemplate', 'evidence.submitEvidence', 'emit CaseOpened'] },
-  accept: { file: 'Deal.sol', from: 'function acceptRuling(', lines: 27, hot: ['core.currentRuling', 'emit RulingAccepted', '_payByRuling'] },
-  ruled: { file: 'Deal.sol', from: 'function _payByRuling(', lines: 14, hot: ['SHOP_BROKE_PROMISE', 'usdc.safeTransfer(o.buyer', 'emit Settled'] },
-  accepts: { file: 'SharedList.sol', from: '/// Whether a proof against', lines: 4, hot: ['eraOf[root_] == era'] },
-  join: { file: 'SharedList.sol', from: '/// Adds a vault.', lines: 8, hot: ['keyOf[entry] = key', '_write('] },
-  write: { file: 'SharedList.sol', from: 'function _write(', lines: 15, hot: ['Poseidon.hash', 'root = h', 'eraOf[h] = era'] },
-  siblings: { file: 'SharedList.sol', from: '/// The neighbours a vault', lines: 7, hot: ['path[level]'] },
-  change: { file: 'SharedList.sol', from: '/// Replaces an entry', lines: 10, hot: ['era++', 'ECDSA.recover'] },
-  msm: { file: 'Verifier.sol', from: 'callPrecompile(BLS12_G1MSM', lines: 19, hot: ['callPrecompile'] },
-  pairing: { file: 'Verifier.sol', from: '// -delta2', lines: 14, hot: ['callPrecompile', 'isOk'] },
-  addresses: { file: 'Verifier.sol', from: 'uint256 constant BLS12_G1ADD', lines: 3, hot: ['0x0b', '0x0c', '0x0f'] },
-  seals: { file: 'vault.ts', from: '/** The two seals', lines: 6, hot: ['poseidon('] },
-  input: { file: 'vault.ts', from: '/** Everything the prover needs', lines: 13, hot: ['secret:', 'list:'] },
-  page: { file: 'vault.ts', from: '/** One page per counterparty', lines: 6, hot: ['switches', 'questions'] },
-  prove: { file: 'prove.ts', from: 'export async function prove(', lines: 12, hot: ['groth16.fullProve', 'exportSolidityCallData'] },
-  kleros: { file: 'IKleros.sol', from: 'function createDisputeForTemplate(', lines: 6, hot: ['createDisputeForTemplate'] },
-  core: { file: 'IKleros.sol', from: 'interface IKlerosCore', lines: 15, hot: ['currentRuling', 'executeRuling'] },
-  evidence: { file: 'IKleros.sol', from: 'interface IEvidenceModule', lines: 4, hot: ['submitEvidence'] },
-  court: { file: 'Deal.sol', from: 'courtData = abi.encode', lines: 2, hot: ['courtId'] },
-  ana: { file: 'ana.ts', from: '', lines: 26, hot: ['vault'] },
-  shop: { file: 'shop.ts', from: '', lines: 26, hot: [] },
-  limit: { file: 'limit.ts', from: '', lines: 30, hot: ['limit'] },
+  seals: { file: 'vault.ts', from: 'export const factsSeal', lines: 2, hot: ['poseidon('], say: 'One fingerprint of her facts, one of her rules. Both are mixed with a secret only she has.' },
+  root: { file: 'SharedList.sol', from: 'uint256 h = Poseidon.hash(factsSeal', lines: 9, hot: ['Poseidon.hash', 'root = h'], say: 'Her two seals are hashed together, then with a neighbour, ten times. What comes out on top is the root.' },
+  accepts: { file: 'SharedList.sol', from: 'function accepts(', lines: 3, hot: ['eraOf'], say: 'When a rule changes, the era goes up. Proofs against older roots stop counting.' },
+  question: { file: 'Deal.sol', from: 'function questionFor(', lines: 6, hot: ['question |='], say: 'The question comes from the terms the shop posted. Nobody can widen it later.' },
+  exact: { file: 'Deal.sol', from: '// A range one value wide', lines: 2, hot: ['revert BadAsk'], say: 'A shop may not ask for one exact value. The contract refuses the offer.' },
+  rule: { file: 'answer.circom', from: '// 3. On "prove"', lines: 3, hot: ['=== 0;'], say: 'The range the shop asks for has to be exactly the range she allowed.' },
+  range: { file: 'answer.circom', from: '// 4. low <= value', lines: 9, hot: ['=== 0;'], say: 'Her number must lie between low and high. If it does not, no proof can be made.' },
+  prove: { file: 'prove.ts', from: 'result = await snarkjs.groth16.fullProve', lines: 1, hot: ['fullProve'], say: 'This line makes the proof, in her own browser.' },
+  cheat: { file: 'Deal.sol', from: 'uint256 ref = orderRef(', lines: 3, hot: ['ref', 'revert ProofRefused'], say: 'The order is one of the five public values. For another order the values differ, and the proof no longer fits.' },
+  pay: { file: 'Deal.sol', from: 'if (tagUsed[tag]) revert', lines: 8, hot: ['revert AnswerAlreadyUsed', 'revert OldProof', 'verifier.verifyProof'], say: 'Used before? List still valid? Proof valid? Only then does the money move.' },
+  collect: { file: 'Deal.sol', from: 'usdc.safeTransferFrom(msg.sender', lines: 2, hot: ['safeTransferFrom'], say: 'The contract collects exactly the payment she approved, and holds it.' },
+  pairing: { file: 'Verifier.sol', from: 'callPrecompile(BLS12_PAIRING_CHECK', lines: 3, hot: ['callPrecompile', 'isOk'], say: "The chain's own curve code compares the two sides. One means they match." },
+  pack: { file: 'Deal.sol', from: 'if (o.state != State.Paid) revert WrongState();', lines: 4, hot: ['State.Packed', 'o.deadline'], say: 'The shop writes down what it packed. From here Ana has a fixed time to complain.' },
+  arrive: { file: 'Deal.sol', from: 'if (block.timestamp > o.deadline) revert TooLate();', lines: 2, hot: ['deadline'], say: 'No contract can see into a parcel. This one only knows how long she may complain.' },
+  open: { file: 'Deal.sol', from: 'disputeId = resolver.createDisputeForTemplate', lines: 5, hot: ['createDisputeForTemplate', 'evidence.submitEvidence'], say: 'The contract files the case itself, and its own record is the first evidence.' },
+  evidence: { file: 'Deal.sol', from: 'evidence.submitEvidence(o.localId, contractRecord', lines: 2, hot: ['contractRecord'], say: 'First what the contract recorded, then what the side that opens the case says.' },
+  court: { file: 'Deal.sol', from: 'courtData = abi.encode', lines: 1, hot: ['courtId'], say: 'Which court, how many jurors, which way of voting. Fixed when the contract was made.' },
+  ruling: { file: 'Deal.sol', from: 'if (period != APPEAL_PERIOD)', lines: 2, hot: ['core.currentRuling'], say: 'The contract asks Kleros directly. Nobody types the ruling in.' },
+  refund: { file: 'Deal.sol', from: 'if (ruling == SHOP_KEPT_PROMISE) _payOut', lines: 3, hot: ['SHOP_BROKE_PROMISE'], say: 'Promise kept: the shop is paid. Promise broken: Ana is. No answer: half each.' },
+  ana: { file: 'ana.ts', from: 'Her private details are in her vault', lines: 1, hot: ['vault'], say: 'What her AI is told about her facts. There is nothing in it to steal.' },
+  limit: { file: 'limit.ts', from: 'export const DAY_USD', lines: 2, hot: ['USD'], say: 'The most that everybody together, and one visitor, may use of the AI in a day.' },
 } satisfies Record<string, Passage>
 
 export const boxes: Record<BoxId, ReturnType<typeof box>> = {
-  shop: box(0, 0, "Shop's agent", 'Claude, sells', 'Sells the shirt and posts its questions. It never sees a measurement.', [C.shop, C.post]),
+  shop: box(0, 0, "Shop's agent", 'Claude, sells', 'Sells the shirt and posts its questions. It never sees a measurement.', [C.exact]),
   agent: box(0, 1, "Ana's agent", 'Claude, buys', 'Deals for Ana. It holds no reference to her vault.', [C.ana]),
   claude: box(0, 2, 'Claude API', 'one function, spending limit', 'Both agents call Claude through one server function with a spending limit.', [C.limit]),
-  vault: box(1, 0, 'Vault', 'Poseidon commitments', 'Her facts, her rules and her secret. Two Poseidon seals leave it.', [C.seals, C.input]),
-  rules: box(1, 1, 'Rules', 'one page per shop', 'A switch per fact, and the one range this shop may ask about.', [C.page, C.range]),
-  prover: box(1, 2, 'Prover', 'circom + snarkjs, Groth16', 'Runs the circuit in her browser. The private inputs stay there.', [C.range, C.climb, C.signals, C.prove, C.tag]),
-  wallet: box(1, 3, 'Wallet', 'approve, then pay', 'Signs for the money. It never touches the shared list.', [C.pay]),
-  list: box(2, 0, 'SharedList.sol', 'Merkle tree, depth 10', 'One Poseidon root over all sealed vaults. A new rule raises the era.', [C.write, C.accepts, C.join, C.change]),
-  verifier: box(2, 1, 'Groth16Verifier', 'precompiles 0x0b, 0x0c, 0x0f', 'Checks the pairing equation with the BLS12-381 precompiles.', [C.pairing, C.msm, C.addresses]),
-  deal: box(2, 2, 'Deal.sol', 'escrow and state machine', 'Checks the proof, holds the USDC, opens the case, pays by the ruling.', [C.pay, C.question, C.hold, C.open, C.accept, C.ruled, C.post, C.pack]),
-  usdc: box(2, 3, 'USDC', 'ERC-20, 6 decimals', 'The payment waits in Deal.sol, not with the shop.', [C.hold, C.ruled]),
+  vault: box(1, 0, 'Vault', 'Poseidon commitments', 'Her facts, her rules and her secret. Two Poseidon seals leave it.', [C.seals]),
+  rules: box(1, 1, 'Rules', 'one page per shop', 'A switch per fact, and the one range this shop may ask about.', [C.rule]),
+  prover: box(1, 2, 'Prover', 'circom + snarkjs, Groth16', 'Runs the circuit in her browser. The private inputs stay there.', [C.range, C.prove]),
+  wallet: box(1, 3, 'Wallet', 'approve, then pay', 'Signs for the money. It never touches the shared list.', [C.collect]),
+  list: box(2, 0, 'SharedList.sol', 'Merkle tree, depth 10', 'One Poseidon root over all sealed vaults. A new rule raises the era.', [C.root, C.accepts]),
+  verifier: box(2, 1, 'Groth16Verifier', 'precompiles 0x0b, 0x0c, 0x0f', 'Checks the pairing equation with the BLS12-381 precompiles.', [C.pairing]),
+  deal: box(2, 2, 'Deal.sol', 'escrow and state machine', 'Checks the proof, holds the USDC, opens the case, pays by the ruling.', [C.pay, C.question]),
+  usdc: box(2, 3, 'USDC', 'ERC-20, 6 decimals', 'The payment waits in Deal.sol, not with the shop.', [C.refund]),
   court: box(3, 0, 'Court 34', 'three jurors', 'Three jurors are drawn and vote. In this copy they are simulated.', [C.court]),
-  core: box(3, 1, 'KlerosCore', 'draws, periods, ruling', 'Runs the case through its periods and holds the ruling.', [C.core, C.accept]),
-  resolver: box(3, 2, 'DisputeResolver', 'files the case', 'Files a case for contracts like ours, with the question for the jurors.', [C.kleros, C.open]),
-  evidence: box(3, 3, 'EvidenceModule', 'records, statements', 'What the contract recorded, then what each side says.', [C.evidence, C.open]),
+  core: box(3, 1, 'KlerosCore', 'draws, periods, ruling', 'Runs the case through its periods and holds the ruling.', [C.ruling]),
+  resolver: box(3, 2, 'DisputeResolver', 'files the case', 'Files a case for contracts like ours, with the question for the jurors.', [C.open]),
+  evidence: box(3, 3, 'EvidenceModule', 'records, statements', 'What the contract recorded, then what each side says.', [C.evidence]),
 }
 
 export interface Edge { d: string; label: string; at: [number, number]; private?: boolean }
@@ -89,19 +80,20 @@ export const edges: Record<EdgeId, Edge> = {
 }
 
 export type StageId = 'seal' | 'root' | 'offer' | 'prove' | 'cheat' | 'pay' | 'verify' | 'pack' | 'arrive' | 'case' | 'votes' | 'ruling' | 'refund'
-export interface Stage { id: StageId; name: string; line: string; at: BoxId; path: { edge: EdgeId; back?: boolean }[]; code: Passage[] }
+/** `short` for the row, `name` when it is lit, `tech` for engineers, and the hard words that turn up in it. */
+export interface Stage { id: StageId; short: string; tech: string; name: string; line: string; at: BoxId; path: { edge: EdgeId; back?: boolean }[]; code: Passage[]; terms: string[] }
 export const stages: Stage[] = [
-  { id: 'seal', name: 'Seal', at: 'vault', line: 'Two Poseidon seals of her vault go on the shared list.', path: [{ edge: 'join' }], code: [C.seals, C.join] },
-  { id: 'root', name: 'Root', at: 'list', line: 'The list hashes its tree up to one new root.', path: [{ edge: 'place' }], code: [C.write, C.siblings] },
-  { id: 'offer', name: 'Ask', at: 'rules', line: "The shop's question comes from its posted terms.", path: [{ edge: 'ask' }, { edge: 'question' }], code: [C.question, C.post, C.page] },
-  { id: 'prove', name: 'Prove', at: 'prover', line: 'The circuit runs in her browser and gives one Groth16 proof.', path: [{ edge: 'facts' }, { edge: 'limits' }, { edge: 'give' }], code: [C.range, C.climb, C.prove, C.signals, C.tag] },
-  { id: 'cheat', name: 'Cheat', at: 'verifier', line: 'The same proof for another order. The contract refuses it.', path: [{ edge: 'pay' }, { edge: 'verify' }], code: [C.pay, C.pairing] },
-  { id: 'pay', name: 'Pay', at: 'deal', line: 'Proof and payment go in one transaction, both or neither.', path: [{ edge: 'approve' }, { edge: 'pay' }, { edge: 'accepts' }, { edge: 'hold' }], code: [C.pay, C.hold, C.accepts] },
-  { id: 'verify', name: 'Verify', at: 'verifier', line: 'Inside that transaction: one MSM, one addition, one check of four pairings.', path: [{ edge: 'verify' }], code: [C.pairing, C.msm, C.addresses] },
-  { id: 'pack', name: 'Pack', at: 'deal', line: 'The shop records the parcel as the item she ordered.', path: [{ edge: 'talk', back: true }], code: [C.pack] },
-  { id: 'arrive', name: 'Arrive', at: 'agent', line: 'The shirt arrives in the wrong size. The money is still held.', path: [{ edge: 'talk' }], code: [C.pack, C.ana] },
-  { id: 'case', name: 'Case', at: 'resolver', line: 'Ana opens a case. The contract writes the evidence itself.', path: [{ edge: 'case' }, { edge: 'open' }, { edge: 'say' }], code: [C.open, C.kleros] },
-  { id: 'votes', name: 'Votes', at: 'court', line: 'Three simulated jurors vote in court 34.', path: [{ edge: 'draw' }], code: [C.core, C.court] },
-  { id: 'ruling', name: 'Ruling', at: 'core', line: 'Deal.sol reads the ruling from Kleros.', path: [{ edge: 'draw', back: true }, { edge: 'ruling' }], code: [C.accept, C.core] },
-  { id: 'refund', name: 'Refund', at: 'usdc', line: 'The ruling moves the USDC back to Ana.', path: [{ edge: 'hold' }], code: [C.ruled, C.accept] },
+  { id: 'seal', short: 'Lock', tech: 'join()', name: 'Lock her vault', at: 'vault', line: 'Her facts and rules are locked into fingerprints nobody can read.', path: [{ edge: 'join' }], code: [C.seals], terms: ['seal', 'poseidon', 'commitment'] },
+  { id: 'root', short: 'List', tech: 'Merkle root', name: 'Join the list', at: 'list', line: 'Her fingerprint joins the public list of vaults.', path: [{ edge: 'place' }], code: [C.root], terms: ['root', 'merkle', 'siblings', 'depth'] },
+  { id: 'offer', short: 'Ask', tech: 'questionFor()', name: 'The shop asks', at: 'rules', line: 'Does it fit her? The question was fixed before she bought.', path: [{ edge: 'ask' }, { edge: 'question' }], code: [C.question], terms: ['terms', 'switches', 'contract'] },
+  { id: 'prove', short: 'Prove', tech: 'Groth16', name: 'Her phone proves it', at: 'prover', line: 'Yes, it fits. No number is given.', path: [{ edge: 'facts' }, { edge: 'limits' }, { edge: 'give' }], code: [C.range], terms: ['groth16', 'circuit', 'constraint', 'witness', 'signals'] },
+  { id: 'cheat', short: 'Cheat', tech: 'revert', name: 'Someone cheats', at: 'verifier', line: 'They try her yes on another order. The contract refuses.', path: [{ edge: 'pay' }, { edge: 'verify' }], code: [C.cheat], terms: ['revert', 'tag', 'signals'] },
+  { id: 'pay', short: 'Pay', tech: 'payWithProof()', name: 'She pays', at: 'deal', line: 'The proof and the money go in together, or not at all.', path: [{ edge: 'approve' }, { edge: 'pay' }, { edge: 'accepts' }, { edge: 'hold' }], code: [C.pay], terms: ['pay', 'escrow', 'usdc', 'tag', 'gas'] },
+  { id: 'verify', short: 'Check', tech: 'pairing', name: 'The contract checks', at: 'verifier', line: "It checks the proof by itself. It trusts nobody's word.", path: [{ edge: 'verify' }], code: [C.pairing], terms: ['equation', 'pairing', 'ic', 'curve', 'precompile'] },
+  { id: 'pack', short: 'Pack', tech: 'pack()', name: 'The shop packs', at: 'deal', line: 'The shop records what it sends.', path: [{ edge: 'hold' }], code: [C.pack], terms: ['states', 'escrow'] },
+  { id: 'arrive', short: 'Arrive', tech: 'not on chain', name: 'The parcel arrives', at: 'agent', line: 'In this story, the shirt is not what the shop promised.', path: [], code: [C.arrive], terms: ['contract', 'states'] },
+  { id: 'case', short: 'Case', tech: 'openCase()', name: 'Ana opens a case', at: 'resolver', line: 'It goes to Kleros, an online court.', path: [{ edge: 'case' }, { edge: 'open' }, { edge: 'say' }], code: [C.open], terms: ['kleros', 'resolver', 'evidence'] },
+  { id: 'votes', short: 'Vote', tech: 'court 34', name: 'Jurors vote', at: 'court', line: 'They compare the shirt with the chart. Simulated here.', path: [{ edge: 'draw' }], code: [C.court], terms: ['court34', 'juror', 'draw'] },
+  { id: 'ruling', short: 'Ruling', tech: 'currentRuling()', name: 'The ruling is in', at: 'core', line: 'The contract reads it straight from Kleros.', path: [{ edge: 'draw', back: true }, { edge: 'ruling' }], code: [C.ruling], terms: ['ruling', 'core', 'periods'] },
+  { id: 'refund', short: 'Refund', tech: 'acceptRuling()', name: 'The money moves', at: 'usdc', line: 'The contract pays Ana back.', path: [{ edge: 'hold' }], code: [C.refund], terms: ['usdc', 'escrow'] },
 ]

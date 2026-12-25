@@ -7,6 +7,8 @@ const paths: Record<FileId, string> = {
 }
 const textOf = (file: FileId) => Object.entries(raw).find(([path]) => path.endsWith(`/${file}`))?.[1] ?? ''
 export interface Found { path: string; first: number; lines: { text: string; hot: boolean; note: boolean }[] }
+/** The whole file, with the passage marked. */
+export function whole(p: Passage): Found { const f = find(p), all = textOf(p.file).split('\n'); return { path: paths[p.file], first: 1, lines: all.map((text, i) => ({ text, hot: Boolean(f) && i + 1 >= f!.first && i + 1 < f!.first + f!.lines.length, note: /^\s*(\/\/|\/\*|\*)/.test(text) })) } }
 /** The passage as it stands in the repository now, with its line numbers. */
 export function find({ file, from, lines, hot }: Passage): Found | null {
   const all = textOf(file).split('\n'), first = from ? all.findIndex((l) => l.trim().startsWith(from)) : 0
