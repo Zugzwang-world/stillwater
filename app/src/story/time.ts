@@ -15,6 +15,8 @@ export const ease = (x: number) => { const v = clamp(x) * 128, i = Math.floor(v)
 /** Slow at both ends, for the camera and for things that travel. */
 export const glide = (x: number) => { const t = clamp(x); return t * t * t * (t * (t * 6 - 15) + 10) }
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+/** A throw from `a` to `b`, `up` high in the middle. */
+export const arc = (a: [number, number], b: [number, number], q: number, up: number): [number, number] => [lerp(a[0], b[0], q), lerp(a[1], b[1], q) + 4 * up * q * (1 - q)]
 /** From 0 to 1, starting at `from` seconds and taking `dur` seconds. */
 export const on = (t: number, from: number, dur = 0.8) => ease((t - from) / dur)
 export const go = (t: number, from: number, dur = 1) => glide((t - from) / dur)

@@ -20,6 +20,7 @@ export interface Shot {
   move: number // screens of scroll to get here
   hold: number // screens of scroll while it plays
   length: number // seconds until it rests
+  carry?: boolean // the scroll carries it too: whoever has passed its stretch has seen it play, however fast they went
   rest?: number // seconds of rest before it plays again; without it, it plays once
   stills?: number[] // with reduced motion: the moments that scrolling shows, one finished picture after the other
   cut?: boolean // the camera does not travel here: another part of the page lies between
@@ -120,7 +121,7 @@ export class Stage {
         // Scrolling on inside a scene hurries it a little. The scroll that led here does not count.
         s.owed = Math.min(end, s.owed + (clamp(y - s.from, 0, moved) / Math.max(0.3, s.shot.hold)) * end)
         const push = Math.min(s.owed, dt * 0.6); s.owed -= push
-        s.t = Math.min(end, s.t + dt + (s.t < end ? push : 0))
+        s.t = Math.min(end, Math.max(s.t + dt + (s.t < end ? push : 0), s.shot.carry ? Math.min(p * 1.15 * end, s.t + dt * 3) : 0))
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
       } else if (!near) { s.t = 0; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
       s.el.toggleAttribute('data-live', live); s.el.toggleAttribute('data-near', near || live)

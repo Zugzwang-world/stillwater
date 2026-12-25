@@ -5,7 +5,7 @@ import { chartBoard, coin, parcel, raft, lid } from '../art/things.ts'
 import { fish, hue, nameSign, person, QUAY, type FishPiece, type Person } from '../cast.ts'
 import { art, line, mix, path, rect, tone } from '../paint.ts'
 import type { Shot, View } from '../stage.ts'
-import { clamp, go, lerp, on, wave } from '../time.ts'
+import { arc, clamp, go, lerp, on, wave } from '../time.ts'
 import { Say, show } from '../words.tsx'
 import { Piece } from '../world.ts'
 
@@ -18,7 +18,6 @@ const plan = (v: View) => {
 }
 let she: Person, agent: Person, f: FishPiece, board: Piece, cord: Piece, ok: Piece, boat: Piece, money: Piece, box: Piece, ferry: Piece, shop: Piece, left: Piece, right: Piece, tree: Piece[], name: Piece, arm: Piece
 const ARM = 292 // on a phone the chart hangs from an arm on the shop, so that its cord stays clear of the words
-const arc = (a: [number, number], b: [number, number], q: number, up: number): [number, number] => [lerp(a[0], b[0], q), lerp(a[1], b[1], q) + 4 * up * q * (1 - q)]
 
 /** A small wooden boat for the parcel. Box 260 by 60. */
 const boatArt = () => { const a = mix('water', 'sky-first', 0.3), b = mix('water', 'water-2', 0.5); return art(260, 60, `${path('M2 6 C40 26 200 26 258 0 C246 34 214 54 180 56 H70 C38 54 12 34 2 6 Z', a)}${path('M20 32 C80 44 190 42 246 26 C234 44 208 55 180 56 H70 C46 54 30 44 20 32 Z', b)}${line('M8 12 C60 28 200 28 252 7', mix('paper', 'mist', 0.4), 3)}`) }

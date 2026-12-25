@@ -74,9 +74,13 @@ html[data-sky] { background: var(--deep); }
 
 /* 5. The court */
 .w-court { color: var(--ink); }
-.w-court { --size: clamp(28px, min(5.3vw, 9.4vh), 88px); }
+.w-court { --size: clamp(28px, min(5.3vw, 9.4vh), 88px); --rule: clamp(17px, min(1.95vw, 3.2vh), 31px); }
+/* Who decides, and where the money goes. */
+.w-rule { position: absolute; left: var(--side); top: calc(var(--line) + var(--size) * 1.6); display: grid; font: 600 var(--rule)/1.28 var(--display); letter-spacing: -.015em; color: var(--on-water); }
+.w-rule b { font-weight: inherit; opacity: 0; }
 .w-court .w-below { color: var(--on-water); }
 .w-note { text-wrap: pretty; position: absolute; left: var(--side); top: calc(var(--line) + var(--size) * 1.62); width: min(37vw, 30em); font-size: 18px; line-height: 1.45; color: var(--on-water); opacity: 0; }
+.w-court .w-note { top: calc(var(--line) + var(--size) * 1.6 + var(--rule) * 2.56 + 10px); }
 
 /* 8. Other shops */
 .w-others { color: var(--ink); }
@@ -123,7 +127,7 @@ html[data-sky] { background: var(--deep); }
   .w-grab { width: 180px; height: 130px; }
   .w-end { flex-direction: column; align-items: start; gap: 4px; font-size: 13px; line-height: 1.32; bottom: max(12px, 1.8vh); } .w-proverb { white-space: normal; text-align: left; } .w-proverb b { font-size: 17px; } .w-end a { margin: 0; }
   .w-real { text-wrap: pretty; } .w-real span { display: inline; } .w-buy .w-note { top: auto; width: auto; }
-  .w-court { --size: clamp(32px, min(11.2vw, 5.2vh), 50px); --top: max(54px, 7.1vh); }
+  .w-court { --size: clamp(32px, min(11.2vw, 5.2vh), 50px); --top: max(54px, 7.1vh); --rule: clamp(17px, min(5.6vw, 2.6vh), 26px); } .w-rule { top: calc(var(--top) + var(--size) * 3.14 + 8px); color: var(--ink); } .w-court .w-note { top: auto; }
   .w-court .w-above .w-say { bottom: auto; top: var(--top); }
   .w-court .w-below .w-say { top: calc(var(--top) + var(--size) * 1.98); color: var(--ink); }
   .w-note { top: auto; bottom: max(16px, 3vh); width: auto; right: var(--side); font-size: 16px; line-height: 1.4; }
@@ -183,7 +187,7 @@ html[data-sky] { background: var(--deep); }
   .w-shot, .w-above, .w-below, .w-depths, .w-places, .w-tags { position: static; opacity: 1; display: grid; gap: 18px; justify-items: start; color: inherit; }
   .w-shot { padding: clamp(72px, 12vh, 130px) var(--side) 24px; gap: 26px; pointer-events: auto; }
   .w-shot *:not(.w-sr) { pointer-events: auto; }
-  .w-say:not(.w-sr), .w-note, .w-also, .w-fine, .w-ways, .w-start, .w-allowed, .w-end, .w-tag, .w-place, .w-depth, .w-depth span, .w-depth b { position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important; width: auto; margin: 0; padding: 0; color: inherit; }
+  .w-say:not(.w-sr), .w-rule, .w-rule b, .w-note, .w-also, .w-fine, .w-ways, .w-start, .w-allowed, .w-end, .w-tag, .w-place, .w-depth, .w-depth span, .w-depth b { position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important; width: auto; margin: 0; padding: 0; color: inherit; }
   .w-in { transform: none !important; visibility: visible !important; }
   .w-go { position: static; opacity: 1 !important; visibility: visible !important; transform: none !important; }
   .w-say, .w-above .w-say, .w-below .w-say { font-size: clamp(36px, 5.4vw, 72px); }
