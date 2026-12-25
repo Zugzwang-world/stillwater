@@ -150,7 +150,7 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
   }
   // Everywhere else they rest near the bottom, out of the way.
   const x = i % 2 ? .97 - .06 * (i >> 1) : .035 + .06 * (i >> 1)
-  return { x: z.w * x, y: low - (p ? 4 : 16) - [0, 34, 12, 44, 26, 6, 40, 18][i] * (p ? .6 : 1), size: p ? 34 : 64, dim: true, flip: i % 2 === 0, off: p && (f.step === 'buy' || f.step === 'parcel' || f.step === 'court') }
+  return { x: z.w * x, y: low - (p ? 4 : 16) - [0, 34, 12, 44, 26, 6, 40, 18][i] * (p ? .6 : 1), size: p ? 34 : 64, dim: true, flip: i % 2 === 0, off: p && (z.h < 760 || f.step === 'buy' || f.step === 'parcel' || f.step === 'court') }
 }
 
 export interface CoinPlace { x: number; y: number; size: number; half?: boolean; on: boolean }

@@ -389,7 +389,7 @@ function End({ f, z }: P) {
     <div data-guide="end">
       <p className="s-money"><b>{ending(f)}</b> {why(f)}</p>
       {knows.map(([who, name, what]) => <p key={who} className="s-knows" style={{ ...at(spot(z, 'end', who).x, line + (phone ? 16 : 26)), width: phone ? z.w * .245 : 240 }}><b>{name}</b>{what}</p>)}
-      <p className="s-nobody" style={{ top: phone ? Math.max(line + 96, floor(z) - 112) : floor(z) - tall(z, 124, 148) }}>{f.place === 'club' ? `${f.shop.name} got none of these.` : 'Nobody got these.'}</p>
+      <p className="s-nobody" style={{ top: phone ? Math.max(line + (z.w < 380 ? 102 : 96), floor(z) - 112) : floor(z) - tall(z, 124, 148) }}>{f.place === 'club' ? `${f.shop.name} got none of these.` : 'Nobody got these.'}</p>
     </div>
   )
 }

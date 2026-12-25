@@ -144,7 +144,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-column button { position: absolute; left: 0; top: 0; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 8px; }
 .s-column button i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--on-water); opacity: .38; transition: opacity .2s, transform .2s var(--ease); }
 .s-column button[data-level=share] i { background: var(--above); }
-.s-column button[aria-checked=true] i { opacity: 0; }
+.s-column button[aria-checked=true] i { opacity: 0; } .s-column button[aria-checked=true] { pointer-events: none; } /* here the hand takes the fish itself */
 @media (hover: hover) { .s-column button:hover:not(:disabled) i { opacity: 1; transform: scale(1.7); } }
 .s-under { position: absolute; left: 0; top: 0; translate: -50% 0; font: 600 18px/1.2 var(--text); color: var(--on-water); transition: transform 1s var(--ease); white-space: nowrap; pointer-events: none; }
 .s-under[data-level=share] { color: var(--above); }
@@ -244,14 +244,14 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 @media (min-width: 900px) and (max-height: 770px) { .s-say:not(.s-reply) .s-quiet { display: none; } }
 @media (max-width: 899px) {
   .s-stage { height: 100svh; min-height: 600px; }
-  .s-sun, .shop[data-place=club] .s-sun { width: 72px; height: 72px; left: -36px; top: -36px; } .shop[data-step=facts] .s-sun, .shop[data-step=rules] .s-sun { opacity: 0; }
+  .s-sun, .shop[data-place=club] .s-sun { width: 72px; height: 72px; left: -36px; top: -36px; } .shop[data-step=facts] .s-sun, .shop[data-step=rules] .s-sun, .shop[data-step=court] .s-sun { opacity: 0; }
   .s-rail { top: 58px; } .s-rail > p { display: none; } .s-rail ol { flex: 1; } .s-rail button { padding: 12px 0; gap: 6px; } .s-rail button span { display: none; } .s-rail [aria-current] span { display: inline; } .s-rail li > b { margin: 0 6px; }
   .s-title, .shop[data-step=rules] .s-title { top: 96px; right: var(--side); font-size: 30px; line-height: 1.04; max-width: none; }
   .s-dock { left: 0; right: 0; bottom: 0; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
   .s-actions { padding: 0 16px; justify-content: center; gap: 8px 10px; } .s-actions .btn { flex: 1 1 auto; justify-content: center; padding: 16px 14px; white-space: nowrap; } .s-actions .s-quiet { padding: 8px 6px; }
   .s-guide, .shop[data-step=buy] .s-guide { max-width: none; background: var(--bottom); padding: 6px 8px 6px 60px; min-height: 52px; justify-content: space-between; } .s-guide[data-closed] { padding: 2px 16px; min-height: 0; background: none; } .s-guide p { font-size: 17px; flex: 1; text-wrap: balance; } .s-fly { left: 8px; }
   .s-tag { font-size: 15px; padding: 0 9px; } .s-tag input { font-size: 16px; padding: 7px 0 7px 7px; } .s-tag input[type=date] { font-size: 14px; } .s-tag input::-webkit-calendar-picker-indicator { display: none; }
-  .s-say { left: 16px; right: 16px; width: auto; top: 134px; } @media (max-height: 760px) { .s-say .s-quiet { display: none; } } .s-say input { font-size: 16px; padding: 12px; } .s-say .btn { padding: 14px 14px; } .s-small { font-size: 15px; } .s-quiet { font-size: 16px; } .shop[data-step=proof] .s-dock .s-quiet { display: none; } .s-say .s-quiet { font-size: 15px; padding: 8px 2px; }
+  .s-say { left: 16px; right: 16px; width: auto; top: 134px; } @media (max-height: 760px) { .s-say:not(.s-reply) .s-quiet { display: none; } .s-say:not(.s-reply) .s-mark { right: auto; left: 0; width: max-content; } .s-sizes { justify-content: flex-end; } } .s-say input { font-size: 16px; padding: 12px; } .s-say .btn { padding: 14px 14px; } .s-small { font-size: 15px; } .s-quiet { font-size: 16px; } .shop[data-step=proof] .s-dock .s-quiet { display: none; } .s-say .s-quiet { font-size: 15px; padding: 8px 2px; }
   .s-reply { width: 100%; } .s-say:not(.s-reply) .s-mark { position: absolute; right: 0; top: 54px; }
   .s-level { width: auto; white-space: nowrap; font-size: 14px; } .s-level b { display: inline; font-size: 16px; }
   .s-under { font-size: 12px; } .s-touch i { left: -28px; width: 56px; top: -6px; height: 13px; }
@@ -269,5 +269,5 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-money { left: 20px; right: 20px; top: 164px; font-size: 16px; } .s-knows { font-size: 14px; line-height: 1.25; } .s-knows b { font-size: 15px; } .s-nobody { font-size: 20px; }
   .s-sheet { width: 100vw; margin: auto 0 0; max-height: 86dvh; border-radius: 14px 14px 0 0; } .s-five li { grid-template-columns: 1fr auto; } .s-five span { grid-column: 1 / -1; grid-row: 2; } .s-photos { gap: 8px; } .s-photos figcaption { font-size: 14px; }
 }
-@media (max-width: 380px) { .s-title, .shop[data-step=rules] .s-title { font-size: 26px; } .s-actions .btn { padding: 15px 9px; font-size: 16px; } .s-weigh b { font-size: 19px; } .s-doors .btn { font-size: 14px; } }
+@media (max-width: 380px) { .s-knows { font-size: 13px; } .s-knows b { font-size: 13px; white-space: nowrap; } .s-money { top: 142px; } .s-title, .shop[data-step=rules] .s-title { font-size: 26px; } .s-actions .btn { padding: 15px 9px; font-size: 16px; } .s-weigh b { font-size: 19px; } .s-doors .btn { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .s-touch i { opacity: 1; transform: none; } .s-wait::before { opacity: 1; transform: none; } .s-at .ripple i { opacity: .8; transform: scale(.7); } .s-at .ripple i:nth-child(2) { transform: scale(1); opacity: .5; } .s-note { display: none; } .s-lamp { opacity: 1; } }

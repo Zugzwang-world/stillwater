@@ -15,10 +15,12 @@ import './shop.css'
 const names = (f: Flow): Record<StepId, string> => ({ facts: 'Facts', rules: 'Rules', buy: 'Buy', proof: 'Proof', parcel: isShirt(f) ? 'Parcel' : 'Ticket', court: 'Court', end: 'End' })
 
 export default function ShopPage() {
-  const [, one, two] = useRoute()
-  const club = one === 'club'
-  const step = (club ? two : one) as StepId | undefined
-  useEffect(() => { void enter(club ? 'club' : 'shirt', step && STEPS.includes(step) ? step : undefined) }, [club, step])
+  const route = useRoute()
+  useEffect(() => { // every new address counts, also Back to the one that this page began with
+    const [, one, two] = route
+    const club = one === 'club', step = (club ? two : one) as StepId | undefined
+    void enter(club ? 'club' : 'shirt', step && STEPS.includes(step) ? step : undefined)
+  }, [route])
   const f = useFlow()
   const [ref, z] = useSize<HTMLDivElement>()
   const [grab, pick] = useDrag(f, z)
