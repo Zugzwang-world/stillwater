@@ -25,7 +25,7 @@ globalThis.fetch = (url, init) => {
 }
 /** Calls our own server routes the way the app does: as JSON, there and back. */
 const server = <Reply>(path: string) => async (request: unknown): Promise<Reply> => {
-  const { status, body } = await handle(path, JSON.parse(JSON.stringify(request)))
+  const { status, body } = await handle(path, JSON.parse(JSON.stringify(request)), { recorded: false })
   if (status !== 200) throw new Error((body as { error: string }).error)
   return JSON.parse(JSON.stringify(body))
 }

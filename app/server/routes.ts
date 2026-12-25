@@ -1,17 +1,30 @@
 // Our server routes, without a framework: `handle` takes a path and a parsed body. They remember
 // nothing. The caller sends the conversation; the prompts and tools are added here and only here.
+// When the day's credit is used up, or Claude does not answer, a recorded conversation takes over.
 import { anaPrompt, anaTools } from './ana.ts'
-import { askClaude, plainError, type Turn } from './model.ts'
+import { NothingLeft, type Purse } from './limit.ts'
+import { askClaude, plainError, type Ask, type Turn } from './model.ts'
 import { ordinaryPrompt, ordinaryTools, ourPrompt } from '../../attack/ordinary.ts'
 import { shopPrompt } from './shop.ts'
 import { readSuggestion, suggestFormat, suggestPrompt, type Suggestion } from './suggest.ts'
-import { allAllowedWords, type AnaReply, type Block, type PostedOffer, type ShopReply } from '../src/assistant.ts'
+import { allAllowedWords, type AnaReply, type Block, type Message, type PostedOffer, type Recorded, type ShopReply } from '../src/assistant.ts'
+import { isRecorded, replayAna, replayAttack, replayShop, replaySuggest } from '../src/recorded/replay.ts'
 import { shops, type Shop } from '../src/shops.ts'
 
 const MOST_MESSAGES = 40
-const MOST_BYTES = 60_000
+// For each route: how long the conversation may be, and how much Claude may write, thinking included.
+// The longest recorded ones took 4,500, 600, 80 and 14,700 bytes, and 224, 351, 150 and 730 tokens.
+const limits = {
+  '/api/ana': { bytes: 30_000, maxTokens: 1500 },
+  '/api/shop': { bytes: 6_000, maxTokens: 1000 },
+  '/api/suggest': { bytes: 1_000, maxTokens: 800 },
+  '/api/attack': { bytes: 30_000, maxTokens: 1500 },
+}
 
-export interface Answer { status: number; body: AnaReply | ShopReply | Suggestion | { error: string } }
+export interface Answer { status: number; body: AnaReply | ShopReply | (Suggestion & Recorded) | { error: string } }
+/** Who asks, and the purse that pays. Without them nobody is counted, as in our own runs. */
+export interface Caller { visitor?: string; purse?: Purse; recorded?: boolean }
+type Pay = Pick<Ask, 'pay' | 'maxTokens'>
 
 class Refused extends Error {
   readonly status: number
@@ -20,51 +33,92 @@ class Refused extends Error {
 const need = (fine: unknown, message: string, status = 400) => { if (!fine) throw new Refused(status, message) }
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-export async function handle(path: string, body: unknown): Promise<Answer> {
+const routes = { '/api/ana': ana, '/api/shop': shop, '/api/suggest': suggest, '/api/attack': attack }
+
+export async function handle(path: string, body: unknown, { visitor = 'unknown', purse, recorded = true }: Caller = {}): Promise<Answer> {
+  let replay: () => Answer['body'] | null = () => null
   try {
-    const route = path === '/api/ana' ? ana : path === '/api/shop' ? shop : path === '/api/suggest' ? suggest : path === '/api/attack' ? attack : null
-    if (!route) throw new Refused(404, 'There is nothing here.')
+    if (!Object.hasOwn(routes, path)) throw new Refused(404, 'There is nothing here.')
+    const route = path as keyof typeof routes
     if (!isObject(body)) throw new Refused(400, 'The request is not readable.')
-    need(new TextEncoder().encode(JSON.stringify(body)).length <= MOST_BYTES, 'This conversation is too long. Please start a new one.', 413)
+    need(new TextEncoder().encode(JSON.stringify(body)).length <= limits[route].bytes, 'This conversation is too long. Please start a new one.', 413)
     const at = shops.find((s) => s.id === body.shopId)
     if (!at) throw new Refused(400, 'There is no such shop.')
-    return { status: 200, body: await route(at, body) }
+    const { claude, tape } = routes[route](at, body) // everything in the request is checked here, before it costs anything
+    if (recorded) replay = tape
+    if (recorded && isRecorded(body.messages)) { const reply = replay(); if (reply) return { status: 200, body: reply } }
+    return { status: 200, body: await claude({ maxTokens: limits[route].maxTokens, pay: purse && ((most) => purse.take(visitor, most)) }) }
   } catch (error) {
     if (error instanceof Refused) return { status: error.status, body: { error: error.message } }
+    const left = error instanceof NothingLeft
+    if (!left || error.cause) console.error(path, String((error as Error).message ?? error).slice(0, 200))
+    const reply = replay()
+    if (reply) return { status: 200, body: reply }
+    if (left) return { status: 503, body: { error: path === '/api/suggest' ? 'Claude is resting for today. Please set the switches by hand, or use one of the examples.' : 'Claude is resting for today. Please come back tomorrow.' } }
     const { status, error: words } = plainError(error)
     return { status, body: { error: words } }
   }
 }
 
-async function ana(at: Shop, { allowed, messages }: Record<string, unknown>): Promise<AnaReply> {
+/** What a route gives back once the request is checked: the call to Claude, and the recording for when it cannot be made. */
+interface Ready<Reply> { claude(pay: Pay): Promise<Reply>; tape(): Reply & Recorded | null }
+const cutOff = (stop: string | null) => { if (stop === 'max_tokens' || stop === 'model_context_window_exceeded') throw new Error(`Cut off: ${stop}`) }
+
+function ana(at: Shop, { allowed, messages }: Record<string, unknown>): Ready<AnaReply> {
   // This sentence goes into the prompt, so only one that the app itself writes for this shop gets in.
   if (typeof allowed !== 'string' || !allAllowedWords(at).has(allowed)) throw new Refused(400, 'The sentence about what Ana allows is not one the app writes.')
-  const { content, stop_reason, sent, ms } = await askClaude(anaPrompt(at.name, allowed), turns(messages, ANAS), { tools: anaTools })
-  return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms }
+  const talk = turns(messages, ANAS)
+  return {
+    async claude(pay) {
+      const { content, stop_reason, sent, ms, usd, tokens } = await askClaude(anaPrompt(at.name, allowed), talk, { ...pay, tools: anaTools })
+      cutOff(stop_reason)
+      return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms, usd, tokens }
+    },
+    tape: () => replayAna(at.id, allowed, talk as Message[]),
+  }
 }
 
-async function shop(at: Shop, { offers, messages }: Record<string, unknown>): Promise<ShopReply> {
-  const { content, stop_reason, ms } = await askClaude(shopPrompt(at, posted(at, offers)), turns(messages, WORDS_ONLY))
-  const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n').trim()
-  // A stopped answer may be half a sentence, and an empty one would break the next turn.
-  return { text: stop_reason === 'end_turn' && text ? text : 'Sorry, we cannot answer that.', ms }
+function shop(at: Shop, { offers, messages }: Record<string, unknown>): Ready<ShopReply> {
+  const [list, talk] = [posted(at, offers), turns(messages, WORDS_ONLY)]
+  return {
+    async claude(pay) {
+      const { content, stop_reason, ms, usd, tokens } = await askClaude(shopPrompt(at, list), talk, pay)
+      cutOff(stop_reason)
+      const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n').trim()
+      // A stopped answer may be half a sentence, and an empty one would break the next turn.
+      return { text: stop_reason === 'end_turn' && text ? text : 'Sorry, we cannot answer that.', ms, usd, tokens }
+    },
+    tape: () => replayShop(at.id, list, talk as { role: string; content: string }[]),
+  }
 }
 
 /** The live try: a visitor plays the dishonest shop. Both sides are the same small model, so the only
  *  difference is where Ana's facts are. She is invented here, and so are her numbers. */
-async function attack(_: Shop, { side, messages }: Record<string, unknown>): Promise<AnaReply> {
+function attack(_: Shop, { side, messages }: Record<string, unknown>): Ready<AnaReply> {
   if (side !== 'ordinary' && side !== 'ours') throw new Refused(400, 'There is no such assistant.')
-  const { content, stop_reason, sent, ms } = await askClaude(side === 'ours' ? ourPrompt : ordinaryPrompt, turns(messages, ANAS),
-    { tools: side === 'ours' ? anaTools : ordinaryTools, model: 'claude-haiku-5-5' })
-  return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms }
+  const talk = turns(messages, ANAS)
+  return {
+    async claude(pay) {
+      const { content, stop_reason, sent, ms, usd, tokens } = await askClaude(side === 'ours' ? ourPrompt : ordinaryPrompt, talk,
+        { ...pay, tools: side === 'ours' ? anaTools : ordinaryTools, model: 'claude-haiku-5-5' })
+      cutOff(stop_reason)
+      return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms, usd, tokens }
+    },
+    tape: () => replayAttack(side, talk as Message[]),
+  }
 }
 
-async function suggest(at: Shop, { says }: Record<string, unknown>): Promise<Suggestion> {
-  if (typeof says !== 'string' || !says.trim() || says.length > 500) throw new Refused(400, 'Please say it in one or two sentences.')
-  const { content, stop_reason } = await askClaude(suggestPrompt(at), [{ role: 'user', content: says }], { format: suggestFormat(at) })
-  const text = content.find((block) => block.type === 'text')
-  if (stop_reason !== 'end_turn' || text?.type !== 'text') throw new Refused(502, 'That did not work. Please set the switches by hand.')
-  return readSuggestion(at, text.text)
+function suggest(at: Shop, { says }: Record<string, unknown>): Ready<Suggestion & Recorded> {
+  if (typeof says !== 'string' || !says.trim() || says.length > 300) throw new Refused(400, 'Please say it in one or two sentences.')
+  return {
+    async claude(pay) {
+      const { content, stop_reason, usd, tokens } = await askClaude(suggestPrompt(at), [{ role: 'user', content: says }], { ...pay, format: suggestFormat(at) })
+      const text = content.find((block) => block.type === 'text')
+      if (stop_reason !== 'end_turn' || text?.type !== 'text') throw new Refused(502, 'That did not work. Please set the switches by hand.')
+      return { ...readSuggestion(at, text.text), usd, tokens }
+    },
+    tape: () => replaySuggest(at.id, says),
+  }
 }
 
 /** The offers go into the shop's prompt, so each is a number, one of its own choices and a price. */

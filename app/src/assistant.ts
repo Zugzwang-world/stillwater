@@ -11,12 +11,20 @@ import { CHEST, SHOULDERS, SLEEVE, WAIST } from './facts.ts'
 export interface Block { type: string; [field: string]: unknown }
 export interface Message { role: 'user' | 'assistant'; content: string | Block[] }
 export interface AnaRequest { shopId: string; allowed: string; messages: Message[] }
-export interface AnaReply { content: Block[]; stop_reason: string; sent: unknown; ms: number }
+/** On a reply that was recorded earlier, because Claude could not be asked. The screen has to say so. */
+export interface Recorded {
+  recorded?: true
+  recordedAt?: string // the day, such as "2026-12-25"
+  recordedQuestion?: string // the live try only: the words this answer was really given to
+  usd?: number // on a live reply: what it cost
+  tokens?: number // and how much Claude wrote for it, thinking included
+}
+export interface AnaReply extends Recorded { content: Block[]; stop_reason: string; sent: unknown; ms: number }
 
 /** One of the shop's offers as it stands on the contract. `price` is in USDC, such as "12.50". */
 export interface PostedOffer { number: number; name: string; price: string }
 export interface ShopRequest { shopId: string; offers: PostedOffer[]; messages: { role: 'user' | 'assistant'; content: string }[] }
-export interface ShopReply { text: string; ms: number }
+export interface ShopReply extends Recorded { text: string; ms: number }
 
 // ---------------------------------------------------------------- what the assistant is told
 
@@ -74,7 +82,7 @@ export const keepFor = (asks: Ask[], page?: RulesPage) =>
 // ---------------------------------------------------------------- the two conversations
 
 export type AssistantEvent =
-  | { type: 'answered'; ms: number; sent: unknown } // Claude answered; `sent` is the whole request, for the log
+  | { type: 'answered'; ms: number; sent: unknown; recorded?: true; recordedQuestion?: string } // Claude answered; `sent` is the whole request, for the log
   | { type: 'said'; text: string }
   | { type: 'asked-shop'; message: string }
   | { type: 'shop-replied'; text: string }
@@ -141,7 +149,7 @@ export function startAssistant({ shopId, allowed, post, hands, onEvent = () => {
         return onEvent({ type: 'error', text: cause instanceof Error ? cause.message : 'The assistant could not be reached.', cause })
       }
       sent.push(reply.sent)
-      onEvent({ type: 'answered', ms: reply.ms, sent: reply.sent })
+      onEvent({ type: 'answered', ms: reply.ms, sent: reply.sent, recorded: reply.recorded, recordedQuestion: reply.recordedQuestion })
       // A stopped or cut-off answer can hold half a request, so none of it is kept or done.
       if (reply.stop_reason !== 'tool_use' && reply.stop_reason !== 'end_turn') {
         return onEvent({ type: 'error', text: reply.stop_reason === 'refusal' ? 'A safety check stopped this answer. Nothing in it was done.' : 'The answer was cut off. Nothing in it was done.' })
