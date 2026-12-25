@@ -3,9 +3,9 @@ import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode
 import { useChat, type Line } from '../chat.ts'
 import { BIRTHDAY, PIN } from '../facts.ts'
 import type { Net } from '../net.ts'
-import { list, outcome } from '../orders.ts'
+import { list, outcome, rangeText, TOO_NARROW, tooNarrow } from '../orders.ts'
 import { examples } from '../recorded/replay.ts'
-import { shops } from '../shops.ts'
+import { shops, type Choice } from '../shops.ts'
 import { fits, useVault } from '../vaultStore.ts'
 import { Parcel, Shirt, Ticket } from './art.tsx'
 import type { Guide } from './drive.ts'
@@ -14,7 +14,7 @@ import {
   seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing,
 } from './flow.ts'
 import { column, depthOf, depths, factCell, fishName, floor, isPhone, lineY, movable, reach, school, shortName, side, spot, tall, type FishId, type Size } from './layout.ts'
-import { complaint, ending, goods, isShirt, measured, needsDelivery, title, why } from './words.ts'
+import { askedWords, complaint, counted, ending, goods, isShirt, measured, needsDelivery, title, why } from './words.ts'
 
 export function B({ go, at, kind = '', off, children }: { go: () => unknown; at?: Guide; kind?: string; off?: boolean; children: ReactNode }) {
   return <button type="button" className={kind === 'quiet' ? 's-quiet' : `btn ${kind}`} data-guide={at} disabled={off} onClick={() => void go()}>{children}</button>
@@ -85,12 +85,13 @@ function Rules({ f, z }: P) {
       <form className="s-say" data-guide="say-rules" onSubmit={(e: FormEvent) => { e.preventDefault(); send(says) }}>
         <textarea rows={phone ? 2 : 1} value={says} aria-label="Your rule in your own words" maxLength={300} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!f.busy) send(says) } }} disabled={f.busy !== ''} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
-        {!phone && taps.filter((t) => t !== says).slice(0, 1).map((t) => <button key={t} type="button" className="s-quiet" disabled={f.busy !== ''} onClick={() => send(t)}>{t}</button>)}
         {f.heard && <Recorded f={f} />}
+        <small className="s-goes" role="status">{f.unheard ? (phone ? 'The live AI is not answering.' : f.unheard) : (phone ? 'What you type here goes to Claude.' : 'Facts belong beneath the water. What you type here goes to Claude.')}</small>
+        {!phone && taps.filter((t) => t !== says).slice(0, 1).map((t) => <button key={t} type="button" className="s-quiet" disabled={f.busy !== ''} onClick={() => send(t)}>{t}</button>)}
       </form>
 
       {shop.choices.length > 1 && (
-        <div className="s-sizes" role="radiogroup" aria-label="Size it may check" data-guide="sizes" style={phone ? { top: tall(z, 180, 196) } : { left: z.w * .67, width: z.w * .3, top: line + 34 }}>
+        <div className="s-sizes" role="radiogroup" aria-label="Size it may check" data-guide="sizes" style={phone ? { top: tall(z, 186, 206) } : { left: z.w * .67, width: z.w * .3, top: line + 34 }}>
           {shop.choices.map((c, i) => (
             <button key={c.key} type="button" role="radio" data-guide={`size-${c.key}`} aria-checked={rules.choice === c.key} aria-label={`${c.name}${fits(vault, shop, c) ? ', fits you' : ''}`} tabIndex={rules.choice === c.key ? 0 : -1} disabled={f.busy !== ''}
               onClick={() => chooseSize(c.key)} onKeyDown={(e) => arrows(e, shop.choices.length, i, (n) => chooseSize(shop.choices[n].key))}>
@@ -120,7 +121,7 @@ function Rules({ f, z }: P) {
       </div>
 
       <div className="s-learns" data-guide="learns" aria-live="polite" style={phone ? { top: floor(z) - tall(z, 60, 74) } : { left: z.w * .67, width: z.w * .3, top: line + 164 }}>
-        <p><b>{shop.name} will learn</b> {learns.length ? list(learns) : 'nothing about you'}</p>
+        <p><b>{shop.name} will learn</b> {learns.length ? list(learns) : 'nothing yet'}</p>
         {needsDelivery(f) && <p><b>Only if you approve</b> {list(later)}</p>}
         <p><b>It will not learn</b> {kept}</p>
         {f.place === 'club' && f.practice && <p className="s-small">A simulated ID office vouches for the birthday.</p>}
@@ -145,6 +146,11 @@ const RulesDock = ({ f }: { f: Flow }) => {
 
 // ---------------------------------------------------------------- 3 buy
 
+/** "chest 94 to 102, waist 78 to 86 cm": what the proof will answer with yes. */
+const asksWords = (choice: Choice, f: Flow) => {
+  const asks = choice.offer.asks.filter((q) => f.rules.switches[q.fact] === 'prove').map((q) => rangeText(q.fact, q.low, q.high))
+  return asks.map((words, i) => (i < asks.length - 1 ? words.replace(/ cm$/, '') : words)).join(', ')
+}
 /** The first sentence, short enough to read at a glance. */
 export const short = (text: string) => {
   const first = text.split(/(?<=[.?!])\s+(?=[A-Z])/)[0]
@@ -160,19 +166,19 @@ function Buy({ f, z, net }: P & { net: Net }) {
   const line = lineY(z, 'buy'), phone = isPhone(z)
   const a = spot(z, 'buy', 'agent'), s = spot(z, 'buy', 'shop')
   const her = a.x + (f.busy === 'talking' ? reach(z) : 0) // her agent, in the water
-  const talking = chat.working && !chat.approval
+  const talking = f.busy === 'talking' || (chat.working && !chat.approval)
   const hers = [...lines].reverse().find(isAgents)
   const theirs = [...lines].reverse().find((l) => l.who === 'shop')
   const shopNext = talking && last?.who === 'to-shop'
-  const approval = chat.approval
+  const approval = f.busy === 'talking' ? undefined : chat.approval // the talk is read before the price
   const undelivered = needsDelivery(f)
   const learns = outcome(f.shop, f.rules).learns
   const will = undelivered ? [...learns.filter((l) => l !== 'your name' && l !== 'your address'), 'your name', 'your address'] : learns
   return (
     <>
       <div className="s-talk" data-guide="talk" aria-live="polite">
-        {!approval && (phone ? !shopNext && isAgents(last) || talking && !shopNext : hers || talking) && <Bubble who="agent" x={her + 44 * a.s} y={line + 196 * a.s} w={phone ? z.w - 14 - her - 44 * a.s : 340} text={hers?.text} wait={talking && !shopNext && !(last && isAgents(last))} />}
-        {(phone ? !approval && (shopNext || last?.who === 'shop' && !talking) : theirs || shopNext) && <Bubble who="shop" right x={phone ? z.w - 16 : Math.min(z.w - side(z), s.x + 190)} y={line - (phone ? 338 : 330) * s.s} w={phone ? z.w * .66 : 360} text={theirs?.text} wait={shopNext} />}
+        {!approval && (hers || talking) && <Bubble who="agent" x={her + 44 * a.s} y={line + 196 * a.s} w={phone ? z.w - 14 - her - 44 * a.s : 340} text={hers?.text} wait={talking && !shopNext && !(last && isAgents(last))} />}
+        {!(phone && approval) && (theirs || shopNext) && <Bubble who="shop" right x={phone ? z.w - 16 : Math.min(z.w - side(z), s.x + 190)} y={line - (phone ? 338 : 330) * s.s} w={phone ? z.w * .86 : 360} text={theirs?.text} wait={shopNext} />}
         {talking && lines.length > 0 && <span key={lines.length} className="s-note" data-back={!shopNext || undefined} style={{ '--from': `${a.x + reach(z) + 20}px`, '--to': `${s.x - 190 * s.s}px`, '--y': `${line - 20}px` } as object} aria-hidden="true" />}
         {lines.length > 0 && !approval && <p className="s-all" style={{ top: phone ? line + 204 * a.s : line + 30 }}><button type="button" className="s-quiet" onClick={() => openSheet('talk')}>Read every word</button> <Recorded f={f} /></p>}
       </div>
@@ -180,9 +186,10 @@ function Buy({ f, z, net }: P & { net: Net }) {
         <section className="s-approve" data-guide="approval" aria-label="Your approval">
           <div className="s-what">{isShirt(f) ? <Shirt size={92} mark={approval.choice.key} /> : <Ticket size={104} />}<div><h2 className="d3">{approval.title}</h2><p className="s-price" data-guide="price">{money(approval.price)}</p></div></div>
           <p>{f.shop.name} will learn <b>{list(will)}</b>.</p>
+          <p className="s-if s-asks">It asks {isShirt(f) ? 'about your body' : 'one thing'}: {asksWords(approval.choice, f)}.</p>
           <p className="s-if" data-guide="question">If it goes wrong, jurors are asked: <b>{approval.question}</b></p>
           <div className="s-row">
-            <B kind="fact" at="approve" go={() => approve({ share: undelivered })}>{undelivered ? 'Share my address and pay' : 'Approve and pay'}</B>
+            {tooNarrow(approval.choice) ? <p className="s-narrow"><b>{TOO_NARROW}</b></p> : <B kind="fact" at="approve" go={() => approve({ share: undelivered })}>{undelivered ? 'Share my address and pay' : 'Approve and pay'}</B>}
             <B kind="plain" at="decline" go={decline}>No</B>
           </div>
           <p className="s-small">Read from the contract. {f.practice ? 'Practice money.' : 'Real money.'} <button type="button" className="s-link" onClick={() => openSheet('talk')}>Read every word</button> <Recorded f={f} /></p>
@@ -202,12 +209,13 @@ function BuyDock({ f, net }: { f: Flow; net: Net }) {
   const chat = useChat(net, f.shop)
   const [text, setText] = useState('')
   if (f.order) return <><B kind="quiet" at="again" go={again}>Buy again</B><B kind="light" at="next" go={() => goTo('proof')}>See the proof</B></>
-  if (chat.approval) return null
-  if (chat.working || f.busy === 'talking') return <p className="s-wait">{chat.lines.at(-1)?.who === 'to-shop' ? 'The shop answers' : 'Your AI thinks'}</p>
+  if (chat.approval && f.busy !== 'talking') return null
+  if (chat.working || f.busy === 'talking') return <p className="s-wait">{f.lines.at(-1)?.who === 'to-shop' ? 'The shop answers' : 'Your AI thinks'}</p>
   if (f.error) return null
   if (f.lines.length) return ( // it asked something back
     <form className="s-say s-reply" onSubmit={(e) => { e.preventDefault(); const t = text; setText(''); void say(t) }}>
       <input value={text} aria-label="Answer your AI" placeholder="Answer your AI" onChange={(e) => setText(e.target.value)} /><button className="btn light" disabled={!text.trim()}>Send</button>
+      <small className="s-goes">Facts belong beneath the water. What you type here goes to Claude.</small>
     </form>
   )
   return <B kind="light" at="buy" go={buy}>{starter(f.shop)}</B>
@@ -295,7 +303,7 @@ function ParcelStep({ f, z }: P) {
       {moving && <span className="s-parcel" style={{ '--from': `${spot(z, 'parcel', 'shop').x - 40}px`, '--to': `${z.w / 2}px`, '--y': `${line}px` } as object} aria-hidden="true">{isShirt(f) ? <Parcel size={phone ? 74 : 110} /> : <Ticket size={phone ? 90 : 130} />}</span>}
       {!moving && f.packed && (
         <div className="s-open" style={{ top: line - (phone ? 150 : 226) }}>{picture}
-          {isShirt(f) && f.packed !== 'wrong size' && !(phone && state === 4) && <dl><div data-bad={f.packed === 'mismatch' || undefined}><dt>Tape</dt><dd>{m.tape} cm</dd></div><div><dt>Chart</dt><dd>{m.chart}</dd></div></dl>}
+          {isShirt(f) && f.packed !== 'wrong size' && !(phone && state === 4) && <dl><div data-bad={f.packed === 'mismatch' || undefined}><dt>The {goods()}, on the tape</dt><dd>{m.tape} cm</dd></div><div><dt>The {goods()}, on the chart</dt><dd>{m.chart}</dd></div></dl>}
         </div>
       )}
       {f.busy === 'waiting' && <Passing words={['Day 1', 'Day 2', 'Day 3']} top={line + 40} />}
@@ -334,8 +342,8 @@ function Court({ f, z }: P) {
   return (
     <>
       {isShirt(f) && <>
-        <p className="s-weigh" data-bad={f.packed === 'mismatch' || undefined} style={at(court.x - (phone ? 18 : 232), line - high)}><b>{m.tape} cm</b>on the tape</p>
-        <p className="s-weigh right" style={at(court.x + (phone ? 18 : 232), line - high)}><b>{m.chart}</b>on the chart</p>
+        <p className="s-weigh" data-bad={f.packed === 'mismatch' || undefined} style={at(court.x - (phone ? 18 : 232), line - high)}><b>{m.tape} cm</b>{phone ? '' : `the ${goods()}, `}on the tape</p>
+        <p className="s-weigh right" style={at(court.x + (phone ? 18 : 232), line - high)}><b>{m.chart}</b>{phone ? '' : `the ${goods()}, `}on the chart</p>
       </>}
       {state === 2 && (
         <form className="s-case" style={{ top: line + (phone ? 20 : tall(z, 28, 46)) }} onSubmit={(e) => { e.preventDefault(); void openCase() }}>
@@ -365,7 +373,7 @@ function CourtDock({ f }: { f: Flow }) {
   const o = f.order!
   const must = mustAccept(f)
   if (f.busy) return <p className="s-wait">{f.busy === 'opening' ? 'Opening the case' : f.busy === 'voting' ? 'The jurors vote' : f.busy === 'waiting' ? 'Skipping ahead' : 'The money moves'}</p>
-  if (o.order.state === 2) return <B kind="light" at="open-case" go={() => openCase()}>Open a case</B>
+  if (o.order.state === 2) return <><B kind="light" at="open-case" go={() => openCase()}>Open a case</B><small className="s-goes s-fee">You pay about {Number((Number(o.fee) / 1e18).toPrecision(2))} ETH for {counted(o.jurors).toLowerCase()} {o.jurors === 1 ? 'juror' : 'jurors'}. Not paid back.</small></>
   if (o.order.state === 4) return <B kind="light" at="next" go={() => goTo('end')}>See the end</B>
   if (!must.length) return null
   return (
@@ -386,8 +394,8 @@ function End({ f, z }: P) {
   const knows: ['agent' | 'shop' | 'court' | 'contract', string, string][] = [
     ['agent', 'Your AI', isShirt(f) ? `${o.choice.name}, no number` : '20 or over, no date'],
     ['shop', f.shop.name, `${o.choice.learns}${shared ? ', name, address' : ''}`],
-    ['court', 'The court', heard ? (isShirt(f) ? `${goods()}, chart, tape` : 'the promise, the door') : 'was not needed'],
-    ['contract', 'The chain', 'a payment and a proof'],
+    ['court', 'The court', heard ? (isShirt(f) ? `${goods()}, chart, tape and ${askedWords(f)}` : `the promise, the door and ${askedWords(f)}`) : 'was not needed'],
+    ['contract', 'The chain', `a payment, a proof and ${askedWords(f)}`],
   ]
   return (
     <div data-guide="end">

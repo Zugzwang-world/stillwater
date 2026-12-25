@@ -4,6 +4,7 @@ import type { Guide } from './drive.ts'
 import { mustAccept, money, wrongFacts, type Flow } from './flow.ts'
 import { outcome } from '../orders.ts'
 
+export const counted = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n)
 export const isShirt = (f: Flow) => f.shop.delivers
 /** "shirt", or whatever the vendor sells. */
 export const goods = () => vendor.item.split(' ').at(-1)!
@@ -50,6 +51,11 @@ export function title(f: Flow): string {
   return 'What each side knows now.'
 }
 
+/** "four ranges": what the shop asked, and what stands on the chain beside the payment. */
+export const askedWords = (f: Flow) => {
+  const n = f.shop.asks.filter((x) => f.rules.switches[x] === 'prove').length
+  return isShirt(f) ? `${['no', 'one', 'two', 'three', 'four'][n]} range${n === 1 ? '' : 's'}` : 'one question'
+}
 /** Who got the money. */
 export function ending(f: Flow): string {
   const e = f.order?.ending
@@ -86,6 +92,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   if (step === 'rules') {
     if (f.busy === 'reading') return ['Claude turns your sentence into depths.']
     if (f.busy === 'saving') return ['Your rules are being sealed.']
+    if (f.unheard) return ['Move the fish by hand, or use an example.', 'depths']
     if (!anyRule(f)) return ['A new shop knows nothing. Say what it may check.', 'say-rules']
     if (f.rulesSaved) return ['These rules are saved. Go shopping.', 'save-rules']
     return ['Move any fish you like, then save.', 'save-rules']
@@ -114,7 +121,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   }
   if (step === 'court') {
     if (f.busy === 'opening') return ['The case goes into the contracts of Kleros.']
-    if (f.busy === 'voting') return ['Three simulated jurors vote.', 'jurors']
+    if (f.busy === 'voting') return [order?.jurors === 1 ? 'The simulated juror votes.' : `${counted(order?.jurors ?? 3)} simulated jurors vote.`, 'jurors']
     if (f.busy === 'waiting') return ['The time to appeal goes by.']
     if (order?.order.state === 4) return ['The ruling moved the money.', 'next']
     if (order?.ruling !== undefined) return mustAccept(f).length > 1 ? ['No ruling. If both accept, each gets half.', 'accept'] : ['The side that lost can accept now.', 'accept']

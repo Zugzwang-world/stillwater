@@ -3,7 +3,7 @@ import type { Answer } from '../../zk/prove.ts'
 import { errorName, type Net } from './net.ts'
 import { shops, type Choice, type Shop } from './shops.ts'
 import { choiceOf, getVault, open, placeOn, rulesFor, showFact, vaultFor } from './vaultStore.ts'
-import { facts } from './facts.ts'
+import { facts, SLEEVE } from './facts.ts'
 
 /** One answer from the vault, kept so that Ana (or a judge) can look inside it. */
 export interface Asked { shop: Shop; choice: Choice; termsId: bigint; keep: number; number: bigint; answer: Answer; ms: number; at: Date }
@@ -18,6 +18,7 @@ const oneOff = () => BigInt(crypto.getRandomValues(new Uint32Array(1))[0]) // so
 export async function ask(net: Net, shop: Shop, choice: Choice): Promise<Asked> {
   const v = getVault()
   const { keep } = open(rulesFor(v, shop), choice)
+  if (tooNarrow(choice)) throw new Error(TOO_NARROW)
   const termsId = BigInt(net.deployment.offers[shop.id][choice.key])
   const entry = placeOn(net, v, shop.list)
   const number = oneOff()
@@ -89,6 +90,10 @@ export function outcome(shop: Shop, rules: ReturnType<typeof rulesFor>): { learn
   const detail = asks.length ? asks.map((q) => rangeText(q.fact, q.low, q.high)).join(', ') : null
   return { learns, not: list(kept), detail }
 }
+/** A range this narrow is as good as the number itself, so the vault does not answer it. The contract
+ *  would take it: it only checks that low is below high. */
+export const TOO_NARROW = 'Too narrow. It would give her number away.'
+export const tooNarrow = (choice: Choice) => choice.offer.asks.some((q) => q.fact <= SLEEVE && q.low > 1 && q.high < (1 << 20) - 1 && q.high - q.low < 20)
 /** "94 to 102 cm" */
 export const rangeOnly = (n: number, low: number, high: number) => {
   const show = (value: number) => facts[n].show(value).replace(/\.0\b/, '')

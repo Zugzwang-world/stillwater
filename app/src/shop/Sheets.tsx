@@ -7,6 +7,7 @@ import { readable, searchLog } from '../logSearch.ts'
 import { inbox, rangeText } from '../orders.ts'
 import { useVault, vaultFor } from '../vaultStore.ts'
 import { photo, vendor, type PhotoKind } from '../vendor/vendor.ts'
+import { Ticket } from './art.tsx'
 import { closeSheet, type Flow } from './flow.ts'
 import { fishName, school, shortName, type FishId } from './layout.ts'
 import { goods, isShirt, measured } from './words.ts'
@@ -99,6 +100,8 @@ function Talk({ f }: { f: Flow }) {
   )
 }
 
+/** The contract writes millimetres and long addresses. Shorter here, with the same facts. */
+const plainRecord = (text: string) => text.replace(/0x([0-9a-f]{4})[0-9a-f]{32}([0-9a-f]{4})/gi, '0x$1…$2')
 function Case({ f }: { f: Flow }) {
   const o = f.order
   const c = (() => { try { return JSON.parse(o?.caseText ?? '') } catch { return null } })()
@@ -111,16 +114,25 @@ function Case({ f }: { f: Flow }) {
         {c && <p className="s-read">{String(c.description)}</p>}
         {f.statement && <p className="s-read"><b>What the buyer says.</b> {f.statement}</p>}
         {c?.answers && <ul className="s-answers">{c.answers.map((a: { id: string; title: string; description: string }) => <li key={a.id}><b>{a.title}</b> {a.description}</li>)}</ul>}
-        <p>Your exact measurements never reach the court.</p>
+        {o?.record && <p className="s-read"><b>What the contract adds.</b> {plainRecord(o.record)}</p>}
+        <p>{isShirt(f) ? 'Those ranges are what the shop asked about your body. Your exact measurements never reach the court.' : 'Your birthday never reaches the court.'}</p>
+        {isShirt(f) && <p><a href="/shirt-size-policy.pdf" target="_blank" rel="noreferrer">The rules the jurors follow</a></p>}
         {!f.practice && o && o.order.disputeId > 0n && <p><a href={`https://v2.kleros.builders/#/cases/${o.order.disputeId}/overview`} target="_blank" rel="noreferrer">See case {String(o.order.disputeId)} at Kleros</a></p>}
       </div>
+      {!isShirt(f) && (
+        <div className="s-part mist">
+          <h2 className="d3">The promise and the door</h2>
+          <div className="s-door"><Ticket size={190} /><p>{o?.terms.pledge}</p></div>
+          <p className="s-small">Jurors would look at the ticket, the door and what each side says. Nothing gets measured.</p>
+        </div>
+      )}
       {isShirt(f) && (
         <div className="s-part mist">
           <div className="s-photos">
-            {(['shirt', 'label', 'tape'] as PhotoKind[]).map((kind) => { const p = photo(kind); return <figure key={kind}><img src={p.src} alt={p.alt} loading="lazy" /><figcaption>{kind === 'shirt' ? `The ${goods()}` : kind === 'label' ? 'Its label' : 'The tape'}{p.placeholder && <span className="s-mark">placeholder</span>}</figcaption></figure> })}
-            <table><caption>The posted chart, {o?.choice.name}</caption><tbody>{Object.entries(vendor.sizes[o?.choice.key ?? '']?.garment ?? {}).map(([part, [low, high]]) => <tr key={part} data-here={part === m.part || undefined}><th scope="row">{part}</th><td>{low === high ? low : `${low} to ${high}`} cm</td></tr>)}</tbody></table>
+            {(['shirt', 'label', 'tape'] as PhotoKind[]).map((kind) => { const p = photo(kind); return <figure key={kind}><img src={p.src} alt={p.alt} loading="lazy" /><figcaption>{kind === 'shirt' ? `The ${goods()}` : kind === 'label' ? 'Its label' : 'The tape'}{p.placeholder && <span className="s-mark">drawn</span>}</figcaption></figure> })}
+            <table><caption>The {goods()} itself, as the shop's chart promises it for {o?.choice.name}</caption><tbody>{Object.entries(vendor.sizes[o?.choice.key ?? '']?.garment ?? {}).map(([part, [low, high]]) => <tr key={part} data-here={part === m.part || undefined}><th scope="row">{part}</th><td>{low === high ? low : `${low} to ${high}`} cm</td></tr>)}</tbody></table>
           </div>
-          {drawn && <p className="s-small">The shop, the chart and the photos are made up until the real ones arrive.</p>}
+          {drawn && <p className="s-small">The shop and its chart are made up. These are drawn, the real photos come with the real {goods()}.</p>}
         </div>
       )}
     </>

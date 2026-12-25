@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useRoute } from '../App.tsx'
 import { Dragonfly } from './art.tsx'
-import { canOpen, enter, goTo, retry, setSwitch, setWord, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
+import { again, canOpen, enter, goTo, retry, setSwitch, setWord, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
 import { depthOf, depths, useSize, type FishId, type Size } from './layout.ts'
 import { Scene, type Grab } from './Scene.tsx'
 import { Sheets } from './Sheets.tsx'
@@ -61,7 +61,7 @@ function Trouble({ f }: { f: Flow }) {
   return (
     <div className="s-trouble" role="alert">
       <p>{f.error}</p>
-      <div className="s-row"><button type="button" className="btn" onClick={() => retry()}>{f.way}</button><button type="button" className="s-quiet" onClick={() => startFresh()}>Start fresh</button></div>
+      <div className="s-row"><button type="button" className="btn" onClick={() => retry()}>{f.way}</button><button type="button" className="s-quiet" onClick={() => (f.sealed ? again() : startFresh())}>Start again</button></div>
     </div>
   )
 }

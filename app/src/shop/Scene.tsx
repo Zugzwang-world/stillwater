@@ -58,15 +58,15 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
         name={f.step === 'buy' || f.step === 'proof' ? 'Your AI' : undefined} above={f.step === 'end' || (phone && f.step === 'parcel') ? undefined : 'You'}>
         <Figure />
       </Standing>
-      <Standing z={z} step={stage(f)} who="contract" w={300} h={260} name={f.step === 'end' || (phone && f.step !== 'proof') ? undefined : 'The contract'}
+      <Standing z={z} step={stage(f)} who="contract" w={300} h={260} name={f.step === 'end' || (phone && f.step !== 'proof') || (f.step === 'proof' && f.phase !== 'held') ? undefined : 'The contract'}
         front={<>
           <span className="s-guide-spot" data-guide="contract" />
           {lit && f.step === 'proof' && o && <span className="s-fits">{o.choice.learns.replace(/^you are /, '')}</span>}
         </>}>
         <Contract lit={lit || (f.step === 'end' && Boolean(o))} bad={f.step === 'proof' && f.busy === 'testing' && f.cheats.at(-1)?.stage === 'refused'} />
       </Standing>
-      <Standing z={z} step={stage(f)} who="court" w={280} h={244}>
-        <Court tilt={heavy} vote={o?.ruling} voting={f.busy === 'voting'} r={(phone ? 13 : 20) / spot(z, 'court', 'court').s} left={club ? <g transform="translate(-34 -52) scale(.78)"><TicketOnPan /></g> : <g transform="translate(-39 -75)"><Shirt size={78} mark={mark} cut={wrong ? .86 : 1} wrong={wrong} /></g>}
+      <Standing z={z} step={stage(f)} who="court" w={280} h={244} reflection={f.step === 'court' ? <i /> : undefined}>
+        <Court tilt={heavy} vote={o?.ruling} voting={f.busy === 'voting'} jurors={o?.jurors} r={(phone ? 13 : 20) / spot(z, 'court', 'court').s} left={club ? <g transform="translate(-34 -52) scale(.78)"><TicketOnPan /></g> : <g transform="translate(-39 -75)"><Shirt size={78} mark={mark} cut={wrong ? .86 : 1} wrong={wrong} /></g>}
           right={<g transform="translate(-26 -70) scale(.77)"><Paper club={club} /></g>} />
       </Standing>
       {f.step === 'proof' && f.phase === 'rising' && <span className="s-veil" aria-hidden="true" style={{ height: line + 6 }} />}

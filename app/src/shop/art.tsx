@@ -131,19 +131,20 @@ export function Contract({ lit, bad }: { lit: boolean; bad?: boolean }) {
   )
 }
 
-/** Kleros: scales that stand on the water, with three jurors at the foot. The votes fall one by one, and
- *  each one moves the beam a third of its way. `r` is half the width of a vote. */
-export function Court({ tilt = 0, left, right, vote, voting, r = 14 }: { tilt?: number; left?: ReactNode; right?: ReactNode; vote?: number; voting?: boolean; r?: number }) {
-  const [cast, setCast] = useState(vote === undefined ? 0 : 3)
+/** Kleros: scales that stand on the water, with as many jurors at the foot as the contract asks for. The
+ *  votes fall one by one, and each one moves the beam a part of its way. `r` is half the width of a vote. */
+export function Court({ tilt = 0, left, right, vote, voting, r = 14, jurors = 3 }: { tilt?: number; left?: ReactNode; right?: ReactNode; vote?: number; voting?: boolean; r?: number; jurors?: number }) {
+  const [cast, setCast] = useState(vote === undefined ? 0 : 9)
   useEffect(() => {
     if (vote === undefined) return setCast(0)
-    const falls = [1, 2, 3].map((n) => setTimeout(() => setCast((was) => Math.max(was, n)), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (n - 1) * VOTE_MS))
+    const falls = Array.from({ length: jurors }, (_, i) => i + 1).map((n) => setTimeout(() => setCast((was) => Math.max(was, n)), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (n - 1) * VOTE_MS))
     return () => falls.forEach(clearTimeout)
-  }, [vote])
+  }, [vote, jurors])
+  const seats = Array.from({ length: Math.min(jurors, 3) }, (_, i) => (i - (Math.min(jurors, 3) - 1) / 2) * 46)
   return (
     <svg viewBox="-140 -240 280 244" width="280" height="244" aria-hidden="true" style={{ overflow: 'visible' }} className="s-court" data-voting={voting && !cast || undefined}>
-      <Beam tilt={tilt * cast / 3} left={left} right={right} jurors={false} />
-      {[-46, 0, 46].map((x, i) => (
+      <Beam tilt={tilt * Math.min(1, cast / jurors)} left={left} right={right} jurors={false} />
+      {seats.map((x, i) => (
         <g key={x} transform={`translate(${x} -24)`}><g className="s-robe" style={{ animationDelay: `${i * .22}s` }}>
           <Robe tone={['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head="var(--l-celadon)" />
           {vote !== undefined && i < cast && <g className="s-vote" transform="translate(0 -8)"><g><Vote vote={vote} r={r} /></g></g>}

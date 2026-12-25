@@ -29,6 +29,9 @@ export interface OrderView {
   ruling?: number
   ending?: { toBuyer: bigint; toShop: bigint; reason: string }
   caseText?: string
+  record: string // what the contract itself files with a case
+  fee: bigint // what opening a case costs, in ETH
+  jurors: number
 }
 /** Three ways to misuse a proof, each sent to the real contract. */
 export type Cheat = 'old proof' | 'other shop' | 'other size'
@@ -51,6 +54,7 @@ export interface Flow {
   rules: Rules
   rulesSaved: boolean
   heard: string // what Claude made of her sentence
+  unheard: string // or why nobody could read it. Her fish stay where they are
   recorded: boolean // an answer on this screen was recorded earlier, because Claude could not be asked
   lines: Line[]
   sent: readonly unknown[]
@@ -85,7 +89,7 @@ function start(place: Place): Flow {
   return {
     place, shop, net: null, practice: true, step: 'facts', done: [], busy: '', error: '', way: '',
     typed: typedNow(), words: { ...v.words }, sealed: hasFacts(),
-    rules: v.rules[shop.id] ?? { ...noRules(shop), choice: best.key }, rulesSaved: Boolean(v.rules[shop.id]), heard: '', recorded: false,
+    rules: v.rules[shop.id] ?? { ...noRules(shop), choice: best.key }, rulesSaved: Boolean(v.rules[shop.id]), heard: '', unheard: '', recorded: false,
     lines: [], sent: [], phase: '', old: '', cheats: [], statement: '', paying: '', hurry: false, accepted: [],
   }
 }
@@ -226,10 +230,11 @@ let again_: (() => unknown) | undefined
 /** Does the step that failed once more. */
 export async function retry() { const f = again_; set({ error: '' }); await f?.() }
 function fail(e: unknown, once?: () => unknown, way = 'Try again') { again_ = once; set({ busy: '', error: sentence(e), way }) }
+const LOST = 'That did not go through.'
 const sentence = (e: unknown) => {
   if (errorName(e) === 'TooLate') return 'The three days for a complaint are over.'
   const said = typeof e === 'string' ? e : inWords(e)
-  if (/\b(RPC|HTTP|JSON|fetch|gas|undefined|null|param\w*|revert\w*|0x\w+|\w*Error|function|properties)\b/i.test(said)) return 'That did not go through.'
+  if (/\b(RPC|HTTP|JSON|fetch|gas|undefined|null|param\w*|revert\w*|0x\w+|\w*Error|function|properties)\b/i.test(said)) return LOST
   return /[.?]$/.test(said) ? said : `${said}.`
 }
 /** The practice chain can be busy with somebody else's jurors. Then it is asked again before anybody reads about it. */
@@ -275,20 +280,26 @@ export const seal = () => run('sealing', async (net) => {
 
 // ---------------------------------------------------------------- 2 rules
 
-export const setSwitch = (n: number, to: Switch) => set({ rules: { ...flow.rules, switches: { ...flow.rules.switches, [n]: to } }, rulesSaved: false, heard: '' })
-export const setWord = (w: Word, to: 'never' | 'share') => set({ rules: { ...flow.rules, words: { ...flow.rules.words, [w]: to } }, rulesSaved: false, heard: '' })
+export const setSwitch = (n: number, to: Switch) => set({ rules: { ...flow.rules, switches: { ...flow.rules.switches, [n]: to } }, rulesSaved: false, heard: '', unheard: '' })
+export const setWord = (w: Word, to: 'never' | 'share') => set({ rules: { ...flow.rules, words: { ...flow.rules.words, [w]: to } }, rulesSaved: false, heard: '', unheard: '' })
 export async function chooseSize(key: string) { set({ rules: { ...flow.rules, choice: key }, rulesSaved: false }); await beat(400) }
 export async function setRules(preset: Preset) {
   const { shop } = flow
   const to = preset === 'never' ? 'never' as const : 'prove' as const
   const out = preset === 'check and deliver' && shop.delivers ? 'share' as const : 'never' as const
-  set({ rules: { ...flow.rules, switches: Object.fromEntries(shop.asks.map((n) => [n, to])), words: { name: out, address: out } }, rulesSaved: false, heard: '' })
+  set({ rules: { ...flow.rules, switches: Object.fromEntries(shop.asks.map((n) => [n, to])), words: { name: out, address: out } }, rulesSaved: false, heard: '', unheard: '' })
   await beat(900)
 }
 /** Her own sentence. Claude sets the depths, and she still has to save them. */
 export const sayRules = (says: string) => run('reading', async () => {
-  const s = await post('/api/suggest', { shopId: flow.shop.id, says })
-  set({ rules: { ...flow.rules, switches: s.switches, words: s.words }, rulesSaved: false, heard: s.note, recorded: Boolean(s.recorded) })
+  set({ unheard: '' })
+  try {
+    const s = await post('/api/suggest', { shopId: flow.shop.id, says })
+    set({ rules: { ...flow.rules, switches: s.switches, words: s.words }, rulesSaved: false, heard: s.note, recorded: Boolean(s.recorded) })
+  } catch (e) {
+    const why = sentence(e)
+    set({ unheard: why === LOST ? 'Claude did not answer. Set the fish by hand, or use an example.' : why })
+  }
   await beat(900)
 }, () => sayRules(says))
 export const saveRules = () => run('saving', async (net) => {
@@ -308,8 +319,29 @@ export async function shareForDelivery() {
 // ---------------------------------------------------------------- 3 buy
 
 export const starter = (shop: Shop) => (shop.item.startsWith('ticket') ? `Get me a ${shop.item}` : 'Buy me this shirt')
-const mirror = () => { if (!flow.net) return; const c = getChat(flow.net, flow.shop); if (c.lines.length) set({ lines: c.lines, sent: c.sent, recorded: c.recorded }) }
+/** What was said, for the stage. While the two AIs talk one line comes at a time, and stays long enough to
+ *  be read, also when the replies are quicker than that. */
+const LINE_MS = 1500
+let lineAt = 0, nextLine = 0
+const mirror = () => {
+  if (!flow.net) return
+  const { lines, sent, recorded } = getChat(flow.net, flow.shop)
+  if (!lines.length) return
+  window.clearTimeout(nextLine)
+  const said = flow.lines.length, now = Date.now()
+  if (flow.busy !== 'talking' || lines.length <= said) { lineAt = now; return set({ lines, sent, recorded }) }
+  const wait = said < 2 ? 0 : lineAt + (reducedMotion() ? 700 : LINE_MS) - now // her own line needs no reading
+  if (wait > 0) { nextLine = window.setTimeout(mirror, wait); return }
+  lineAt = now
+  set({ lines: lines.slice(0, said + 1), sent, recorded })
+  if (lines.length > said + 1) mirror()
+}
 watchChat(mirror)
+/** Every line is on the stage, and the last one has stood there for a moment. */
+const allSaid = async () => {
+  while (flow.net && flow.step === 'buy' && flow.lines.length < getChat(flow.net, flow.shop).lines.length) await rest(60)
+  await rest(Math.max(0, lineAt + (reducedMotion() ? 500 : 1100) - Date.now()))
+}
 
 /** Says "Buy me this shirt" and waits. 'approval': the offer is on her screen. 'stopped': her agent
  *  asks something back, or has ended. Read `lines`. */
@@ -320,14 +352,16 @@ export async function say(text: string): Promise<'approval' | 'stopped'> {
   if (isOld(net, shop) || (!flow.lines.length && getChat(net, shop).lines.length)) startAgain(net, shop)
   set({ busy: 'talking', error: '' })
   const talk = tell(net, shop, text.trim(), (asked) => set({ asked }))
-  void talk.then(() => {
+  void talk.then(async () => {
+    if (flow.busy === 'talking') await allSaid()
     const last = getChat(net, shop).lines.at(-1)
     if (flow.busy === 'talking') set({ busy: '' })
     if (last?.who === 'app' && flow.step === 'buy' && !getChat(net, shop).paid.length) fail(last.text, () => { startAgain(net, shop); set({ lines: [], sent: [], recorded: false }); return say(text) })
   })
   await untilChat(() => !getChat(net, shop).working || Boolean(getChat(net, shop).approval))
   const offered = Boolean(getChat(net, shop).approval)
-  set({ busy: '' })
+  await allSaid()
+  if (flow.busy === 'talking') set({ busy: '' })
   if (offered) await beat(600)
   return offered ? 'approval' : 'stopped'
 }
@@ -422,14 +456,15 @@ export const tryOldProof = () => cheat('old proof')
 async function readOrder(net: Net, shop: Shop, id: number): Promise<OrderView> {
   const { s, deployment } = net
   const order = await s.order(BigInt(id))
-  const [terms, court, ending, caseText] = await Promise.all([
+  const [terms, court, ending, caseText, record, fee, courtData] = await Promise.all([
     s.terms(order.termsId),
     order.disputeId ? s.courtCase(order.disputeId) : undefined,
     order.state === 4 ? s.ending(BigInt(id), BigInt(deployment.block)) : undefined,
     order.disputeId ? s.deal.read('caseText', [BigInt(id)]) : undefined,
+    s.deal.read('contractRecord', [BigInt(id)]) as Promise<string>, s.deal.read('caseFee') as Promise<bigint>, s.deal.read('courtData') as Promise<string>,
   ])
   const choice = shop.choices.find((c) => deployment.offers[shop.id][c.key] === Number(order.termsId)) ?? shop.choices[0]
-  return { id, order, terms, choice, ruling: court?.ruling === undefined ? undefined : Number(court.ruling), ending, caseText }
+  return { id, order, terms, choice, ruling: court?.ruling === undefined ? undefined : Number(court.ruling), ending, caseText, record: String(JSON.parse(record).description), fee, jurors: Number(BigInt(`0x${courtData.slice(66, 130)}`)) }
 }
 async function reread() { if (flow.net && flow.order) set({ order: await readOrder(flow.net, flow.shop, flow.order.id) }) }
 export const money = (amount?: bigint) => (amount === undefined ? '' : usdc(amount))
@@ -491,7 +526,7 @@ export const openCase = (text = flow.statement) => run('opening', async (net) =>
 /** The simulated jurors, answered by the visitor. The case itself runs in Kleros' own contracts. */
 export const juror = (answer: JurorAnswer) => run('voting', async (net) => {
   await Promise.all([beat(2200), practise(net, 'jurors', { caseId: String(flow.order!.order.disputeId), answer: { yes: 1, no: 2, refuse: 0 }[answer] })])
-  await reread(); await beat(3 * 450 + 500)
+  await reread(); await beat(flow.order!.jurors * 450 + 500)
 }, () => juror(answer))
 
 /** Who still has to accept the ruling before the money moves. */
