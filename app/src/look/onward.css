@@ -1,0 +1,53 @@
+/* The last step of every page. One thing moves, and only while it is on screen. */
+.onward { position: relative; z-index: 2; box-sizing: border-box; min-height: 62svh; padding: 72px var(--side); display: grid; grid-template-columns: clamp(200px, 24vw, 340px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); background: var(--deep); color: var(--on-water); }
+.onward .ow-words h2 { margin: 0; max-width: 15em; font: 700 var(--h2)/1.08 var(--display); letter-spacing: -.02em; text-wrap: balance; color: inherit; }
+.onward .ow-words p { margin: clamp(26px, 3.4vw, 44px) 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.onward .ow-words .btn { font-size: clamp(19px, 1.5vw, 24px); padding: 20px 30px; }
+.onward .btn.fact:hover { background: var(--paper); }
+.onward .btn svg { transition: transform .25s var(--ease); } .onward .btn:hover svg { transform: translateX(4px); }
+.ow-picture { position: relative; aspect-ratio: 1; }
+.ow-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.onward :is(.ow-sea) { fill: var(--water); }
+
+/* Without motion each picture already shows how it ends. */
+.ow-drop { fill: var(--proof); }
+.ow-rings ellipse { fill: none; stroke: var(--on-water); stroke-width: 2.5; opacity: .55; transform-box: fill-box; transform-origin: center; }
+.ow-box { fill: var(--water); }
+.ow-open { fill: var(--bottom); }
+.ow-lines path { stroke-width: 10; stroke-linecap: round; } .ow-lines .a { stroke: var(--fact); } .ow-lines .b { stroke: var(--agent); } .ow-lines .c { stroke: var(--proof); } .ow-lines .d { stroke: var(--on-water-soft); }
+.ow-within { clip-path: circle(22% at 50% 50%); }
+.ow-glass { fill: none; stroke: var(--on-water); stroke-width: 7; stroke-linecap: round; }
+.ow-hers { fill: var(--fact); }
+.ow-wall { fill: var(--proof); }
+.ow-dart { fill: none; stroke: var(--leak); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ow-shops { fill: var(--on-water-soft); }
+.ow-fin { fill: var(--proof); }
+.ow-her { fill: var(--on-water); }
+.ow-agent { fill: var(--agent); transform-origin: 100px 104px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .onward :is(.ow-drop, .ow-rings ellipse, .ow-within, .ow-glass, .ow-dart, .ow-fin, .ow-agent) { animation: 4.6s var(--ease) infinite paused; }
+  .onward[data-on] :is(.ow-drop, .ow-rings ellipse, .ow-within, .ow-glass, .ow-dart, .ow-fin, .ow-agent) { animation-play-state: running; }
+  .onward .ow-drop { animation-name: ow-drop; animation-timing-function: linear; }
+  .onward .ow-rings ellipse { animation-name: ow-ring; }
+  .onward .ow-within { animation-name: ow-within; animation-timing-function: ease-in-out; animation-duration: 7s; }
+  .onward .ow-glass { animation-name: ow-glass; animation-timing-function: ease-in-out; animation-duration: 7s; }
+  .onward .ow-dart { animation-name: ow-dart; animation-timing-function: linear; }
+  .onward .ow-fin { animation-name: ow-fin; animation-timing-function: ease-in-out; animation-duration: 8s; animation-direction: alternate; }
+  .onward .ow-agent { animation-name: ow-agent; animation-timing-function: ease-in-out; animation-duration: 6s; }
+}
+@keyframes ow-drop { 0%, 12% { transform: translateY(-14px); opacity: 0; } 20% { transform: translateY(-14px); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .7); } 38% { transform: translateY(44px); opacity: 1; } 41%, 100% { transform: translateY(58px); opacity: 0; } }
+@keyframes ow-ring { 0%, 38% { transform: scale(.1); opacity: 0; } 44% { opacity: .9; } 88%, 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes ow-within { 0%, 100% { clip-path: circle(22% at 32% 50%); } 50% { clip-path: circle(22% at 68% 50%); } }
+@keyframes ow-glass { 0%, 100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
+@keyframes ow-dart { 0%, 14% { transform: translateX(-34px); opacity: 0; } 24% { transform: translateX(-34px); opacity: 1; animation-timing-function: cubic-bezier(.7, 0, 1, .8); } 36% { transform: translateX(4px); opacity: 1; animation-timing-function: var(--ease); } 52%, 74% { transform: translateX(-12px); opacity: 1; } 90%, 100% { transform: translateX(-12px); opacity: 0; } }
+@keyframes ow-fin { from { transform: translateX(-52px); } to { transform: translateX(52px); } }
+@keyframes ow-agent { 0%, 100% { transform: none; opacity: 1; } 50% { transform: scale(1.06, .95); opacity: .82; } }
+
+@media (max-width: 760px) {
+  .onward { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 56px var(--side) 64px; }
+  .ow-picture { width: min(52vw, 220px); }
+  .onward .ow-words .btn { flex: 1 1 100%; justify-content: center; }
+}
+/* These pages keep a margin of their own around everything. The last step reaches the edges. */
+.hood > .onward { margin: 40px calc(-1 * clamp(16px, 2.4vw, 36px)) -48px; }
