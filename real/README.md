@@ -8,6 +8,7 @@ Each command first says what it will do, from which wallet and what it can cost.
 | --- | --- |
 | `node real/rehearsal.ts` | Plays everything below on a practice copy, with made-up keys |
 | `node real/check.ts` | Reads only: what each wallet holds, needs and misses |
+| `node real/upload.ts <file> ...` | Puts the rules for the jurors (`real/policy/`) or photos on IPFS, with the place and phone data taken out of photos |
 | `node real/deploy.ts /ipfs/... [hours to pack] [hours to complain]` | Puts our contracts up, with the address of the rules for the jurors |
 | `node real/offer.ts` | Posts the shirt offer from `real/offer.json`. Copy `offer.example.json` to start |
 | `node real/pay.ts` | The customer proves that the size fits, and pays |
@@ -21,4 +22,4 @@ Each command first says what it will do, from which wallet and what it can cost.
 
 For a second order, put `2` after the command: `node real/pay.ts 2`.
 
-`signer.ts` lets the app use the same wallets without seeing a key. The jurors in the rehearsal are simulated.
+`node real/app.ts` opens the app on the real network, on this computer only, at http://localhost:5174. `signer.ts` lets it use the same wallets without seeing a key. The jurors in the rehearsal are simulated.
