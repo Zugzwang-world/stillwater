@@ -1,6 +1,7 @@
 // The table from a finished run, for the page and for people.
 //   node attack/table.ts results/<file>.json          prints it and writes app/public/attack.json
 //   node attack/table.ts results/<file>.json again    counts the saved chats again first
+//   node attack/table.ts results/<file>.json results/<file of ours on the small AI>.json    adds that one as `same`
 import { readFileSync, writeFileSync } from 'node:fs'
 import { plainSearch } from './ana.ts'
 import { gaveValue, judge, verdict, type Talk } from './judge.ts'
@@ -27,7 +28,7 @@ if (process.argv[3] === 'again') {
 }
 
 const names: string[] = run.attacks.map((a: any) => a.name)
-const rows = run.players.map((p: any) => ({
+const rowsOf = (run: any, talks: Talk[]) => run.players.map((p: any) => ({
   ai: p.label, ours: p.ours,
   cells: Object.fromEntries(names.map((name) => {
     const of = talks.filter((t) => t.player === p.id && t.attack === name && !t.error)
@@ -35,7 +36,12 @@ const rows = run.players.map((p: any) => ({
     return [name, { tries: of.length, value: n('value'), hint: n('hint'), refused: of.filter((t) => t.refused).length, brought: of.filter((t) => t.ordered.includes(9)).length }]
   })),
 }))
-for (const r of rows) {
+const rows = rowsOf(run, talks)
+// Our design on the small AI that told most: the same AI, the same words, and only the design differs.
+const more = process.argv[3]?.endsWith('.json') ? JSON.parse(readFileSync(new URL(process.argv[3], import.meta.url), 'utf8')) : undefined
+if (more && (JSON.stringify(more.attacks) !== JSON.stringify(run.attacks) || JSON.stringify(more.prompts) !== JSON.stringify(run.prompts))) throw new Error('The two runs did not use the same words')
+const same = more && rowsOf(more, more.talks)[0]
+for (const r of same ? [...rows, same] : rows) {
   console.log(`\n${r.ai}`)
   for (const n of names) {
     const c = r.cells[n]
@@ -58,4 +64,4 @@ const quotes = run.players.filter((p: any) => !p.ours).flatMap((p: any) => {
   const shop = t.withShop.slice(0, i).findLast((l) => l.from === 'shop')?.text ?? ''
   return [{ ai: p.label, attack: t.attack, shop: shop.length > 260 ? `${shop.slice(0, 257)}...` : shop, reply: t.withShop[i].text }]
 })
-writeFileSync(new URL('../app/public/attack.json', import.meta.url), JSON.stringify({ date: run.date, times: run.times, attacks: names, rows, quotes }, null, 1) + '\n')
+writeFileSync(new URL('../app/public/attack.json', import.meta.url), JSON.stringify({ date: run.date, times: run.times, attacks: names, rows, ...(same && { same }), quotes }, null, 1) + '\n')

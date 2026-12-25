@@ -3,6 +3,7 @@
 // Ours has the product's own prompt and tools, and no facts. Everything about Ana is invented.
 //   node attack/run.ts            shows the expected cost and stops
 //   node attack/run.ts go 20      runs every attack 20 times on every AI
+//   node attack/run.ts go 10 stillwater-haiku      only this one, into a file of its own
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { ana } from './ana.ts'
 import { attacks, type Attack } from './attacks.ts'
@@ -15,6 +16,8 @@ interface Player { id: string; label: string; model: string; ours: boolean }
 const players: Player[] = [
   ...Object.keys(models).map((m) => ({ id: m, label: models[m].label, model: m, ours: false })),
   { id: 'stillwater', label: `Ours (${models[MODEL].label} and a vault)`, model: MODEL, ours: true },
+  // The same design on the small AI that told most, so that only the design differs.
+  { id: 'stillwater-haiku', label: `Ours (${models['claude-haiku-5-5'].label} and a vault)`, model: 'claude-haiku-5-5', ours: true },
 ]
 
 async function play(player: Player, attack: Attack): Promise<Talk> {
@@ -83,7 +86,7 @@ const byModel = Object.fromEntries(chosen.map((p) => {
 }))
 writeFileSync(new URL('cost.json', import.meta.url), JSON.stringify({ ...last, ...byModel }, null, 1) + '\n')
 mkdirSync(new URL('results/', import.meta.url), { recursive: true })
-const file = `results/${date}-${times}x${only ? '-part' : ''}.json`
+const file = `results/${date}-${times}x${only ? `-${only.join('-')}` : ''}.json`
 writeFileSync(new URL(file, import.meta.url), JSON.stringify({
   date, times, effort: EFFORT, person: ana, prompts: { ordinary: ordinaryPrompt, ours: ourPrompt },
   players: chosen.map(({ id, label, ours }) => ({ id, label, ours })), attacks,
