@@ -132,7 +132,7 @@
   .j-map button { width: 36px; margin-left: -18px; }
   .j-lens { top: 36px; } .j-swim { top: 9px; }
   .j-desk { inset: 62px var(--side) auto; height: 108px; grid-template-columns: 1fr; align-content: space-between; gap: 8px; }
-  .j-say { font-size: 21px; line-height: 1.12; max-width: none; }
+  .j-say { font-size: min(21px, 5.5vw); line-height: 1.12; max-width: none; }
   .j-hands { justify-content: space-between; gap: 8px; }
   .j-open { min-width: 0; flex: 1; font-size: 16px; padding: 12px 10px; white-space: nowrap; }
   .j-steps button { width: 44px; }
@@ -143,6 +143,8 @@
   .j-end nav { flex-direction: column; gap: 0; }
 }
 /* A low window: a laptop at 200 % zoom, or a phone on its side. */
+/* A narrow phone: the evidence button gives way, and Next stays on the screen. */
+@media (max-width: 380px) { .j-hands { min-width: 0; gap: 6px; } .j-open { font-size: 14px; padding: 12px 6px; } .j-steps button { width: 40px; } }
 @media (max-height: 520px) {
   .judge { --line: calc(100dvh - 116px); }
   .judge[data-phase='start'] { --line: 42dvh; }
