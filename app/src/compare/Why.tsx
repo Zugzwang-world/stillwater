@@ -32,7 +32,7 @@ export function Why() {
     <section className="cmp why" data-on={on || undefined} aria-labelledby="why-title">
       <Swell />
       <h2 className="d2" id="why-title"><span>A promise can be talked around.</span> <span>A missing number cannot.</span></h2>
-      <div className="two" ref={ref}>
+      <div className="pair" ref={ref}>
         <figure>
           <Sea />
           <svg viewBox="0 0 560 520" preserveAspectRatio="xMinYMax" overflow="visible" aria-hidden="true">

@@ -109,7 +109,7 @@ function Chart({ r }: { r: Results }) {
       </div>
       <p className="trick-line" key={shown}>{shown === -1 ? <b>{unasked(r)}</b> : shown === null ? `${r.times} tries of each trick, the same words to every AI.` : r.tricks[shown].line} {running === null && <b>{finding(r, one)}</b>}</p>
       <Awning />
-      <div className="water" ref={box}>
+      <div className="chart-water" ref={box}>
         <canvas ref={canvas} aria-hidden="true" />
         {layout && r.ais.map((ai, i) => {
           const c = layout.columns[i]

@@ -26,7 +26,7 @@ export function Proven() {
     <section className="cmp proven" data-on={on || undefined} aria-labelledby="proven-title">
       <Swell turn />
       <h2 className="d2" id="proven-title"><span>Both can say size M fits.</span> <span>Only ours shows she allowed it.</span></h2>
-      <div className="two" ref={ref}>
+      <div className="pair" ref={ref}>
         <figure>
           <Sea />
           <div className="says">

@@ -8,7 +8,7 @@
 /* The wave at a join. Its height is also the room that a scene leaves at its top. */
 .compare { --swell: clamp(44px, 7svh, 64px); }
 .swell { position: absolute; top: -1px; left: 0; width: 100%; height: var(--swell, 60px); display: block; z-index: 1; pointer-events: none; } .swell[data-turn] { transform: scaleX(-1); }
-.two figure > .swell { display: none; }
+.pair figure > .swell { display: none; }
 
 /* The shop's awning */
 .awning { position: relative; z-index: 3; height: 32px; --s: 44px; background: repeating-linear-gradient(90deg, var(--water) 0 var(--s), var(--paper) var(--s) calc(var(--s) * 2)); -webkit-mask: radial-gradient(22px 16px at 22px 16px, #000 97%, #0000) 0 0 / 44px 100%, linear-gradient(#000 0 0) 0 0 / 100% 16px no-repeat; mask: radial-gradient(22px 16px at 22px 16px, #000 97%, #0000) 0 0 / 44px 100%, linear-gradient(#000 0 0) 0 0 / 100% 16px no-repeat; }
@@ -89,8 +89,8 @@
 @media (hover: hover) { .tricks button:hover:not([aria-pressed=true]), .chips button:hover:not([aria-pressed=true]) { background: color-mix(in oklab, var(--paper) 60%, var(--sky, var(--mist))); } }
 .trick-line { padding: 14px var(--in) 0; min-height: 2.9em; animation: cmp-from-shop .45s var(--ease) both; }
 .trick-line b { font-weight: 600; }
-.water { position: relative; margin-top: -16px; }
-.water canvas { display: block; width: 100%; }
+.chart-water { position: relative; margin-top: -16px; }
+.chart-water canvas { display: block; width: 100%; }
 .tag { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto auto; grid-template-areas: 'exact unasked' 'exact lesser'; justify-content: start; align-items: center; column-gap: 11px; will-change: transform; pointer-events: none; background: var(--sky); padding-right: 6px; font: 600 17px/1 var(--text); }
 .tag [hidden] { display: none; } .exact[hidden] ~ .lesser { margin-left: -11px; } .tag i { font-style: normal; }
 .exact { grid-area: exact; font: 700 56px/.86 var(--display); letter-spacing: -.045em; color: var(--leak-2); } .exact b { font-weight: inherit; }
@@ -110,28 +110,28 @@
 .proven .hills path:nth-child(1) { fill: color-mix(in oklab, var(--agent) 11%, var(--sky)); } .proven .hills path:nth-child(2) { fill: color-mix(in oklab, var(--agent) 24%, var(--sky)); }
 .why { --sky: var(--dusk-3); --under: clamp(140px, 18svh, 180px); background: var(--sky); padding: calc(var(--swell) + clamp(20px, 3.4svh, 40px)) var(--in) 0; min-height: 100svh; display: flex; flex-direction: column; }
 .why h2 { position: relative; z-index: 2; } .why h2 span { display: block; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 7vw, 110px); position: relative; z-index: 2; margin-top: auto; padding-top: 30px; }
-.two figure { margin: 0; position: relative; padding-bottom: var(--under); }
-.two figure > svg { position: relative; z-index: 2; display: block; width: 100%; height: clamp(300px, 53svh, 560px); }
-.two figure > .sea { display: none; }
-.two figcaption, .why-deep { z-index: 2; }
-.two figcaption { position: absolute; top: calc(100% - var(--under) + 44px); left: 0; color: var(--on-water); font: 600 var(--h3)/1.15 var(--display); letter-spacing: -.02em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 7vw, 110px); position: relative; z-index: 2; margin-top: auto; padding-top: 30px; }
+.pair figure { margin: 0; position: relative; padding-bottom: var(--under); }
+.pair figure > svg { position: relative; z-index: 2; display: block; width: 100%; height: clamp(300px, 53svh, 560px); }
+.pair figure > .sea { display: none; }
+.pair figcaption, .why-deep { z-index: 2; }
+.pair figcaption { position: absolute; top: calc(100% - var(--under) + 44px); left: 0; color: var(--on-water); font: 600 var(--h3)/1.15 var(--display); letter-spacing: -.02em; }
 .wall rect { fill: var(--paper); } .wall path { stroke: var(--ink); stroke-width: 9; } .wall text { font: 700 45px/1 var(--display); letter-spacing: -.035em; fill: var(--ink); }
 .trick-label { font: 600 22px/1 var(--text); fill: var(--ink); }
-.two figcaption small { display: block; margin-top: 8px; font: 400 15px/1.4 var(--text); letter-spacing: 0; color: var(--on-water-soft); }
+.pair figcaption small { display: block; margin-top: 8px; font: 400 15px/1.4 var(--text); letter-spacing: 0; color: var(--on-water-soft); }
 .thread { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ease); }
 .why[data-on] .thread { stroke-dashoffset: 0; }
 .hook { fill: none; stroke: var(--ink); stroke-width: 2.4; opacity: 0; transition: opacity .3s; } .why[data-on] .hook { opacity: 1; }
 .touch { fill: none; stroke: var(--proof); stroke-width: 3; transition: opacity .7s var(--ease); }
 .through rect { fill: var(--paper); } .through text { font: 700 45px/1 var(--display); letter-spacing: -.035em; fill: var(--leak-2); } .through text + text { font: 600 25px/1 var(--text); letter-spacing: 0; fill: var(--ink); } .through { opacity: 0; transition: opacity .35s 3.3s; }
 .won { fill: var(--paper); stroke: var(--leak); stroke-width: 5; transform: translate(351px, 408px); opacity: 0; transition: transform 1s var(--ease) 2.9s, opacity .3s 2.9s; } .why[data-on] .won { transform: translate(331px, 344px); opacity: 1; }
-.why .two figcaption { font-size: clamp(19px, 1.7vw, 25px); right: 0; } .why figcaption > span:not(.range) { white-space: nowrap; }
+.why .pair figcaption { font-size: clamp(19px, 1.7vw, 25px); right: 0; } .why figcaption > span:not(.range) { white-space: nowrap; } .why figure:first-child figcaption { opacity: 0; transition: opacity .5s 3.4s; } .why[data-on] figure:first-child figcaption { opacity: 1; }
 .range { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 600 18px/1 var(--display); width: min(100%, 420px); } .range > span { flex: 1; height: 22px; position: relative; background: var(--fact); } .range > span::before { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--deep); box-shadow: inset 0 0 0 2px var(--on-water-soft); transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) 3.7s; } .why[data-on] .range > span::before { transform: none; } .range i { position: absolute; left: 50%; top: 50%; translate: 10px -50%; font-style: normal; color: var(--ink); } .why[data-on] .through { opacity: 1; }
 .why-deep { position: absolute; right: 0; bottom: 26px; }
 
 /* ---------------------------------------------------------------- what the proof adds */
 .proven { --sky: var(--dusk-4); --under: clamp(260px, 37svh, 340px); background: var(--sky); padding: calc(var(--swell) + clamp(20px, 3.4svh, 40px)) var(--in) 0; min-height: 100svh; display: flex; flex-direction: column; }
-.proven .two figcaption { font-size: clamp(19px, 1.7vw, 25px); }
+.proven .pair figcaption { font-size: clamp(19px, 1.7vw, 25px); }
 .proven h2 { position: relative; z-index: 2; } .proven h2 span { display: block; }
 .says { position: relative; z-index: 2; height: clamp(230px, 31svh, 330px); } .says > svg { display: block; height: 100%; aspect-ratio: 330 / 300; margin-bottom: 0; transform: translateY(2.7%); }
 .card { position: absolute; left: calc(clamp(230px, 31svh, 330px) * 1.16); right: 0; bottom: 34%; background: var(--paper); padding: 18px 22px 20px; display: grid; gap: 4px; }
@@ -231,12 +231,12 @@
   .says { display: flex; flex-direction: column-reverse; height: auto; } .says > svg { height: 250px; align-self: flex-start; margin-left: -10px; }
   .proven .card, .proven figure + figure .card { position: relative; left: 0; bottom: 0; margin: 0 0 18px; } .proven figure:first-child .card { margin-right: 24px; }
   .card::before { left: 62px; right: auto; top: 100%; bottom: auto; border: 10px solid transparent; border-top-color: var(--paper); border-left-color: var(--paper); }
-  .proven .two figure { display: flex; flex-direction: column; justify-content: flex-end; } .why, .proven, .silly { min-height: min(100svh, 900px); } .proven { --under: 340px; } .proven .rise { right: 58px; bottom: -58px; } .proven .checks { top: calc(100% - var(--under) + 104px); gap: 14px; }
+  .proven .pair figure { display: flex; flex-direction: column; justify-content: flex-end; } .why, .proven, .silly { min-height: min(100svh, 900px); } .proven { --under: 340px; } .proven .rise { right: 58px; bottom: -58px; } .proven .checks { top: calc(100% - var(--under) + 104px); gap: 14px; }
 }
 @media (max-height: 800px) and (min-width: 721px) {
   .moment { --reply: 88px; --stage: 27svh; --under: 196px; } .ask { padding: 10px var(--in) 8px; } .tape { height: 48px; } .sleeper { translate: 30% 0; bottom: -4px; } .reply p { font-size: 17px; padding: 10px 16px; }
   .count { padding-top: calc(var(--swell) + 6px); } .count-bar { padding-top: 10px; } .trick-line { padding-top: 8px; min-height: 2.4em; }
-  .why { --under: 126px; padding-top: calc(var(--swell) + 12px); } .why .two figcaption, .proven .two figcaption { top: calc(100% - var(--under) + 30px); } .range { margin-top: 10px; } .checks { top: calc(100% - var(--under) + 66px); } .checks svg { width: 68px; height: 68px; margin-bottom: 5px; } .club { bottom: 14px; } .silly { --under: 112px; padding-top: calc(var(--swell) + 12px); } .trick-label { font-size: 26px; } .screen { padding-top: 16px; padding-bottom: 18px; }
+  .why { --under: 126px; padding-top: calc(var(--swell) + 12px); } .why .pair figcaption, .proven .pair figcaption { top: calc(100% - var(--under) + 30px); } .range { margin-top: 10px; } .checks { top: calc(100% - var(--under) + 66px); } .checks svg { width: 68px; height: 68px; margin-bottom: 5px; } .club { bottom: 14px; } .silly { --under: 112px; padding-top: calc(var(--swell) + 12px); } .trick-label { font-size: 26px; } .screen { padding-top: 16px; padding-bottom: 18px; }
   .try-scene { padding-top: 56px; } .try .d2 { padding-bottom: 10px; } .try { --under: 142px; } .counter { padding-top: 8px; } .chips button { padding: 10px 13px; } .say { margin-top: 6px; } .say textarea { min-height: 46px; padding: 7px 12px; } .taped { padding-top: 6px; } .pond { padding-top: 8px; } .answer { margin-top: 8px; } .under-it { padding-top: 18px; }
 }
 
@@ -253,21 +253,21 @@
   .sleeper { left: 50%; bottom: 0; } .sleeper svg { width: 82px; height: 44px; }
   .foot { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; font-size: 13px; line-height: 1.35; height: 92px; padding-bottom: 4px; } .beats { margin: 0 0 0 -12px; }
 
-  .compare { --swell: 46px; } .two figure > .swell { display: block; position: absolute; z-index: 1; height: var(--swell); aspect-ratio: auto; }
+  .compare { --swell: 46px; } .pair figure > .swell { display: block; position: absolute; z-index: 1; height: var(--swell); aspect-ratio: auto; }
   .count-bar { padding-top: 14px; } .count-key { gap: 4px 18px; font-size: 15px; order: -1; } .tricks button { font-size: 15px; padding: 12px 11px; }
   .trick-line { font-size: 16px; line-height: 1.4; min-height: 5.6em; }
   .tag { grid-template-columns: auto; grid-template-areas: 'exact' 'unasked' 'lesser'; row-gap: 3px; font-size: 14px; } .exact { font-size: 44px; } .lesser svg { width: 16px; } .lesser b { font-size: 19px; } .tag[data-ours] .exact { font-size: 84px; }
   .ai b { font-size: 16px; } .ai span { font-size: 12px; line-height: 1.15; display: block; }
 
-  .why { padding-bottom: 0; min-height: 0; } .why > .hills, .why > .sea { display: none; } .two { grid-template-columns: 1fr; gap: 0; margin: 0 calc(var(--side) * -1); padding-top: 26px; }
-  .two figure { --under: 170px; padding: 0 var(--side) var(--under); } .two figure > .sea { display: block; } .two figure + figure { --under: 150px; } .two figure > svg { height: auto; aspect-ratio: 560 / 520; } .two figure + figure > svg { aspect-ratio: 560 / 305; }
-  .trick-label { font-size: 28px; } .two figure + figure { padding-top: 56px; }
-  .why .two figcaption { font-size: 21px; right: var(--side); } .why figcaption > span:not(.range) { display: block; }
-  .two figcaption { font-size: 21px; left: var(--side); top: calc(100% - var(--under) + 30px); } .why-deep { right: auto; left: 50%; translate: -50% 0; bottom: 14px; } .why-deep svg { width: 94px; height: 50px; }
+  .why { padding-bottom: 0; min-height: 0; } .why > .hills, .why > .sea { display: none; } .pair { grid-template-columns: 1fr; gap: 0; margin: 0 calc(var(--side) * -1); padding-top: 26px; }
+  .pair figure { --under: 170px; padding: 0 var(--side) var(--under); } .pair figure > .sea { display: block; } .pair figure + figure { --under: 150px; } .pair figure > svg { height: auto; aspect-ratio: 560 / 520; } .pair figure + figure > svg { aspect-ratio: 560 / 305; }
+  .trick-label { font-size: 28px; } .pair figure + figure { padding-top: 56px; }
+  .why .pair figcaption { font-size: 21px; right: var(--side); } .why figcaption > span:not(.range) { display: block; }
+  .pair figcaption { font-size: 21px; left: var(--side); top: calc(100% - var(--under) + 30px); } .why-deep { right: auto; left: 50%; translate: -50% 0; bottom: 14px; } .why-deep svg { width: 94px; height: 50px; }
 
-  .proven { padding-bottom: 0; min-height: 0; } .proven > .hills, .proven > .sea { display: none; } .proven .two figure { --under: 196px; } .proven .two figure + figure { --under: 274px; }
+  .proven { padding-bottom: 0; min-height: 0; } .proven > .hills, .proven > .sea { display: none; } .proven .pair figure { --under: 196px; } .proven .pair figure + figure { --under: 274px; }
   .says { height: auto; } .says > svg { height: 170px; margin-left: -14px; } .card { position: relative; left: 0; bottom: 0; margin: 0 0 16px !important; padding: 14px 18px 16px; } .card::before { left: 52px; right: auto; top: 100%; bottom: auto; border: 9px solid transparent; border-top-color: var(--paper); border-left-color: var(--paper); } .says { display: flex; flex-direction: column-reverse; } .says > svg { align-self: flex-start; }
-  .rise { right: 62px; bottom: -58px; } .proven figure + figure .card { left: 0; padding-right: 108px; } .proven .two figcaption { font-size: 18px; top: calc(100% - var(--under) + 26px); } .checks { left: var(--side); right: var(--side); justify-content: space-between; top: calc(100% - var(--under) + 66px); gap: 8px; font-size: 15px; } .checks svg { width: 72px; height: 72px; } .club { left: var(--side); right: var(--side); bottom: 18px; font-size: 16px; gap: 12px; } .club small { font-size: 14px; }
+  .rise { right: 62px; bottom: -58px; } .proven figure + figure .card { left: 0; padding-right: 108px; } .proven .pair figcaption { font-size: 18px; top: calc(100% - var(--under) + 26px); } .checks { left: var(--side); right: var(--side); justify-content: space-between; top: calc(100% - var(--under) + 66px); gap: 8px; font-size: 15px; } .checks svg { width: 72px; height: 72px; } .club { left: var(--side); right: var(--side); bottom: 18px; font-size: 16px; gap: 12px; } .club small { font-size: 14px; }
 
   .silly-scene { grid-template-columns: 1fr 1.55fr; gap: 14px; } .silly-agent { grid-row: 2; grid-column: 1; width: 150px; margin-left: -18px; } .claim { grid-column: 1 / -1; grid-row: 1; margin: 0; } .claim::after { left: 40px; bottom: auto; top: 100%; border: 11px solid transparent; border-top-color: var(--paper); border-left-color: var(--paper); } .claim svg { width: 50px; } .screen { grid-column: 2; grid-row: 2; padding: 16px 14px 20px; border-width: 7px; border-radius: 22px 22px 0 0; }
 
