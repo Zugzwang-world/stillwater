@@ -73,7 +73,7 @@ function Guide({ f }: { f: Flow }) {
   const talk = useTalk(), voice = useVoice(), talks = f.step === 'ask' && (talk.lines.length > 0 || voice.state === 'listening')
   const [line, target] = talks ? ['Choose the red linen shirt.', ''] : guide(f)
   const turn = (to: boolean) => { setOn(to); localStorage.setItem('stillwater.guide', to ? 'on' : 'off') }
-  if (talks && (talk.mode || talk.picked || voice.state === 'listening' || !talk.lines.some((l) => l.cards))) return null // the talk needs no hint
+  if (talks && (talk.mode || talk.kept || talk.picked || voice.state === 'listening' || !talk.lines.some((l) => l.cards))) return null // the talk needs no hint
   if (!on) return <div className="s-guide" data-closed><button type="button" className="s-quiet" onClick={() => turn(true)}>Guide me</button></div>
   return (
     <div className="s-guide">

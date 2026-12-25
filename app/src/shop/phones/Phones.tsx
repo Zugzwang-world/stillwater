@@ -297,7 +297,7 @@ const red = `${vendor.colour ?? ''} ${vendor.item}`.trim()
 function Notice({ f }: P) {
   const what = news(f), shirt = isShirt(f)
   if (!what) return null
-  if (what === 'settled') { const e = f.order!.ending; return <aside className="p-notice" data-guide="notice" key="settled" role="status"><b>{!e ? 'Settled' : e.toBuyer && e.toShop ? 'Split in half' : e.toShop ? 'Paid out' : 'Money went back'}</b><p>{(f.order!.order.disputeId > 0n ? 'The ruling: ' : '') + sold(f)}.</p></aside> }
+  if (what === 'settled') { const e = f.order!.ending; return <aside className="p-notice" data-guide="notice" key="settled" role="status"><b>{!e ? 'Settled' : e.toBuyer && e.toShop ? 'Split in half' : e.toShop ? 'Paid out' : 'Money went back'}</b><p>{(f.order!.order.disputeId > 0n ? (f.order!.ruling === 0 ? 'The jurors refused: ' : 'The ruling: ') : '') + sold(f)}.</p></aside> }
   if (what === 'asking') return <aside className="p-notice" data-guide="notice" key="asking" role="status"><b>A buyer's AI is asking</b><p>About the {shirt ? red : goods()}. Your AI is answering.</p></aside>
   const o = f.order!, open = () => { if (f.picked) void speak(`A new order! ${red}, ${o.choice.name}. The money is in the contract, and the fit is proven.${given(f).shared.length ? '' : ' I never had to ask for her measurements.'}`, 'shop'); return toParcel() }
   return (

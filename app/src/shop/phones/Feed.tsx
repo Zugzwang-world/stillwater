@@ -24,7 +24,7 @@ function told(f: Flow): Record<StepId, [MarkName, string, ReactNode]> {
     buy: ['claude', 'Two AIs talk, both are Claude', <span className="p-two"><span><AI of="ana" size={44} />hers</span><i aria-hidden="true" /><span><AI of="shop" size={44} />{f.shop.name}'s</span><em>Neither one has her {shirt ? 'numbers' : 'birthday'}.</em></span>],
     proof: ['arbitrum', 'Proof and payment, in one transaction', <><Term id="pay">payWithProof()</Term> checks the proof and takes the <Term id="usdc">USDC</Term>.</>],
     parcel: ['arbitrum', moved ? 'The contract held the money, then paid' : 'The contract holds the money', <>It is an <Term id="escrow">escrow</Term>: {moved ? 'it kept the money until the order was settled.' : 'it waits for her answer, or three days.'}</>],
-    court: ['kleros', moved ? 'Kleros ruled, the contract paid' : 'Kleros rules, the contract obeys', <>Her {shirt ? 'exact measurements never reach' : 'birthday never reaches'} the <Term id="juror">jurors</Term>. The <Term id="ruling">ruling</Term> moves the money.</>],
+    court: ['kleros', moved ? (f.order?.ruling === 0 ? 'No ruling, so each gets half' : 'Kleros ruled, the contract paid') : 'Kleros rules, the contract obeys', <>Her {shirt ? 'exact measurements never reach' : 'birthday never reaches'} the <Term id="juror">jurors</Term>. The <Term id="ruling">ruling</Term> moves the money.</>],
     end: ['arbitrum', 'The money has moved', <>Every step can be checked below.</>],
   }
 }
