@@ -74,7 +74,7 @@ export const clips: Record<string, Clip> = {
     shows: 'The wrong shirt arrives, Ana opens a case, three simulated jurors answer, and the ruling gives her the money back.',
     play: async (s, base) => {
       await offered(s, base); await paid(s); await s.tap('next'); await s.shows('pack'); await s.hold(1.2); await s.action(); await s.hold(1)
-      await s.tap('pack-mismatch'); await s.tap('to-court'); await s.says('gets measured, not the person.'); await s.shows('open-case'); await s.hold(2.5)
+      await s.tap('pack-mismatch'); await s.shows('to-court'); await s.hold(2); await s.tap('to-court'); await s.says('gets measured, not the person.'); await s.shows('open-case'); await s.hold(2.5)
       await s.tap('open-case'); await s.shows('juror-no'); await s.hold(2)
       await s.tap('juror-no'); await s.says('does not match the chart.'); await s.shows('accept'); await s.hold(2.5)
       await s.tap('accept'); await s.says('USDC back.'); await s.shows('next'); await s.hold(2)
