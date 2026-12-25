@@ -39,5 +39,5 @@ quiet.textContent += `\n/* the guide has its own keys */\n.in-guide:not(.driving
 /* a walkthrough that is shown to a room */
 .shown .walk-say { font-size: clamp(30px, 3.6vw, 62px) } .shown .walk-real { font-size: clamp(19px, 1.7vw, 30px) }
 /* no menu stands above the phones here, so they take its room */
-.in-guide .p-main { top: 24px !important } @media (max-width: 899px) { .in-guide .p-main { top: 8px !important } }`
+.in-guide .p-main { top: 24px !important } .in-guide .shop:has(.p-main) .s-rail { display: none } @media (max-width: 899px) { .in-guide .p-main { top: 8px !important } }`
 document.head.append(quiet)

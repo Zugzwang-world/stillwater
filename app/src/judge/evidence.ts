@@ -89,7 +89,7 @@ export const cheats = (stage: Stage): Evidence => ({
 const caseCost = (stage: Stage) => `about ${Number((Number(stage.shop.drive.get().order!.fee) / 1e18).toPrecision(2))} ETH`
 export function refundLine(stage: Stage) {
   const { order } = stage.shop.drive.get().order!
-  return `Her ${(Number(order.amount) / 1e6).toFixed(2)} USDC is back. The case cost her ${caseCost(stage)}.`
+  return `Simulated jurors rule. Her ${(Number(order.amount) / 1e6).toFixed(2)} USDC is back.`
 }
 export function jurors(stage: Stage): Evidence {
   const text = stage.shop.drive.get().order?.caseText
@@ -100,6 +100,7 @@ export function jurors(stage: Stage): Evidence {
     title: c.question,
     rows: [
       { k: 'Her exact facts in the case', v: found.length ? found.join(', ') : `None. We searched for all ${looked}`, tone: found.length ? 'leak' : 'proof' },
+      { k: 'What opening the case cost her', v: `${caseCost(stage)}, not paid back` },
       ...(c.answers ?? []).map((a: { title: string; description: string }) => ({ k: a.title, v: a.description })),
     ],
     long: { name: 'Read the whole case', text: String(c.description) },
