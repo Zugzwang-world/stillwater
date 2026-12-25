@@ -76,6 +76,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .route[data-glow] path:first-child { opacity: 1; transition-delay: calc(var(--i) * .1s); }
 .route path + path { stroke: var(--on-water); stroke-width: 7; stroke-dasharray: 0 1.2; }
 .splash { fill: none; stroke: var(--on-water); stroke-width: 4; } .splash > * { opacity: 0; }
+.world-check { fill: var(--sky-hour); transition: fill .25s linear; } .world-check[data-on] { fill: var(--proof); }
 .world-vote { opacity: 0; transform: translateY(14px) scale(.4); transition: opacity .2s linear, transform .45s var(--ease); } .world-vote[data-on] { opacity: 1; transform: none; }
 .world-fish { transform: translate(var(--x), var(--y)); transition: transform .8s var(--ease), opacity .4s var(--ease); transition-delay: calc(var(--i) * 18ms); }
 .world-shoal[data-fold] .world-fish { transform: scale(.14); opacity: 0; transition-delay: calc(var(--i) * 28ms), calc(.3s + var(--i) * 28ms); }
@@ -178,6 +179,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 @keyframes r-bounce-x { 0%, 22% { transform: none; } 48% { transform: translateX(calc(var(--dx) - var(--r) - 20px)); } 100% { opacity: .75; transform: translate(6px, 10px) rotate(-90deg); } }
 
 /* vault */
+.r-drop { animation: r-drop .5s cubic-bezier(.5, 0, .7, .6) both; } @keyframes r-drop { 0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(.7); } 16% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x1), var(--y1)) scale(.45); } }
 .r-fold { transition: transform .85s var(--ease), opacity .3s linear .45s; } .r-seal { opacity: 0; transform: scale(.55) rotate(-24deg); transition: opacity .35s linear, transform .7s var(--ease); } .r-seal[data-on] { opacity: 1; transform: none; transition-delay: .62s; }
 .r-vault { position: absolute; color: var(--on-water); display: grid; gap: 18px; justify-items: start; }
 .r-stepper { display: flex; align-items: center; gap: 18px; } .r-stepper button { width: 52px; height: 52px; border: 0; border-radius: var(--edge); background: var(--fact); color: var(--ink); font: 700 28px/1 var(--display); cursor: pointer; transition: transform .16s var(--ease); }

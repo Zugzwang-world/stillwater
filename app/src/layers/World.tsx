@@ -39,7 +39,7 @@ const trailOf = { word: 'var(--agent)', ask: 'var(--paper)', sealed: 'var(--proo
 const slices = [[0, 58], [66, 52], [126, 46], [180, 40], [228, 34], [270, 28], [306, 23], [337, 18], [362, 14]]
 
 /** `data-far` is how much of the camera's way a thing goes along: the further off it is, the slower it passes. */
-export const World = memo(function World({ plan, view, steps, traveller, trail, splash, coin, shirt, votes, fold, walked, glow }: { plan: Plan; view: View; steps: Step[]; traveller: Ref<SVGGElement>; trail: Ref<SVGPathElement>; splash: Ref<SVGGElement> } & Standing) {
+export const World = memo(function World({ plan, view, steps, traveller, trail, splash, coin, shirt, votes, checks, fold, walked, glow }: { plan: Plan; view: View; steps: Step[]; traveller: Ref<SVGGElement>; trail: Ref<SVGPathElement>; splash: Ref<SVGGElement> } & Standing) {
   const { line, peak } = plan
   const isWide = plan === wide
   const X = (x: number) => (x - 24) * peak.k + peak.x
@@ -91,7 +91,8 @@ export const World = memo(function World({ plan, view, steps, traveller, trail, 
         <g transform={at(plan.ana)}><Mirror depth={172} squash={1}><Person ai /></Mirror></g>
         <g transform={at(plan.ana, 'translate(0 -12)')}><Person /></g>
       </g>
-      <g className="place" data-place="contract" style={base(plan.sala)}>{group(plan.sala, <Sala seals={sealTones} coin={<g transform="translate(0 -92)"><path d="M0 -36 V-64" stroke="var(--ink)" strokeWidth="2.5" /><g className="world-coin" data-on={coin || undefined}><Coin text={price} r={32} /></g></g>} />)}</g>
+      <g className="place" data-place="contract" style={base(plan.sala)}>{group(plan.sala, <Sala seals={sealTones} coin={<g transform="translate(0 -92)"><path d="M0 -36 V-64" stroke="var(--ink)" strokeWidth="2.5" /><g className="world-coin" data-on={coin || undefined}><Coin text={price} r={32} /></g></g>} />)}
+        <g transform={at(plan.sala)}>{[-62, 0, 62].map((x, i) => <path key={x} className="world-check" data-on={checks > i || undefined} d="M0 -9 L9 0 L0 9 L-9 0 Z" transform={`translate(${x} -139)`} />)}</g></g>
       <g className="place" data-place="kleros" style={base(plan.scales)}>{group(plan.scales, <Scales tilt={shirt ? -7 : 5} left={shirt && <PanShirt wrong={shirt === 'wrong'} />} right={<Chart />} />)}
         <g transform={at(plan.scales)}>{[0, 1, 2].map((i) => <g key={i} transform={`translate(${(i - 1) * 46} -112) scale(.72)`}><g className="world-vote" data-on={votes > i || undefined}><Ballot vote={2} /></g></g>)}</g></g>
 

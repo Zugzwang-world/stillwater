@@ -20,7 +20,7 @@ export function trip(p: Plan): Step[] {
     { key: 'Ask', rest: 700, words: `Her AI asks the shop for ${/^[aeiou]/i.test(vendor.item) ? 'an' : 'a'} ${vendor.item}.`, legs: [leg(agent, shop, 70, 'word', 700, 'agent'), leg(shop, agent, -60, 'ask', 250, 'shop')] },
     { key: 'Rule', rest: 800, words: `Her rules let this shop ask one thing: does size ${M.key} fit?`, legs: [leg(agent, rules, 40, 'ask', 0, 'rules')] },
     { key: 'Proof', rest: 600, words: 'Her vault answers with a proof, and no number.', legs: [leg(rules, deep, 0, 'ask', 0, 'vault'), leg(deep, top, -30, ['sealed', 'proof'], 900, 'proof')] },
-    { key: 'Payment', rest: 800, words: `The contract checks the proof and holds ${price} USDC.`, legs: [leg(top, hall, 60, 'proof', 0, 'contract'), leg(ana, hall, 150, 'coin', 850, 'contract')] },
+    { key: 'Payment', rest: 800, words: `The contract checks the proof and holds ${price} USDC.`, legs: [leg(top, hall, 60, 'proof', 0, 'contract'), leg(ana, hall, 150, 'coin', 1750, 'contract')] },
     { key: 'Parcel', rest: 700, words: 'The shop sends a shirt. It is the wrong size.', legs: [leg(shop, ana, 90, 'wrong', 900, 'shop')] },
     { key: 'Court', rest: 2100, look: { x: p.scales.x, y: p.scales.y - 118 * p.scales.k, k: 2.15 / p.scales.k }, words: "Kleros weighs the shirt against the shop's own chart.", legs: [leg(ana, court, 190, 'wrong', 0, 'kleros')] },
     { key: 'Money', rest: 4300, words: `The ruling sends ${price} USDC back to Ana.`, legs: [leg([p.scales.x, p.scales.y - 120 * p.scales.k], hall, 60, 'ruling', 0, 'kleros', 'contract'), leg(hall, ana, 150, 'coin', 250, 'contract')] },
@@ -46,10 +46,11 @@ export function during(step: Step, time: number) {
   const change = leg.then ? 1 - 0.4 * Math.exp(-(((t - 0.5) / 0.09) ** 2)) : 1 // it closes for a moment while it becomes something else
   return {
     x, y, t, leg: i, size: Math.min(1, Math.max(0, leg.then ? (since + 620) / 420 : (since + 340) / 340)) * change, token: leg.then && t > 0.5 ? leg.then : leg.token, lit: leg.lit,
-    waits: since < 0, landed: raw >= 1 && i === step.legs.length - 1, after: ms - goes(step), curve: curveOf(leg),
+    since, waits: since < 0, landed: raw >= 1 && i === step.legs.length - 1, after: ms - goes(step), curve: curveOf(leg),
   }
 }
 
+const GLIDE = 850 // what the camera needs to get to the next traveller
 const BACK = 500 // after the last landing the camera swims back to the whole picture
 /** What the camera looks at. Nothing means the whole picture. It may ask for a time past the end of a step. */
 export function lookAt(steps: Step[], i: number, ms: number): Look | null {
@@ -57,18 +58,20 @@ export function lookAt(steps: Step[], i: number, ms: number): Look | null {
   const step = steps[i], d = during(step, ms), leg = step.legs[d.leg]
   if (i === steps.length - 1 && d.after > BACK) return null
   if (step.look && d.after > -250) return step.look
+  if (d.since < -GLIDE && d.leg) { const [x, y] = step.legs[d.leg - 1].to; return { x, y, k: 2 } } // it stays to see what the last one did
   const far = Math.hypot(leg.to[0] - leg.from[0], leg.to[1] - leg.from[1])
   return { x: d.x, y: d.y, k: Math.min(2.1, Math.max(1.5, 1500 / (far * 0.6 + 500))) }
 }
 
 /** What stands where at this moment: the money in the pavilion, the shirt on the scales, the votes. */
 export function standing(step: number, steps: Step[], ms: number) {
-  if (step < 0) return { coin: true, shirt: 'wrong' as const, votes: 0, fold: false, walked: 0, glow: false } // at rest the picture tells the whole story
+  if (step < 0) return { coin: true, shirt: 'wrong' as const, votes: 0, checks: 0, fold: false, walked: 0, glow: false } // at rest the picture tells the whole story
   const d = during(steps[step], ms)
   return {
     coin: (step === 3 && d.landed) || step === 4 || step === 5 || (step === 6 && (d.leg === 0 || d.waits)),
     shirt: (step === 5 && d.landed) || step === 6 ? ('wrong' as const) : null,
     votes: step === 5 ? Math.min(3, Math.max(0, Math.floor((d.after - 250) / 330))) : step === 6 ? 3 : 0,
+    checks: step > 3 ? 3 : step < 3 || d.leg === 0 ? 0 : Math.min(3, Math.max(0, Math.floor((d.since + 1750) / 240))), // the contract's three checks, one after another
     fold: step === 2 && ((d.leg === 0 && d.t > 0.85) || (d.leg === 1 && d.t < 0.6)), // her facts close into the seal
     walked: steps.slice(0, step).reduce((n, s) => n + s.legs.length, 0) + d.leg + (d.landed ? 1 : 0),
     glow: step === steps.length - 1 && d.after > BACK,
