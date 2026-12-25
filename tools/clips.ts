@@ -32,8 +32,8 @@ async function to(s: Stage, id: string, seconds: number) {
 }
 /** The camera stands at a scene, and the scene begins with the film. */
 async function from(s: Stage, id: string) {
-  await to(s, id, 0); await s.hold(1.5)
-  await s.page.evaluate((id: string) => { const x = (window as any).story.stops.find((x: any) => x.shot.id === id); x.t = x.idle = x.owed = 0; x.last = -1; x.fired.clear() }, id)
+  const again = () => s.page.evaluate((id: string) => { const x = (window as any).story.stops.find((x: any) => x.shot.id === id); x.t = x.idle = x.owed = 0; x.last = -1; x.fired.clear() }, id)
+  await to(s, id, 0); await s.hold(1.5); await again(); await s.hold(1.2); await again() // everything has swum back to its place
   await s.action()
 }
 /** Waits until a scene has played, and rests on its last picture. Some scenes begin again after 4 or 5 seconds. */
