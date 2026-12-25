@@ -22,6 +22,9 @@
   "include": [
     "zk",
     "practice",
-    "app"
+    "app",
+    "attack",
+    "real",
+    "contracts/abi.ts"
   ]
 }

@@ -9,7 +9,12 @@
     "proof": "npm run -s build:contracts && node practice/proof.ts",
     "circuit": "./zk/setup.sh",
     "types": "tsc --noEmit",
-    "endings": "npm run -s build:contracts && node practice/endings.ts"
+    "endings": "npm run -s build:contracts && node practice/endings.ts",
+    "practice": "npm run -s build:contracts && node practice/serve.ts",
+    "build": "vite build --config app/vite.config.ts",
+    "attack": "node attack/run.ts",
+    "order": "npm run -s build:contracts && node practice/order.ts",
+    "rehearsal": "npm run -s build:contracts && node real/rehearsal.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

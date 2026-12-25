@@ -10,3 +10,4 @@ dist/
 .zk/**/*.zkey
 *.ptau
 .zk/
+app/public/practice.json
