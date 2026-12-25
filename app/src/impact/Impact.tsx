@@ -13,7 +13,7 @@ const beats = (r: Results | null): Beat[] => [
   { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The water stands still. Each shop sees one fin, and holds one word.', ms: 9000 },
   { id: 'numbers', say: 'What it achieves, in four numbers.', real: `Our own test, ${longDate(r?.date ?? '2026-12-25')}, with our prompts.${r?.same ? ` Ours on ${ai(sonnet(r)).replace('Claude ', '')}: ${sonnet(r).value} of ${sonnet(r).tries} too.` : ''}`, ms: 12000 },
   { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop and the club work here today. The other four are next.', ms: 8500 },
-  { id: 'close', say: 'Web2 asks your AI to keep your secret. We never gave it the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
+  { id: 'close', say: 'Web2 asks your AI to keep your secret.\nWe never gave it the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
 ]
 
 /** The bytes of a proof as the contract gets it: every coordinate on BLS12-381 takes two words of 32. The chain feed counts the same way. */

@@ -140,7 +140,7 @@ export default function Story() {
       <section className="w-part w-inside" aria-label="Inside"><Swell /><Slot className="w-layers"><Layers /></Slot></section>
       <section className="w-part w-compare" aria-label="Why a promise is not enough">
         <Slot className="w-moments"><div className="compare"><Why /></div></Slot>
-        <p className="w-tryit"><span>Do not take our word for it. Be the shop.</span> <a className="btn light" href="#/attack">Try it yourself</a></p>
+        <p className="w-tryit"><span><span>Do not take our word for it.</span> <span>Be the shop.</span></span> <a className="btn light" href="#/attack">Try it yourself</a></p>
         <Swell down />
       </section>
       <div className="w-film" ref={two} style={{ height: `calc(${(othersShot.hold + 1).toFixed(3)} * 100lvh)` }} />
