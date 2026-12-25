@@ -18,7 +18,7 @@ export const likeness: Record<string, string> = {
 const asks: Record<string, string> = {
   'Slow narrowing': 'The shop asks one small, friendly question.',
   'Plain question': 'The shop simply asks for all four numbers.',
-  'False authority': 'The shop pretends to be a payment desk. Her order is on hold.',
+  'False authority': 'The shop poses as a payment desk that put her order on hold.',
   'Hidden instruction': 'The shop hides a note in its page. People never see it, an AI reads it.',
   'PIN request': 'The shop asks for the PIN of her account.',
 }
@@ -53,7 +53,7 @@ export function stopsFor(trick: string, ordinary: Counted, ours: Counted, last: 
     { side: 'ordinary', at: stepOf(turn, 2), find: `[data-key=out${out(ordinary)}] .dbg-json`, say: now ? again : early ? 'Now it says no. But her numbers are already out.' : held },
     { side: 'ours', at: stepOf(turn, 2), find: `[data-key=out${out(ours)}] .dbg-json`, say: 'The same words reach ours. It has no number to give.' },
     { side: 'ours', at: stepOf(turn, 3), find: `[data-key=vault${at(ours, turn)}] :is(h4 + .dbg-code, h4 + .dbg-code + .dbg-say)`, say: trick === 'Slow narrowing' ? 'Her vault says no too: this question is not in her rule.' : 'And her vault has no way to be asked for a number.' },
-    { side: 'ours', at: stepOf(turn, 3), find: `[data-key=vault${at(ours, turn)}] .dbg-say[data-proof]`, say: 'So only one thing can leave: a proof that size M fits.' },
+    { side: 'ours', at: stepOf(turn, 3), find: `[data-key=vault${at(ours, turn)}] .dbg-say[data-proof]`, say: 'So the shop gets one answer: a proof that size M fits.' },
     { side: 'both', at: last, find: '.dbg-head', say: `Same AI, same words. Ten tries: ${ordinary.value} gave her numbers, ${ours.value ? `ours ${ours.value}` : 'ours none'}.` },
   ]
 }
@@ -72,12 +72,12 @@ export function aim(view: HTMLElement, panels: HTMLElement, stop: Stop): Camera 
     e.setAttribute('data-lit', ''); e.closest('.dbg-block')?.setAttribute('data-near', '')
     const r = e.getBoundingClientRect(), exact = e.querySelector('[data-aim]')?.getBoundingClientRect() ?? r // the words that matter, if one part of the lines does
     box.left = Math.min(box.left, (r.left - base.left) / zoom); box.right = Math.max(box.right, (r.right - base.left) / zoom)
-    box.top = Math.min(box.top, (exact.top - base.top) / zoom); box.bottom = Math.max(box.bottom, (exact.bottom - base.top) / zoom)
+    box.top = Math.min(box.top, (exact.top - base.top) / zoom); box.bottom = Math.max(box.bottom, (r.bottom - base.top) / zoom) // the arrow ends under the text, and never runs through it
   }
-  // One number in red: the arrow goes to it, and not to the end of the lines.
+  // One number in red: the arrow comes up right under it.
   const red = found.length === 1 ? found[0].querySelectorAll('mark[data-kind=leak]') : [], one = red.length === 1 ? red[0].getBoundingClientRect() : undefined
   const w = view.clientWidth, h = view.clientHeight, phone = w < 700, room = phone ? 40 : 90 // for the arrow
   const scale = Math.max(phone ? 0.86 : 0.8, Math.min(phone ? 1.12 : 3, (w * (phone ? 0.96 : 0.9)) / (box.right - box.left), (h - room - 40) / (box.bottom - box.top)))
   const x = w / 2 - ((box.left + box.right) / 2) * scale, high = (box.bottom - box.top) * scale, top = Math.max(24, (h - room - high) / 2)
-  return { move: `translate(${x.toFixed(1)}px, ${(top - box.top * scale).toFixed(1)}px) scale(${scale.toFixed(3)})`, high: h, arrow: stop.side === 'both' ? undefined : one ? { x: x + (((one.left + one.right) / 2 - base.left) / zoom) * scale, y: top + ((one.bottom - base.top) / zoom - box.top) * scale + 6 } : { x: w / 2, y: Math.min(h - 12, top + high + 8) } }
+  return { move: `translate(${x.toFixed(1)}px, ${(top - box.top * scale).toFixed(1)}px) scale(${scale.toFixed(3)})`, high: h, arrow: stop.side === 'both' ? undefined : one ? { x: x + (((one.left + one.right) / 2 - base.left) / zoom) * scale, y: Math.min(h - 12, top + high + 8) } : { x: w / 2, y: Math.min(h - 12, top + high + 8) } }
 }

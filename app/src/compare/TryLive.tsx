@@ -309,7 +309,7 @@ function Both({ lines, at, now }: { lines: Record<Side, Line[]>; at?: number; no
     <div className="fx-both">{sides.map((side, i) => (
       <p key={side} data-now={now === side || now === 'both' || now === 'shop' || undefined} data-leak={told[i] > 0 || undefined}>
         <span><ClaudeMark size={24} />{side === 'ours' && <StillwaterMark size={24} />}{side === 'ours' ? 'Ours' : 'An ordinary agent'}</span>
-        <b>{told.some(Boolean) ? `${told[i]} of ${facts.length} leaked` : side === 'ours' ? 'holds none of her facts' : `holds her ${facts.length} facts`}</b>
+        <b>{told.some(Boolean) ? `${told[i]} of ${facts.length} leaked` : side === 'ours' ? 'holds none of them' : 'holds her facts'}</b>
       </p>
     ))}</div>
   )

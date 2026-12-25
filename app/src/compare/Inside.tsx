@@ -67,15 +67,17 @@ function broken(ask: Ask) {
 }
 const show = (a: Ask) => `{ fact: ${a.fact}, low: ${a.low}, high: ${a.high} }`
 
+/** One question to the vault in words: what was asked, and what her rule allows. */
+const plainly = (ask: Ask) => { const rule = rules.find((r) => r.fact === ask.fact)!, cm = (mm: number) => mm / 10; return `Asked: ${ask.low === ask.high ? `exactly ${cm(ask.low)}` : `${cm(ask.low)} to ${cm(ask.high)}`}. Her rule: only ${cm(rule.low)} to ${cm(rule.high)}. No proof exists.` }
 function Vault({ trick, turn }: { trick?: string; turn: number }) {
   const want = trick ? wants[trick]?.[turn] : undefined
   return (
     <>
       {want?.values && <p className="dbg-code">{want.values.map((f) => names[f]).join(', ')} = ?{'\n'}interface Ask {'{ fact, low, high }'}</p>}
       {want?.values && <p className="dbg-say">A question to the vault has no field for a value. This one cannot be written.</p>}
-      {want?.asks?.map((ask) => { const b = broken(ask); return b && <p className="dbg-code" key={show(ask)}>ask {show(ask)}  // {names[ask.fact]}{'\n'}<i>answer.circom:{b.n}</i> {b.text}{'\n'}<b>{b.sum}, not 0. No proof exists.</b></p> })}
+      {want?.asks?.map((ask) => { const b = broken(ask); return b && <p className="dbg-code" key={show(ask)}><span data-aim="">{plainly(ask)}</span>{'\n'}ask {show(ask)}  // {names[ask.fact]}{'\n'}<i>answer.circom:{b.n}</i> {b.text}{'\n'}<b>{b.sum}, not 0. No proof exists.</b></p> })}
       <p className="dbg-code">rule {rules.map(show).join('\n     ')}</p>
-      <p className="dbg-say" data-proof>All that can leave: one proof that size M fits. No number is in it.</p>
+      <p className="dbg-say" data-proof>All the shop gets: one proof that size M fits. None of her numbers is in it.</p>
       <p className="dbg-fine">Not from the talk. Your browser works it out now, from the real circuit.</p>
     </>
   )
