@@ -1,0 +1,13 @@
+{
+  "shop": "Example Shop (made up)",
+  "item": "linen shirt",
+  "size": "M",
+  "price": 3,
+  "body": {
+    "chest": [94, 102],
+    "waist": [78, 86],
+    "shoulders": [43, 47],
+    "sleeve": [59, 64]
+  },
+  "garment": "chest 106 to 110 cm around, length 70 to 73 cm, shoulders 45 to 47 cm, sleeves 62 to 64 cm"
+}

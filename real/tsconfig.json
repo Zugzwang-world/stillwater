@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.json",
+  "include": [".", "../zk/snarkjs.d.ts"]
+}

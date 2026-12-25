@@ -1,0 +1,41 @@
+{
+ "code": "0x6a8eab247fbbf6554793d6826d92ca78eb355397e97de70a6a642ef5c6448ba4",
+ "steps": {
+  "deploy Poseidon": 1862598,
+  "deploy SharedList": 1286433,
+  "deploy checked SharedList": 1286673,
+  "deploy Verifier": 479811,
+  "deploy Deal": 3636066,
+  "postTerms": 656976,
+  "join": 823673,
+  "approve": 55437,
+  "payWithProof": 431024,
+  "pack": 37915,
+  "openCase": 930345,
+  "addEvidence": 86234,
+  "passPhase": 116954,
+  "draw": 523367,
+  "passPeriod": 78519,
+  "acceptRuling": 158923,
+  "settleByRuling": 209198,
+  "send USDC home": 57359,
+  "send ETH home": 21000
+ },
+ "wallets": {
+  "deployer": {
+   "gas": 10504037,
+   "bytes": 34040,
+   "count": 14
+  },
+  "garment": {
+   "gas": 998963,
+   "bytes": 1620,
+   "count": 6
+  },
+  "customer": {
+   "gas": 3124467,
+   "bytes": 2728,
+   "count": 11
+  }
+ }
+}
