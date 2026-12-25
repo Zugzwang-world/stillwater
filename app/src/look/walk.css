@@ -1,0 +1,36 @@
+/* The walkthrough player: the scene takes the room, the words stand big below it. */
+.walk { --walk-ink: var(--on-water); --walk-soft: var(--on-water-soft); --walk-line: rgb(169 180 234 / .3); background: var(--deep); color: var(--walk-ink); display: grid; grid-template-rows: minmax(0, 1fr) auto; height: min(100svh, 940px); min-height: 560px; overflow: clip; }
+.walk-mist { --walk-ink: var(--ink); --walk-soft: var(--soft); --walk-line: rgb(13 20 64 / .22); background: var(--mist); }
+.walk[data-full] { height: 100vh; }
+.walk-stage { position: relative; min-height: 0; overflow: clip; }
+.walk-stage > * { position: absolute; inset: 0; }
+.walk-stage > svg { width: 100%; height: 100%; }
+.walk-foot { padding: 10px var(--side) clamp(16px, 2.6vh, 28px); display: grid; gap: clamp(10px, 1.8vh, 18px); }
+.walk-words { animation: walk-in .5s var(--ease); min-height: calc(clamp(24px, 3.1vw, 46px) * 1.14 + 1.9em); display: grid; align-content: end; gap: 6px; }
+.walk-say { margin: 0; font: 700 clamp(24px, 3.1vw, 46px)/1.14 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.walk-real { margin: 0; color: var(--walk-soft); font-size: clamp(16px, 1.3vw, 20px); }
+.walk-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.walk-steps li { flex: 1; }
+.walk-steps button { display: block; width: 100%; padding: 9px 0; border: 0; background: none; cursor: pointer; }
+.walk-steps i { display: block; height: 3px; background: var(--walk-line); overflow: hidden; }
+.walk-steps button:hover i { background: var(--walk-soft); }
+.walk-steps button[data-past] i { background: var(--walk-ink); }
+.walk-steps b { display: block; height: 100%; background: var(--fact); transform-origin: 0 50%; animation: walk-fill linear both; }
+.walk-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.walk-key { font: 600 16px/1 var(--text); padding: 13px 18px; border: 0; border-radius: var(--edge); background: none; box-shadow: inset 0 0 0 1.5px var(--walk-line); color: inherit; cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease); }
+.walk-key:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px currentColor; }
+.walk-key:disabled { opacity: .4; cursor: default; }
+.walk-main { min-width: 104px; background: var(--walk-ink); color: var(--deep); box-shadow: none; }
+.walk-mist .walk-main { color: var(--paper); }
+.walk-full { margin-left: auto; }
+.walk-end { flex-basis: 100%; animation: walk-in .5s var(--ease); }
+.walk[data-full] .walk-say { font-size: clamp(30px, 3.6vw, 62px); }
+.walk[data-full] .walk-real { font-size: clamp(18px, 1.5vw, 26px); }
+@keyframes walk-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes walk-in { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 720px) {
+  .walk { height: min(100svh, 820px); }
+  .walk-words { min-height: calc(24px * 1.14 * 3 + 1.9em); }
+  .walk-key { padding: 13px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .walk-steps b { transform: none; } }
