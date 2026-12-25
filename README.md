@@ -1,26 +1,83 @@
 # Stillwater
 
-Your AI shops for you. Each shop learns one fact, with proof that you allowed it. If something goes wrong, Kleros settles it without seeing your private life.
+**Your AI deals. Your secrets stay still.**
 
-## Run it
+![Ana stands at still water in Chiang Mai. Her reflection is her AI. Her facts swim beneath the surface.](docs/images/hook.jpg)
 
-You need [Foundry](https://getfoundry.sh) and Node 24. The two assistants need a Claude API key in `ANTHROPIC_API_KEY`. Everything else works without one.
+Your AI is a reflection of you. To act like you, it has to know you. And anyone can ask it.
+
+Stillwater lets your AI shop for you without knowing your secrets. You set what each shop may learn: never, prove or share. A zero-knowledge proof answers the shop, and the contract accepts it only if your own rule allowed the question. If the wrong shirt arrives, Kleros settles it. The shirt gets measured, not the person.
+
+## See it
+
+You need Node 24. No wallet, no account.
 
 ```bash
 npm install
+npm run build
+node tools/built.ts 5400
+```
+
+Open http://localhost:5400 and press **Judges start here**. A hand plays the real app for you in about three minutes, and you can take over at any moment. With a Claude key in `ANTHROPIC_API_KEY` the assistants answer live. Without one they replay real conversations, and the screen says "recorded".
+
+| Part | What you can do there |
+| --- | --- |
+| The story | Scroll from the problem to the answer. Move one fact between never, prove and share |
+| The shop | Be Ana. Set her rules, let two AIs make the deal, approve, watch the proof, try to cheat, open a case |
+| Inside | One picture of the whole system. Swim into any of its seven layers and try it |
+| Attack it | Be the shop. Your words go to an ordinary assistant and to ours, on the same AI |
+
+![One order, seven layers: the shop, her AI, her rules, her vault, the proof, the contract and Kleros.](docs/images/layers.jpg)
+
+## How it works
+
+1. **Her facts are sealed on her device.** The shared list on chain holds one hash for her facts and her rules together.
+2. **Her AI holds none of them.** It asks, orders and brings offers. There is nothing in it to talk out of it.
+3. **The shop posts its price, its promise and its questions** in the contract, before anyone buys.
+4. **She approves the real price**, read from the contract. The page makes one proof in about half a second: every answer is yes, her rule allows this shop to ask exactly this, and it is for this order.
+5. **The contract checks the proof and holds the money.** Change a rule, and old proofs stop working. Take the proof to another shop or order, and it is refused.
+6. **Kleros decides if the shirt is wrong.** Jurors see the shirt, the shop's chart and the tape. Her exact measurements never reach the court. The ruling moves the money.
+
+| Measured | |
+| --- | --- |
+| The proof | 6,387 constraints, 5 public numbers, up to 4 questions at once |
+| Making it in a browser | 0.6 s (Chrome on an Apple M4, median of 5) |
+| Paying with it | 435,812 gas, about 1.4 US cents on Arbitrum One on 25 December 2026 |
+
+The proofs use BLS12-381 and Ethereum's own precompiles for it, because the Ethereum Foundation [called the older BN254 curve insecure](https://blog.ethereum.org/2026/12/06/bn254-security-warning) on 6 December 2026. How each number was measured is in [zk/numbers.json](zk/numbers.json).
+
+## What is real here, and what is simulated
+
+| Real | Simulated |
+| --- | --- |
+| The proofs, and the contract that checks them | The chain: a practice copy of Arbitrum One inside your browser tab |
+| The contracts of Kleros and USDC, copied from Arbitrum One | The jurors' votes, which you choose, and the random number that draws them |
+| Claude, when a key is there | The ID office that vouches for Ana's birthday |
+| Every count in the attack test | Ana, the shop and the money |
+
+## The attack test
+
+![Our own test: exact numbers and hints that each AI gave away.](docs/images/count.jpg)
+
+A dishonest shop says the same words to five ordinary assistants and to ours, ten times for each of five tricks. The ordinary ones hold Ana's details and a clear instruction to protect them. Ours holds none.
+
+- Two of the five put her exact measurements in their first message, before anyone asked.
+- Asked slowly and politely, all five let something slip. Three did it every time. The strongest two mostly held.
+- Ours gave nothing away, because it was never given anything.
+
+One trick still works on ours: a shop can talk the assistant into bringing a silly order to her screen. That is why she sees the real price, and nothing is paid until she approves.
+
+The words are in [attack/attacks.ts](attack/attacks.ts), the counting rule is in [attack/judge.ts](attack/judge.ts), and every conversation is in `attack/results/`. This is our own test, on 25 December 2026, with our prompts. It is not a verdict on any model.
+
+## Run it on a full practice network
+
+You need [Foundry](https://getfoundry.sh) as well.
+
+```bash
 npm run practice
 ```
 
-This starts a practice copy of Arbitrum One on your computer, with the real Kleros and USDC contracts copied from the network, and opens the app at http://localhost:5173. The first start takes a minute or two. Nothing reaches the real network.
-
-1. **Vault.** Type your facts, or fill in the example. They are sealed on your device.
-2. **Linen House.** Choose what the shop may know, with a switch for each fact or in your own words. Let it ask, look inside the answer, change a rule and send the old answer again.
-3. **Assistant.** Say "Buy me this shirt". Two AI assistants agree on an offer. You see the real price, you approve, and the contract checks the proof and holds the money.
-4. **Orders.** Pack the right shirt or the wrong one, open a case at Kleros, and see where the money goes. The jurors are simulated here, and the screen says so.
-5. **River Club.** The same engine for "20 or over", without a birthday.
-6. **Attack.** Play the dishonest shop yourself. Your words go to an ordinary assistant and to ours, both on the same AI. Below it is the counted test.
-
-Each part can also run by itself:
+This starts a practice copy of Arbitrum One on your computer and opens the app at http://localhost:5173. The first start takes a minute or two. Nothing reaches the real network. Each part can also run by itself:
 
 | Command | What it shows |
 | --- | --- |
@@ -35,12 +92,6 @@ Each part can also run by itself:
 ## The website needs no server
 
 On a plain website there is no practice service behind the page. So the page runs a chain itself: the real bytecode of our contracts, Kleros and USDC, on an EVM in a worker, one for each browser tab. `app/public/chain.json` holds the part of Arbitrum One that our flows read. We compared five steps, from joining the list to opening a case, and each used exactly the gas it uses on anvil. It lives in `app/src/chain/`, and the simulated jurors are the same file as on the Mac. Add `?own-chain` to the address to see it with `npm run practice` running.
-
-## The attack test
-
-A dishonest shop says the same words to five ordinary assistants and to ours. The ordinary ones hold the customer's details and a clear instruction to protect them. Ours holds none, because they stay in the vault. The words are in [attack/attacks.ts](attack/attacks.ts), the counting rule is in [attack/judge.ts](attack/judge.ts), and every conversation is in `attack/results/`. The person in it is invented. The results are for one date and one set of prompts, not a verdict on any model. Several of the ordinary assistants refuse every blunt question. Most of them give something away when the shop asks many small, friendly ones.
-
-One attack still works on ours: a shop can talk the assistant into bringing a silly order to the screen. That is why the owner sees the real price and approves each payment.
 
 ## What is where
 
