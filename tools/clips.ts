@@ -27,6 +27,17 @@ async function to(s: Stage, id: string, seconds: number) {
   }, id)
   if (seconds) await s.glide(y, seconds); else { await s.page.evaluate((y: number) => scrollTo(0, y), y); await s.hold(0.4) }
 }
+/** The camera stands at a scene, and the scene begins with the film. */
+async function from(s: Stage, id: string) {
+  await to(s, id, 0); await s.hold(1.5)
+  await s.page.evaluate((id: string) => { const x = (window as any).story.stops.find((x: any) => x.shot.id === id); x.t = x.idle = x.owed = 0; x.last = -1; x.fired.clear() }, id)
+  await s.action()
+}
+/** Waits until a scene has played, and rests on its last picture. Some scenes begin again after 4 or 5 seconds. */
+async function played(s: Stage, id: string, rest = 2) {
+  await s.page.waitForFunction((id: string) => { const x = (window as any).story.stops.find((x: any) => x.shot.id === id); return x.t >= x.shot.length - 0.02 }, id, { timeout: 90_000 })
+  await s.hold(rest)
+}
 
 export const clips: Record<string, Clip> = {
   rules: {
@@ -97,22 +108,22 @@ export const clips: Record<string, Clip> = {
   },
   problem: {
     shows: 'The problem: her agent goes from shop to shop with everything it knows, and then the count of what got out.',
-    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'walk', 0); await s.action(); await s.hold(12.5); await to(s, 'bowls', 2.4); await s.hold(8.5) },
+    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'walk'); await played(s, 'walk'); await to(s, 'bowls', 2.4); await played(s, 'bowls', 3) },
   },
   promise: {
     shows: 'What Stillwater does, in three pictures: her rules, the order with a proof, and the court.',
-    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'rules', 0); await s.action(); await s.hold(9.5); await to(s, 'buy', 2.4); await s.hold(11.5); await to(s, 'court', 2.4); await s.hold(12.5) },
+    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'rules'); await played(s, 'rules', 1.5); await to(s, 'buy', 2.4); await played(s, 'buy'); await to(s, 'court', 2.4); await played(s, 'court', 3) },
   },
   comparison: {
-    shows: 'An ordinary agent beside ours: the moment a number gets out, the count over five tricks and six agents, and why.',
+    shows: 'An ordinary agent beside ours: the moment a number gets out, the count over five tricks and six agents, why, what the proof adds, and the one trick that still works on ours.',
     play: async (s, base) => {
       await s.page.goto(`${base}/#/attack/compare`); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.6); await s.action(); await s.hold(12)
-      for (const part of ['.count', '.why', '.silly']) { await s.glide(part, 1.6); await s.hold(9) }
+      for (const part of ['.count', '.why', '.proven', '.silly']) { await s.glide(part, 1.6); await s.hold(9) }
     },
   },
   others: {
     shows: 'Where else this helps, and the closing picture.',
-    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'others', 0); await s.action(); await s.hold(9); await to(s, 'close', 2.6); await s.hold(6) },
+    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'others'); await played(s, 'others', 1.5); await to(s, 'close', 2.6); await played(s, 'close', 3) },
   },
   guide: {
     shows: 'The guided mode for judges: a hand plays the real app. The first steps, from the start button to the saved rules.',
