@@ -10,7 +10,7 @@ import ruling from './ruling.json'
 import './impact.css'
 
 const beats = (r: Results | null): Beat[] => [
-  { id: 'before', say: 'Before: an AI carries all her facts into every shop.', real: 'Her sizes, her birthday, her PIN, her address, and a promise to keep quiet.', ms: 7800 },
+  { id: 'before', say: 'Without a vault, an AI carries all her facts into every shop.', real: 'Her sizes, her birthday, her PIN, her address, and a promise to keep quiet.', ms: 7800 },
   { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The fish are her secrets. They stay in the water. Each shop gets one short answer.', ms: 9000 },
   { id: 'numbers', say: 'What it achieves, in four numbers.', real: `Our own test, ${longDate(r?.date ?? '2026-12-25')}, with our prompts${r ? `: ${inWords[r.tricks.length].toLowerCase()} tricks, ${r.times} tries each` : ''}.${r?.same ? ` Ours on ${ai(sonnet(r)).replace('Claude ', '')}: ${sonnet(r).value} of ${sonnet(r).tries} too.` : ''}`, ms: 12000 },
   { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop, the club and the payment work here today. The other four are next.', ms: 8500 },
