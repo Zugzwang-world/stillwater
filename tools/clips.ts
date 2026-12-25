@@ -21,9 +21,9 @@ async function story(s: Stage) { await s.page.waitForFunction(() => (window as a
 async function to(s: Stage, id: string, seconds: number) {
   const y = await s.page.evaluate((id: string) => {
     const stops = (window as any).story.stops as { shot: { id: string }; from: number }[]
-    const at = stops.find((x) => x.shot.id === id)!.from, deep = stops.find((x) => x.shot.id === 'deep')!.from
+    const from = (name: string) => stops.find((x) => x.shot.id === name)!.from, at = from(id), second = from('others') // the page has other parts in between
     const [one, two] = [...document.querySelectorAll('.w-film')].map((e) => e.getBoundingClientRect().top + scrollY)
-    return Math.round((at <= deep ? one + at * innerHeight : two + (at - deep) * innerHeight) + innerHeight * 0.05)
+    return Math.round((at < second ? one + at * innerHeight : two + (at - second) * innerHeight) + innerHeight * 0.05)
   }, id)
   if (seconds) await s.glide(y, seconds); else { await s.page.evaluate((y: number) => scrollTo(0, y), y); await s.hold(0.4) }
 }
@@ -83,9 +83,9 @@ export const clips: Record<string, Clip> = {
   inside: {
     shows: 'The architecture: one order plays through all seven layers, then the camera dives into the vault, the proof, the contract and Kleros.',
     play: async (s, base) => {
-      await open(s, base, '#/layers'); await s.action(); await s.hold(6)
+      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.action(); await s.hold(11) // it opens on Ana and her reflection
       for (const layer of ['The vault', 'The proof', 'The contract', 'Kleros']) {
-        if (layer !== 'The proof') { await dive(s, layer); await s.hold(6); continue }
+        if (layer !== 'The proof') { await dive(s, layer); await s.hold(layer === 'Kleros' ? 9 : 6); continue }
         await home(s); await s.real(true); await dive(s, layer) // it makes a real proof and shows the seconds
         await s.page.getByText(/browser in \d/).first().waitFor({ timeout: 60_000 }); await s.page.waitForTimeout(900); await s.real(false); await s.hold(4.5)
       }
@@ -114,9 +114,16 @@ export const clips: Record<string, Clip> = {
     shows: 'Where else this helps, and the closing picture.',
     play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'others', 0); await s.action(); await s.hold(9); await to(s, 'close', 2.6); await s.hold(6) },
   },
-  phone: {
+  guide: {
+    shows: 'The guided mode for judges: a hand plays the real app. The first steps, from the start button to the saved rules.',
+    play: async (s, base) => { await open(s, base, '#/judge'); await s.action(); await s.hold(2); await s.tap('.j-show'); await s.hold(26) },
+  },
+  'order-tall': {
     shows: 'The order on a phone, from the question to the held payment. Tall, 1080 by 1920.', tall: true,
     talks: true,
     play: async (s, base) => { await ruled(s, base); await s.action(); await s.hold(1); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5); await paid(s); await s.hold(4) },
   },
 }
+
+// The same three moments again on a phone, for a tall cut.
+for (const name of ['hook', 'proof', 'court']) clips[`${name}-tall`] = { ...clips[name], tall: true, scale: undefined, shows: `${clips[name].shows} On a phone. Tall, 1080 by 1920.` }
