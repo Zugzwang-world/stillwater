@@ -1,0 +1,11 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["../node_modules"]
+# Prague has the BLS12-381 precompiles. Arbitrum One has had them since ArbOS 51.
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+remappings = ["@openzeppelin/contracts/=../node_modules/@openzeppelin/contracts/"]
+allow_paths = [".."]

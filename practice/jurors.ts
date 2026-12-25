@@ -1,0 +1,98 @@
+// SIMULATED JURORS. On the practice copy no juror is watching, so this file plays their part inside
+// the real Kleros contracts: it delivers a random number, lets Kleros draw real staked jurors, and
+// votes in their name. Only the votes and the random number are made up. The case, the draw, the
+// count, the ruling and the payment run through the same contracts as on Arbitrum One.
+import { parseAbi, parseEther, type Address } from 'viem'
+import { passTime, type Chain } from './chain.ts'
+
+const coreAbi = parseAbi([
+  'function sortitionModule() view returns (address)',
+  'function disputeKits(uint256) view returns (address)',
+  'function disputes(uint256) view returns (uint96 courtId, address arbitrated, uint8 period, bool ruled, uint256 lastPeriodChange)',
+  'function getTimesPerPeriod(uint96) view returns (uint256[4])',
+  'function getNumberOfVotes(uint256) view returns (uint256)',
+  'function draw(uint256, uint256) returns (uint256)',
+  'function passPeriod(uint256)',
+  'function currentRuling(uint256) view returns (uint256 ruling, bool tied, bool overridden)',
+])
+const sortitionAbi = parseAbi([
+  'function phase() view returns (uint8)',
+  'function rng() view returns (address)',
+  'function minStakingTime() view returns (uint256)',
+  'function maxDrawingTime() view returns (uint256)',
+  'function passPhase()',
+])
+const rngAbi = parseAbi([
+  'function s_vrfCoordinator() view returns (address)',
+  'function lastRequestId() view returns (uint256)',
+  'function rawFulfillRandomWords(uint256, uint256[])',
+])
+const kitAbi = parseAbi([
+  'function getVoteInfo(uint256, uint256, uint256) view returns (address account, bytes32 commit, uint256 choice, bool voted)',
+  'function hashVote(uint256, uint256, string) view returns (bytes32)',
+  'function castCommit(uint256, uint256[], bytes32)',
+  'function castVote(uint256, uint256[], uint256, uint256, string)',
+])
+
+export async function court(chain: Chain, core: Address) {
+  const { pub, wallet, test } = chain
+  const read = (address: Address, abi: any, functionName: string, args: any[] = []): Promise<any> =>
+    pub.readContract({ address, abi, functionName, args } as any)
+  const sortition: Address = await read(core, coreAbi, 'sortitionModule')
+  const kit: Address = await read(core, coreAbi, 'disputeKits', [1n])
+
+  // Sends a transaction in somebody else's name, which only a practice chain allows.
+  async function as(who: Address, address: Address, abi: any, functionName: string, args: any[] = []) {
+    await test.impersonateAccount({ address: who })
+    await test.setBalance({ address: who, value: parseEther('1') })
+    const hash = await wallet.writeContract({ account: who, address, abi, functionName, args, gas: 12_000_000n } as any)
+    const receipt = await pub.waitForTransactionReceipt({ hash })
+    await test.stopImpersonatingAccount({ address: who })
+    if (receipt.status !== 'success') throw new Error(`${functionName} failed on the practice chain`)
+    return receipt
+  }
+  const anyone: Address = '0x00000000000000000000000000000000000a11ce'
+
+  async function drawJurors(caseId: bigint) {
+    const votes: bigint = await read(core, coreAbi, 'getNumberOfVotes', [caseId])
+    let phase: number = await read(sortition, sortitionAbi, 'phase')
+    if (phase === 2) { // a draw for somebody else's case was running when we copied the chain
+      await passTime(chain, Number(await read(sortition, sortitionAbi, 'maxDrawingTime')) + 1)
+      await as(anyone, sortition, sortitionAbi, 'passPhase'); phase = 0
+    }
+    if (phase === 0) {
+      await passTime(chain, Number(await read(sortition, sortitionAbi, 'minStakingTime')) + 1)
+      await as(anyone, sortition, sortitionAbi, 'passPhase')
+    }
+    // Chainlink delivers this number on the real network.
+    const rng: Address = await read(sortition, sortitionAbi, 'rng')
+    const coordinator: Address = await read(rng, rngAbi, 's_vrfCoordinator')
+    const request: bigint = await read(rng, rngAbi, 'lastRequestId')
+    const random = BigInt(`0x${Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex')}`)
+    await as(coordinator, rng, rngAbi, 'rawFulfillRandomWords', [request, [random]])
+    await as(anyone, sortition, sortitionAbi, 'passPhase')
+
+    await as(anyone, core, coreAbi, 'draw', [caseId, votes * 4n])
+    const jurors: Address[] = []
+    for (let v = 0n; v < votes; v++) jurors.push((await read(kit, kitAbi, 'getVoteInfo', [caseId, 0n, v]))[0])
+    return jurors
+  }
+
+  /** Every drawn juror votes for the same answer. Ends with the ruling known and open to appeal. */
+  async function vote(caseId: bigint, answer: bigint, reason: string) {
+    const jurors = await drawJurors(caseId)
+    const times: readonly bigint[] = await read(core, coreAbi, 'getTimesPerPeriod', [(await read(core, coreAbi, 'disputes', [caseId]))[0]])
+    await passTime(chain, Number(times[0]) + 1)
+    await as(anyone, core, coreAbi, 'passPeriod', [caseId]) // evidence closes, sealed votes open
+
+    const hash = await read(kit, kitAbi, 'hashVote', [answer, 7n, reason])
+    const ballots = [...new Set(jurors)].map((j) => [j, jurors.flatMap((k, i) => (k === j ? [BigInt(i)] : []))] as const)
+    for (const [juror, ids] of ballots) await as(juror, kit, kitAbi, 'castCommit', [caseId, ids, hash])
+    await as(anyone, core, coreAbi, 'passPeriod', [caseId]) // all sealed, now they are opened
+    for (const [juror, ids] of ballots) await as(juror, kit, kitAbi, 'castVote', [caseId, ids, answer, 7n, reason])
+    await as(anyone, core, coreAbi, 'passPeriod', [caseId]) // the ruling is known, appeals are open
+    return { jurors, appealSeconds: Number(times[3]) }
+  }
+
+  return { vote }
+}

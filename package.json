@@ -1,0 +1,19 @@
+{
+  "name": "stillwater",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Your AI shops for you. Each shop learns one fact, with proof that you allowed it.",
+  "scripts": {
+    "build:contracts": "forge build --root contracts",
+    "kleros": "npm run -s build:contracts && node practice/kleros-and-back.ts"
+  },
+  "dependencies": {
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.6.1",
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2"
+  }
+}
