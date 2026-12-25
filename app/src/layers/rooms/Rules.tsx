@@ -5,6 +5,7 @@ import { reducedMotion } from '../../look/motion.ts'
 import { entryOf, vaultWith } from '../ana.ts'
 import type { Switch } from '../../../../zk/vault.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
+import { vendor } from '../../vendor/vendor.ts'
 import { Weave } from '../seal.tsx'
 import { OneFish } from '../World.tsx'
 import type { FactName } from '../../look/Fish.tsx'
@@ -52,7 +53,7 @@ function View({ w, h, tall, on }: RoomProps) {
       </svg>
       {levels.map(([key, words]) => <span key={key} className="r-level" data-air={key === 'share' || undefined} style={{ right: w - col(0, w, tall) + (tall ? 38 : 86), top: depth[key] }}>{words}</span>)}
       {names.map((n, i) => (
-        <div key={n} role="radiogroup" aria-label={`Her ${n}, for Linen House`}>
+        <div key={n} role="radiogroup" aria-label={`Her ${n}, for ${vendor.shop}`}>
           {levels.map(([key, words]) => <button key={key} type="button" role="radio" aria-checked={rules[i + 1] === key} aria-label={words} className="r-stop"
             style={{ left: col(i, w, tall), top: depth[key], width: tall ? 66 : 124, height: tall ? 62 : 96 }} onClick={() => { touched.current = true; move(i + 1, key) }} />)}
           <span className="r-name" style={{ left: col(i, w, tall), top: depth.never + (tall ? 30 : 54) }}>{n}</span>

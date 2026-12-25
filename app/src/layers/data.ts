@@ -44,7 +44,8 @@ export const layers: Layer[] = [
     id: 'rules', short: 'Her rules', name: 'Her rules', line: 'Never, prove or share, set for each shop on its own.',
     built: [
       { text: `One page per shop, up to ${1 << PAGES_DEPTH} pages, sealed together with her facts.`, file: 'zk/vault.ts' },
-      { text: 'Prove allows one exact question. A narrower one gets nothing, so nobody can close in on a number.', file: 'circuits/answer.circom' },
+      { text: 'Prove allows one exact question. A narrower one gets nothing, so one shop cannot close in on a number.', file: 'circuits/answer.circom' },
+      { text: 'The ranges a shop asked about are public, next to her address. Several shops could compare theirs.', file: 'contracts/src/Deal.sol' },
       { text: `A changed switch puts a new seal on the shared list, for ${n(gas.changeASwitch)} gas.`, file: 'contracts/src/SharedList.sol' },
       { text: "Any owner's change stops every unused proof on the list. The app then makes a new one.", file: 'contracts/src/SharedList.sol' },
     ],
@@ -53,6 +54,8 @@ export const layers: Layer[] = [
     id: 'vault', short: 'The vault', name: 'The vault', line: 'Her facts stay on her device, under one seal.', dark: true,
     built: [
       { text: `Room for ${circuit.facts} facts, packed into one number and hashed with a secret.`, file: 'zk/vault.ts' },
+      { text: "Her facts are kept in this browser's own storage, not locked with a password.", file: 'app/src/vaultStore.ts' },
+      { text: 'The seal is for what leaves the device. The shared list gets a hash and no fact.', file: 'contracts/src/SharedList.sol' },
       { text: 'The hash is Poseidon. The browser, the circuit and the contract share its constants.', file: 'zk/poseidon.ts' },
       { text: 'In the app her birthday sits in a second vault that an ID office vouches for. The office is simulated.', file: 'app/src/vaultStore.ts' },
       { text: 'Name and address are words. They can be shared with a shop, and they never go on a chain.', file: 'app/src/vaultStore.ts' },
@@ -63,6 +66,8 @@ export const layers: Layer[] = [
     built: [
       { text: `${circuit.system} on ${circuit.curve}, ${n(circuit.constraints)} constraints, made in the browser.`, file: 'circuits/answer.circom' },
       { text: `${circuit.privateNumbers} private numbers go in. ${circuit.publicNumbers} public ones come out: tag, list, shop, question and order.`, file: 'zk/vault.ts' },
+      { text: 'It shows that her own rule allowed this very question, for this shop and this order. That holds even for numbers she typed herself.', file: 'circuits/answer.circom' },
+      { text: 'For facts someone vouched for, like her birthday, it also proves that they are the ones vouched for.', file: 'contracts/src/SharedList.sol' },
       { text: 'The Ethereum Foundation called the older curve BN254 insecure on 6 December 2026, so we use BLS12-381.', file: 'zk/setup.sh', link: ['The warning', 'https://blog.ethereum.org/2026/12/06/bn254-security-warning'] },
       { text: 'The keys come from one computer. A real product would hold a public ceremony.', file: 'zk/setup.sh' },
     ],
@@ -82,6 +87,7 @@ export const layers: Layer[] = [
       { text: "The shop posts the jurors' question before the order, and she sees it before she pays. The contract writes the rest.", file: 'contracts/src/Deal.sol' },
       { text: 'Her exact measurements never reach the court. The ranges she fits are on the public record.', file: 'practice/endings.ts' },
       { text: 'On the practice copy the votes are simulated, inside the real Kleros contracts.', file: 'practice/jurors.ts' },
+      { text: "Whoever opens a case pays the jurors' fee, and the contract passes on exactly that.", file: 'contracts/src/Deal.sol' },
       { text: 'A ruling can be appealed. The money moves when the loser accepts, or when the time is over.', file: 'contracts/src/Deal.sol' },
     ],
   },

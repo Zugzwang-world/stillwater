@@ -1,6 +1,7 @@
 // Ana's AI is her reflection. Three things it can do, and three it has no way to do.
 import { useState } from 'react'
-import { Mirror, Person, ShopHouse } from '../art.tsx'
+import { Mirror, Person } from '../art.tsx'
+import { COUNTER, House, HouseShade } from '../House.tsx'
 import { anaTools } from '../../../server/ana.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { OneFish } from '../World.tsx'
@@ -26,16 +27,16 @@ function View({ w, h, tall, on }: RoomProps) {
   const press = (a: Act) => { setAct(a); setRound((r) => r + 1) }
   useArrival(on, () => { const t = setTimeout(() => press(acts[0]), 500); return () => clearTimeout(t) })
   const at = seat(w, h, tall)
-  const hand = { x: at.x + 34 * at.k, y: at.y + 104 * at.k }
+  const hand = { x: at.x + 17 * at.k, y: at.y + 130 * at.k } // the phone in her reflection's hand
   const shop = tall ? { x: w - 50, y: at.y, k: 0.4 } : { x: w * 0.85, y: at.y, k: 1.15 }
   const deep = tall ? { x: w * 0.6, y: h * 0.572 } : { x: w * 0.5, y: h * 0.88 }
   const to: Record<string, [number, number]> = {
-    ask_shop: [shop.x - 20 * shop.k, shop.y - 60 * shop.k], place_order: [at.x + 38 * at.k, at.y - 116 * at.k], send_delivery_details: [deep.x, deep.y - 16],
+    ask_shop: [shop.x - 20 * shop.k, shop.y - 60 * shop.k], place_order: [at.x + 30 * at.k, at.y - 142 * at.k], send_delivery_details: [deep.x, deep.y - 16],
     read: [deep.x, deep.y], rule: [at.x - 70 * at.k, at.y + 6], pay: [at.x + 80 * at.k, at.y + 6],
   }
   const goal = act && to[act.key]
   const apart = (i: number) => (i ? 1 : -1) * (tall ? 44 : 80) * (act?.key === 'read' ? 2.1 : 1) // it reaches between the facts, and the facts are not there for it
-  const door = [shop.x + 50 * shop.k, shop.y - 58 * shop.k]
+  const door = [shop.x + COUNTER[0] * shop.k, shop.y + COUNTER[1] * shop.k]
   const list = (can: boolean) => (
     <div className="r-acts" data-can={can || undefined} style={tall ? { [can ? 'left' : 'right']: 22, top: h * 0.68, width: (w - 56) / 2 } : { [can ? 'left' : 'right']: 80, top: at.y + 64, width: 280 }}>
       <p>{can ? 'It can' : 'It cannot'}</p>
@@ -46,7 +47,7 @@ function View({ w, h, tall, on }: RoomProps) {
     <>
       <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         <Back w={w} h={h} line={at.y} />
-        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><g opacity=".8"><Mirror depth={tall ? 60 : 30}><ShopHouse plain /></Mirror></g><ShopHouse /></g>
+        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><g opacity=".35"><Mirror depth={tall ? 60 : 30}><HouseShade /></Mirror></g><House /></g>
         <rect x={at.x - 90 * at.k} y={at.y - 15 * at.k} width={170 * at.k} height={9 * at.k} fill="var(--ink)" />
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Mirror depth={172} squash={1}><Person ai /></Mirror><g transform="translate(0 -12)"><Person /></g></g>
         <Line w={w} y={at.y} />

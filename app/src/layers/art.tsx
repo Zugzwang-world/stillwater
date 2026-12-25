@@ -1,4 +1,4 @@
-// The cast: Ana and her reflection, the shop, the pavilion, the scales. Each is a group for use inside
+// The cast: Ana and her reflection, the pavilion, the scales. Each is a group for use inside
 // any <svg>, drawn around its own spot on the waterline (0,0) with up below zero. They need only the
 // colours in look/tokens.css, so every part of the site can use them:
 //   <svg viewBox="-60 -190 120 380"><Person /><Mirror squash={1}><Person ai /></Mirror></svg>
@@ -47,30 +47,6 @@ export function Coin({ r = 34, text, half }: { r?: number; text: string; half?: 
 }
 
 const Kalae = ({ y, s = 1, c }: { y: number; s?: number; c: string }) => <path d={`M${-13 * s} ${y - 20 * s} L${7 * s} ${y + 6 * s} M${13 * s} ${y - 20 * s} L${-7 * s} ${y + 6 * s}`} stroke={c} strokeWidth={6 * s} strokeLinecap="square" fill="none" />
-
-/** A river house with the crossed gable ends of the north. */
-export function ShopHouse({ plain, shirts = true }: { plain?: boolean; shirts?: boolean }) {
-  const c = plain ? { wall: 'var(--sky-first)', roof: 'var(--proof-2)', low: tint.celadon, dark: 'var(--proof-2)', post: tint.celadon }
-    : { wall: 'var(--paper)', roof: 'var(--ink)', low: 'var(--water-2)', dark: 'var(--water-2)', post: 'var(--ink)' }
-  return (
-    <g>
-      {[-92, -34, 34, 92].map((x) => <rect key={x} x={x - 5} y={-26} width="10" height="30" fill={c.post} />)}
-      <rect x="-104" y="-142" width="208" height="118" fill={c.wall} />
-      <path d="M-104 -142 L0 -214 L104 -142 Z" fill={c.wall} />
-      <path d="M0 -190 L17 -171 L0 -152 L-17 -171 Z" fill={c.dark} opacity={plain ? 0.5 : 1} />
-      <path d="M-128 -128 L0 -222 L128 -128 L112 -122 L0 -204 L-112 -122 Z" fill={c.roof} />
-      <Kalae y={-224} c={c.roof} />
-      <path d="M-124 -118 L-104 -142 H104 L124 -118 Z" fill={c.low} />
-      <rect x="-86" y="-108" width="112" height="66" fill={c.dark} />
-      {shirts && !plain && <><path d="M-82 -101 H22" stroke="var(--on-water-soft)" strokeWidth="2" />
-        {[-62, -30, 2].map((x) => <g key={x} transform={`translate(${x} -74)`}><path d="M0 -20 V-27" stroke="var(--on-water-soft)" strokeWidth="1.6" /><Shirt s={0.36} ink="var(--water-2)" /></g>)}</>}
-      {!plain && <path d="M-94 -108 H34 L42 -94 H-102 Z" fill={tint.celadon} />}
-      {!plain && [-94, -62, -30, 2].map((x) => <path key={x} d={`M${x} -108 h16 l1 14 h-${x < -30 ? 19 : 17} Z`} fill="var(--paper)" />)}
-      <rect x="46" y="-108" width="40" height="84" fill={c.dark} />
-      <rect x="-116" y="-28" width="232" height="9" fill={c.roof} />
-    </g>
-  )
-}
 
 const blend = (a: string, b: string, t: number) => `color-mix(in srgb, ${b} ${t * 100}%, ${a})`
 const v = (name: string) => `var(--${name})`
@@ -173,14 +149,14 @@ export function Scales({ tilt = 0, left, right, plain, jurors = true }: { tilt?:
       </g>
       <path d="M0 -236 L15 -218 L0 -200 L-15 -218 Z" fill={plain ? ink : 'var(--water)'} />
       {pan(-1, left)}{pan(1, right)}
-      {jurors && [-46, 0, 46].map((x, i) => <g key={x} transform={`translate(${x} -24) scale(.92)`}><Juror tone={plain ? ink : ['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head={plain ? ink : tint.celadon} /></g>)}
+      {jurors && [-46, 0, 46].map((x, i) => <g key={x} transform={`translate(${x} -24) scale(.92)`}><Juror tone={plain ? ink : ['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head={plain ? ink : 'var(--on-water-soft)'} /></g>)}
     </g>
   )
 }
 /** The shop's chart and a tape: what the shirt is weighed against. */
 export const Chart = () => (
   <g><path d="M-22 -44 H18 V0 H-22 Z" fill="var(--paper)" /><path d="M-15 -35 H11 M-15 -26 H11 M-15 -17 H4" stroke="var(--ink)" strokeWidth="2.4" />
-    <circle cx="20" cy="-13" r="13" fill={tint.celadon} /><circle cx="20" cy="-13" r="6.5" fill="var(--paper)" /><path d="M20 0 H37 V-6 H28" fill={tint.celadon} /></g>
+    <circle cx="20" cy="-13" r="13" fill="var(--sky-sun)" /><circle cx="20" cy="-13" r="6.5" fill="var(--water-2)" /><path d="M20 0 H37 V-6 H28" fill="var(--sky-sun)" /></g>
 )
 export const PanShirt = ({ wrong }: { wrong?: boolean }) => <g transform="translate(0 -26) scale(.74)"><Shirt wrong={wrong} /></g>
 

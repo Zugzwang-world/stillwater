@@ -9,6 +9,7 @@ import { CHEST, facts } from '../../facts.ts'
 import type { FactName } from '../../look/Fish.tsx'
 import { Rise } from '../art.tsx'
 import { numbers } from '../data.ts'
+import { vendor } from '../../vendor/vendor.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { OneFish } from '../World.tsx'
 import { Back, Line, Pick, Rings, between } from './parts.tsx'
@@ -20,7 +21,7 @@ const files = { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' }
 const order = BigInt(newSecret())
 type Use = 'this' | 'shop' | 'order' | 'rule'
 const uses: Record<Use, [string, string]> = {
-  this: ['This order', 'Accepted. It fits this shop and this order.'], shop: ['Another shop', 'Refused. It was made for Linen House.'],
+  this: ['This order', 'Accepted. It fits this shop and this order.'], shop: ['Another shop', `Refused. It was made for ${vendor.shop}.`],
   order: ['Another order', 'Refused. It was made for one order.'], rule: ['After a new rule', 'Refused. The list has changed since.'],
 }
 let key: Promise<unknown> | undefined

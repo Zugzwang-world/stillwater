@@ -2,7 +2,8 @@
 // practice/endings.ts plays from start to finish on a practice copy of Arbitrum One.
 import { useRef, useState } from 'react'
 import { reducedMotion } from '../../look/motion.ts'
-import { Coin, Mirror, Person, Sala, ShopHouse } from '../art.tsx'
+import { Coin, Mirror, Person, Sala } from '../art.tsx'
+import { House } from '../House.tsx'
 import { M, price } from '../data.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { sealTones } from '../World.tsx'
@@ -57,7 +58,7 @@ function View({ w, h, tall, on }: RoomProps) {
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Mirror depth={tall ? 26 : 30}><Sala plain /></Mirror></g>
         <rect x={-40} y={ana.y - 15 * ana.k} width={ana.x + 60 * ana.k + 40} height={9 * ana.k} fill="var(--ink)" />
         <g transform={`translate(${ana.x} ${ana.y - 12 * ana.k}) scale(${ana.k})`} className="r-glad" data-on={end && end[1] !== 'shop' ? '' : undefined}><Person /></g>
-        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><ShopHouse /></g>
+        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><House /></g>
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Sala seals={sealTones} coin={<path d="M0 -128 V-156" stroke="var(--ink)" strokeWidth="2.5" />} /></g>
         {[-62, 0, 62].map((x, i) => <g key={x} transform={`translate(${at.x + x * at.k} ${at.y - 139 * at.k}) scale(${at.k})`}><path className="r-lamp" data-on={checked > i || undefined} d="M0 -9 L9 0 L0 9 L-9 0 Z" /></g>)}
         <Line w={w} y={at.y} />

@@ -1,7 +1,8 @@
 // The visitor votes as three jurors. Votes stay sealed until all three are in, the most votes decide,
 // a tie means that the jurors refuse to rule, and the contract moves the money by the ruling.
 import { useEffect, useState, useRef } from 'react'
-import { Chart, Coin, Juror, Mirror, PanShirt, Person, Scales, ShopHouse } from '../art.tsx'
+import { Chart, Coin, Juror, Mirror, PanShirt, Person, Scales } from '../art.tsx'
+import { House } from '../House.tsx'
 import { M, price } from '../data.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { OneFish } from '../World.tsx'
@@ -55,13 +56,13 @@ function View({ w, h, tall, on }: RoomProps) {
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`} opacity=".5"><Mirror depth={26} w={170}><Scales plain jurors={false} /></Mirror></g>
         <rect x={-40} y={ana.y - 15 * ana.k} width={ana.x + 60 * ana.k + 40} height={9 * ana.k} fill="var(--ink)" />
         <g transform={`translate(${ana.x} ${ana.y - 12 * ana.k}) scale(${ana.k})`}><Person /></g>
-        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><ShopHouse /></g>
+        <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><House /></g>
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Scales jurors={false} tilt={fits ? 0 : -7} left={<PanShirt wrong={!fits} />} right={<Chart />} /></g>
         <Line w={w} y={at.y} />
         {!tall && <g className="swim"><g transform={`translate(${at.x - 196} ${below})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
         {[0, 1, 2].map((i) => <g key={i} className="r-juror" style={{ transform: apart ? `translate(${jx(i)}px, ${jy}px) scale(${js})` : home(i), transitionDelay: `${i * 70}ms` }}>
           <ellipse cy="1" rx="34" ry="5" fill="var(--ink)" opacity={apart ? 1 : 0} />
-          <Juror tone={['var(--sky-hour)', 'var(--l-celadon)', 'var(--sky-hour)'][i]} head="var(--on-water-soft)" />
+          <Juror tone={['var(--sky-hour)', 'var(--water)', 'var(--sky-hour)'][i]} head="var(--on-water-soft)" />
           <g className="r-vote" data-in={votes[i] !== null || undefined} data-open={opened || undefined}>
             <path d="M0 -21 L21 0 L0 21 L-21 0 Z" fill={opened ? 'var(--paper)' : 'var(--water)'} stroke={opened ? 'none' : 'var(--paper)'} strokeWidth="4" />
             {!opened && <path d="M-7 0 V9 H7 V0 Z M-4 0 V-4 a4 4 0 0 1 8 0 V0" fill="var(--paper)" stroke="var(--paper)" strokeWidth="2.4" fillOpacity="0" />}

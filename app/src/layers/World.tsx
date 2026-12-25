@@ -2,7 +2,8 @@
 // mountain and its reflection make the diamond of the logo, and her facts swim inside the lower half.
 import { memo, type ReactNode, type Ref } from 'react'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { Coin, Chart, Mirror, PanShirt, Person, Rise, Sala, Scales, Shirt, ShopHouse } from './art.tsx'
+import { Coin, Chart, Mirror, PanShirt, Person, Rise, Sala, Scales, Shirt } from './art.tsx'
+import { House, HouseShade } from './House.tsx'
 import { price } from './data.ts'
 import { shoal, wide, type Plan, type Spot, type View } from './places.ts'
 
@@ -74,11 +75,11 @@ export const World = memo(function World({ plan, view, traveller, trail, coin, s
       {isWide ? <path d={`M${-FAR} ${line - 22} H44 L62 ${line + 40} L20 ${line + 130} L70 ${line + 240} L-10 ${line + 380} L60 3000 H${-FAR} Z`} fill="var(--ink)" />
         : <path d={`M${-FAR} 604 H286 L262 640 L176 664 L160 760 L60 ${line + 60} L34 ${line + 220} L-20 ${line + 420} L30 3000 H${-FAR} Z`} fill="var(--l-bank)" />}
 
-      {isWide && <g transform={at(plan.shop)} opacity=".9"><Mirror depth={140}><ShopHouse plain /></Mirror></g>}
+      {isWide && <g transform={at(plan.shop)} opacity=".35"><Mirror depth={140}><HouseShade /></Mirror></g>}
       {group(plan.sala, <Mirror><Sala plain /></Mirror>)}
       {group(plan.scales, <Mirror w={170}><Scales plain /></Mirror>)}
 
-      <g className="place" data-place="shop" style={base(plan.shop)}>{group(plan.shop, <ShopHouse />)}</g>
+      <g className="place" data-place="shop" style={base(plan.shop)}>{group(plan.shop, <House />)}</g>
       <path d={`M${isWide ? 316 : -60} ${line - 16} H${plan.ana.x + 52} V${line - 6} H${isWide ? 316 : -60} Z`} fill="var(--ink)" />
       {[24, 44].map((d) => <rect key={d} x={plan.ana.x + d} y={line - 10} width="7" height="34" fill="var(--ink)" />)}
       <g className="place" data-place="agent" style={base(plan.ana)}>
