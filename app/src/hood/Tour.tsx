@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Walk, type Beat } from '../look/Walk.tsx'
 import { price } from '../layers/data.ts'
-import { Diagram } from './Diagram.tsx'
+import { Diagram, Sign } from './Diagram.tsx'
 import { hexOf, parts, PROOF_BYTES, QUESTIONS, type Runs } from './lens.tsx'
 import { BOX, boxes, type BoxId } from './map.ts'
 import { Life, LIFE, size } from './scenes.tsx'
@@ -43,7 +43,7 @@ function Scene({ at, runs }: { at: number; runs: Runs }) {
     {!end && <g className="hw-zoom" key={`z${at}`} data-bad={part.bad || undefined}><path d={`M${bx} ${by} L${lens.x} ${floor} H${lens.x + 700 * lens.k} L${bx + bw} ${by} Z`} fill="var(--water)" opacity=".3" /></g>}
     <g className="hw-pan"><g className="hw-map" style={{ transform: `translate(${now.x}px, ${now.y}px) scale(${now.k})` }}><Diagram on={end ? null : part.box} bad={part.bad} busy={end ? [] : part.edges.map((edge) => ({ edge }))} turn={at} marks={end ? marks : undefined} tip="hw-map-tip" /></g></g>
     {!end && <g transform={`translate(${lens.x} ${lens.y}) scale(${lens.k})`}><g className="hw-lens" key={at} style={{ transformOrigin: `${(bx + bw / 2 - lens.x) / lens.k}px ${(by - lens.y) / lens.k}px` } as CSSProperties} data-bad={part.bad || undefined}>
-      <rect width="700" height="430" rx="5" className="plate" /><text x="40" y="58" className="hw-l" style={{ fontSize: 36, fontWeight: 700 }}>{part.name}</text><text x="660" y="56" textAnchor="end" className="hw-m" style={{ fontSize: 21, fill: 'var(--on-water-soft)' }}>{part.sub}</text>
+      <rect width="700" height="430" rx="5" className="plate" /><Sign of={part.mark} x={40} y={28} size={36} /><text x="90" y="58" className="hw-l" style={{ fontSize: 36, fontWeight: 700 }}>{part.name}</text><text x="660" y="56" textAnchor="end" className="hw-m" style={{ fontSize: 21, fill: 'var(--on-water-soft)' }}>{part.sub}</text>
       <Draw runs={runs} /></g></g>}
     {!end && <g key={`l${at}`} className="hw-link" data-bad={part.bad || undefined}><path d={link} pathLength={100} /><circle cx={sx} cy={sy} r="9" /><circle r="9" className="hw-dot" style={{ offsetPath: `path("${link}")` }} /></g>}
   </svg>

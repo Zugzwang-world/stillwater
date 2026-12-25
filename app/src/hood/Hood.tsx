@@ -31,12 +31,12 @@ function Lines({ p, all }: { p: Passage; all: boolean }) {
     <pre ref={box} data-all={all || undefined} tabIndex={0} aria-label={f.path}>{f.lines.map((l, i) => <code key={i} data-hot={l.hot || undefined} data-note={l.note || undefined}><i>{f.first + i}</i>{l.text || ' '}{'\n'}</code>)}</pre></figure>
 }
 function Code({ list }: { list: Passage[] }) {
-  const [all, setAll] = useState(false)
-  return <div className="h-code">{(all ? list.slice(0, 1) : list).map((p) => <div key={p.file + p.from} className="h-lines"><p>{p.say}</p><Lines p={p} all={all} /></div>)}
-    <button type="button" onClick={() => setAll(!all)}>{all ? 'Only the lines that matter' : 'Show the whole file'}</button></div>
+  const [all, setAll] = useState(false), [more, setMore] = useState(false)
+  return <div className="h-code">{(all || !more ? list.slice(0, 1) : list).map((p) => <div key={p.file + p.from} className="h-lines"><p>{p.say}</p><Lines p={p} all={all} /></div>)}
+    <p className="h-more"><button type="button" onClick={() => setAll(!all)}>{all ? 'Only the lines that matter' : 'Show the whole file'}</button>{list.length > 1 && !more && !all && <button type="button" onClick={() => setMore(true)}>One more passage</button>}</p></div>
 }
 type Mark = 'private' | 'good' | 'bad'
-const Row = ({ k, v, mark }: { k: string; v: string; mark?: Mark }) => <div data-mark={mark}><dt>{k}</dt><dd title={v}>{short(hex(v))}</dd></div>
+const Row = ({ k, v, mark }: { k: string; v: string; mark?: Mark }) => <div data-mark={mark}><dt>{k}</dt><dd title={v}>{k.startsWith('event ') ? v : short(hex(v))}</dd></div>
 const Empty = ({ busy }: { busy?: boolean }) => <p className="h-empty">{busy ? 'Running on the practice chain.' : 'Run one order. This tab fills with its real values.'}</p>
 
 function Data({ run, busy }: { run?: RunStage; busy: boolean }) {
@@ -66,7 +66,7 @@ function Transaction({ run, busy }: { run?: RunStage; busy: boolean }) {
   return <div className="h-cols">{items.slice(0, 4).map((t) => <section key={t.id}>
     <h3>{t.contract}.{t.fn}(){!t.ok && <b> refused: {t.error}</b>}</h3>
     <dl>{t.kind === 'tx' && <><Row k="hash" v={t.hash} /><Row k="block" v={t.block.toLocaleString('en')} /><Row k="gas" v={t.gas.toLocaleString('en')} />{t.events.slice(-1).map((e) => <Row key={e.name} k={`event ${e.name}`} v={e.args.map((a) => `${a.name} ${short(a.value, 6)}`).join(', ')} mark="good" />)}</>}
-      {t.kind === 'call' && <Row k="from" v={t.fromName} />}</dl>
+      {t.kind === 'call' && <><Row k="sent by" v={t.fromName} /><Row k="result" v="nothing written, no money moved" /></>}</dl>
     <details><summary>Arguments and call data</summary><dl><Row k="from" v={`${t.fromName} ${t.from ?? ''}`} /><Row k="to" v={`${t.toName} ${t.to ?? ''}`} />{t.args.map((a, i) => <Row key={i} k={`${a.type} ${a.name}`} v={a.value} />)}<Row k="call data" v={t.data} /></dl></details>
   </section>)}</div>
 }
@@ -92,7 +92,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
   const proof = runs.prove?.items.find((i): i is Proof => i.kind === 'proof' && i.ok), address = addresses[addressOf[focus] ?? '']
   return (
     <section className="hood" ref={root} data-guide="hood" data-done={over || undefined}>
-      <div className="h-bar"><div><h2>The 13 steps of one order</h2><p>A real run on a practice copy of Arbitrum One. Jurors are simulated.</p></div>
+      <div className="h-bar"><div><h2>The 13 steps of one order</h2><p>The same order, now in real code. Practice copy of Arbitrum One, simulated jurors.</p></div>
         <div className="h-play"><button type="button" onClick={() => jump(at - 1)} disabled={at < 1}>Back</button>
           <button type="button" className="go" data-guide="hood-play" onClick={play}>{playing ? 'Pause' : at < 0 ? 'Run one order' : over || trouble ? 'Run again' : 'Play'}</button>
           <button type="button" onClick={() => jump(at + 1)} disabled={at >= stages.length - 1}>Next</button></div></div>

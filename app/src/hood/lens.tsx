@@ -5,6 +5,7 @@ import { asks, vaultWith } from '../layers/ana.ts'
 import { numbers, price } from '../layers/data.ts'
 import { Weave } from '../layers/seal.tsx'
 import { factsSeal } from '../../../zk/vault.ts'
+import type { MarkName } from '../look/marks.tsx'
 import type { Runs } from './order.ts'
 import type { BoxId, EdgeId } from './map.ts'
 import { d, lines, Token } from './scenes.tsx'
@@ -48,7 +49,7 @@ const Case = ({ runs }: { runs: Runs }) => <>
   <path className="draw" style={d(4)} pathLength={100} d="M512 236 H556" stroke="var(--fact)" strokeWidth="6" />{runs.case && <g className="in" style={d(4.3)}><T x={612} y={226} s={24} mid soft>case</T><T x={612} y={262} s={34} mid>{runs.case.values.caseId}</T></g>}
 </>
 const Core = () => <>
-  {[0, 1, 2].map((i) => <g key={i} transform={`translate(${220 + i * 130} 190)`}><g className="pop" style={d(2.2 + i * 0.8)}><g transform="scale(2.400)"><Ballot vote={2} /></g></g></g>)}
+  {[0, 1, 2].map((i) => <g key={i} transform={`translate(${135 + i * 215} 176)`}><g className="pop" style={d(2.2 + i * 0.8)}><g transform="scale(2.400)"><Ballot vote={2} /></g></g><g className="in" style={d(2.4 + i * 0.8)}><T x={0} y={76} s={23} mid>does not match</T></g></g>)}
   <g className="in" style={d(5)}><T x={350} y={318} s={32} mid>The shop broke its promise.</T><T x={350} y={362} s={21} mid soft>Simulated votes, real Kleros contracts</T></g>
 </>
 const Money = () => <>
@@ -56,16 +57,16 @@ const Money = () => <>
   <path className="draw" style={d(1.8)} pathLength={100} d="M290 210 H410" stroke="var(--fact)" strokeWidth="6" /><g className="in" style={d(2.6)}><T x={350} y={188} s={28} mid>{price}</T></g>
 </>
 
-export interface Part { box: BoxId; name: string; sub: string; edges: EdgeId[]; draw: (p: { runs: Runs }) => ReactNode; bad?: boolean; /** where the line to it starts, in the scene */ from: [number, number] }
+export interface Part { box: BoxId; name: string; sub: string; edges: EdgeId[]; draw: (p: { runs: Runs }) => ReactNode; mark: MarkName; bad?: boolean; /** where the line to it starts, in the scene */ from: [number, number] }
 export const parts: Part[] = [
-  { box: 'vault', name: 'Vault', sub: 'Poseidon hash', edges: ['join'], draw: Vault, from: [675, -210] },
-  { box: 'rules', name: 'Rules', sub: 'sealed with the vault', edges: ['limits'], draw: Rules, from: [675, -210] },
-  { box: 'deal', name: 'Deal.sol', sub: 'questionFor()', edges: ['question'], draw: Terms, from: [640, -330] },
-  { box: 'prover', name: 'Prover', sub: `${numbers.circuit.constraints.toLocaleString('en')} constraints`, edges: ['facts', 'limits', 'give'], draw: Prover, from: [778, -240] },
-  { box: 'verifier', name: 'Groth16Verifier', sub: 'verifyProof()', edges: ['pay', 'verify'], draw: Verifier, bad: true, from: [640, -150] },
-  { box: 'deal', name: 'Deal.sol', sub: 'payWithProof()', edges: ['pay', 'verify', 'hold'], draw: Escrow, from: [622, -136] },
-  { box: 'resolver', name: 'DisputeResolver', sub: 'openCase()', edges: ['case', 'say'], draw: Case, from: [676, -300] },
-  { box: 'core', name: 'KlerosCore', sub: 'court 34', edges: ['draw'], draw: Core, from: [560, -240] },
-  { box: 'usdc', name: 'USDC', sub: 'acceptRuling()', edges: ['ruling', 'hold'], draw: Money, from: [640, -150] },
+  { box: 'vault', mark: 'browser', name: 'Vault', sub: 'Poseidon hash', edges: ['join'], draw: Vault, from: [675, -210] },
+  { box: 'rules', mark: 'browser', name: 'Rules', sub: 'sealed with the vault', edges: ['limits'], draw: Rules, from: [675, -210] },
+  { box: 'deal', mark: 'arbitrum', name: 'Deal.sol', sub: 'questionFor()', edges: ['question'], draw: Terms, from: [470, -366] },
+  { box: 'prover', mark: 'browser', name: 'Prover', sub: `${numbers.circuit.constraints.toLocaleString('en')} constraints`, edges: ['facts', 'limits', 'give'], draw: Prover, from: [778, -240] },
+  { box: 'verifier', mark: 'arbitrum', name: 'Groth16Verifier', sub: 'verifyProof()', edges: ['pay', 'verify'], draw: Verifier, bad: true, from: [640, -150] },
+  { box: 'deal', mark: 'arbitrum', name: 'Deal.sol', sub: 'payWithProof()', edges: ['pay', 'verify', 'hold'], draw: Escrow, from: [622, -136] },
+  { box: 'resolver', mark: 'kleros', name: 'DisputeResolver', sub: 'openCase()', edges: ['case', 'say'], draw: Case, from: [716, -300] },
+  { box: 'core', mark: 'kleros', name: 'KlerosCore', sub: 'court 34', edges: ['draw'], draw: Core, from: [560, -240] },
+  { box: 'usdc', mark: 'usdc', name: 'USDC', sub: 'acceptRuling()', edges: ['ruling', 'hold'], draw: Money, from: [640, -150] },
 ]
 export const QUESTIONS = asks.length
