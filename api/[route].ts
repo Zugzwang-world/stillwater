@@ -22,7 +22,8 @@ export default {
     if (text.length > 100_000) return answer(413, { error: 'This conversation is too long. Please start a new one.' })
     let body: unknown
     try { body = JSON.parse(text) } catch { return answer(400, { error: 'The request is not readable.' }) }
-    const path = new URL(request.url).pathname
+    const url = new URL(request.url)
+    const path = `/api/${url.searchParams.get('route') ?? url.pathname.split('/').at(-1)}`
     const visitor = visitorOf(ipAddress(request))
     const reply = await handle(path, body, { visitor, purse })
     console.log(JSON.stringify({ path, status: reply.status, recorded: 'recorded' in reply.body, visitorUsd: +purse.used(visitor).toFixed(4), dayUsd: +purse.used().toFixed(4) }))

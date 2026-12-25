@@ -128,7 +128,8 @@ const numbers = {
   proofOnThisMacInNodeMs: proveMs,
   gas: { payWithProof: Number(payGas), joinList: Number(joinGas), changeASwitch: Number(resealGas) },
 }
-writeFileSync(new URL('../zk/numbers.json', import.meta.url), JSON.stringify(numbers, null, 2) + '\n')
+const file = new URL('../zk/numbers.json', import.meta.url) // tools/ adds the browser's time and the cost to it, and they stay
+writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...numbers }, null, 2) + '\n')
 console.log('\nMeasured:', JSON.stringify(numbers))
 await chain.stop()
 process.exit(0)

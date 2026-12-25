@@ -1,0 +1,41 @@
+// Serves the built site the way Vercel does: static files, and one function for the assistants.
+//   node tools/built.ts [port] [folder]     folder: app/dist, or .vercel/output/static after `vercel build`
+// Without a Claude key it answers with the recorded conversations. API=http://localhost:5173 sends the
+// assistants' requests to a running app instead.
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { extname, join, normalize, resolve } from 'node:path'
+import { openPurse, visitorOf } from '../app/server/limit.ts'
+import { handle } from '../app/server/routes.ts'
+
+const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' }
+
+export async function serveBuilt(port: number, folder: string, api = process.env.API): Promise<Server> {
+  const notes = new Map<string, unknown>()
+  const purse = openPurse({ get: async (k) => notes.get(k), set: async (k, v) => notes.set(k, v) })
+  const server = createServer(async (request, response) => {
+    const path = decodeURIComponent((request.url ?? '/').split('?')[0])
+    if (path.startsWith('/api/')) {
+      let text = ''
+      for await (const part of request) text += part
+      if (api) {
+        const reply = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })
+        return response.writeHead(reply.status, { 'content-type': 'application/json' }).end(await reply.text())
+      }
+      const { status, body } = await handle(path, JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse })
+      return response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
+    }
+    const file = join(folder, normalize(path === '/' ? '/index.html' : path))
+    if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) return response.writeHead(404, { 'content-type': 'text/plain' }).end('Not here')
+    response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-length': statSync(file).size })
+    createReadStream(file).pipe(response)
+  })
+  await new Promise<void>((done) => server.listen(port, 'localhost', done))
+  return server
+}
+
+if (import.meta.main) {
+  const [port = '5400', folder = 'app/dist'] = process.argv.slice(2)
+  await serveBuilt(Number(port), resolve(folder))
+  console.log(`The built site: http://localhost:${port}`)
+}
