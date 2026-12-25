@@ -135,6 +135,8 @@ contract Deal {
         policyURI = policyURI_;
         packWithin = packWithin_;
         complainWithin = complainWithin_;
+        _terms.push(); // so that offers and orders are counted from 1, as people do
+        _orders.push();
     }
 
     // ---------------------------------------------------------------- the order

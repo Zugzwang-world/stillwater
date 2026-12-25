@@ -1,7 +1,7 @@
 // Puts our contracts on a chain, with the example every practice run uses.
 import type { Account, Address, Hex } from 'viem'
 import { AGENTIC_COMMERCE_COURT, DISPUTE_RESOLVER, EVIDENCE_MODULE, USDC, artifact, type Chain } from './chain.ts'
-import { NOBODY, calls, type Offer } from '../app/src/stillwater.ts'
+import { NOBODY, calls } from '../app/src/stillwater.ts'
 import { newSecret, type Vault } from '../zk/vault.ts'
 
 const file = (name: string) => new URL(`../app/public/zk/${name}`, import.meta.url).pathname
@@ -33,17 +33,4 @@ export const madeUpVault = (): Vault => ({ secret: newSecret(), facts: { 1: 1 },
 
 /** Body measurements in millimetres. Ana and Linen House are invented. */
 export const anasFacts = { 1: 983, 2: 812, 3: 451, 4: 612 }
-const chart: Record<string, { body: [number, number][]; shirt: string }> = {
-  S: { body: [[860, 940], [700, 780], [390, 430], [560, 600]], shirt: 'chest 98 to 102 cm, length 68 to 70 cm, shoulders 42 to 44 cm, sleeves 59 to 61 cm' },
-  M: { body: [[940, 1020], [780, 860], [430, 470], [590, 640]], shirt: 'chest 106 to 110 cm, length 70 to 73 cm, shoulders 45 to 47 cm, sleeves 62 to 64 cm' },
-  L: { body: [[1020, 1100], [860, 940], [470, 510], [630, 680]], shirt: 'chest 114 to 118 cm, length 73 to 76 cm, shoulders 48 to 50 cm, sleeves 65 to 67 cm' },
-}
-export type Size = 'S' | 'M' | 'L'
-export const sizes: Size[] = ['S', 'M', 'L']
-export const shirtOffer = (size: Size, price = 12_500_000n): Offer => ({
-  price,
-  title: `Linen shirt, size ${size}`,
-  pledge: `A new linen shirt that matches our size ${size}. Laid flat and measured around: ${chart[size].shirt}.`,
-  jurorQuestion: `Does the delivered shirt match the shop's own chart for size ${size}?`,
-  asks: chart[size].body.map(([low, high], i) => ({ fact: i + 1, low, high })),
-})
+export { shirtOffer, sizes, type Size } from '../app/src/shops.ts'

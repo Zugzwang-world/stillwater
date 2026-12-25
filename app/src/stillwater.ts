@@ -6,6 +6,10 @@ import { factsSeal, proverInput, rulesSeal, vaultKey, type Ask, type Vault } fro
 import { prove, type Answer } from '../../zk/prove.ts'
 
 export const erc20 = parseAbi(['function approve(address, uint256) returns (bool)', 'function balanceOf(address) view returns (uint256)'])
+const courtAbi = parseAbi([
+  'function disputes(uint256) view returns (uint96 courtId, address arbitrated, uint8 period, bool ruled, uint256 lastPeriodChange)',
+  'function currentRuling(uint256) view returns (uint256 ruling, bool tied, bool overridden)',
+])
 export const NOBODY: Address = '0x0000000000000000000000000000000000000000'
 const NO_ASKS = [0, 1, 2, 3].map(() => ({ fact: 0, low: 0, high: 0 }))
 
@@ -53,6 +57,16 @@ export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresse
       const offer = { ...o, asks: [...o.asks, ...NO_ASKS].slice(0, 4), list: o.list ?? list.address }
       return event(await deal.send(shop, 'postTerms', [offer]), deal.abi, 'TermsPosted').termsId
     },
+    /** How an order ended: who got what, and why. */
+    ending: async (orderId: bigint, fromBlock: bigint): Promise<{ toBuyer: bigint; toShop: bigint; reason: string } | undefined> =>
+      ((await pub.getContractEvents({ address: deal.address, abi: deal.abi, eventName: 'Settled', args: { orderId }, fromBlock } as any)) as any[])[0]?.args,
+    /** Where a case stands at Kleros. Period: 0 evidence, 1 sealed votes, 2 opening, 3 appeal, 4 final. */
+    courtCase: async (caseId: bigint) => {
+      const core = caller(await deal.read('core'), courtAbi)
+      const [, , period, ruled] = await core.read('disputes', [caseId])
+      const [ruling] = period >= 3 ? await core.read('currentRuling', [caseId]) : [undefined]
+      return { period: period as number, ruled: ruled as boolean, ruling: ruling as bigint | undefined }
+    },
     terms: (termsId: bigint): Promise<Terms> => deal.read('terms', [termsId]),
     order: (orderId: bigint): Promise<Order> => deal.read('order', [orderId]),
 
@@ -74,6 +88,14 @@ export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresse
     },
     payWithProof: (buyer: Signer, termsId: bigint, answer: Answer, keep = 15, number = 0n) =>
       deal.send(buyer, 'payWithProof', [termsId, keep, number, answer.tag, { root: answer.shown[1], ...answer.proof }]),
+    /** Whether the contract would take this answer now. Asks only, and pays nothing. */
+    refusal: async (buyer: Address, termsId: bigint, answer: Answer, keep = 15, number = 0n): Promise<string | null> => {
+      const args = [termsId, keep, number, answer.tag, { root: answer.shown[1], ...answer.proof }]
+      const error = await pub.simulateContract({ account: buyer, address: deal.address, abi: deal.abi, functionName: 'payWithProof', args } as any)
+        .then(() => null, (e) => e)
+      const name = String(error ?? '').match(/Error: (\w+)\(/)?.[1]
+      return name && ['OldProof', 'ProofRefused', 'AnswerAlreadyUsed', 'ProofNeeded'].includes(name) ? name : null // the payment itself comes after these checks
+    },
     /** Asks a vault to answer the terms' questions for one order. */
     answer: async function (vault: Vault, entry: number, termsId: bigint, buyer: Address, keep = 15, number = 0n, on = list) {
       const [question, order, terms] = await Promise.all([deal.read('questionFor', [termsId, keep]),
