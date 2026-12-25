@@ -7,6 +7,8 @@ import { heardProof, watched } from './chain/watch.ts'
 import { replayAna, replayShop, replaySuggest } from './recorded/replay.ts'
 import { takeFromChain } from './shops.ts'
 import { calls, type Addresses, type Stillwater } from './stillwater.ts'
+import { guard } from './voice/guard.ts'
+import { hers } from './voice/talk.ts'
 
 export interface Deployment {
   network: 'practice' | 'arbitrum'
@@ -95,6 +97,7 @@ async function send(path: string, body: unknown, patience = 45_000): Promise<any
  *  The live try has its own way of doing this. */
 export async function post(path: string, body: any): Promise<any> {
   const talk = path.startsWith('/api/')
+  if (path === '/api/suggest') body = { ...body, says: guard(String(body.says), hers()).forAI } // which facts, never their values
   try {
     if (talk && Date.now() < quietUntil) throw new NoWayThrough('The assistants did not answer a moment ago.')
     return await send(path, body, talk ? 20_000 : undefined)

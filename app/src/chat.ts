@@ -7,6 +7,7 @@ import { inWords, post, type Net } from './net.ts'
 import { handOver, pay, type Asked, type Step } from './orders.ts'
 import type { Choice, Shop } from './shops.ts'
 import { NoProof } from '../../zk/prove.ts'
+import { look } from './voice/talk.ts'
 
 export interface Line { who: 'ana' | 'assistant' | 'to-shop' | 'shop' | 'app'; text: string }
 export interface Approval { offer: number; choice: Choice; title: string; pledge: string; price: bigint; question: string; decide(yes: boolean): void } // question: what jurors would be asked
@@ -41,7 +42,8 @@ export async function tell(net: Net, shop: Shop, text: string, onAsked: (a: Aske
   chat.assistant ??= begin(net, shop, id, onAsked)
   say(id, 'ana', text)
   set(id, { working: true })
-  try { await chat.assistant.tell(first ? lookingAt(shop, text) : text) } catch (e) { say(id, 'app', inWords(e)) }
+  const { forAI } = look(text) // on her own screen her words stay whole; the assistant gets them without a number of hers
+  try { await chat.assistant.tell(first ? lookingAt(shop, forAI) : forAI) } catch (e) { say(id, 'app', inWords(e)) }
   set(id, { working: false, approval: undefined, step: undefined })
 }
 
