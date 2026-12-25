@@ -50,6 +50,12 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 .l-step i { width: 100%; height: 3px; background: currentColor; opacity: .4; border-radius: 2px; transition: opacity .25s var(--ease), background .25s var(--ease); }
 .l-step[aria-current] { color: var(--on-water); } .l-step[aria-current] i { opacity: 1; background: var(--fact); } .l-step[data-done] i { opacity: 1; }
 
+/* a place that is lit stands up a little, from where it stands */
+.place { transition: transform .7s var(--ease); }
+.l-world[data-lit-shop] [data-place='shop'], .l-world[data-lit-agent] [data-place='agent'], .l-world[data-lit-rules] [data-place='rules'], .l-world[data-lit-vault] [data-place='vault'], .l-world[data-lit-proof] [data-place='proof'], .l-world[data-lit-contract] [data-place='contract'], .l-world[data-lit-kleros] [data-place='kleros'] { transform: scale(1.07); }
+.world-coin { opacity: 0; transform: scale(.7); transition: opacity .25s linear, transform .5s var(--ease); } .world-coin[data-on] { opacity: 1; transform: none; }
+.trail { opacity: 0; transition: opacity .4s linear; } .traveller { transition: opacity .3s linear; }
+
 /* the traveller changes what it is, never where it is */
 .traveller [data-token] { opacity: 0; transform: scale(.7); transition: opacity .2s var(--ease), transform .3s var(--ease); }
 .traveller[data-now='word'] [data-token='word'], .traveller[data-now='ask'] [data-token='ask'], .traveller[data-now='proof'] [data-token='proof'], .traveller[data-now='coin'] [data-token='coin'], .traveller[data-now='shirt'] [data-token='shirt'], .traveller[data-now='wrong'] [data-token='wrong'], .traveller[data-now='ruling'] [data-token='ruling'] { opacity: 1; transform: none; }
@@ -168,7 +174,7 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 .r-ends { position: absolute; left: 22px; right: 22px; display: grid; gap: 26px; justify-items: center; text-align: center; } .r-ends .r-big { min-height: 1.15em; animation: l-say .45s var(--ease) both; }
 .r-dots { display: flex; gap: 44px; } .r-dots > div { display: grid; gap: 6px; justify-items: center; color: var(--on-water-soft); transition: color .3s var(--ease); font-size: 19px; } .r-dots > div > div { display: flex; } .r-dots > div[data-on] { color: var(--on-water); }
 .r-dot { width: 48px; height: 48px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; } .r-dot i { width: 20px; height: 20px; rotate: 45deg; background: var(--on-water-soft); transition: scale .3s var(--ease), background .3s var(--ease); } .r-dot[aria-checked='true'] i { scale: 1.45; background: var(--paper); }
-[data-tall] .r-dots { gap: 10px 8px; } [data-tall] .r-dots > div { font-size: 14px; } [data-tall] .r-dot { width: 31px; height: 46px; } [data-tall] .r-dot i { width: 15px; height: 15px; } [data-tall] .r-ends .r-big { font-size: 22px; min-height: 2.3em; }
+[data-tall] .r-dots { gap: 10px 8px; } [data-tall] .r-dots > div { font-size: 14px; } [data-tall] .r-dots { gap: 10px 12px; } [data-tall] .r-dots span { white-space: nowrap; } [data-tall] .r-dot { width: 29px; height: 46px; } [data-tall] .r-dot i { width: 15px; height: 15px; } [data-tall] .r-ends .r-big { font-size: 22px; min-height: 2.3em; }
 
 /* Kleros */
 .r-juror { transition: transform 1s var(--ease); } .r-vote { opacity: 0; transform: translateY(-62px) scale(.7); transition: opacity .25s linear, transform .5s var(--ease); } .r-vote[data-in] { opacity: 1; transform: translateY(-92px); } 

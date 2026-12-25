@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { reducedMotion, useInView } from '../look/motion.ts'
 import { HOME, css, path, roomCss, type Cam } from './camera.ts'
 import { REPO, ids, layerOf, layers, type LayerId } from './data.ts'
-import { during, lengthOf, trip } from './order.ts'
+import { during, lengthOf, standing, trip } from './order.ts'
 import { planFor, viewOf, type Spot } from './places.ts'
 import { World } from './World.tsx'
 import { rooms } from './rooms/index.ts'
@@ -96,7 +96,9 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const traveller = useRef<SVGGElement>(null)
   const [step, setStep] = useState(-1)
   const [playing, setPlaying] = useState(false)
+  const trail = useRef<SVGPathElement>(null)
   const [lit, setLit] = useState<LayerId[]>([])
+  const [moment, setMoment] = useState('0 false') // which leg of the step, and whether it has landed
   const [hover, setHover] = useState<LayerId | null>(null)
   const clock = useRef(0)
   const once = useRef(false)
@@ -104,8 +106,12 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     const g = traveller.current
     if (!g || i < 0) return
     const d = during(steps[i], ms)
-    g.style.opacity = String(d.done ? 0 : Math.min(1, d.size * 1.4))
-    g.style.transform = `translate(${d.x}px, ${d.y}px) scale(${((0.7 + 0.3 * d.size) * (tall ? 1.25 : 1)).toFixed(3)})`
+    const stays = i === steps.length - 1 // the money stays with Ana at the end
+    g.style.opacity = d.landed && !stays ? '0' : '1'
+    g.style.transform = `translate(${d.x}px, ${d.y}px) scale(${((0.6 + 0.4 * d.size) * (tall ? 1.3 : 1.12)).toFixed(3)})`
+    trail.current?.setAttribute('d', d.curve)
+    if (trail.current) { trail.current.style.strokeDasharray = `${d.t.toFixed(4)} 2`; trail.current.style.opacity = d.landed ? '0' : '.7' }
+    setMoment(`${d.leg} ${d.landed}`)
     g.dataset.now = d.token
     setLit((old) => (old.join() === d.lit.join() ? old : d.lit))
   }, [steps, tall])
@@ -169,9 +175,9 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}>
       <div ref={top} className="l-top" />
       <h2 id={title} className="l-sr">The seven layers of Stillwater</h2>
-      <div ref={world} className="l-world" data-lit={lit.length && step >= 0 && !now ? '' : undefined} style={{ visibility: now && arrived ? 'hidden' : undefined }}
+      <div ref={world} className="l-world" style={{ visibility: now && arrived ? 'hidden' : undefined }}
         {...Object.fromEntries((hover ? [hover] : step >= 0 ? lit : []).map((id) => [`data-lit-${id}`, '']))}>
-        {W > 0 && <World plan={plan} view={view} traveller={traveller} />}
+        {W > 0 && <World plan={plan} view={view} traveller={traveller} trail={trail} {...standing(step, Number(moment.split(' ')[0]), moment.endsWith('true'))} />}
       </div>
 
       {W > 0 && mounted.map((id) => {

@@ -35,7 +35,7 @@ async function accepted(a: Answer, use: Use, chest: number) {
 }
 
 const lineOf = (h: number, tall: boolean) => h * (tall ? 0.31 : 0.37)
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: lineOf(h, tall) + 3, k: 0.62 } : { x: w * 0.68, y: lineOf(h, tall) + 5, k: 1.12 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: lineOf(h, tall) + 3, k: 0.44 } : { x: w * 0.68, y: lineOf(h, tall) + 5, k: 1.12 })
 
 function View({ w, h, tall, on }: RoomProps) {
   const [chest, setChest] = useState(anasFacts[CHEST])
@@ -109,7 +109,7 @@ function View({ w, h, tall, on }: RoomProps) {
         })}
         {asks.map((q, i) => <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i)}px, ${good ? reef + (tall ? 46 : 92) : bed + (tall ? 32 : 58)}px)`, transitionDelay: `${i * 60}ms` }}><text textAnchor="middle" className="r-t on" style={{ fontSize: tall ? 14 : 19 }}>{facts[q.fact].name}</text>{!tall && <text y="24" textAnchor="middle" className="r-t2 on">{between(q.fact, list[i].low, list[i].high)}</text>}</g>)}
       </svg>
-      <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.588 } : { left: 80, top: line + 44, width: 380 }}>
+      <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.572 } : { left: 80, top: line + 44, width: 380 }}>
         <label className="r-slide"><span>Her chest<b>{facts[CHEST].show(chest)}</b></span>
           <input type="range" min={920} max={1040} value={chest} onChange={(e) => setChest(Number(e.target.value))} /></label>
         <Pick<'chart' | 'narrow'> label="What the shop asks" value={ask} onPick={setAsk} options={[['chart', `Asks ${between(CHEST, asks[0].low, asks[0].high)}`], ['narrow', `Asks ${between(CHEST, narrow[0].low, narrow[0].high)}`]]} />

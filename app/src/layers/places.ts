@@ -17,7 +17,7 @@ export const wide: Plan = {
   shoal: { x: 800, y: 716, k: 0.86 }, rise: { x: 838, y: 456, k: 1, h: 150 }, touch: { x: 690, y: 486, k: 0.74 }, leap: { x: 600, y: 372, k: 0.66 },
   peak: { x: 800, k: 18 },
   hit: { shop: [66, 200, 280, 460], agent: [386, 262, 128, 420], rules: [532, 312, 236, 270], vault: [620, 566, 360, 306], proof: [760, 410, 180, 160], contract: [962, 214, 262, 460], kleros: [1260, 180, 296, 490] },
-  sign: { shop: [205, 640], agent: [452, 660], rules: [664, 560], vault: [800, 884], proof: [930, 520], contract: [1098, 650], kleros: [1408, 650] },
+  sign: { shop: [205, 640], agent: [452, 660], rules: [664, 560], vault: [800, 884], proof: [944, 524], contract: [1098, 650], kleros: [1408, 650] },
 }
 export const tall: Plan = {
   w: 780, h: 1380, line: 800, lineAt: 0.485,

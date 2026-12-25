@@ -22,7 +22,7 @@ const endings: [string, To][] = [
 ]
 const groups: [To, string][] = [['ana', 'Back to Ana'], ['split', 'Half each'], ['shop', 'To the shop']]
 const half = (Number(M.offer.price / 2n) / 1e6).toFixed(2)
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.56, k: 1 } : { x: w * 0.53, y: h * 0.58, k: 1.72 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1 } : { x: w * 0.53, y: h * 0.58, k: 1.72 })
 
 function View({ w, h, tall, on }: RoomProps) {
   const [pick, setPick] = useState<number | null>(null)

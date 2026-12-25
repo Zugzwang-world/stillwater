@@ -6,6 +6,7 @@ import { Coin, Chart, Mirror, PanShirt, Person, Rise, Sala, Scales, Shirt, ShopH
 import { price } from './data.ts'
 import { shoal, wide, type Plan, type Spot, type View } from './places.ts'
 
+const base = (s: Spot) => ({ transformOrigin: `${s.x}px ${s.y}px` })
 export const at = (s: Spot, extra = '') => `translate(${s.x} ${s.y}) scale(${s.k}) ${extra}`
 export const lineNames: (FactName | null)[] = ['chest', 'waist', 'shoulders', 'sleeve', null, null, null, 'birthday', 'PIN', null, null, null]
 /** The order in the diamond puts her filled lines in the middle. */
@@ -20,7 +21,12 @@ const wave = (y: number, a: number, l: number) => {
 }
 
 export function OneFish({ name, w = 120, className, i = 0 }: { name: FactName | null; w?: number; className?: string; i?: number }) {
-  return <g className={className} style={{ '--i': i } as never}><g transform={`translate(${-w / 2} ${-w * 0.267})`}><Fish fact={name ?? 'chest'} size={w} ghost={!name} /></g></g>
+  return (
+    <g className={className} style={{ '--i': i } as never}><g transform={`translate(${-w / 2} ${-w * 0.267})`}>
+      {name ? <Fish fact={name} size={w} /> // a line she has not filled in is only an outline
+        : <path transform={`scale(${w / 120})`} d="M34 32 L70 4 L106 32 L70 60 Z M34 32 L14 17 L20 32 L14 47 Z M44 32 L70 12 L96 32 L70 52 Z" fill="none" stroke="var(--on-water-soft)" strokeWidth="2.4" strokeLinejoin="round" opacity=".55" />}
+    </g></g>
+  )
 }
 
 const house = (x: number, w: number, h: number, roof = 0) => `M${x} 0 V${-h} ${roof ? `L${x + w / 2} ${-h - roof} L${x + w} ${-h}` : `H${x + w}`} V0 Z`
@@ -29,7 +35,7 @@ const palm = (x: number, h: number) => `M${x - 2} 0 L${x + 3} ${-h} L${x + 6} ${
 
 const slices = [[0, 58], [66, 52], [126, 46], [180, 40], [228, 34], [270, 28], [306, 23], [337, 18], [362, 14]]
 
-export const World = memo(function World({ plan, view, traveller, still }: { plan: Plan; view: View; traveller: Ref<SVGGElement>; still?: boolean }) {
+export const World = memo(function World({ plan, view, traveller, trail, coin, shirt }: { plan: Plan; view: View; traveller: Ref<SVGGElement>; trail: Ref<SVGPathElement>; coin: boolean; shirt: 'fine' | 'wrong' | null }) {
   const { line, peak } = plan
   const isWide = plan === wide
   const X = (x: number) => (x - 24) * peak.k + peak.x
@@ -37,7 +43,7 @@ export const World = memo(function World({ plan, view, traveller, still }: { pla
   const group = (s: Spot, children: ReactNode, cls = '') => <g transform={at(s)} className={cls}>{children}</g>
   const sun = isWide ? [1262, line - 128, 104] : [640, line - 300, 84]
   return (
-    <svg className={`world-svg ${still ? 'is-still' : ''}`} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className="world-svg" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="none" aria-hidden="true">
       {/* the sky, from blue hour to first light, in flat bands */}
       <rect x={-FAR} y={-3000} width={FAR * 3} height={3000 + line} fill="var(--sky-hour)" />
       {[[0.74, 'var(--l-sky-1)'], [0.56, 'var(--l-sky-2)'], [0.4, 'var(--l-sky-3)'], [0.22, 'var(--sky-first)']].map(([f, c], i) => (
@@ -72,28 +78,29 @@ export const World = memo(function World({ plan, view, traveller, still }: { pla
       {group(plan.sala, <Mirror><Sala plain /></Mirror>)}
       {group(plan.scales, <Mirror w={170}><Scales plain /></Mirror>)}
 
-      <g className="place" data-place="shop">{group(plan.shop, <ShopHouse />)}</g>
+      <g className="place" data-place="shop" style={base(plan.shop)}>{group(plan.shop, <ShopHouse />)}</g>
       <path d={`M${isWide ? 316 : -60} ${line - 16} H${plan.ana.x + 52} V${line - 6} H${isWide ? 316 : -60} Z`} fill="var(--ink)" />
       {[24, 44].map((d) => <rect key={d} x={plan.ana.x + d} y={line - 10} width="7" height="34" fill="var(--ink)" />)}
-      <g className="place" data-place="agent">
+      <g className="place" data-place="agent" style={base(plan.ana)}>
         <g transform={at(plan.ana)}><Mirror depth={172} squash={1}><Person ai /></Mirror></g>
         <g transform={at(plan.ana, 'translate(0 -12)')}><Person /></g>
       </g>
-      <g className="place" data-place="contract">{group(plan.sala, <Sala seals={sealTones} coin={<g transform="translate(0 -92)"><path d="M0 -36 V-64" stroke="var(--ink)" strokeWidth="2.5" /><g className="world-coin"><Coin text={price} r={32} /></g></g>} />)}</g>
-      <g className="place" data-place="kleros">{group(plan.scales, <Scales tilt={-7} left={<PanShirt />} right={<Chart />} />)}</g>
+      <g className="place" data-place="contract" style={base(plan.sala)}>{group(plan.sala, <Sala seals={sealTones} coin={<g transform="translate(0 -92)"><path d="M0 -36 V-64" stroke="var(--ink)" strokeWidth="2.5" /><g className="world-coin" data-on={coin || undefined}><Coin text={price} r={32} /></g></g>} />)}</g>
+      <g className="place" data-place="kleros" style={base(plan.scales)}>{group(plan.scales, <Scales tilt={shirt ? -7 : 5} left={shirt && <PanShirt wrong={shirt === 'wrong'} />} right={<Chart />} />)}</g>
 
       {/* her facts */}
-      <g className="place" data-place="vault" transform={at(plan.shoal)}>
+      <g className="place" data-place="vault" style={base(plan.shoal)}><g transform={at(plan.shoal)}>
         {lineNames.map((name, n) => { const [x, y] = shoal[slotOf[n]]; return <g key={n} transform={`translate(${x} ${y})`}><OneFish name={name} w={112} className="swim" i={n} /></g> })}
-      </g>
-      <g className="place" data-place="proof"><g transform={`translate(${plan.rise.x} ${plan.rise.y})`}><Rise h={plan.rise.h} /></g></g>
-      <g className="place" data-place="rules">
+      </g></g>
+      <g className="place" data-place="proof" style={base(plan.rise)}><g transform={`translate(${plan.rise.x} ${plan.rise.y})`}><Rise h={plan.rise.h} /></g></g>
+      <g className="place" data-place="rules" style={base(plan.touch)}>
         <g transform={at({ ...plan.touch, y: line + 3, k: 1 })}><ellipse rx="66" ry="10" fill="none" stroke="var(--on-water)" strokeWidth="3" className="touch-ring" /><ellipse rx="36" ry="5.4" fill="none" stroke="var(--on-water)" strokeWidth="2.4" className="touch-ring" /></g>
         <g transform={at(plan.touch, 'rotate(-34)')}><OneFish name="chest" /></g>
         <path d={`M${plan.leap.x + 62} ${line + 2} Q${plan.leap.x + 26} ${line - 176} ${plan.leap.x - 62} ${line - 40}`} fill="none" stroke="var(--on-water)" strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" />
         <g transform={at(plan.leap, 'rotate(-158) scale(1 -1)')}><OneFish name="name" className="leaper" /></g>
       </g>
       <path d={wave(line, 3, 90).replace(/ V3000.*$/, '')} fill="none" stroke="var(--on-water)" strokeWidth="2.5" opacity=".85" className="topline" />
+      <path ref={trail} className="trail" fill="none" stroke="var(--paper)" strokeWidth="3.5" strokeLinecap="round" pathLength={1} />
       <g ref={traveller} className="traveller" style={{ opacity: 0 }}>
         <g data-token="word"><path d="M-30 -24 H30 V14 H-6 L-18 28 V14 H-30 Z" fill="var(--agent)" /><path d="M-18 -12 H18 M-18 -1 H8" stroke="var(--paper)" strokeWidth="4" /></g>
         <g data-token="ask"><path d="M-34 -22 H34 V22 H-34 Z" fill="var(--paper)" /><path d="M-22 -8 H22 M-22 6 H4" stroke="var(--ink)" strokeWidth="4" /><circle cx="17" cy="7" r="6" fill="none" stroke="var(--proof-2)" strokeWidth="4" /></g>

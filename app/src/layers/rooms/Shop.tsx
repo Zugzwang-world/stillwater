@@ -7,7 +7,7 @@ import { facts } from '../../facts.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { Back, Line, Rings, between, useArrival } from './parts.tsx'
 
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.6, k: 1.42 } : { x: w * 0.7, y: h * 0.76, k: 2.5 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1.36 } : { x: w * 0.7, y: h * 0.76, k: 2.5 })
 /** Her rules allow Linen House the question for size M and no other. */
 const answers = (c: Choice) => c.key === 'M' && c.offer.asks.every((q) => anasFacts[q.fact] >= q.low && anasFacts[q.fact] <= q.high)
 
@@ -32,7 +32,7 @@ function View({ w, h, tall, on }: RoomProps) {
           <svg viewBox="-46 -40 92 104" aria-hidden="true"><Shirt ink="var(--water-2)" fill={size === c.key ? 'var(--paper)' : 'var(--on-water-soft)'} s={0.92} /><text y="58" textAnchor="middle" className="r-size" fill={size === c.key ? 'var(--paper)' : 'var(--on-water-soft)'}>{c.key}</text></svg>
         </button>
       ))}
-      <div className="r-asked" style={tall ? { left: 22, right: 22, top: at.y + 30 } : { left: 80, top: at.y - 372, width: 400 }} data-under={tall || undefined}>
+      <div className="r-asked" style={tall ? { left: 22, right: 22, top: at.y + 50 } : { left: 80, top: at.y - 372, width: 400 }} data-under={tall || undefined}>
         {choice && <div key={round}>
           <p className="r-big">Does size {choice.key} fit her?</p>
           <ul>{choice.offer.asks.map((q) => <li key={q.fact}><span>{facts[q.fact].name}</span>{between(q.fact, q.low, q.high)}</li>)}</ul>

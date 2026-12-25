@@ -29,7 +29,8 @@ export const lengthOf = (s: Step) => s.legs.length * LEG + REST
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 /** Where the traveller is `ms` into a step. */
-export function during(step: Step, ms: number) {
+export function during(step: Step, time: number) {
+  const ms = Math.max(0, time) // the first frame can be stamped a moment before the clock was read
   const i = Math.min(step.legs.length - 1, Math.floor(ms / LEG))
   const leg = step.legs[i]
   const raw = Math.min(1, (ms - i * LEG) / (LEG * 0.86))
@@ -38,6 +39,13 @@ export function during(step: Step, ms: number) {
   const mid: P = leg.bend < 0 ? [mx, Math.max(leg.from[1], leg.to[1]) - leg.bend] : [mx, my]
   const x = u * u * leg.from[0] + 2 * u * t * mid[0] + t * t * leg.to[0]
   const y = u * u * leg.from[1] + 2 * u * t * mid[1] + t * t * leg.to[1]
-  const size = Math.min(1, raw / 0.14, i === step.legs.length - 1 && ms > step.legs.length * LEG ? 0 : 1)
-  return { x, y, size: Math.max(0, size), token: leg.token, lit: leg.lit, done: ms >= step.legs.length * LEG }
+  return { x, y, t, leg: i, size: Math.min(1, raw / 0.14), token: leg.token, lit: leg.lit, landed: raw >= 1 && i === step.legs.length - 1, curve: `M${leg.from} Q${mid} ${leg.to}` }
+}
+
+/** What stands where at this moment: the money in the pavilion, and the shirt on the scales. */
+export function standing(step: number, leg: number, landed: boolean) {
+  if (step < 0) return { coin: true, shirt: 'fine' as const }
+  const coin = (step === 3 && landed) || step === 4 || step === 5 || (step === 6 && leg === 0)
+  const shirt = (step === 5 && landed) || step === 6 ? ('wrong' as const) : null
+  return { coin, shirt }
 }
