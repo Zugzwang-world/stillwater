@@ -129,6 +129,12 @@ export function Juror({ tone = 'var(--water-2)', head = tint.skin, children }: {
   return <g><path d="M-20 0 C-20 -28 -12 -42 0 -42 C12 -42 20 -28 20 0 Z" fill={tone} /><path d="M-7 -41 L0 -22 L7 -41 Z" fill="var(--paper)" /><circle cy="-52" r="11.5" fill={head} />{children}</g>
 }
 
+/** One juror's vote, the same everywhere: a white diamond with a red cross (the promise was broken), a
+ *  tick (it was kept) or a line (the juror refuses). The numbers are the ones in Deal.sol. */
+export function Ballot({ vote }: { vote: 0 | 1 | 2 }) {
+  return <g><path d="M0 -21 L21 0 L0 21 L-21 0 Z" fill="var(--paper)" /><path d={['M-8 0 H8', 'M-9 0 L-2 7 L10 -7', 'M-7 -7 L7 7 M7 -7 L-7 7'][vote]} stroke={['var(--soft)', 'var(--proof-2)', 'var(--leak)'][vote]} strokeWidth="5" fill="none" /></g>
+}
+
 /** Scales standing on the water. `tilt` in degrees: below zero the left pan goes down. */
 export function Scales({ tilt = 0, left, right, plain, jurors = true }: { tilt?: number; left?: ReactNode; right?: ReactNode; plain?: boolean; jurors?: boolean }) {
   const ink = plain ? tint.glass : 'var(--ink)'

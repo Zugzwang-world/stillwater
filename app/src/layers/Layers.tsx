@@ -2,7 +2,7 @@
 // spot in it, and opening one moves the camera there. No box ever opens on top of the picture.
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { reducedMotion, useInView } from '../look/motion.ts'
-import { HOME, css, path, roomCss, type Cam } from './camera.ts'
+import { HOME, deep, css, path, roomCss, type Cam } from './camera.ts'
 import { REPO, ids, layerOf, layers, type LayerId } from './data.ts'
 import { Source } from './source.tsx'
 import { during, lengthOf, standing, trip } from './order.ts'
@@ -16,6 +16,7 @@ export interface Room { View: ComponentType<RoomProps>; /** where the shared dra
 
 const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true"><path d={d} /></svg>
 
+const DIVE = 1500 // ms
 /** `open` and `onOpen` let a page keep the open layer in its address. Without them it remembers by itself. */
 const tone = (mist: boolean, wait: number) => {
   const root = document.documentElement as HTMLElement & { turning?: ReturnType<typeof setTimeout> } // one timer for the whole page
@@ -50,12 +51,13 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const camOf = useCallback((id: LayerId | null): Cam => {
     if (!id || !W) return HOME
     const seat = rooms[id].seat(w, h, tall), from = rooms[id].from(plan)
-    const k = (seat.k * s) / (from.k * view.k)
+    const k = deep((seat.k * s) / (from.k * view.k))
     return { k, x: seat.x * s - (from.x - view.x) * view.k * k, y: seat.y * s - (from.y - view.y) * view.k * k }
   }, [W, w, h, s, tall, plan, view])
 
   // ---------------------------------------------------------------- the flight
   const world = useRef<HTMLDivElement>(null)
+  const sheet = useRef<SVGSVGElement>(null)
   const roomEls = useRef<Partial<Record<LayerId, HTMLDivElement | null>>>({})
   const [shown, setShown] = useState<LayerId | null>(now) // where the camera last came to rest
   const [flying, setFlying] = useState(false)
@@ -83,8 +85,8 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     const same = shown === now
     if (same || reducedMotion()) { settle(); return }
     setFlying(true)
-    const go = path(from, to, W, H)
-    const ms = now && shown ? 1350 : now ? 1250 : 1000
+    const go = path(from, to, W, H, now ? 2.6 : 1.7)
+    const ms = now ? DIVE : 1100
     const N = 56
     const cams = Array.from({ length: N + 1 }, (_, i) => go(i / N))
     const all: Animation[] = []
@@ -92,8 +94,12 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     all.push(world.current.animate(cams.map((c) => ({ transform: css(c) })), opts))
     const [inEl, outEl] = [now && roomEls.current[now], shown && roomEls.current[shown]]
     const fade = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
-    if (inEl) all.push(inEl.animate(cams.map((c, i) => ({ transform: roomCss(c, to), opacity: fade(i / N, 0.34, 0.66) })), opts))
-    if (outEl && shown) { const old = camOf(shown); all.push(outEl.animate(cams.map((c, i) => ({ transform: roomCss(c, old), opacity: 1 - fade(i / N, 0.12, 0.42) })), opts)) }
+    if (inEl) all.push(inEl.animate(cams.map((c, i) => ({ transform: roomCss(c, to), opacity: fade(i / N, 0.62, 0.82) })), opts))
+    if (outEl && shown) { const old = camOf(shown); all.push(outEl.animate(cams.map((c, i) => ({ transform: roomCss(c, old), opacity: 1 - fade(i / N, 0.06, 0.26) })), opts)) }
+    if (!now || !shown) { // the waterline passes the camera: up the screen on the way down, down it on the way up
+      const [from, to] = now ? ['104%', '-104%'] : ['-104%', '104%']
+      all.push(sheet.current!.animate([{ transform: `translateY(${from})` }, { transform: `translateY(${to})` }], { duration: ms * 0.34, delay: now ? 0 : ms * 0.5, easing: 'cubic-bezier(.4, .1, .6, 1)', fill: 'backwards' }))
+    }
     const start = performance.now()
     const land = () => { clearTimeout(late); settle(); all.forEach((a) => a.cancel()) }
     const late = setTimeout(land, ms + 500) // a busy browser may never say that it finished
@@ -189,7 +195,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const light = Boolean(now && !layerOf(now).dark)
   useEffect(() => {
     if (!underTop || !light) return
-    tone(true, reducedMotion() ? 0 : 560) // the header turns with the light, half way through the flight
+    tone(true, reducedMotion() ? 0 : DIVE * 0.7) // the header turns with the light, as the room arrives
     return () => tone(false, 180)
   }, [underTop, light])
 
@@ -223,6 +229,11 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
           </div>
         )
       })}
+
+      <svg ref={sheet} className="l-sheet" viewBox="0 0 1440 1000" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 46 q90 -44 180 0 t180 0 t180 0 t180 0 t180 0 t180 0 t180 0 t180 0 V620 H0 Z M0 652 H1440 V772 H0 Z M0 806 H1440 V884 H0 Z M0 916 H1440 V958 H0 Z M0 982 H1440 V1000 H0 Z" />
+        <path d="M0 46 q90 -44 180 0 t180 0 t180 0 t180 0 t180 0 t180 0 t180 0 t180 0" />
+      </svg>
 
       <div className="l-home" inert={Boolean(now)} aria-hidden={Boolean(now) || undefined}>
         <div className="l-head"><p className="d2">One order, seven layers</p></div>

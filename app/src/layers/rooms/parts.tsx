@@ -19,8 +19,8 @@ export function Back({ w, h, line }: { w: number; h: number; line: number }) {
 export const Line = ({ w, y }: { w: number; y: number }) => <path className="topline" d={wavy(w, y)} fill="none" stroke="var(--on-water)" strokeWidth="3" />
 
 /** Rings on the surface. Change `play` to start them again. */
-export function Rings({ x, y, r = 90, play = 0, color = 'var(--proof)', n = 3 }: { x: number; y: number; r?: number; play?: number | string; color?: string; n?: number }) {
-  return <g key={play} transform={`translate(${x} ${y})`}>{Array.from({ length: n }, (_, i) => <ellipse key={i} className="r-ring" style={{ animationDelay: `${i * 0.22}s` }} rx={r} ry={r * 0.17} fill="none" stroke={color} strokeWidth={5 - i} />)}</g>
+export function Rings({ x, y, r = 90, play = 0, color = 'var(--proof)', n = 3, wait = 0 }: { x: number; y: number; r?: number; play?: number | string; color?: string; n?: number; wait?: number }) {
+  return <g key={play} transform={`translate(${x} ${y})`}>{Array.from({ length: n }, (_, i) => <ellipse key={i} className="r-ring" style={{ animationDelay: `${wait + i * 0.22}s` }} rx={r} ry={r * 0.17} fill="none" stroke={color} strokeWidth={5 - i} />)}</g>
 }
 
 export const cm = (n: number, v: number) => facts[n].show(v).replace(/\.0 /, ' ')

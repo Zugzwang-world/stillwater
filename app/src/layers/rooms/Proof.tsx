@@ -7,6 +7,7 @@ import { NoProof, prove, type Answer } from '../../../../zk/prove.ts'
 import { newSecret, proverInput, type Ask } from '../../../../zk/vault.ts'
 import { CHEST, facts } from '../../facts.ts'
 import type { FactName } from '../../look/Fish.tsx'
+import { reducedMotion } from '../../look/motion.ts'
 import { Rise } from '../art.tsx'
 import { numbers } from '../data.ts'
 import { vendor } from '../../vendor/vendor.ts'
@@ -45,13 +46,14 @@ function View({ w, h, tall, on }: RoomProps) {
   const [answer, setAnswer] = useState<{ a: Answer; ms: number } | null>(null)
   const [use, setUse] = useState<Use>('this')
   const [verdict, setVerdict] = useState<boolean | null>(null)
+  const [told, setTold] = useState(false) // the words come last, after the picture has shown it
   const run = useRef(0)
   const list = ask === 'chart' ? asks : narrow
 
   useEffect(() => {
     if (!on) return
     const mine = ++run.current
-    setState('idle'); setAnswer(null); setVerdict(null); setUse('this')
+    setState('idle'); setAnswer(null); setVerdict(null); setUse('this'); setTold(false)
     const t = setTimeout(async () => {
       setState('working')
       try {
@@ -65,6 +67,7 @@ function View({ w, h, tall, on }: RoomProps) {
     }, 420)
     return () => clearTimeout(t)
   }, [on, chest, ask]) // eslint-disable-line
+  useEffect(() => { if (!answer) return; const t = setTimeout(() => setTold(true), reducedMotion() ? 0 : 2300); return () => clearTimeout(t) }, [answer])
   useEffect(() => {
     if (!answer) return
     let live = true
@@ -83,6 +86,8 @@ function View({ w, h, tall, on }: RoomProps) {
   const gaps = list.map((q, i) => { const c = asks[i]; return [x(i) + place(c, q.low), x(i) + place(c, q.high)] })
   const walls = [tall ? -20 : x(0) - 150, ...gaps.flat(), w + 20]
   const seconds = answer && (answer.ms / 1000).toFixed(answer.ms < 1000 ? 2 : 1)
+  const rest = bed - (state === 'working' ? 12 : 0) // while the proof is made, the fish begin to rise
+  const swim = (i: number) => (good ? `transform .58s var(--ease) ${i * 40}ms` : state === 'working' ? 'transform 1.6s var(--ease)' : 'transform .7s var(--ease)')
   const fail = asks[0] && (chest < list[0].low || chest > list[0].high)
   return (
     <>
@@ -97,29 +102,29 @@ function View({ w, h, tall, on }: RoomProps) {
           return <path key={`${run.current}-${i}`} className="r-private" d="M0 -7 L7 0 L0 7 L-7 0 Z" fill="var(--fact)" style={{ '--i': i, '--x0': `${c + ((i * 7) % 5 - 2) * (tall ? 7 : 14)}px`, '--y0': `${bed + 10}px`, '--x1': `${c}px`, '--y1': `${reef}px`, '--x2': `${mouth.x}px`, '--y2': `${mouth.y}px` } as never} />
         })}
         <Line w={w} y={line} />
-        {good && <Rings x={at.x} y={at.y} r={tall ? 84 : 130} play={run.current} />}
+        {good && <Rings x={at.x} y={at.y} r={tall ? 84 : 130} play={run.current} wait={1.5} />}
         {asks.map((q, i) => (
-          <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i) + place(q, value(q))}px, ${good ? reef + thick / 2 + (tall ? 8 : 14) : bed}px) rotate(${good ? -90 : 0}deg) scale(${tall ? 0.42 : 0.72})`, transitionDelay: `${i * 60}ms` }}><OneFish name={names[i]} /></g>
+          <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i) + place(q, value(q))}px, ${good ? reef + thick / 2 + (tall ? 8 : 14) : rest}px) rotate(${good ? -90 : 0}deg) scale(${tall ? 0.42 : 0.72})`, transition: swim(i) }}><OneFish name={names[i]} /></g>
         ))}
         {shownNames.map((n, i) => {
           const px = tall ? 45 + i * ((w - 90) / 4) : at.x + (i - 2) * 142, py = line - (tall ? 44 : 78)
-          return <g key={n} className="r-public" data-on={good || undefined} style={{ '--i': i, '--fx': `${at.x - px}px`, '--fy': `${line - py}px` } as never}><g transform={`translate(${px} ${py})`}>
+          return <g key={n} className="r-public" data-on={good || undefined} style={{ '--i': i, '--fx': `${at.x - 0.4 * px}px`, '--fy': `${line - 0.4 * py}px` } as never}><g transform={`translate(${px} ${py})`}>
             <path d="M0 -13 L13 0 L0 13 L-13 0 Z" transform={`scale(${tall ? 0.7 : 1})`} fill="var(--proof-2)" /><text y={tall ? 24 : 36} textAnchor="middle" className="r-t" style={{ fontSize: tall ? 14 : 18 }}>{n}</text>
             {!tall && answer && <text y="56" textAnchor="middle" className="r-t2">{hex(answer.a.shown[i]).slice(0, 4)}…{hex(answer.a.shown[i]).slice(-4)}</text>}
           </g></g>
         })}
-        {asks.map((q, i) => <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i)}px, ${good ? reef + (tall ? 46 : 92) : bed + (tall ? 32 : 58)}px)`, transitionDelay: `${i * 60}ms` }}><text textAnchor="middle" className="r-t on" style={{ fontSize: tall ? 14 : 19 }}>{facts[q.fact].name}</text>{!tall && <text y="24" textAnchor="middle" className="r-t2 on">{between(q.fact, list[i].low, list[i].high)}</text>}</g>)}
+        {asks.map((q, i) => <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i)}px, ${good ? reef + (tall ? 46 : 92) : rest + (tall ? 32 : 58)}px)`, transition: swim(i) }}><text textAnchor="middle" className="r-t on" style={{ fontSize: tall ? 14 : 19 }}>{facts[q.fact].name}</text>{!tall && <text y="24" textAnchor="middle" className="r-t2 on">{between(q.fact, list[i].low, list[i].high)}</text>}</g>)}
       </svg>
       <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.546 } : { left: 80, top: line + 44, width: 380 }}>
         <label className="r-slide"><span>Her chest<b>{facts[CHEST].show(chest)}</b></span>
           <input type="range" min={920} max={1040} value={chest} onChange={(e) => setChest(Number(e.target.value))} /></label>
         <Pick<'chart' | 'narrow'> label="What the shop asks" value={ask} onPick={setAsk} options={[['chart', `Asks ${between(CHEST, asks[0].low, asks[0].high)}`], ['narrow', `Asks ${between(CHEST, narrow[0].low, narrow[0].high)}`]]} />
-        <p className="r-state" data-yes={good || undefined} aria-live="polite">
-          {state === 'proof' ? `Proof made in your browser in ${seconds} s.` : state === 'none' ? (fail ? 'No proof. The shop is not told why.' : 'No proof. She never allowed that question.') : state === 'broken' ? 'The prover did not start in this browser.' : 'Making the proof.'}
+        <p className="r-state" data-yes={told || undefined} aria-live="polite">
+          {told ? `Proof made in your browser in ${seconds} s.` : state === 'none' ? (fail ? 'No proof. The shop is not told why.' : 'No proof. She never allowed that question.') : state === 'broken' ? 'The prover did not start in this browser.' : 'Making the proof.'}
         </p>
-        <div className="r-use" data-on={good || undefined} inert={!good}>
+        <div className="r-use" data-on={told || undefined} inert={!told}>
           <Pick label="Use the proof for" value={use} onPick={(u) => { setVerdict(null); setUse(u) }} options={(Object.keys(uses) as Use[]).map((u) => [u, uses[u][0]])} />
-          <p className="r-verdict" data-ok={verdict === true || undefined} aria-live="polite">{!good ? '' : verdict === null ? 'Checking.' : verdict === (use === 'this') ? uses[use][1] : 'Something is wrong with this check.'}</p>
+          <p className="r-verdict" data-ok={verdict === true || undefined} aria-live="polite">{!told ? '' : verdict === null ? 'Checking.' : verdict === (use === 'this') ? uses[use][1] : 'Something is wrong with this check.'}</p>
         </div>
       </div>
     </>

@@ -8,7 +8,7 @@ import { facts } from '../../facts.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { Back, Line, Rings, between, useArrival } from './parts.tsx'
 
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1.36 } : { x: w * 0.7, y: h * 0.76, k: 2.28 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1.36 } : { x: w * 0.7, y: h * 0.765, k: 2.34 })
 /** Her rules allow this shop the question for size M and no other. */
 const answers = (c: Choice) => c.key === 'M' && c.offer.asks.every((q) => anasFacts[q.fact] >= q.low && anasFacts[q.fact] <= q.high)
 

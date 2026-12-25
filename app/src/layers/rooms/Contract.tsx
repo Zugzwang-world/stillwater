@@ -25,7 +25,7 @@ const endings: [string, To][] = [
 const groups: [To, string][] = [['ana', 'Back to Ana'], ['split', 'Half each'], ['shop', 'To the shop']]
 const steps = ['The proof arrives.', 'The tag is unused.', 'The list is current.', 'The proof is valid.', 'The money waits here.'] // the order of the checks in Deal.sol
 const half = (Number(M.offer.price / 2n) / 1e6).toFixed(2)
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1 } : { x: w * 0.53, y: h * 0.58, k: 1.72 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1 } : { x: w * 0.53, y: h * 0.645, k: 2.06 })
 
 function View({ w, h, tall, on }: RoomProps) {
   const [pick, setPick] = useState<number | null>(null)
@@ -44,8 +44,8 @@ function View({ w, h, tall, on }: RoomProps) {
     return () => t.forEach(clearTimeout)
   })
   const at = seat(w, h, tall), hall = { x: at.x, y: at.y - 92 * at.k }
-  const ana = tall ? { x: 42, y: at.y, k: 0.78 } : { x: w * 0.245, y: at.y, k: 1.2 }, shop = tall ? { x: w - 34, y: at.y, k: 0.5 } : { x: w * 0.88, y: at.y, k: 1.12 }
-  const end = pick === null ? null : endings[pick], r = tall ? 30 : 32 * at.k
+  const ana = tall ? { x: 42, y: at.y, k: 0.78 } : { x: w * 0.225, y: at.y, k: 1.2 }, shop = tall ? { x: w - 34, y: at.y, k: 0.5 } : { x: w * 0.888, y: at.y, k: 1.06 }
+  const end = pick === null ? null : endings[pick], r = tall ? 30 : 27 * at.k
   const goals: Record<'ana' | 'shop', [number, number]> = { ana: [ana.x + 20 * ana.k, ana.y - 210 * ana.k], shop: [shop.x - (tall ? 26 : 30), shop.y - 250 * shop.k] }
   const fly = (to: 'ana' | 'shop', text: string, small?: boolean) => (
     <g key={`${round}${to}`} className="r-pay" style={{ '--x0': `${hall.x}px`, '--y0': `${hall.y}px`, '--x1': `${goals[to][0]}px`, '--y1': `${goals[to][1]}px`, '--my': `${Math.min(hall.y, goals[to][1]) - (tall ? 70 : 150)}px`, '--mx': `${(hall.x + goals[to][0]) / 2}px` } as never}><Coin r={small ? r * 0.8 : r} text={text} half={small} /></g>
@@ -66,7 +66,7 @@ function View({ w, h, tall, on }: RoomProps) {
           : <g transform={`translate(${goals.ana[0]} ${goals.ana[1]})`}><Coin r={r} text={price} /></g>}
         {on && checked < 4 && <g className="r-hand" data-done={checked === 3 || undefined} style={{ '--x0': `${at.x}px`, '--y0': `${at.y + (tall ? 90 : 170)}px`, '--x1': `${hall.x}px`, '--y1': `${hall.y}px` } as never}><g transform={`scale(${tall ? 0.8 : 1.5})`}><circle r="22" fill="none" stroke="var(--proof)" strokeWidth="5" /><path d="M0 -11 L11 0 L0 11 L-11 0 Z" fill="var(--proof)" /></g></g>}
       </svg>
-      <div className="r-ends" style={{ top: at.y + (tall ? 34 : 56) }}>
+      <div className="r-ends" style={{ top: at.y + (tall ? 34 : 74) }}>
         <p className="r-big on" key={`${round}-${checked}`} aria-live="polite">{end ? end[0] : steps[checked]}</p>
         <div className="r-dots" role="radiogroup" aria-label="Ten ways an order can end">
           {groups.map(([to, words]) => <div key={to} data-on={end?.[1] === to || undefined}><div><Dots to={to} /></div><span>{words}</span></div>)}
