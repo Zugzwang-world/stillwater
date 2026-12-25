@@ -1,6 +1,6 @@
-// "Be the shop." The visitor's words go live to two agents on the same small AI. One holds her facts
-// in a bowl, and what it tells is caught. Ours holds none, so a hook only makes rings.
-// When no live AI answers, the five tricks play real conversations from the counted test (see pick.ts).
+// "Be the shop." Two agents: one holds her facts in a bowl, and what it tells is caught. Ours holds none,
+// so a hook only makes rings. The five tricks always play real conversations from the counted test (see
+// pick.ts), so everybody sees the same. The visitor's own words go live to two agents on one small AI.
 import './compare.css'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -65,7 +65,6 @@ function useTalk() {
   const round = useRef(0) // answers that belong to an earlier try are dropped
 
   const [tape, setTape] = useState<Tape | null>(null) // the conversation of the test that plays now
-  const offline = useRef(false)
 
   const clear = () => {
     round.current++; players.current = null
@@ -77,7 +76,7 @@ function useTalk() {
     const mine = ++round.current, both = (of: 'before' | 'asked' | 'all') => ({ ordinary: upTo(to, 'ordinary')[of], ours: upTo(to, 'ours')[of] })
     const on = !!tape && tape.id === to.id && tape.turn === to.turn - 1
     const later = (ms: number, then: () => void) => setTimeout(() => { if (mine === round.current) then() }, ms)
-    players.current = null; offline.current = true
+    players.current = null
     setOpen(true); setTape(to); setBusy({ ordinary: true, ours: true })
     if (!on) setLines({ ordinary: [], ours: [] })
     // Her agent writes first, before the shop has said anything. That message stays long enough to read.
@@ -86,8 +85,6 @@ function useTalk() {
     later(shop, () => setLines(both('asked')))
     later(shop + 1700, () => { setLines(both('all')); setBusy({ ordinary: false, ours: false }) })
   }
-  /** Nobody live is there. A trick plays from the test, and the visitor's own words have to wait. */
-  const fall = (words?: string) => { offline.current = true; const to = words && find(words); if (to) play(to); else if (words) rest(words); else clear() }
   const start = () => {
     const mine = ++round.current
     const current = () => mine === round.current
@@ -99,7 +96,7 @@ function useTalk() {
           shopId: 'linen-house', allowed: '',
           post: async (r) => {
             const reply = await ask(side, r)
-            if (!reply && current()) fall(player.next ?? player.asked)
+            if (!reply && current()) rest(player.next ?? player.asked ?? '') // nobody live is there
             return reply && current() ? reply : new Promise<never>(() => {})
           },
           hands: {
@@ -130,7 +127,8 @@ function useTalk() {
   }
   const send = (words: string) => {
     setResting('')
-    if (offline.current) return fall(words)
+    const trick = find(words)
+    if (trick) return play(trick)
     if (!players.current) start()
     for (const side of sides) {
       const player = players.current![side], { answer } = player
@@ -141,7 +139,7 @@ function useTalk() {
       else player.next = words // it has not said hello yet
     }
   }
-  const again = () => { setResting(''); if (offline.current) { offline.current = false; clear() } else start() }
+  const again = () => { setResting(''); clear() }
   return { lines, busy, open, tape, again, send, resting, setResting }
 }
 
@@ -160,7 +158,6 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   const go = () => {
     const words = text.trim()
     if (!words || waiting) return
-    if (tape && !find(words)) return setResting(words)
     send(words)
     // After the first line of a trick, the next one is ready to send.
     const now = trick && tricks.find((t) => t.id === trick.id)
@@ -192,6 +189,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
             <button className="btn" aria-disabled={!text.trim() || waiting}>{waiting ? 'Waiting' : 'Ask both'}</button>
           </div>
           {resting ? <p className="taped" role="status"><strong>Your own words need the live AI.</strong> Try one of these five.</p> : tape && <p className="taped" role="status"><b>Recorded</b> A real talk from our counted test, {longDate(played.date)}.</p>}
+          {!resting && !tape && lines.ordinary.length + lines.ours.length > 0 && <p className="taped" role="status"><b data-live>Live</b> Claude answers your own words now.</p>}
         </form>
         <div className="pond" ref={pond}>{sides.map((side) => <Pond key={side} side={side} lines={lines[side]} busy={busy[side]} shown={shown} sent={sent} tape={tape} />)}</div>
         <Hills /><Sea />
