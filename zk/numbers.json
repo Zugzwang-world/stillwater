@@ -25,5 +25,19 @@
     "measured": "2026-12-25 18:20 Chiang Mai time",
     "arbitrumBlock": 536568661,
     "how": "Gas of a real payment on a practice copy, plus Arbitrum One's own estimate for the data part (NodeInterface), at its gas price and the Chainlink price of ETH at that moment. Only reads, nothing was sent."
+  },
+  "proofInTheBrowser": {
+    "medianMs": 589,
+    "runsMs": [
+      734,
+      589,
+      424,
+      384,
+      590
+    ],
+    "computer": "Apple M4",
+    "browser": "Chrome 159.0.8154.113",
+    "measured": "2026-12-25 18:24 Chiang Mai time",
+    "how": "Five purchases in the built site, each after a reload. The time runs from the shop's question to the finished proof, reading the question from the practice chain included. Other programs were running on the computer."
   }
 }

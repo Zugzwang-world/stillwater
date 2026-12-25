@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { createPublicClient, http, parseAbi } from 'viem'
 import { arbitrum } from 'viem/chains'
 import { giveUsdc, people, startPracticeChain } from '../practice/chain.ts'
+import { chiangMaiTime } from './chrome.ts'
 import { anasFacts, madeUpVault, shirtOffer, stillwater } from '../practice/stillwater.ts'
 import { newSecret } from '../zk/vault.ts'
 
@@ -42,7 +43,7 @@ const costToPayWithProof = {
   usdCents: Number((eth * ethUsd * 100).toPrecision(3)),
   gas, gasForRunning: Number(receipt.gasUsed), gasForData: Number(dataGas), calldataBytes: (input.length - 2) / 2,
   gasPriceGwei: Number(gasPrice) / 1e9, ethUsd: Math.round(ethUsd * 100) / 100,
-  measured: new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ') + ' Chiang Mai time', arbitrumBlock: Number(block),
+  measured: chiangMaiTime(), arbitrumBlock: Number(block),
   how: 'Gas of a real payment on a practice copy, plus Arbitrum One\'s own estimate for the data part (NodeInterface), at its gas price and the Chainlink price of ETH at that moment. Only reads, nothing was sent.',
 }
 writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), costToPayWithProof }, null, 2) + '\n')
