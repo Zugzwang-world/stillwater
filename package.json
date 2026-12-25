@@ -13,6 +13,7 @@
     "practice": "npm run -s build:contracts && node practice/serve.ts",
     "snapshot": "npm run -s build:contracts && node practice/snapshot.ts",
     "page-check": "node practice/page-check.ts",
+    "guard-check": "node tools/check-guard.ts",
     "limit-check": "node tools/check-limit.ts",
     "record-talks": "node tools/record-talks.ts",
     "vendor": "node tools/vendor.ts",
