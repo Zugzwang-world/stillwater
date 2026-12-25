@@ -1,5 +1,5 @@
 // The system as an engineer would draw it: four lanes, the boxes in them, and what goes over each line.
-export const W = 1410, H = 408
+export const W = 1410, H = 328
 export type BoxId = 'shop' | 'agent' | 'claude' | 'vault' | 'rules' | 'prover' | 'wallet' | 'list' | 'verifier' | 'deal' | 'usdc' | 'court' | 'core' | 'resolver' | 'evidence'
 export type EdgeId = 'talk' | 'claude' | 'ask' | 'join' | 'facts' | 'limits' | 'place' | 'question' | 'give' | 'pay' | 'approve' | 'verify' | 'accepts' | 'hold' | 'case' | 'say' | 'open' | 'draw' | 'ruling'
 export type FileId = 'answer.circom' | 'Deal.sol' | 'SharedList.sol' | 'Verifier.sol' | 'vault.ts' | 'prove.ts' | 'ana.ts' | 'shop.ts' | 'limit.ts' | 'IKleros.sol'
@@ -9,8 +9,8 @@ export interface Passage { file: FileId; from: string; lines: number; hot: strin
 export const lanes = [
   { x: 10, name: 'AI' }, { x: 400, name: "Ana's browser" }, { x: 790, name: 'Arbitrum One' }, { x: 1180, name: 'Kleros V2' },
 ]
-export const BOX = { w: 220, h: 62 }
-const rows = [36, 136, 236, 336]
+export const BOX = { w: 220, h: 50 }
+const rows = [30, 110, 190, 270]
 const box = (lane: number, row: number, name: string, sub: string, what: string, code: Passage[]) => ({ x: lanes[lane].x, y: rows[row], name, sub, what, code })
 
 const C = {
@@ -67,25 +67,25 @@ export const boxes: Record<BoxId, ReturnType<typeof box>> = {
 
 export interface Edge { d: string; label: string; at: [number, number]; private?: boolean }
 export const edges: Record<EdgeId, Edge> = {
-  talk: { d: 'M120 98 V136', label: 'messages', at: [120, 117] },
-  claude: { d: 'M120 198 V236', label: 'tool calls', at: [120, 217] },
-  ask: { d: 'M230 167 H400', label: 'termsId, keep', at: [312, 167] },
-  join: { d: 'M620 56 H790', label: 'join(seals, key)', at: [705, 56] },
-  facts: { d: 'M400 67 H382 V262 H400', label: 'secret, facts', at: [440, 117], private: true },
-  limits: { d: 'M540 198 V236', label: 'switches, lows, highs', at: [540, 217], private: true },
-  place: { d: 'M790 80 H705 V250 H620', label: 'root, siblings', at: [705, 150] },
-  question: { d: 'M790 280 H620', label: 'question, order', at: [705, 280] },
-  give: { d: 'M510 298 V336', label: 'a, b, c, tag', at: [510, 317] },
-  pay: { d: 'M620 354 H752 V292 H790', label: 'payWithProof()', at: [684, 354] },
-  approve: { d: 'M620 383 H790', label: 'approve()', at: [705, 383] },
-  verify: { d: 'M880 236 V198', label: 'verifyProof()', at: [880, 217] },
-  accepts: { d: 'M1010 254 H1032 V67 H1010', label: 'accepts(root)', at: [975, 117] },
-  hold: { d: 'M900 298 V336', label: 'transferFrom, transfer', at: [900, 317] },
-  case: { d: 'M1010 270 H1180', label: 'createDisputeForTemplate', at: [1095, 270] },
-  say: { d: 'M1010 288 H1095 V367 H1180', label: 'submitEvidence()', at: [1095, 330] },
-  open: { d: 'M1290 236 V198', label: 'createDispute()', at: [1290, 217] },
-  draw: { d: 'M1290 136 V98', label: 'draw, votes', at: [1290, 117] },
-  ruling: { d: 'M1180 167 H1095 V248 H1010', label: 'currentRuling()', at: [1095, 208] },
+  talk: { d: 'M120 80 V110', label: 'messages', at: [120, 95] },
+  claude: { d: 'M120 160 V190', label: 'tool calls', at: [120, 175] },
+  ask: { d: 'M230 135 H400', label: 'termsId, keep', at: [312, 135] },
+  join: { d: 'M620 46 H790', label: 'join(seals, key)', at: [705, 46] },
+  facts: { d: 'M400 55 H382 V211 H400', label: 'secret, facts', at: [440, 95], private: true },
+  limits: { d: 'M540 160 V190', label: 'switches, lows, highs', at: [540, 175], private: true },
+  place: { d: 'M790 65 H705 V201 H620', label: 'root, siblings', at: [705, 121] },
+  question: { d: 'M790 225 H620', label: 'question, order', at: [705, 225] },
+  give: { d: 'M510 240 V270', label: 'a, b, c, tag', at: [510, 255] },
+  pay: { d: 'M620 285 H752 V235 H790', label: 'payWithProof()', at: [684, 285] },
+  approve: { d: 'M620 308 H790', label: 'approve()', at: [705, 308] },
+  verify: { d: 'M880 190 V160', label: 'verifyProof()', at: [880, 175] },
+  accepts: { d: 'M1010 205 H1032 V55 H1010', label: 'accepts(root)', at: [975, 95] },
+  hold: { d: 'M900 240 V270', label: 'transferFrom, transfer', at: [900, 255] },
+  case: { d: 'M1010 217 H1180', label: 'createDisputeForTemplate', at: [1095, 217] },
+  say: { d: 'M1010 232 H1095 V295 H1180', label: 'submitEvidence()', at: [1095, 265] },
+  open: { d: 'M1290 190 V160', label: 'createDispute()', at: [1290, 175] },
+  draw: { d: 'M1290 110 V80', label: 'draw, votes', at: [1290, 95] },
+  ruling: { d: 'M1180 135 H1095 V200 H1010', label: 'currentRuling()', at: [1095, 168] },
 }
 
 export type StageId = 'seal' | 'root' | 'offer' | 'prove' | 'cheat' | 'pay' | 'verify' | 'pack' | 'arrive' | 'case' | 'votes' | 'ruling' | 'refund'

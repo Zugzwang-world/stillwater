@@ -19,6 +19,15 @@ const addressOf: Partial<Record<BoxId, string>> = { deal: 'deal', list: 'list', 
 const short = (v: string, n = 20) => (v.length > n * 2 + 3 ? `${v.slice(0, n)}…${v.slice(-n)}` : v)
 const hex = (v: string) => (/^\d{12,}$/.test(v) ? `0x${BigInt(v).toString(16)}` : v)
 
+/** What this run sent. The practice copy on a developer's machine is shared, so somebody else's order can pass by meanwhile. */
+function mine(run: RunStage, runs: Partial<Record<string, RunStage>>): RunStage {
+  const key = { seal: run.values.factsSeal, pay: runs.offer?.values.termsId, pack: runs.pay?.values.orderId, case: runs.pay?.values.orderId, refund: runs.pay?.values.orderId }[run.id as string]
+  if (!key) return run
+  const main = run.items.find((i) => i.kind === 'tx' && i.args.some((a) => a.value === key))
+  if (!main) return run
+  const allowed = run.items.filter((i): i is Tx => i.kind === 'tx' && i.fn === 'approve' && i.block < (main as Tx).block).at(-1)
+  return { ...run, items: [...(run.id === 'pay' && allowed ? [allowed] : []), main, ...run.items.filter((i) => i.kind === 'call')] }
+}
 function Code({ list }: { list: Passage[] }) {
   return <div className="h-code">{list.map((p) => { const f = find(p); return f && (
     <figure key={p.file + p.from}>
@@ -100,7 +109,8 @@ export function Hood({ first }: { first?: BoxId }) {
     s.scrollTo({ left: ((box.x + BOX.w / 2) / W) * s.scrollWidth - s.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [focus, box])
   const busy = new Map<EdgeId, { i: number; back?: boolean }>((picked ? [] : stage?.path ?? []).map((p, i) => [p.edge, { i, back: p.back }]))
-  const run = stage && !picked ? runs[stage.id] ?? (stage.id === 'verify' ? runs.pay : undefined) : undefined
+  const raw = stage && !picked ? runs[stage.id] ?? (stage.id === 'verify' ? runs.pay : undefined) : undefined
+  const run = useMemo(() => raw && mine(raw, runs), [raw, runs])
   const proof = Object.values(runs).flatMap((r) => r.items).findLast((i): i is Proof => i.kind === 'proof' && i.ok)
   const busyNow = waits && started.current && !picked
   const address = addresses[addressOf[focus] ?? ''] ?? known[focus]
@@ -115,7 +125,7 @@ export function Hood({ first }: { first?: BoxId }) {
       <ol className="h-steps">{stages.map((s, i) => <li key={s.id}><button type="button" aria-current={i === at ? 'step' : undefined} data-past={i < at || undefined} data-bad={s.id === 'cheat' || undefined} onClick={() => { setPlaying(false); setOver(false); void start(); go(i) }}>{s.name}</button></li>)}</ol>
       <div className="h-scroll" ref={scroller} tabIndex={0} aria-label="Architecture diagram"><svg className="h-map" viewBox={`0 0 ${W} ${H}`}>
         <defs><marker id="h-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" /></marker></defs>
-        {lanes.map((l) => <g key={l.name} className="lane"><rect x={l.x - 9} y="1" width={BOX.w + 18} height={H - 2} rx="4" /><text x={l.x + 2} y="22">{l.name}</text></g>)}
+        {lanes.map((l) => <g key={l.name} className="lane"><rect x={l.x - 9} y="1" width={BOX.w + 18} height={H - 2} rx="4" /><text x={l.x + 2} y="19">{l.name}</text></g>)}
         {(Object.entries(edges) as [EdgeId, (typeof edges)[EdgeId]][]).map(([id, e]) => { const on = busy.get(id), w = e.label.length * 6.35 + 10; return (
           <g key={id} className="edge" data-on={on ? '' : undefined} data-private={e.private || undefined} data-bad={(on && stage?.id === 'cheat') || undefined} style={on ? { '--i': on.i } as React.CSSProperties : undefined}>
             <path d={e.d} markerEnd="url(#h-tip)" />
@@ -125,11 +135,11 @@ export function Hood({ first }: { first?: BoxId }) {
         {(Object.entries(boxes) as [BoxId, (typeof boxes)[BoxId]][]).map(([id, b]) => (
           <g key={id} className="box" role="button" tabIndex={0} aria-label={`${b.name}: ${b.what}`} data-on={focus === id && (picked || stage) ? '' : undefined} data-bad={(focus === id && !picked && stage?.id === 'cheat') || undefined}
             onClick={() => { setPlaying(false); setPicked(id); setTab('Code') }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(false); setPicked(id); setTab('Code') } }}>
-            <rect x={b.x} y={b.y} width={BOX.w} height={BOX.h} rx="3" /><text x={b.x + 12} y={b.y + 26} className="name">{b.name}</text><text x={b.x + 12} y={b.y + 46}>{b.sub}</text>
+            <rect x={b.x} y={b.y} width={BOX.w} height={BOX.h} rx="3" /><text x={b.x + 12} y={b.y + 21} className="name">{b.name}</text><text x={b.x + 12} y={b.y + 39}>{b.sub}</text>
           </g>))}
       </svg></div>
       <div className="h-look">
-        <header><div aria-live="polite"><h2>{picked || !stage ? box.name : `${at + 1}. ${stage.name}`}</h2><p>{picked || !stage ? box.what : stage.line}</p>{address && <code>{address}</code>}{run && run.ms > 0 && <small>{Math.round(run.ms).toLocaleString('en')} ms on this computer</small>}{trouble && <small data-bad>{trouble}</small>}</div>
+        <header><div aria-live="polite"><h2>{picked || !stage ? box.name : `${at + 1}. ${stage.name}`}</h2><p>{picked || !stage ? box.what : stage.line}</p>{(address || run) && <code>{address}{run && run.ms > 0 && <span>{Math.round(run.ms).toLocaleString('en')} ms on this computer</span>}</code>}{trouble && <small data-bad>{trouble}</small>}</div>
           <div role="tablist" className="h-tabs">{tabs.map((t) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => { setTab(t); setPlaying(false) }}>{t}</button>)}</div></header>
         <div className="h-pane" role="tabpanel" ref={pane}>
           {tab === 'Code' ? <Code list={picked || !stage ? box.code : stage.code} /> : tab === 'Data' ? <Data run={run} busy={busyNow} /> : tab === 'Proof' ? <ProofView proof={proof} /> : <Transaction run={run} busy={busyNow} />}
