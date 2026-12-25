@@ -83,7 +83,7 @@ This starts a practice copy of Arbitrum One on your computer and opens the app a
 | Command | What it shows |
 | --- | --- |
 | `npm run demo` | The same app at the same address, on the recorded chain instead of a fresh copy: it starts in seconds and waits for no public node. Everybody who opens it shares one chain |
-| `npm run guard-check` | What Ana's phone cuts out of her words before her AI gets them: 185 sentences and 6,000 made-up ones |
+| `npm run guard-check` | What Ana's phone cuts out of her words before her AI gets them: some 200 written sentences and 6,000 made-up ones |
 | `npm run proof` | A whole shirt fits, without a measurement, and every way we know around the owner's rules is refused |
 | `npm run endings` | Ten orders played to their end: delivered, never packed, wrong size packed, and disputes that Kleros rules on |
 | `npm run order` | Two real assistants buy the shirt, and a search of everything Claude was sent finds none of the private values |

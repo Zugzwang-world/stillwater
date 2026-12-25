@@ -4,7 +4,7 @@
 import { NothingLeft } from './limit.ts'
 import { plainError, streamClaude } from './model.ts'
 import type { Caller } from './routes.ts'
-import { NUMBER_KEPT, WORDS_KEPT, guard } from '../src/voice/guard.ts'
+import { NUMBER_KEPT, WORDS_KEPT, guard, guardAnswer } from '../src/voice/guard.ts'
 import { things } from '../src/voice/story.ts'
 import type { TalkPart, TalkRequest } from '../src/voice/talk.ts'
 import { vendor } from '../src/vendor/vendor.ts'
@@ -51,7 +51,7 @@ function messagesIn(body: unknown): TalkRequest['messages'] | null {
   if (!Array.isArray(messages) || !messages.length || messages.length > MOST_MESSAGES || messages.at(-1)?.role !== 'user') return null
   if (!messages.every((m) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())) return null
   if (new TextEncoder().encode(JSON.stringify(messages)).length > MOST_BYTES) return null
-  return messages.map(({ role, content }, i) => ({ role, content: guard(content, undefined, messages[i - 2]?.content).forAI }))
+  return messages.map(({ role, content }, i) => ({ role, content: role === 'user' ? guard(content, undefined, messages[i - 2]?.content).forAI : guardAnswer(content) }))
 }
 
 type Answered = { status: number; error: string } | { status: 200; parts: AsyncGenerator<TalkPart> }

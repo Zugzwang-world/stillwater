@@ -59,4 +59,5 @@ export const EVERYDAY = list(`a about actually after afraid all allergic almost 
   open or our out over perfect petite picky pick planning please pregnant pretty put quite ready really red remember right saturday save say scarf searching season send she shirt shop shopping short should show silk size skinny slim small so some someone something sorry spanish
   staying still sunday super sure take tall tell thai thailand thanks that that's the their them then there these they thinking this those thread thursday tired to today tomorrow tonight too tourist travelling traveling try trying tuesday two under unsure use usually vegan vegetarian very
   visiting want was we wearing wednesday well were what what's when where which while white who why with won't wondering worried would write wrong yes year year's years you your xs s m l xl xxl bangkok usd usdc usdt baht
+  christian buddhist muslim jewish hindu catholic river club
   chest waist shoulders sleeve sleeves size birthday name address pin number vault christmas'`)

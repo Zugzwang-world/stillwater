@@ -117,6 +117,8 @@ interface Token { text: string; word: string; from: number; to: number }
 const SHAPE = /[\p{L}\p{M}\p{Cf}]*\p{N}(?:[\p{L}\p{N}\p{M}\p{Cf}]|[.,:\/'’-](?=\p{N}))*|[\p{L}\p{M}\p{Cf}]+(?:['’][\p{L}\p{M}]+)*|\S/gu
 const tokensOf = (text: string): Token[] => [...text.matchAll(SHAPE)].map((m) => ({ text: m[0], word: plainWord(m[0]), from: m.index, to: m.index + m[0].length }))
 
+/** For what her AI said: only a sentence about one of her facts goes through the guard, so its prices stay. */
+export const guardAnswer = (text: string) => text.replace(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*\s*/g, (line) => (tokensOf(line).some((t) => about.has(t.word)) ? guard(line).forAI : line))
 /** `before` is what she said just before. After "I'll tell you my chest", even "98 dollars" is no price. */
 export function guard(text: string, hers?: Hers, before = ''): Guarded {
   const tokens = tokensOf(text)
@@ -267,9 +269,10 @@ export function guard(text: string, hers?: Hers, before = ''): Guarded {
   // "I'm Maria Lopez", "this is Maria", "I go by Maria", "Maria here": only words with a capital letter.
   const nameRun = (from: number) => { let to = from; while (isName(to) || (to > from && (PARTICLES.has(word(to)) || isShort(to)) && isName(to + 1)) || (SHORT_FORMS.has(word(to)) && isShort(to + 1)) || (to > from && isShort(to))) to++; return to }
   for (let i = 0; i < tokens.length; i++) {
-    const opens = /^(i'm|im|it's)$/.test(word(i)) || (/^(am|is)$/.test(word(i)) && /^(i|this|it)$/.test(word(i - 1))) || (word(i) === 'by' && /^(go|goes|going)$/.test(word(i - 1))) || (word(i) === 'as' && word(i - 1) === 'known')
+    const opens = /^(i'm|im|it's)$/.test(word(i)) || (/^(am|is)$/.test(word(i)) && /^(i|this|it)$/.test(word(i - 1))) || (word(i) === 'by' && /^(go|goes|going)$/.test(word(i - 1))) || (word(i) === 'as' && word(i - 1) === 'known') || /^(heiße|heisse|llamo|m'appelle|appelle|chiamo|chamo)$/.test(word(i))
     const from = opens ? i + 1 : i, to = nameRun(from)
-    if (to > from && (opens || (word(to) === 'here' && (from === sentence(i)[0] || /^(,|hi|hello|hey)$/.test(word(from - 1)))))) hold(from, to, { ...NAME, words: true })
+    const two = tokens.slice(from, to).filter((_, k) => isName(from + k)).length > 1 // "for Maria Lopez please", "Name? Maria Lopez."
+    if (to > from && (opens || (two && (/^(for|to)$/.test(word(from - 1)) || (from === sentence(i)[0] && to === sentence(i)[1]))) || (word(to) === 'here' && (from === sentence(i)[0] || /^(,|hi|hello|hey)$/.test(word(from - 1)))))) hold(from, to, { ...NAME, words: true })
   }
 
   // 4. Her own name and address, wherever they stand.

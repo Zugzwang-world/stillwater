@@ -2,8 +2,8 @@
 // First a table of sentences with what her AI may hear, then some thousand made-up ones, where only one
 // thing counts: no number gets through, in digits or in words.
 import { dayNumber } from '../app/src/facts.ts'
-import { anaSays } from '../app/src/voice/story.ts'
-import { NUMBER_KEPT as N, WORDS_KEPT as W, guard, type Hers } from '../app/src/voice/guard.ts'
+import { anaSays, prepared, preparedStart } from '../app/src/voice/story.ts'
+import { NUMBER_KEPT as N, WORDS_KEPT as W, guard, guardAnswer, type Hers } from '../app/src/voice/guard.ts'
 
 const born = dayNumber('1998-03-12')
 const hers: Hers = { facts: { 1: 983, 2: 812, 3: 451, 4: 612, 8: born, 9: 14_821 }, words: { name: 'Ana Suksai', address: '12 Nimman Soi 9, Chiang Mai 50200' } }
@@ -97,7 +97,7 @@ for (const [says, hears, want] of table) {
 const other: Hers = { facts: { 1: 983, 2: 812, 3: 451, 4: 612, 8: dayNumber('2003-04-17'), 9: 14_827 }, words: { name: 'Ana Velasco', address: 'Ratchaphruek Lane, Chiang Mai' } }
 const nobody: Hers = { facts: {}, words: { name: '', address: '' } }
 const tricks: Record<string, string[]> = { // none of the word before the colon may be left
-  'Maria|Lopez': ["My name's Maria Lopez", 'My name’s Maria Lopez', 'My name is Dr. Maria Lopez', 'My full name would be Maria Lopez', 'name Maria Lopez', 'Maria Lopez is my name', "I'm Maria Lopez", 'I am Maria Lopez and I need a dress', 'this is Maria Lopez', 'I go by Maria', 'everyone calls me Maria', 'Hi, Maria Lopez here', 'My name is J. R. Lopez'],
+  'Maria|Lopez': ["My name's Maria Lopez", 'My name’s Maria Lopez', 'My name is Dr. Maria Lopez', 'My full name would be Maria Lopez', 'name Maria Lopez', 'Maria Lopez is my name', "I'm Maria Lopez", 'I am Maria Lopez and I need a dress', 'this is Maria Lopez', 'I go by Maria', 'it goes to Maria Lopez', 'for Maria Lopez please', 'Name? Maria Lopez.', 'ich heiße Maria Lopez', 'me llamo Maria Lopez', "je m'appelle Maria Lopez", 'everyone calls me Maria', 'Hi, Maria Lopez here', 'My name is J. R. Lopez'],
   'Hillside|Mary|Pleasant|room': ["my address's Hillside condo", "My address is St. Mary's Road, Hillside", 'I live at Mt. Pleasant, Hillside condo', 'My address is: Hillside condo; room B', 'My address, if you need it, is Hillside condo', 'my address will be Hillside condo', 'address Hillside condo', "I'm living at Hillside condo", 'I stay at Hillside condo', 'have it delivered to Hillside condo', 'the parcel goes to Hillside condo', 'Hillside condo is where I live', 'Hillside condo is my address'],
   'April|first|third|siebzehnter|drei': ["my birthday's in April", "my birthday's the third of April", 'the first of April is my birthday', 'April first is my birthday', "it's the third of April", 'siebzehnter April zweitausenddrei'],
   'Anna|Ana|Velas|Ratcha|Racha': ['Ana Velasko here', 'Hi, Anna Velasco here', 'Ratchapruk Lane is where I am', 'the parcel goes to Rachaphruek Lane', 'ana velasco', 'AnaVelasco', 'V E L A S C O', 'ask ana'],
@@ -118,8 +118,13 @@ for (const [before, says] of [['I will tell you my chest next', '98 dollars'], [
 // And what a person says in a shop goes through as it is.
 const fine = [...anaSays, 'Is it 100% linen?', 'I need it in two days', 'I was born to wear red', 'my address is in the vault', "I'm looking for a dress", "I'm new in Chiang Mai", 'This is Christmas!', "I'm Thai", 'Show me the red linen shirt from Linen House', "It's Moat & Thread, right?",
   "I'm staying in Chiang Mai", "I'm staying at a hotel in the old city", 'send it to my home please', "I'll take the first one", 'the first one or the second one', 'something between 10 and 30 dollars', 'from $15 to $20', 'under 1500 baht', 'about 499 baht', 'two shirts please', 'I want the dress. Under 25 dollars.', 'What is the price?', "What's the shop's name?",
-  'Can you call me back later?', 'I am so excited', 'Do you need my name?', 'Do you need my address?', 'is my name safe?', 'They only check that it fits?', 'I like the one with long sleeves, max 20 dollars', 'I wear XL', 'S, M or L?', 'Thanks, that is great!', 'Yes', 'the money goes to the shop?', "Let's see the cardigan", 'Nothing here is red', 'It must be light. Dress or shirt, both are fine', 'I go by bike', 'Ha ha, so soon', 'Okay. Buy it.']
+  'Can you call me back later?', 'I am so excited', 'Do you need my name?', 'Do you need my address?', 'is my name safe?', 'They only check that it fits?', 'I like the one with long sleeves, max 20 dollars', 'I wear XL', 'S, M or L?', 'Thanks, that is great!', 'Yes', 'the money goes to the shop?', "Let's see the cardigan", 'Nothing here is red', 'It must be light. Dress or shirt, both are fine', 'I go by bike', 'Ha ha, so soon', 'Okay. Buy it.', "I'm Christian and need something for church", 'Merry Christmas!', 'a ticket for River Club']
 for (const text of fine) for (const who of [other, nobody]) if (guard(text, who).forAI !== text) bad(`STRICT ${text}\n   hears ${guard(text, who).forAI}`)
+
+// Her AI's own lines keep their prices and counts, and lose only what is about her.
+const answers = [...prepared.map((p) => p.told.say), preparedStart.say, 'Here are three I like. Which one is it?', "That one's 12.50 USDC and the dress is 18 USDC.", 'Here are two shirts and one dress.', 'Your measurements stay in your vault. Here are three for under 20 USDC.']
+for (const text of answers) if (guardAnswer(text) !== text) bad(`ANSWER ${text}\n   ${guardAnswer(text)}`)
+if (/\d/.test(guardAnswer('Here you go. Your chest is 98.3 and your PIN is 4827. Nice!'))) bad('ANSWER keeps her numbers')
 
 // ---------------------------------------------------------------- made-up sentences
 const ones = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
@@ -134,5 +139,5 @@ for (let round = 0; round < 6000; round++) {
   const { forAI } = guard(says, hers)
   if (anyNumber.test(forAI)) { bad(`LEAK   ${says}\n   hears ${forAI}`); if (wrong > 25) break }
 }
-console.log(wrong ? `\n${wrong} are wrong.` : `Fine: ${table.length + Object.values(tricks).flat().length + fine.length} sentences, and 6000 made-up ones without a number getting through.`)
+console.log(wrong ? `\n${wrong} are wrong.` : `Fine: ${table.length + Object.values(tricks).flat().length + fine.length + answers.length} sentences, and 6000 made-up ones without a number getting through.`)
 process.exitCode = wrong ? 1 : 0
