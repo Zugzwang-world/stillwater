@@ -72,23 +72,59 @@ export function ShopHouse({ plain, shirts = true }: { plain?: boolean; shirts?: 
   )
 }
 
-/** Ana, and in the water her AI: the same outline in bougainvillea pink. */
+const blend = (a: string, b: string, t: number) => `color-mix(in srgb, ${b} ${t * 100}%, ${a})`
+const v = (name: string) => `var(--${name})`
+/** Her clothes, and the agent's: the same figure as in the story, in the colours of the tokens. */
+const dress = {
+  ana: { hair: blend(v('ink'), v('bottom'), 0.25), shine: blend(v('ink'), v('sky-hour'), 0.5), skin: blend(v('sky-sun'), v('fact-2'), 0.42), skin2: blend(blend(v('sky-sun'), v('fact-2'), 0.62), v('agent-2'), 0.24), top: blend(v('paper'), v('mist'), 0.12), top2: blend(v('mist-2'), v('sky-hour'), 0.2), skirt: blend(v('water-2'), v('water'), 0.12), skirt2: blend(v('water-2'), v('deep'), 0.5), band: blend(v('sky-hour'), v('water'), 0.1), thread: blend(v('sky-hour'), v('mist'), 0.62), stripe: blend(v('water-2'), v('sky-hour'), 0.42), shawl: blend(v('sky-hour'), v('mist'), 0.5), shawl2: blend(v('sky-hour'), v('mist'), 0.2), flower: v('paper'), heart: v('sky-sun'), phone: v('ink') },
+  agent: { hair: blend(v('agent-2'), v('deep'), 0.3), shine: blend(v('agent-2'), v('agent'), 0.4), skin: blend(v('agent'), v('paper'), 0.5), skin2: blend(v('agent'), v('paper'), 0.16), top: blend(v('agent'), v('paper'), 0.72), top2: blend(v('agent'), v('paper'), 0.4), skirt: blend(v('agent'), v('agent-2'), 0.06), skirt2: blend(v('agent'), v('agent-2'), 0.55), band: blend(v('agent-2'), v('agent'), 0.08), thread: blend(v('agent'), v('paper'), 0.5), stripe: blend(v('agent'), v('agent-2'), 0.4), shawl: blend(v('agent'), v('paper'), 0.3), shawl2: blend(v('agent'), v('agent-2'), 0.3), flower: v('paper'), heart: v('agent'), phone: v('on-water') },
+}
+const SKIRT = 'M76 4 C70 22 67 40 67 56 C67 92 58 130 60 160 C62 200 74 250 71 306 C92 313 122 313 145 304 C146 250 138 204 140 160 C141 118 150 84 146 50 C144 32 138 16 131 2 Z'
+const stripes = [[58, 2], [64, 1], [112, 2], [118, 1], [166, 2], [172, 1], [216, 2], [222, 1]].map(([y, h]) => `M40 ${y} h130 v${h} h-130 Z`).join(' ')
+const woven = Array.from({ length: 9 }, (_, i) => `M${64 + i * 11} 282 l5.5 -9 l5.5 9 l-5.5 9 Z M${69.5 + i * 11} 299 l2.8 -4 l2.8 4 l-2.8 4 Z`).join(' ') + ' M30 262 h150 v3 h-150 Z M30 305 h150 v2 h-150 Z'
+
+/** Ana, and in the water her AI: the same outline in bougainvillea pink. Her feet stand on (0,-4), her hair
+ *  ends at -170, and she looks to the right. */
 export function Person({ ai, phone = true }: { ai?: boolean; phone?: boolean }) {
-  const c = ai ? { skin: 'var(--agent)', hair: 'var(--agent-2)', top: tint.pink, skirt: 'var(--agent)', hem: 'var(--agent-2)' }
-    : { skin: tint.skin, hair: 'var(--ink)', top: 'var(--paper)', skirt: 'var(--water-2)', hem: 'var(--sky-hour)' }
+  const c = ai ? dress.agent : dress.ana, id = useId()
   return (
-    <g>
-      <path d="M-13 -4 V-26 H-3 V-4 Z M3 -4 V-26 H13 V-4 Z" fill={c.skin} />
-      <path d="M-17 -98 H17 L23 -16 H-23 Z" fill={c.skirt} />
-      <path d="M-22.2 -26 H22.2 L23 -16 H-23 Z" fill={c.hem} /><path d="M-21 -38 H21 L21.5 -33 H-21.5 Z" fill={c.hem} />
-      <path d="M-5 -136 H5 V-122 H-5 Z" fill={c.skin} />
-      <path d="M-17 -96 L-20 -116 C-21 -126 -14 -129 -6 -130 L0 -125 L6 -130 C14 -129 21 -126 20 -116 L17 -96 Z" fill={c.top} />
-      <path d="M-20 -119 C-25 -108 -25 -98 -22 -86 L-15 -88 C-17 -98 -16 -108 -13 -116 Z" fill={c.skin} />
-      <path d="M19 -121 C25 -112 26 -104 24 -98 L36 -108 L40 -102 L22 -87 C17 -86 16 -92 16 -98 Z" fill={c.skin} />
-      {phone && <path d="M35 -124 L43 -121 L38 -103 L30 -106 Z" fill={ai ? 'var(--on-water)' : 'var(--ink)'} />}
-      <circle cy="-147" r="13.5" fill={c.skin} />
-      <path d="M-14.5 -143 C-18 -163 -4 -166 4 -163 C13 -161 16 -153 13.5 -146 C9 -148 5 -152 2 -156 C-2 -150 -8 -147 -14.5 -143 Z" fill={c.hair} />
-      <circle cx="-11" cy="-162" r="8" fill={c.hair} />
+    <g transform="translate(0 -4) scale(-.3 .3)">
+      <path d="M12 -44 C12 -30 11 -22 6 -16 C-1 -10 -10 -9 -14 -4 C-15 -2 -14 -.5 -11 -.5 L28 -.5 C32 -1 32 -8 31 -16 C30 -26 31 -36 31 -44 Z" fill={c.skin2} />
+      <path d="M-30 -44 C-30 -30 -31 -22 -36 -16 C-43 -10 -52 -9 -56 -4 C-57 -2 -56 -.5 -53 -.5 L-14 -.5 C-10 -1 -10 -8 -11 -16 C-12 -26 -11 -36 -11 -44 Z" fill={c.skin} />
+      <g transform="translate(-104 -332)">
+        <clipPath id={id}><path d={SKIRT} /></clipPath>
+        <g clipPath={`url(#${id})`}>
+          <path d={SKIRT} fill={c.skirt} /><path d={stripes} fill={c.stripe} />
+          <path d="M112 0 C104 40 116 90 106 150 C98 210 114 260 108 330 L180 330 L180 0 Z" fill={c.skirt2} />
+          <path d="M30 262 h150 v60 h-150 Z" fill={c.band} /><path d={woven} fill={c.thread} />
+        </g>
+      </g>
+      <g transform="translate(5 -444)">
+        <path d="M14 0 C30 26 42 70 42 120 C42 170 50 214 46 254 L18 258 C24 214 14 172 16 122 C17 74 12 34 2 10 Z" fill={c.shawl} />
+        <path d="M14 0 C30 26 42 70 42 120 C42 170 50 214 46 254 L34 256 C38 212 30 170 31 122 C32 76 24 30 8 5 Z" fill={c.shawl2} />
+      </g>
+      <g transform="translate(-104 -552)">
+        <path d="M86 78 L112 76 C112 90 116 100 124 108 L104 128 L80 112 C86 104 88 92 86 78 Z" fill={c.skin2} />
+        <path d="M86 80 L98 84 C99 96 97 108 92 118 L80 112 C86 104 88 92 86 80 Z" fill={c.skin} />
+        <path d="M82 108 C74 120 67 134 67 148 C67 172 76 190 78 208 C78 220 74 230 71 238 L136 240 C134 226 128 214 130 200 C137 176 141 150 134 128 C131 117 127 110 122 105 C112 116 94 118 82 108 Z" fill={c.top} />
+        <path d="M122 105 C127 110 131 117 134 128 C141 150 137 176 130 200 C128 214 134 226 136 240 L98 239 C104 214 112 196 110 172 C108 150 112 128 122 105 Z" fill={c.top2} />
+        <g transform="rotate(-10 104 88)">
+          <path d="M75 27 C69 34 67 40 67 45 C66 49 61 55 58.5 59 C58 61 62 62 63.5 63 C62.5 65 61.8 66.5 63 68 C62.5 69.5 62.6 71 64 72.5 C63 76 64 82 69 85 C76 88 86 88 93 83 L104 74 L104 30 Z" fill={c.skin} />
+          <path d="M88 86 C98 80 104 70 104 58 L108 92 L88 104 Z" fill={c.skin2} />
+          <path d="M71 33 C73 15 92 6 108 12 C126 19 133 38 128 56 C125 67 118 74 110 79 C105 74 102 67 102 60 C96 60 91 55 90 47 C86 44 78 42 71 33 Z" fill={c.hair} />
+          <path d="M106 14 C102 0 114 -13 129 -11 C145 -9 152 6 146 20 C141 31 126 34 116 28 C110 25 107 20 106 14 Z" fill={c.hair} />
+          <path d="M80 25 C92 16 106 18 114 28 M92 38 C102 34 112 38 118 48 M115 6 C119 -3 131 -4 137 4" fill="none" stroke={c.shine} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M97 56 C102 54 105 59 102 64 C100 67 97 65 97 62 Z" fill={c.skin} />
+          <g transform="translate(118 27)" fill={c.flower}>{[0, 72, 144, 216, 288].map((r) => <path key={r} transform={`rotate(${r})`} d="M0 0 C-7.4 -4.2 -6 -12 .6 -13 C6.600 -11.400 5 -3.600 0 0 Z" />)}<circle r="3" fill={c.heart} /></g>
+        </g>
+      </g>
+      <g transform="translate(-70 -448)">
+        {phone && <path d="M14 14 C13 11 15 9 18 9 L32 13 C35 14 36 16 35 19 L26 52 C25 55 23 56 20 55 L7 51 C4 50 3 48 4 45 Z" fill={c.phone} />}
+        <path d="M62 40 C64 62 68 78 74 90 C62 86 50 74 42 58 C38 50 34 44 28 42 C22 40 16 42 17 47 C18 51 22 52 24 56 C32 78 50 100 72 110 C82 114 92 110 93 99 C94 80 93 60 90 40 Z" fill={c.skin} />
+        <path d="M80 40 C84 60 86 80 84 96 C80 104 70 102 58 94 C50 88 40 78 34 66 C42 84 56 102 72 110 C82 114 92 110 93 99 C94 80 93 60 90 40 Z" fill={c.skin2} />
+        <path d="M60 16 C56 34 56 50 58 64 C70 70 84 69 95 64 C96 46 93 26 84 8 C76 2 66 6 60 16 Z" fill={c.top} />
+        <path d="M84 8 C93 26 96 46 95 64 C90 67 85 68 80 68.5 C85 48 83 28 76 5 C79 5 82 6 84 8 Z" fill={c.top2} />
+      </g>
     </g>
   )
 }
