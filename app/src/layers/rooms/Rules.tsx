@@ -59,7 +59,7 @@ function View({ w, h, tall, on }: RoomProps) {
           <span className="r-name" style={{ left: col(i, w, tall), top: depth.never + (tall ? 30 : 54) }}>{n}</span>
         </div>
       ))}
-      <div className="r-caption" style={tall ? { left: 22, right: 22, top: h * 0.806, textAlign: 'center' } : { left: 80, top: h * 0.6, width: 300 }} aria-live="polite">
+      <div className="r-caption" style={tall ? { left: 22, right: 22, top: h * 0.798, textAlign: 'center' } : { left: 80, top: h * 0.6, width: 300 }} aria-live="polite">
         {old ? <>A new seal. The old proof is refused. <button type="button" className="r-link" onClick={() => { touched.current = true; setProven(rules) }}>Make a new proof</button></> : 'Move a fish. Its depth is the rule.'}
       </div>
     </>

@@ -43,7 +43,7 @@ function View({ w, h, tall, on }: RoomProps) {
           </g>
         </g>
       </svg>
-      <div className="r-vault" style={tall ? { left: 22, right: 22, top: h * 0.605 } : { left: 80, top: h * 0.36, width: 400 }}>
+      <div className="r-vault" style={tall ? { left: 22, right: 22, top: h * 0.592 } : { left: 80, top: h * 0.36, width: 400 }}>
         <div className="r-stepper">
           <button type="button" aria-label="One millimetre less" onClick={() => { touched.current = true; step(-1) }}>−</button>
           <p aria-live="polite">Chest<b>{facts[CHEST].show(chest)}</b></p>

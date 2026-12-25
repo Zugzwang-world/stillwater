@@ -38,7 +38,7 @@ function View({ w, h, tall, on }: RoomProps) {
   const apart = (i: number) => (i ? 1 : -1) * (tall ? 44 : 80) * (act?.key === 'read' ? 2.1 : 1) // it reaches between the facts, and the facts are not there for it
   const door = [shop.x + COUNTER[0] * shop.k, shop.y + COUNTER[1] * shop.k]
   const list = (can: boolean) => (
-    <div className="r-acts" data-can={can || undefined} style={tall ? { [can ? 'left' : 'right']: 22, top: h * 0.68, width: (w - 56) / 2 } : { [can ? 'left' : 'right']: 80, top: at.y + 64, width: 280 }}>
+    <div className="r-acts" data-can={can || undefined} style={tall ? { [can ? 'left' : 'right']: 22, top: h * 0.664, width: (w - 56) / 2 } : { [can ? 'left' : 'right']: 80, top: at.y + 64, width: 280 }}>
       <p>{can ? 'It can' : 'It cannot'}</p>
       {acts.filter((a) => a.can === can).map((a) => <button key={a.key} type="button" aria-pressed={act?.key === a.key} onClick={() => press(a)}>{a.words}</button>)}
     </div>
@@ -62,7 +62,7 @@ function View({ w, h, tall, on }: RoomProps) {
         {act && !act.can && goal && <g className="r-late" key={`m${round}`}><Rings x={goal[0]} y={goal[1]} r={tall ? 60 : 110} color="var(--on-water-soft)" n={2} /></g>}
       </svg>
       {list(true)}{list(false)}
-      <p className="r-caption" key={round} aria-live="polite" style={tall ? { left: 22, right: 22, top: h * 0.605 } : { left: 80, top: h * 0.76, width: 430 }}>{act?.then}</p>
+      <p className="r-caption" key={round} aria-live="polite" style={tall ? { left: 22, right: 22, top: h * 0.589 } : { left: 80, top: h * 0.76, width: 430 }}>{act?.then}</p>
     </>
   )
 }
