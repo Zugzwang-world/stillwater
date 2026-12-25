@@ -1,5 +1,6 @@
 // Plays the steps. It waits for real results, stops when the judge takes over, and can start any
 // step from nothing, so back, forward and "again" always work.
+import { tide } from '../look/tide.ts'
 import type { Stage } from './stage.ts'
 import { find, usable } from './targets.ts'
 import * as hand from './hand.ts'
@@ -166,6 +167,7 @@ async function open(i: number): Promise<Stage> {
   throw new Error('The app did not open')
 }
 let loads = 0
+const wave = tide(() => document.querySelector<HTMLElement>('.j-frame'))
 /** The next picture is made in the frame behind, and then takes the place of the old one. */
 async function clean(mine: number, act: Act): Promise<Stage> {
   const back = frames.length > 1 ? 1 - front : front
@@ -174,7 +176,8 @@ async function clean(mine: number, act: Act): Promise<Stage> {
   alive()
   await patient(stage, prepare(stage, act.needs, act.place, alive), 12_000)
   alive()
-  turn(back)
+  // The water rises over the old picture, and falls from the new one.
+  if (PLAYING.includes(get().phase)) { await wave.cross(() => { if (mine === round) turn(back) }); alive() } else turn(back)
   return stage
 }
 function turn(to: number) {
@@ -248,6 +251,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
     for (let tries = 0; ; tries++) {
       try {
         if (!stage || !isReady(stage, act, quick)) { set({ busy: true }); hand.show(false); stage = await clean(mine, act) }
+        else if (i > first && !tries) wave.swell() // the same picture goes on, and a low wave passes under it
         if (mine !== round) return
         set({ busy: false, again: false, ...(get().phase === 'paused' ? {} : { phase: 'play' }) })
         const { line } = stage

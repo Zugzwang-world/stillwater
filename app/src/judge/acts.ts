@@ -195,7 +195,7 @@ export const acts: Record<string, Act> = {
       for (let n = 0; n < 2 && words; n++) {
         if (n) { await t.type('.try textarea', words); await t.beat(900) }
         await t.press(ask, { most: 20_000 })
-        if (!n) t.source(t.stage.line.always ? 'recorded' : 'asking')
+        if (!n) t.source('recorded') // the five tricks always play the counted test
         t.hands(false)
         await t.must(quiet, 30_000)
         // A hint counts too: the page says it in words, and here it stands beside the score.

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { Waterline } from '../look/Ripple.tsx'
+import { Ripple, Waterline } from '../look/Ripple.tsx'
 import { countLine } from './evidence.ts'
 import { attach, fit } from './hand.ts'
 import { route, set, useTour } from './store.ts'
@@ -113,14 +113,36 @@ const Shoal = ({ of, name = '' }: { of: Rest[]; name?: string }) => (
     {of.map(([fact, x, y, size, flip], i) => <span key={fact} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 1.7}s` }}><Fish fact={fact} size={size} flip={flip} /></span>)}
   </div>
 )
+/** The fish come to the button that is looked at: a small school in the free water beside it, noses to the button. */
+function gather(to: Element | null, go: HTMLElement) {
+  const shoal = go.parentElement!.querySelector<HTMLElement>('.j-shoal')
+  if (!shoal) return
+  const sea = shoal.getBoundingClientRect(), column = go.getBoundingClientRect(), goal = to?.getBoundingClientRect()
+  const fromLeft = column.left + column.width / 2 > innerWidth / 2
+  const level = goal && goal.top + goal.height / 2 - sea.top
+  const high = fromLeft && level !== undefined && level < 90 // at the surface, so the school hangs below its first fish
+  const lead = level === undefined ? undefined : high ? 46 : level + (fromLeft ? 0 : 52)
+  ;[...shoal.children].forEach((e, i) => {
+    const fish = e as HTMLElement, [, , , size, flip] = resting[i]
+    const [row, lane] = (high ? [[0, 0], [1.15, .1], [.75, .95], [2.1, 1.5], [1.75, .85], [2.3, .2]] : [[0, 0], [1, -.72], [1, .8], [2, 1.7], [2, .1], [3, -.6]])[i]
+    const x = goal && (fromLeft ? column.left - 34 - size / 2 - row * 112 : goal.right + 26 + size / 2 + row * 26) - sea.left
+    const y = lead === undefined ? undefined : lead + lane * (fromLeft ? 80 : 104)
+    fish.style.setProperty('--gx', `${x === undefined ? 0 : x - fish.offsetLeft}px`)
+    fish.style.setProperty('--gy', `${y === undefined ? 0 : y - fish.offsetTop}px`)
+    fish.style.setProperty('--face', goal && fromLeft === Boolean(flip) ? '-1' : '1')
+  })
+}
 const resting: Rest[] = [
   ['chest', 46, 60, 156], ['waist', 24, 80, 126, true], ['shoulders', 62, 84, 116], ['PIN', 36, 88, 84], ['sleeve', 9, 66, 104], ['birthday', 84, 88, 128, true],
 ]
 function StartWater() {
   const { busy, quick } = useTour()
+  const go = useRef<HTMLDivElement>(null)
+  const near = (e: { target: EventTarget }) => gather((e.target as Element).closest('button, a'), go.current!)
+  const away = () => gather(null, go.current!)
   return (
     <>
-      <div className="j-go">
+      <div className="j-go" ref={go} onPointerOver={near} onPointerLeave={away} onFocus={near} onBlur={away}>
         <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
         <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
         <a className="j-link" href="#/shop">{start.drive}</a>
@@ -140,9 +162,13 @@ function Map() {
   const list = route(t.quick)
   const at = (i: number) => ((i + 0.5) / list.length) * 100
   const now = list[t.at]
+  // The fish leaps from mark to mark, and lands with a splash.
+  const [hop, setHop] = useState({ to: t.at, back: false, n: 0 })
+  if (hop.to !== t.at) setHop({ to: t.at, back: t.at < hop.to, n: hop.n + 1 })
   return (
     <nav className="j-map" aria-label="Steps">
-      <span className="j-swim" style={{ '--at': `${at(t.at)}%` } as CSSProperties} aria-hidden="true"><Fish fact="chest" size={46} /></span>
+      <span className="j-swim" style={{ '--at': `${at(t.at)}%` } as CSSProperties} aria-hidden="true"><span key={hop.n} className={hop.n ? 'j-leap' : undefined} data-back={hop.back || undefined}><Fish fact="chest" size={46} flip={hop.back} /></span></span>
+      {hop.n > 0 && <span key={`splash${hop.n}`} className="j-splash" style={{ left: `${at(hop.to)}%` }} aria-hidden="true"><Ripple size={76} color="var(--on-water)" /><i /><i /><i /><i /></span>}
       {list.map((s, i) => (
         <button key={s.id} style={{ left: `${at(i)}%` }} data-lens={s.lens} data-done={t.passed.includes(s.id) || undefined} aria-current={i === t.at ? 'step' : undefined}
           aria-label={s.say} title={s.say} onClick={() => void play(s.id)}><i /></button>
