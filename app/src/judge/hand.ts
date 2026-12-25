@@ -6,13 +6,18 @@ interface Point { x: number; y: number }
 const parts: { hand?: HTMLElement; ring?: HTMLElement; frame?: HTMLElement; view?: HTMLIFrameElement } = {}
 export const attach = (p: Partial<typeof parts>) => Object.assign(parts, p)
 
-// The app's scenes are drawn for a window at least this tall. A smaller frame shows all of it, smaller.
-const TALL = 700
+// The app's scenes are drawn for a window at least this tall. A smaller frame shows all of it, smaller. On a
+// phone it keeps a phone's width, so that it can be read, and the camera scrolls when that is too tall.
+const TALL = 700, PHONE = { wide: 425, tall: 660 }
 let base = 1
+let tall = TALL
+/** A step whose screen needs more height says so. */
+export function stand(height = TALL) { if (height !== tall) { tall = height; fit() } }
 export function fit() {
   const { frame } = parts
   if (!frame?.clientHeight) return
-  base = Math.min(1, frame.clientHeight / TALL)
+  const [w, h] = [frame.clientWidth, frame.clientHeight]
+  base = Math.min(1, w < 500 ? Math.max(h / PHONE.tall, w / PHONE.wide) : h / tall)
   for (const view of frame.querySelectorAll('iframe')) {
     view.style.width = `${frame.clientWidth / base}px`
     view.style.height = `${frame.clientHeight / base}px`
@@ -44,10 +49,11 @@ const outOfFrame = (p: Point) => {
 }
 let goalInside = false
 /** Where a point of the framed page is on the judge's own page. */
-function outside(e: HTMLElement): Point | null {
+function outside(e: HTMLElement, beside = false): Point | null {
   if (!e.isConnected) return null
   const box = e.getBoundingClientRect()
   let point = { x: box.left + Math.min(box.width * 0.62, box.width - 8), y: box.top + box.height * 0.6 }
+  if (beside) point = { x: box.left + box.width * 0.86, y: box.bottom + 5 } // under the words, so that they can be read
   if (e.ownerDocument !== document && parts.view) {
     const view = parts.view.getBoundingClientRect()
     const scale = view.width / parts.view.offsetWidth
@@ -70,18 +76,18 @@ export function show(on: boolean) {
   if (parts.hand) parts.hand.dataset.on = String(on)
   if (!on) { goal = null; cancelAnimationFrame(frame); frame = 0 }
 }
-/** Starts a move and says how long it takes. */
-export function moveTo(e: HTMLElement): number {
+/** Starts a move and says how long it takes. `beside` points at something instead of pressing it. */
+export function moveTo(e: HTMLElement, beside = false): number {
   if (!shown) {
     const box = parts.frame?.getBoundingClientRect()
     if (box) at = { x: box.left + box.width * 0.78, y: box.bottom + 40 } // it comes up from the water
     show(true)
   }
   from = at
-  const to = outside(e) ?? at
+  const to = outside(e, beside) ?? at
   began = performance.now()
   lasts = reducedMotion() ? 0 : Math.min(950, 380 + Math.hypot(to.x - at.x, to.y - at.y) * 0.75)
-  goal = () => outside(e)
+  goal = () => outside(e, beside)
   goalInside = e.ownerDocument !== document
   if (!frame) frame = requestAnimationFrame(draw)
   return lasts
@@ -102,23 +108,29 @@ const settle = (page: Window, y: number, ms: number) => new Promise<void>((done)
   requestAnimationFrame(step)
 })
 
-/** Brings one thing to the middle and closer: at `zoom` times its real size, or as large as the frame allows. */
-export async function focus(e: HTMLElement | null, zoom = 0) {
+/** Brings some things to the middle, whole, and closer: at `zoom` times their real size, or as large as the
+ *  frame allows. `below` keeps room for what is still going to appear there. Nothing: the whole picture. */
+export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0, below = 0) {
   const { view, frame } = parts
   if (!view || !frame) return
   const page = view.contentWindow!
   const [w, h] = [frame.clientWidth, frame.clientHeight]
   const still = reducedMotion()
-  if (!e) { view.style.transform = `scale(${base})`; return }
-  const box = e.getBoundingClientRect()
+  const close = (on: boolean) => page.document.documentElement?.classList.toggle('close-up', on)
+  const all = things ? [things].flat() : []
+  if (!all.length) { close(false); view.style.transform = `scale(${base})`; if (page.scrollY) await settle(page, 0, still ? 0 : 500); return }
+  const boxes = all.map((e) => e.getBoundingClientRect())
+  const [left, top] = [Math.min(...boxes.map((b) => b.left)), Math.min(...boxes.map((b) => b.top))]
+  const box = { left, top, width: Math.max(...boxes.map((b) => b.right)) - left, height: Math.max(...boxes.map((b) => b.bottom)) - top + below }
   const s = Math.max(base, Math.min(zoom, (w * 0.97) / box.width, (h * 0.95) / box.height))
-  const tall = h / base // of the window inside
-  const most = Math.max(0, page.document.documentElement.scrollHeight - tall)
+  const high = h / base // of the window inside
+  const most = Math.max(0, page.document.documentElement.scrollHeight - high)
   // A tall thing is shown from its top.
   const middle = box.height * s > h * 0.9 ? box.top + (h * 0.45) / s : box.top + box.height / 2
-  const y = Math.max(0, Math.min(most, page.scrollY + middle - tall * 0.5))
+  const y = Math.max(0, Math.min(most, page.scrollY + middle - high * 0.5))
   const [cx, cy] = [box.left + box.width / 2, middle - (y - page.scrollY)]
   const clamp = (v: number, size: number) => Math.min(0, Math.max(size - (size / base) * s, v))
+  close(s > base * 1.04)
   view.style.transform = `translate(${clamp(w / 2 - cx * s, w)}px, ${clamp(h / 2 - cy * s, h)}px) scale(${s})`
   await settle(page, y, still ? 0 : 620)
 }

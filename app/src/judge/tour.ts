@@ -55,19 +55,25 @@ function tour(mine: number, stage: Stage) {
   }
   /** The same, and without the result the step has failed. Nothing is ever shown as done that was not. */
   const must = async <V>(test: () => V, most = 12_000) => { const v = await until(test, most); if (!v) throw new Error(`No result after ${most / 1000} s`); return v }
-  const need = async (name: string, most = 8000) => {
-    const e = await until(() => { const e = find(name, stage.window.document, document); return e && usable(e) ? e : undefined }, most)
+  const need = async (name: string, most = 8000, press = false) => {
+    const e = await until(() => { const e = find(name, stage.window.document, document); return e && (!press || usable(e)) ? e : undefined }, most)
     if (!e) throw new Lost(name)
     return e
   }
-  const look = async (name: string, zoom = 0, most = 8000) => { const e = await need(name, most); hand.show(false); void hand.focus(e, zoom); await beat(500); return e }
+  /** Shows one thing, or several together, close and whole. */
+  const look = async (names: string | string[], zoom = 0, most = 2500, below = 0) => {
+    const all = await Promise.all([names].flat().map((n) => need(n, most)))
+    hand.show(false)
+    void hand.focus(all, zoom, below)
+    await beat(600)
+  }
   /** Back to the whole picture. */
   const wide = async () => { void hand.focus(null); await beat(300) }
-  const point = async (e: HTMLElement) => { await beat(hand.moveTo(e)) }
+  const point = async (e: HTMLElement, beside = false) => { await beat(hand.moveTo(e, beside)) }
   /** Moves the hand to a button and presses it. `or` does the same thing if the button is not on the screen. */
   const press = async (name: string, { zoom, still, most, pause = 260, or }: { zoom?: number; still?: boolean; most?: number; pause?: number; or?: () => unknown } = {}) => {
     let e: HTMLElement
-    try { e = await need(name, or ? most ?? 2500 : most) } catch (error) {
+    try { e = await need(name, or ? most ?? 2500 : most, true) } catch (error) {
       if (!(error instanceof Lost) || !or) throw error
       console.info('Not on the screen, so done without the hand:', name)
       void or()
@@ -76,7 +82,7 @@ function tour(mine: number, stage: Stage) {
     if (!still) { void hand.focus(e, zoom); await beat(240) }
     await point(e)
     await beat(140)
-    e = await need(name, most) // the page may have drawn it again
+    e = await need(name, most, true) // the page may have drawn it again
     hand.pressed()
     await beat(110)
     e.focus({ preventScroll: true })
@@ -223,6 +229,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
         if (mine !== round) return
         set({ busy: false, again: false, ...(get().phase === 'paused' ? {} : { phase: 'play' }) })
         stage.line.recorded = false
+        hand.stand(act.tall)
         await act.play(tour(mine, stage), quick)
         set({ passed: [...new Set([...get().passed, id])] })
         await tour(mine, stage).beat(act.rest ?? 1600)

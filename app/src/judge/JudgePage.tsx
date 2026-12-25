@@ -117,7 +117,7 @@ function StartWater() {
         <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
         <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
         <a className="j-link" href="#/shop">{start.drive}</a>
-        <p className="j-keys">{start.keys}</p>
+        <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
       </div>
       <div className="j-shoal" aria-hidden="true">
         {resting.map(([fact, x, y, size, flip], i) => <span key={fact} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 1.7}s` }}><Fish fact={fact} size={size} flip={flip} /></span>)}

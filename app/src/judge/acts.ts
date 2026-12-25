@@ -11,6 +11,7 @@ export interface Act {
   ready(flow: Flow, quick: boolean): boolean
   play(t: Tour, quick: boolean): Promise<void>
   rest?: number // how long the finished picture stays
+  tall?: number // the height this screen is drawn for, when it needs more than the others
 }
 const shirt = (f: Flow) => Boolean(f.net) && f.place === 'shirt'
 
@@ -31,7 +32,7 @@ async function buyAndApprove(t: Tour) {
   await t.look('approval', 1.5, 2000).catch(() => {})
   await t.beat(2200)
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
-  await t.need('question', 1200).then((e) => t.point(e)).catch(() => {})
+  await t.need('question', 1200).then((e) => t.point(e, true)).catch(() => {})
   await t.beat(1700)
   await t.press('approve', { still: true, or: () => t.stage.shop.approve() })
   t.hands(false)
@@ -70,7 +71,7 @@ export const acts: Record<string, Act> = {
       await t.beat(1400)
       await says(t)
       await t.beat(1500)
-      await t.look('learns', 1.5, 1500).catch(() => {})
+      await t.look(['learns', 'save-rules'], 1.5, 1500).catch(() => {})
       await t.beat(1700)
       t.source('device')
       await t.press('save-rules', { or: () => t.stage.shop.saveRules() })
@@ -85,35 +86,36 @@ export const acts: Record<string, Act> = {
     async play(t) { await t.beat(400); await buyAndApprove(t) },
   },
   proof: {
-    needs: 'paid', rest: 3600,
+    needs: 'paid', rest: 3800,
     ready: (f, quick) => shirt(f) && (f.step === 'proof' || (quick && f.step === 'buy' && !f.busy)),
     async play(t, quick) {
       if (quick && t.flow().step === 'buy') await buyAndApprove(t)
       await held(t)
-      await t.look('contract', 1.25, 1500).catch(() => {})
+      await t.look(['contract', 'proof-time'], 1.4, 1500).catch(() => {})
     },
   },
   cheat: {
-    needs: 'paid', rest: 1500,
+    needs: 'paid', rest: 1800,
     ready: (f) => shirt(f) && f.step === 'proof' && f.phase === 'held' && !f.busy && !f.cheats.length,
     async play(t) {
       t.source('contract')
       await t.press('cheats', { or: () => {} })
-      await t.look('.s-cheats', 1.4, 2500).catch(() => {})
+      await t.look(['contract', '.s-cheats'], 1.4, 2500, 26).catch(() => {})
       for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {
         const answered = () => t.flow().cheats.some((c) => c.cheat === what && c.stage === 'refused')
         await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
         await t.must(() => answered() && !t.flow().busy, 15_000)
         if (answered()) t.evidence(show.cheats(t.stage))
-        await t.beat(900)
+        await t.beat(1300)
       }
     },
   },
   court: {
-    needs: 'paid', rest: 4200,
+    needs: 'paid', rest: 4800,
     ready: (f) => shirt(f) && (f.step === 'proof' || f.step === 'parcel') && f.order?.order.state === 1 && !f.busy,
     async play(t) {
       t.source('contract')
+      await t.wide()
       if (t.flow().step === 'proof') { await t.press('next', { or: () => t.stage.shop.pack('mismatch') }); await t.must(() => t.flow().step === 'parcel') }
       await t.beat(600)
       if (!t.flow().busy) await t.press('pack-mismatch', { or: () => t.stage.shop.pack('mismatch') })
@@ -126,14 +128,14 @@ export const acts: Record<string, Act> = {
       await t.must(() => t.flow().order?.order.state === 3 && !t.flow().busy, 15_000)
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
-      await t.beat(1500)
+      await t.beat(700)
       await t.look('jurors', 1.5, 2500).catch(() => {})
-      await t.beat(1300)
+      await t.beat(2000)
       await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
       await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
-      await t.beat(1200)
-      t.source('contract')
       await t.wide()
+      await t.beat(1800)
+      t.source('contract')
       await t.press('accept', { or: () => t.stage.shop.accept() })
       await t.must(() => t.flow().order?.order.state === 4, 15_000)
       await t.must(() => t.flow().step === 'end', 10_000)
@@ -141,7 +143,7 @@ export const acts: Record<string, Act> = {
     },
   },
   club: {
-    needs: 'facts', place: 'club', rest: 2600,
+    needs: 'facts', place: 'club', rest: 3800,
     ready: (f) => Boolean(f.net) && !f.busy && (f.place === 'shirt' ? f.sealed : f.step === 'rules' && !f.rulesSaved),
     async play(t) {
       t.source('office')
@@ -155,10 +157,11 @@ export const acts: Record<string, Act> = {
       await buyAndApprove(t)
       await held(t)
       t.evidence(show.club(t.stage))
+      await t.look(['contract', 'proof-time'], 1.4, 1500).catch(() => {})
     },
   },
   attack: {
-    needs: 'nothing', rest: 3200,
+    needs: 'nothing', rest: 3000, tall: 900,
     ready: () => true,
     async play(t, quick) {
       t.source(t.stage.line.always ? 'recorded' : 'claude')
@@ -175,7 +178,11 @@ export const acts: Record<string, Act> = {
         t.hands(false)
         await t.must(quiet, 30_000)
         if (t.stage.line.recorded) t.source('recorded')
-        await t.beat(n ? 3000 : 3600)
+        for (const side of ['ordinary', 'ours']) {
+          await t.look(`.try .side[data-side=${side}]`, 1.35).catch(() => {})
+          await t.beat(1900)
+        }
+        await t.wide()
       }
       await t.need('.try textarea', 1500).then((e) => t.point(e)).catch(() => {})
     },

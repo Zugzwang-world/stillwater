@@ -4,11 +4,12 @@ const seen = (e: Element) => {
   const box = e.getBoundingClientRect()
   if (!box.width || !box.height) return false
   const look = e.ownerDocument.defaultView!.getComputedStyle(e)
-  return look.visibility !== 'hidden' && look.pointerEvents !== 'none' && !e.closest('[inert]')
+  return look.visibility !== 'hidden' && !e.closest('[inert]')
 }
 export function find(name: string, ...pages: (Document | null | undefined)[]): HTMLElement | undefined {
   const [first, ...inside] = name.split(' ')
   const where = name.startsWith('.') ? name : [`[data-guide="${first}"]`, ...inside].join(' ')
   for (const page of pages) for (const e of page?.querySelectorAll<HTMLElement>(where) ?? []) if (seen(e)) return e
 }
-export const usable = (e: HTMLElement) => !(e as HTMLButtonElement).disabled && e.getAttribute('aria-disabled') !== 'true'
+/** Can be pressed, and not only looked at. */
+export const usable = (e: HTMLElement) => e.ownerDocument.defaultView!.getComputedStyle(e).pointerEvents !== 'none' && !(e as HTMLButtonElement).disabled && e.getAttribute('aria-disabled') !== 'true'

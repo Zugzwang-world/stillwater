@@ -22,6 +22,8 @@
 .btn.fact:hover:not(:disabled) { background: var(--fact-2); }
 .j-link { background: none; border: 0; padding: 8px 0; font: 500 19px/1.2 var(--text); color: var(--on-water); text-decoration: underline; text-decoration-color: var(--water); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
 .j-link:hover { text-decoration-color: var(--fact); }
+.j-keys span:last-child { display: none; }
+@media (hover: none) { .j-keys span:first-child { display: none; } .j-keys span:last-child { display: inline; } }
 .j-keys { margin: 14px 0 0; color: var(--on-water-soft); font-size: 16px; }
 .j-shoal span { position: absolute; animation: rest 9s ease-in-out infinite alternate; }
 .j-shoal { position: absolute; inset: 0 0 calc(100% - 44dvh); overflow: hidden; pointer-events: none; }
@@ -120,19 +122,20 @@
   .j-desk { inset: 62px var(--side) auto; height: 82px; } .j-say { font-size: 30px; }
 }
 @media (max-width: 720px) {
-  .judge { --line: calc(100dvh - 226px); --side: 16px; }
+  .judge { --line: calc(100dvh - 174px); --side: 16px; }
   .judge[data-phase='start'] { --line: 46dvh; }
-  .j-stage { inset: 54px 8px auto; height: calc(var(--line) - 54px - 12px); }
+  .j-stage { inset: 50px 8px auto; height: calc(var(--line) - 50px - 12px); } .j-rim { height: 30px; }
   .j-start .d1 { max-width: 9ch; font-size: 52px; }
   .j-go { left: var(--side); right: auto; top: 158px; transform: none; }
   .j-shoal span:nth-child(n + 4) { display: none; } .j-shoal span:nth-child(1) { left: 78% !important; top: 47% !important; } .j-shoal span:nth-child(2) { left: 74% !important; top: 92% !important; } .j-shoal span:nth-child(3) { left: 26% !important; top: 94% !important; }
   .j-shoal { inset: 0 0 calc(100% - 54dvh); }
   .j-proves { font-size: 14px; } .j-proves span { display: none; }
   .j-map button { width: 36px; margin-left: -18px; }
-  .j-desk { inset: 74px var(--side) auto; height: 146px; grid-template-columns: 1fr; align-content: space-between; gap: 8px; }
-  .j-say { font-size: 25px; line-height: 1.08; max-width: none; }
+  .j-proves { top: 36px; } .j-swim { top: 11px; }
+  .j-desk { inset: 58px var(--side) auto; height: 108px; grid-template-columns: 1fr; align-content: space-between; gap: 8px; }
+  .j-say { font-size: 21px; line-height: 1.12; max-width: none; }
   .j-hands { justify-content: space-between; gap: 8px; }
-  .j-open { min-width: 0; flex: 1; font-size: 16px; padding: 14px 10px; white-space: nowrap; }
+  .j-open { min-width: 0; flex: 1; font-size: 16px; padding: 12px 10px; white-space: nowrap; }
   .j-steps button { width: 44px; }
   .j-panel { left: 0; right: 0; width: 100%; padding: 20px 18px 24px; }
   .j-panel dl > div { grid-template-columns: 1fr; gap: 2px; padding: 9px 0; }
