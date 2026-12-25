@@ -40,6 +40,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 /* home: the names, the line and the player */
 .l-home { position: absolute; inset: 0; transition: opacity .35s var(--ease); }
 .layers:is(:not([data-at='home']), [data-flying]) .l-home { opacity: 0; pointer-events: none; transition-duration: .18s; }
+.layers[data-fresh][data-at='home'] .l-home { pointer-events: auto; } /* a press during the opening move already counts */
 .l-head { position: absolute; left: var(--side); top: clamp(76px, 11%, 108px); font-size: clamp(30px, 3.4vw, 60px); white-space: nowrap; pointer-events: none; }
 .l-head .d2 { font-size: inherit; }
 .l-spot { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; font: 600 clamp(16px, 1.35vw, 21px)/1 var(--display); letter-spacing: -.01em; }
