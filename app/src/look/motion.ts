@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 export const ease = [0.2, 0.7, 0.2, 1] as const
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** True while the element is on screen, so a scene can rest when nobody sees it. */
+/** True while the element is on screen, so a scene can rest when nobody sees it. Of several reports at once, the last one counts. */
 export function useInView<T extends Element>(margin = '0px', once = false): [RefObject<T | null>, boolean] {
   const ref = useRef<T>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     if (!ref.current) return
-    const watch = new IntersectionObserver(([e]) => { setSeen(e.isIntersecting); if (e.isIntersecting && once) watch.disconnect() }, { rootMargin: margin })
+    const watch = new IntersectionObserver((all) => { const e = all.at(-1)!; setSeen(e.isIntersecting); if (e.isIntersecting && once) watch.disconnect() }, { rootMargin: margin })
     watch.observe(ref.current)
     return () => watch.disconnect()
   }, [margin, once])

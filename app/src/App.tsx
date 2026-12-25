@@ -10,7 +10,7 @@ const doors = {
   attack: lazy(() => import('./compare/AttackPage.tsx')),
 }
 type Door = keyof typeof doors
-const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', true], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', false], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
   layers: 'Inside Stillwater', attack: 'Attack it, Stillwater',
