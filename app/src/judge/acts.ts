@@ -20,6 +20,10 @@ async function says(t: Tour) {
   t.source(t.stage.line.always ? 'recorded' : 'asking')
   await t.allow()
 }
+/** The shop is two phones with the chain between them. */
+const phones = (t: Tour) => t.seen('phone-ana') || t.seen('phone-shop')
+const both = ['phone-ana', 'phone-shop']
+
 async function buyAndApprove(t: Tour) {
   const { classList } = t.stage.window.document.documentElement
   classList.remove('card')
@@ -27,13 +31,14 @@ async function buyAndApprove(t: Tour) {
   t.source(t.stage.line.always ? 'recorded' : 'asking')
   t.hands(false)
   // The two who talk fill the picture, with room for what the shop says above it, and her AI below the water.
-  if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 100, below: 230, beside: 70 }).catch(() => {})
+  if (phones(t)) { if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {}) }
+  else if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 100, below: 230, beside: 70 }).catch(() => {})
   await t.until(() => t.offered(), 60_000)
   if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
   await t.beat(200)
   classList.add('card')
-  await t.look('approval', 1.5, 2000).catch(() => {})
+  if (!phones(t)) await t.look('approval', 1.5, 2000).catch(() => {})
   await t.beat(1300)
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
   await t.need('question', 1200).then((e) => t.point(e, true)).catch(() => {})
@@ -52,7 +57,7 @@ async function held(t: Tour) {
 }
 
 /** The answer on the roof, close. On a phone the whole picture is already as wide as the words under it. */
-async function roof(t: Tour) { if (t.narrow) await t.wide(); else await t.look('contract', 1.4, 1500, { below: 170 }).catch(() => {}) }
+async function roof(t: Tour) { if (phones(t)) await (t.narrow ? t.wide() : t.look(both, 1.3, 1500).catch(() => {})); else if (t.narrow) await t.wide(); else await t.look('contract', 1.4, 1500, { below: 170 }).catch(() => {}) }
 
 export const acts: Record<string, Act> = {
   facts: {
@@ -129,7 +134,8 @@ export const acts: Record<string, Act> = {
       const contract = document.querySelector('.s-actor[data-who=contract]')
       if (contract) document.documentElement.style.setProperty('--waterline', `${Math.round(contract.getBoundingClientRect().bottom)}px`)
       await t.press('cheats', { or: () => {} })
-      await t.look(['contract', '.s-cheats'], 1.4, 2500, { below: 26 }).catch(() => {})
+      if (!phones(t)) await t.look(['contract', '.s-cheats'], 1.4, 2500, { below: 26 }).catch(() => {})
+      else if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {})
       for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {
         const answered = () => t.flow().cheats.some((c) => c.cheat === what && c.stage === 'refused')
         await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
@@ -160,7 +166,8 @@ export const acts: Record<string, Act> = {
       t.source('jurors')
       await beat(700)
       // The scales are the picture here, so they stay whole above the question.
-      if (!t.narrow) await t.look(['.s-weigh', '.s-weigh.right', '.s-actor[data-who=court]', 'jurors'], 1.5, 2500).catch(() => {})
+      if (phones(t)) { if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {}) }
+      else if (!t.narrow) await t.look(['.s-weigh', '.s-weigh.right', '.s-actor[data-who=court]', 'jurors'], 1.5, 2500).catch(() => {})
       await beat(2000)
       await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
       await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
