@@ -47,10 +47,10 @@ const Choose = () => <>
     <circle className="tap" style={d(1.3)} cx="169" cy="88" r="28" fill="none" stroke="var(--fact)" strokeWidth="5" />
   </Phone>
 </>
-const toAna = 'M250 -150 C340 -372 490 -380 560 -250', toShop = 'M560 -250 C490 -380 360 -340 282 -136'
+const toAna = 'M250 -150 C300 -300 380 -370 490 -352', toShop = 'M560 -250 C490 -380 360 -340 282 -136'
 const Ask = () => <>
   <Pier from={430} to={760} /><Shop x={196} /><Ana x={640} flip /><Way path={toAna} at={1} c="var(--water)" />
-  <Fly path={toAna} at={1} take={1.8}><g transform="translate(-20 0)"><path d="M-62 -38 H62 V28 H-4 L-22 46 V28 H-62 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="4" /><g transform="translate(-27 -6) scale(.56)"><Shirt fill="var(--fact)" /></g><text x="28" y="11" textAnchor="middle" className="hw-t" style={{ fontSize: 42 }}>?</text></g></Fly>
+  <Fly path={toAna} at={1} take={1.8}><g transform="translate(-20 0)"><path d="M-62 -38 H62 V28 H-4 L-22 46 V28 H-62 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="4" /><g transform="translate(-27 -6) scale(.56)"><Shirt fill={vendor.tint ?? 'var(--water)'} /></g><text x="28" y="11" textAnchor="middle" className="hw-t" style={{ fontSize: 42 }}>?</text></g></Fly>
 </>
 const Prove = () => <>
   <Pier from={430} to={760} /><Shop x={196} /><Ana x={640} flip />

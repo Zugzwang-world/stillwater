@@ -61,7 +61,7 @@ export interface Part { box: BoxId; name: string; sub: string; edges: EdgeId[]; 
 export const parts: Part[] = [
   { box: 'vault', mark: 'browser', name: 'Vault', sub: 'Poseidon hash', edges: ['join'], draw: Vault, from: [675, -210] },
   { box: 'rules', mark: 'browser', name: 'Rules', sub: 'sealed with the vault', edges: ['limits'], draw: Rules, from: [675, -210] },
-  { box: 'deal', mark: 'arbitrum', name: 'Deal.sol', sub: 'questionFor()', edges: ['question'], draw: Terms, from: [470, -366] },
+  { box: 'deal', mark: 'arbitrum', name: 'Deal.sol', sub: 'questionFor()', edges: ['question'], draw: Terms, from: [532, -374] },
   { box: 'prover', mark: 'browser', name: 'Prover', sub: `${numbers.circuit.constraints.toLocaleString('en')} constraints`, edges: ['facts', 'limits', 'give'], draw: Prover, from: [778, -240] },
   { box: 'verifier', mark: 'arbitrum', name: 'Groth16Verifier', sub: 'verifyProof()', edges: ['pay', 'verify'], draw: Verifier, bad: true, from: [640, -150] },
   { box: 'deal', mark: 'arbitrum', name: 'Deal.sol', sub: 'payWithProof()', edges: ['pay', 'verify', 'hold'], draw: Escrow, from: [622, -136] },

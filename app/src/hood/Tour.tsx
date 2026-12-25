@@ -16,7 +16,7 @@ const beatsFrom = (runs: Runs): Beat[] => {
   return [
     { id: 'lock', ms: 9500, say: 'Ana keeps her measurements in a vault on her phone.', real: `Only sealed fingerprints go on the chain${runs.seal ? `, like ${hexOf(runs.seal.values.factsSeal)}` : ''}. Nobody can turn them back.` },
     { id: 'choose', ms: 8500, say: `She decides what this shop may check: does ${word} fit?`, real: 'Her rule is sealed too. Every proof has to obey it.' },
-    { id: 'ask', ms: 8500, say: `The shop asks: does ${word} fit her?`, real: `${QUESTIONS} ranges from its size chart, fixed in the contract before she buys.` },
+    { id: 'ask', ms: 8500, say: `The shop asks: does ${word} fit her?`, real: `${['No', 'One', 'Two', 'Three', 'Four'][QUESTIONS] ?? QUESTIONS} ranges from its size chart, fixed in the contract before she buys.` },
     { id: 'prove', ms: 11000, say: 'Her phone answers yes. It gives no number.', real: `Zero-knowledge proof, Groth16, ${PROOF_BYTES} bytes${proof?.kind === 'proof' ? `, made in ${(proof.ms / 1000).toFixed(1)} s in this browser` : ''}` },
     { id: 'cheat', ms: 9000, say: 'Someone tries to use her yes for another order.', real: 'The proof is tied to one shop, one question and one order. Refused.' },
     { id: 'pay', ms: 10000, say: 'She approves. The contract holds the money, not the shop.', real: `Proof and ${price} USDC in one transaction${gas?.kind === 'tx' ? `, ${gas.gas.toLocaleString('en')} gas` : ''}` },
