@@ -9,7 +9,7 @@ import { lift, Say, show } from '../words.tsx'
 import { Piece } from '../world.ts'
 
 export const COURT = 10700
-const plan = (v: View) => v.tall ? { line: 0.6, scale: 40, k: 0.72, box: -150, she: -196, show: [-60, 150], sk: 0.72, edge: -96, raft: 0.56 } : { line: 0.58, scale: 486, k: 0.75, box: 122, she: -18, show: [306, 200], sk: 0.86, edge: 212, raft: 0.74 }
+const plan = (v: View) => v.tall ? { line: 0.62, scale: 0, k: 0.58, box: -158, she: -196, show: [0, 166], sk: 0.74, edge: -92, raft: 0.56 } : { line: 0.58, scale: 486, k: 0.75, box: 122, she: -18, show: [306, 200], sk: 0.86, edge: 212, raft: 0.74 }
 let she: Person, agent: Person, box: Piece, top: Piece, wrong: Piece, right: Piece, stand: Piece, bar: Piece, pans: Piece[], chart: Piece, ruler: Piece, boat: Piece, money: Piece, school: FishPiece[], ground: Piece, tree: Piece
 export const courtShot: Shot = {
   id: 'court', move: 0.8, hold: 0.9, length: 11.5, rest: 5,
@@ -35,23 +35,23 @@ export const courtShot: Shot = {
     box.put({ x: X + g.box, y: QUAY, sx: K, sy: K }); top.r = 1.9 * on(t, 0.4, 0.9)
     // It does not match the chart.
     const out = on(t, 1, 1.2), weigh = go(t, 5, 1.2), rise = on(t, 3.8, 1.5), tilt = 0.13 * on(t, 6.3, 1.4)
-    const hx = 268 * K, top0 = lerp(-430, -40, rise) * K, by = top0 + (420 - 24) * K
+    const hx = 268 * K, high = v.tall ? 1.32 : 1, top0 = lerp(-430, -40, rise) * K * high, by = top0 + (420 - 24) * K * high
     const end = (side: number): [number, number] => [sc + side * hx * Math.cos(tilt), by - side * hx * Math.sin(-tilt) * -1]
-    stand.put({ x: sc, y: top0, sx: K, sy: K }); bar.put({ x: sc, y: by, sx: K, sy: K, r: tilt })
+    stand.put({ x: sc, y: top0, sx: K, sy: K * high }); bar.put({ x: sc, y: by, sx: K, sy: K, r: tilt })
     pans.forEach((p, i) => { const [ex, ey] = end(i ? 1 : -1); p.put({ x: ex, y: ey, sx: K * 0.86, sy: K * 0.86, r: 0.02 * wave(now, 4, i * 0.4) * rise }) })
     const [lx, ly] = end(-1), [rx, ry] = end(1), dish = 146 * K * 0.86
     const from: [number, number] = [X + g.box, QUAY + 60 * K], held: [number, number] = [X + g.show[0], QUAY + g.show[1] + 130 * g.sk]
     const sx = lerp(lerp(from[0], held[0], out), lx, weigh), sy = lerp(lerp(from[1], held[1], out), ly - dish + 78 * K, weigh) + 60 * Math.sin(Math.PI * weigh), ss = lerp(lerp(0.3, g.sk, out), 0.62 * K, weigh)
     wrong.put({ x: sx, y: sy, sx: ss * 1.22, sy: ss * 1.1, a: on(t, 1, 0.3) }); right.put({ x: held[0], y: held[1], sx: g.sk * 0.92, sy: g.sk * 0.92, a: on(t, 2.1, 0.6) * (1 - on(t, 4.8, 0.5)) })
     const lay = go(t, 5.2, 1.1)
-    chart.put({ x: rx - 26 * K, y: lerp(900, ry - dish - 4 * K, lay), sx: K * 0.82, sy: K * 0.82, a: lay > 0 ? 1 : 0 }); ruler.put({ x: rx + 52 * K, y: lerp(1000, ry - dish - 2 * K, go(t, 5.5, 1.1)), sx: K * 0.6, sy: K * 0.6, a: go(t, 5.5, 1.1) > 0 ? 1 : 0 })
+    chart.put({ x: rx - 26 * K, y: lerp(900, ry - dish - 4 * K, lay), sx: K * 0.82, sy: K * 0.82, a: lay > 0 ? 1 : 0 }); ruler.put({ x: rx + (v.tall ? 26 : 52) * K, y: lerp(1000, ry - dish - 2 * K, go(t, 5.5, 1.1)), sx: K * 0.6, sy: K * 0.6, a: go(t, 5.5, 1.1) > 0 ? 1 : 0 })
     if (hit(3.95)) { w.ring(sc, 16, 300 * K, hue('on-water'), 1.2, 3.6); w.ring(sc, 16, 180 * K, hue('on-water'), 1, 3) }
     // The ruling moves the money back to her.
-    const back = go(t, 8, 1.8), wait = X + (v.tall ? -40 : 318), home = X + g.edge + (v.tall ? 70 : 60) * g.raft, bx = lerp(wait, home, back), bob = 3 * wave(now, 3.2)
+    const back = go(t, 8, 1.8), wait = X + (v.tall ? 142 : 318), home = X + g.edge + (v.tall ? 70 : 60) * g.raft, bx = lerp(wait, home, back), bob = 3 * wave(now, 3.2)
     boat.put({ x: bx, y: 4 + bob, sx: g.raft, sy: g.raft, a: on(come, 0.4, 0.5) }); const hop = go(t, 9.7, 0.8)
     money.put({ x: lerp(bx, X + g.box + 120 * K, hop), y: lerp(26 * g.raft + bob, QUAY, hop) + 260 * hop * (1 - hop), sx: g.raft, sy: g.raft, a: on(come, 0.4, 0.5) })
     if (hit(7.9)) w.ring(sc, 16, 340 * K, hue('proof'), 1.6, 4)
-    school.forEach((f, i) => { f.put({ x: X + (v.tall ? -150 + i * 78 : 20 + i * 158) + 14 * wave(now, 8 + i, i * 0.27), y: (v.tall ? -250 : -270) - (i % 2) * 58 + 7 * wave(now, 6, i * 0.2), a: 0.72 * (1 - on(leave, 0.4, 0.5)) * on(come, 0.3, 0.6), sx: v.tall ? 0.8 : 1, sy: v.tall ? 0.8 : 1 }); f.look(i % 2 ? -1 : 1); f.swim(now, 0.8); f.body.tint = [...hue(mix('water-2', 'deep', 0.5)), 0.3] })
+    school.forEach((f, i) => { f.put({ x: X + (v.tall ? -150 + i * 78 : 20 + i * 158) + 14 * wave(now, 8 + i, i * 0.27), y: (v.tall ? -236 : -270) - (i % 2) * 58 + 7 * wave(now, 6, i * 0.2), a: 0.72 * (1 - on(leave, 0.4, 0.5)) * on(come, 0.3, 0.6), sx: v.tall ? 0.8 : 1, sy: v.tall ? 0.8 : 1 }); f.look(i % 2 ? -1 : 1); f.swim(now, 0.8); f.body.tint = [...hue(mix('water-2', 'deep', 0.5)), 0.3] })
     const gone = 1 - on(leave, 0, 0.3)
     const say = el.querySelectorAll('.w-say'), here = on(come, 0.55, 0.45) * gone
     lift(say[0], here); lift(say[1], on(t, 1.2, 0.9) * here, true); show(el.querySelector<HTMLElement>('.w-note'), on(t, 5.4, 0.8) * gone, 0)

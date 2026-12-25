@@ -17,7 +17,7 @@ let fishes: FishPiece[], boards: Piece[], lit: Piece[], gifts: Piece[], pass: Pi
 const cup = () => art(90, 100, `${path('M14 26 H70 L64 96 H20 Z', mix('paper', 'mist', 0.2))}${path('M44 26 H70 L64 96 H46 Z', mix('mist-2', 'sky-hour', 0.12))}${rect(8, 14, 68, 13, mix('proof-2', 'water', 0.4))}${path('M42 44 l10 12 l-10 12 l-10 -12 Z', mix('proof-2', 'water', 0.4))}`)
 export const othersShot: Shot = {
   id: 'others', move: 1, hold: 0.8, length: 7.5, rest: 4, cut: true,
-  cam: (v, p) => { const q = clamp(p * 1.1 - 0.05) * 2, i = Math.floor(q); return { x: OTHER + (v.tall ? lerp(-GAP, GAP, (i + glide((q - i) * 1.6 - 0.3)) / 2) : p * 14), line: v.tall ? 0.6 : 0.655, light: 3, wind: 0.55 } },
+  cam: (v, p) => { const q = clamp(p * 1.1 - 0.05) * 2, i = Math.floor(q); return { x: OTHER + (v.tall ? lerp(-GAP, GAP, (i + glide((q - i) * 1.6 - 0.3)) / 2) : p * 14), line: v.tall ? 0.66 : 0.655, light: 3, wind: 0.55 } },
   build(k) {
     const w = k.w, d = day(), a = mix('proof-2', 'water', 0.5), b = mix('proof-2', 'sky-first', 0.35)
     for (const i of [0, 1]) w.add(k.piece('quay-day', () => quay(1400, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), { x: OTHER - 700 + i * 1400, y: 0, z: -2 }))
@@ -38,7 +38,7 @@ export const othersShot: Shot = {
       const x = OTHER + p.x, s0 = v.tall ? 0.2 : i * 0.7, up = go(t, s0 + 0.7, 1.2), down = go(t, s0 + 3.4, 1.5), yes = on(t, s0 + 2.1, 0.5), fx = x + (i === 2 ? -30 : i === 0 ? 20 : 0)
       const by = QUAY + (i === 0 ? 268 : i === 1 ? 296 : 298)
       boards[i].put({ x, y: by }); lit[i].put({ x, y: by, a: yes })
-      fishes[i].put({ x: fx + 6 * wave(now, 6, i * 0.3), y: lerp(v.tall ? -168 : -146, -56, up - down) + 5 * wave(now, 5, i * 0.2), a: here * gone, r: 0.22 * (go(t, s0 + 0.7, 0.6) - go(t, s0 + 1.3, 0.8)) }); fishes[i].swim(now, 1)
+      fishes[i].put({ x: fx - (v.tall ? 142 * (1 - up + down) : 0) + 6 * wave(now, 6, i * 0.3), y: lerp(v.tall ? -124 : -146, -56, up - down) + 5 * wave(now, 5, i * 0.2), a: here * gone, r: 0.22 * (go(t, s0 + 0.7, 0.6) - go(t, s0 + 1.3, 0.8)) }); fishes[i].swim(now, 1)
       if (hit(s0 + 1.75)) { w.ring(fx, 34, 230, hue('proof'), 1.8, 4); w.ring(fx, 34, 140, hue('proof'), 1.4, 3.2) }
       const give = on(t, s0 + 2.7, 1), gx = x + (i === 0 ? 40 : i === 1 ? -66 : -196)
       gifts[i].put({ x: gx, y: lerp(QUAY + 60, QUAY + (i === 1 ? 128 : 176), give) + 4 * wave(now, 3.6, i * 0.3), a: give, sx: 0.96, sy: 0.96 })

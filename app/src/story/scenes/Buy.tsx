@@ -10,7 +10,7 @@ import { show } from '../words.tsx'
 import { Piece } from '../world.ts'
 
 export const BUY = 8900
-const plan = (v: View) => v.tall ? { line: 0.6, k: 1.28, door: 118, she: -176, edge: -118, mid: -58, raft: 0.56, stuff: 0.62 } : { line: 0.63, k: 1.5, door: 150, she: -600, edge: -450, mid: -232, raft: 1, stuff: 1 }
+const plan = (v: View) => v.tall ? { line: 0.6, k: 1.5, door: 126, she: -176, edge: -112, mid: -56, raft: 0.56, stuff: 0.62 } : { line: 0.63, k: 1.5, door: 150, she: -600, edge: -450, mid: -232, raft: 1, stuff: 1 }
 let she: Person, agent: Person, f: FishPiece, board: Piece, cord: Piece, ok: Piece, boat: Piece, money: Piece, box: Piece, ferry: Piece, shop: Piece, left: Piece, right: Piece, tree: Piece[]
 const arc = (a: [number, number], b: [number, number], q: number, up: number): [number, number] => [lerp(a[0], b[0], q), lerp(a[1], b[1], q) + 4 * up * q * (1 - q)]
 

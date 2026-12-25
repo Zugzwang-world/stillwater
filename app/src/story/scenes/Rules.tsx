@@ -13,7 +13,7 @@ import { Piece } from '../world.ts'
 export const HOME = 6900
 type Depth = 0 | 1 | 2 // never, prove, share
 const value = '98.3 cm'
-const place = (v: View) => v.tall ? { shop: HOME + 52, k: 0.8, line: 0.47, fishX: HOME + 96, size: 168 } : { shop: HOME + 400, k: 1.02, line: 0.43, fishX: HOME + 60, size: 214 }
+const place = (v: View) => v.tall ? { shop: HOME + 52, k: 0.8, line: 0.5, fishX: HOME + 96, size: 168 } : { shop: HOME + 400, k: 1.02, line: 0.43, fishX: HOME + 60, size: 214 }
 const depths = (v: View) => [v.tall ? -400 : -430, v.tall ? -46 : -52, v.tall ? 118 : 150]
 
 const state = { depth: 0 as Depth, drag: null as number | null, y: -430, x: 0, vy: 0, touched: false, since: 0, seen: 0 as Depth, tell: (_: Depth) => {} }

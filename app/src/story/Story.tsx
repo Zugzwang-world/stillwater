@@ -1,5 +1,5 @@
 // The opening of the site: one world, seen on one long scroll, from the blue hour to the sunrise.
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useInView } from '../look/motion.ts'
 import { backdrop } from './backdrop.ts'
 import { BowlsLines, bowlsShot, WalkLines, walkShot } from './scenes/Problem.tsx'
@@ -27,10 +27,16 @@ const useTall = () => {
   useEffect(() => { const on = () => set(innerWidth / innerHeight < 0.9); addEventListener('resize', on); return () => removeEventListener('resize', on) }, [])
   return tall
 }
+/** If one part fails, the story around it goes on. */
+class Safe extends Component<{ children: ReactNode }, { off: boolean }> {
+  state = { off: false }
+  static getDerivedStateFromError() { return { off: true } }
+  render() { return this.state.off ? null : this.props.children }
+}
 /** A part that another folder builds. It loads when the visitor comes near and holds its place until then. */
 function Slot({ children, className }: { children: ReactNode; className: string }) {
   const [ref, near] = useInView<HTMLDivElement>('150% 0px', true)
-  return <div ref={ref} className={`w-slot ${className}`}>{near && <Suspense fallback={null}>{children}</Suspense>}</div>
+  return <div ref={ref} className={`w-slot ${className}`}>{near && <Safe><Suspense fallback={null}>{children}</Suspense></Safe>}</div>
 }
 
 /** The edge of a part is water too. */
@@ -89,7 +95,7 @@ export default function Story() {
       <section className="w-part w-inside" aria-label="Inside"><Swell /><Slot className="w-layers"><Layers /></Slot></section>
       <section className="w-part w-compare" aria-label="The comparison"><Slot className="w-moments"><Compare /></Slot><Swell down /></section>
       <div className="w-film" ref={two} style={{ height: `calc(${(END - TWO + 1).toFixed(3)} * 100lvh)` }} />
-      <section className="w-part w-try" aria-label="Be the shop"><Slot className="w-live"><TryLive /></Slot></section>
+      <section className="w-part w-try" aria-label="Be the shop"><Swell /><Slot className="w-live"><TryLive /></Slot></section>
       <footer className="w-foot">
         <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b><span>Still water runs deep. What looks calm on top can hold a lot below.</span></p>
         <p className="w-real">Real here: the proofs, the contracts, the assistants and our test. Simulated: the chain, the jurors, the ID office and the money.</p>

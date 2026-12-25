@@ -13,7 +13,7 @@ const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
 //           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
   ['chest', '98.3 cm', 150, -112, 96, -92], ['waist', '81.2 cm', 508, -108, 226, -176], ['shoulders', '45.1 cm', 640, -186, 64, -206], ['sleeve', '61.2 cm', 74, -240, 196, -276],
-  ['birthday', '17 April 2003', 520, -276, 74, -330], ['PIN', '4827', 196, -344, 398, -246], ['name', 'Ana Velasco', 652, -344, 220, -384], ['address', '14 Ratchaphruek Lane 3', 470, -392, 372, -392],
+  ['birthday', '17 April 2003', 520, -276, 74, -330], ['PIN', '4827', 196, -344, 380, -246], ['name', 'Ana Velasco', 652, -344, 190, -384], ['address', '14 Ratchaphruek Lane 3', 470, -392, 350, -384],
 ]
 const rest: [number, number, number, number][] = [ // where each one sleeps
   [96, -330, 60, -330], [470, -322, 238, -322], [716, -352, 330, -368], [-24, -392, 6, -386], [590, -378, 292, -414], [212, -388, 108, -396], [676, -424, 384, -330], [352, -418, 196, -372],
@@ -37,7 +37,7 @@ export const hookShot: Shot = {
   act({ t, v, w, k, el, now, leave, hit }) {
     const line = hookLine(v.tall)
     she.breathe(now); agent.breathe(now)
-    place.live(now)
+    place.live(now); for (const p of [place.holy[0], place.far[4]]) p.tint = v.tall ? [...hue(mix('water', 'water-2', 0.5)), 0.62] : [0, 0, 0, 0] // on a phone the words stand before them
     // The lines, and the same lines in the water.
     const say = [...el.querySelectorAll<HTMLElement>('.w-above .w-say')], low = [...el.querySelectorAll<HTMLElement>('.w-below .w-say')]
     const key = `${v.W}x${v.H}x${say.map((s) => `${s.offsetWidth}.${s.offsetHeight}`).join()}`
@@ -64,7 +64,7 @@ export const hookShot: Shot = {
       const [wx, wd, tx, td] = baits[i], x = v.tall ? tx : wx, d = v.tall ? td : wd, a = 5.4 + i * 0.2, down = on(t, a, 1.5), up = go(t, 9.6 + i * 0.12, 1.3)
       h.x = x + 5 * wave(now, 5, i * 0.2); h.y = lerp(720, -d, down) - 34 * on(t, 8.6, 1.4) + up * 900; h.r = 0.03 * wave(now, 4.2, i * 0.3); h.a = (down > 0.001 && up < 0.99 ? 1 : 0) * (1 - gone)
       if (hit(a + 0.42)) w.ring(x, 10, 120, hue('on-water'), 0.9)
-      if (hit(8.9 + i * 0.22)) w.ring(x, d * 0.55 + 20, 190, hue('on-water'), 0.9, 3.6) // it finds only ripples
+      if (hit(8.5 + i * 0.16)) w.ring(x, d * 0.55 + 20, v.tall ? 120 : 180, hue('on-water'), v.tall ? 0.7 : 0.9, v.tall ? 2 : 2.8) // it finds only ripples
     })
     agent.sy = 0.74 * (1 - on(leave, 0.06, 0.24)) + 0.0001; agent.a = leave > 0.3 ? 0 : 1
   },

@@ -13,7 +13,7 @@ const rest: Tint[] = [ // eight facts asleep: place on a wide screen, place on a
 ]
 let she: Person, agent: Person, school: FishPiece[], place: ReturnType<typeof town>
 export const closeShot: Shot = {
-  id: 'close', move: 1, hold: 0.5, length: 4,
+  id: 'close', move: 1, hold: 0.9, length: 4,
   cam: (v, p) => ({ x: CLOSE + (v.tall ? 205 : 0) + p * 20, line: v.tall ? 0.555 : 0.52, light: 4, wind: 0.12 }),
   build(k) {
     const top = mix('paper', 'sky-sun', 0.34), face = mix(mix('sky-sun', 'agent', 0.42), 'sky-hour', 0.3), joint = mix(mix('sky-sun', 'agent', 0.5), 'sky-hour', 0.5)
