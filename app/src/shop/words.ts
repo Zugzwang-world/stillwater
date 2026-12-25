@@ -2,7 +2,7 @@
 import { vendor } from '../vendor/vendor.ts'
 import type { Guide } from './drive.ts'
 import { givenIn, hitch, mustAccept, money, wrongFacts, type Flow } from './flow.ts'
-import { outcome, tooNarrow } from '../orders.ts'
+import { list, outcome, tooNarrow } from '../orders.ts'
 import { getChat } from '../chat.ts'
 import { facts } from '../facts.ts'
 import { getVault, rulesFor } from '../vaultStore.ts'
@@ -23,7 +23,7 @@ export function measured(f: Flow) {
 export const complaint = (f: Flow) => {
   if (!isShirt(f)) return 'I was not let in as promised.'
   const m = measured(f)
-  return f.packed === 'mismatch' ? `The ${m.part} measures ${m.tape} cm. The chart says ${m.chart}.` : `The ${goods()} I received does not match the chart.`
+  return f.packed === 'mismatch' ? `The ${goods()} measures ${m.tape} cm at the ${m.part}. A size ${f.order?.choice.key} ${goods()} should measure ${m.chart}.` : `The ${goods()} I received does not match the chart.`
 }
 export const rulingWords = (f: Flow) => {
   const r = f.order?.ruling
@@ -41,7 +41,7 @@ export function given(f: Flow) {
 /** "size M fits", on the roof and at the end. Less than that when she let it ask less. */
 export function fitWords(f: Flow) {
   const { whole, asked } = given(f), learns = f.order?.choice.learns ?? ''
-  return whole ? learns : `${asked} of ${f.shop.asks.length} ${asked === 1 ? 'fits' : 'fit'}`
+  return whole ? learns : `${list(f.shop.asks.filter((n) => (givenIn(f).switches[n] ?? 'never') !== 'never').map((n) => facts[n].name.toLowerCase()))} ${asked === 1 ? 'fits' : 'fit'}`
 }
 function heldTitle(f: Flow) {
   const { shared, whole } = given(f), n = shared.length
@@ -99,6 +99,7 @@ export function why(f: Flow): string {
   if (r === 'no complaint in time') return 'Three days passed without a complaint.'
   if (r === 'the buyer confirmed') return 'You said that all is good.'
   if (r === 'ruling accepted') return f.order?.ruling === 0 ? 'The simulated jurors refused, and both sides accepted.' : `${f.practice ? 'A simulated ruling' : 'The ruling'}, and the losing side accepted.`
+  if (r === 'final ruling' && f.order?.ruling === 0) return `The ${f.practice ? 'simulated ' : ''}jurors refused, final after 37 hours.`
   if (r === 'final ruling') return `${f.practice ? 'A simulated ruling' : 'The ruling'}, final after 37 hours.`
   return ''
 }
@@ -115,7 +116,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   if (step === 'facts') {
     if (f.busy === 'sealing') return ['Sealing them on this device.']
     if (wrongFacts().length) return ['One value looks wrong. Please check it.', 'fish']
-    if (!Object.values(f.typed).some(Boolean)) return ['Borrow the facts of Ana, who is invented.', 'use-ana']
+    if (!Object.values(f.typed).some(Boolean)) return ['Ana is invented. Fill in her facts, or type yours.', 'use-ana']
     return f.sealed ? ['Saved and sealed on this device.', 'seal'] : ['Now seal them on this device.', 'seal']
   }
   if (step === 'rules') {

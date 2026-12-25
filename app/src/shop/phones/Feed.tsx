@@ -19,8 +19,8 @@ function told(f: Flow): Record<StepId, [MarkName, string, ReactNode]> {
   const shirt = isShirt(f), moved = f.order?.order.state === 4
   return {
     ask: ['ana', 'A guard reads her words first', <>It cuts out the numbers, names and addresses it recognizes.</>],
-    facts: ['browser', 'Her facts are locked in a seal', <>Only the <Term id="seal">seal</Term> goes on the chain, under one <Term id="root">root</Term>.</>],
-    rules: ['stillwater', 'Her rule is sealed too', <>Every <Term id="proof">proof</Term> has to obey it.</>],
+    facts: ['browser', f.sealed || f.step !== 'facts' ? 'Her facts stay here, only a seal goes out' : 'Next: a seal over her facts', <>Only the <Term id="seal">seal</Term> goes on the chain, under one <Term id="root">root</Term>.</>],
+    rules: ['stillwater', f.rulesSaved || f.step !== 'rules' ? 'Her rule is sealed too' : 'Next: seal her rule', <>Every <Term id="proof">proof</Term> has to obey it.</>],
     buy: ['claude', 'Two AIs talk, both are Claude', <span className="p-two"><span><AI of="ana" size={44} />hers</span><i aria-hidden="true" /><span><AI of="shop" size={44} />{f.shop.name}'s</span><em>Neither one has her {shirt ? 'numbers' : 'birthday'}.</em></span>],
     proof: ['arbitrum', 'Proof and payment, in one transaction', <><Term id="pay">payWithProof()</Term> checks the proof and takes the <Term id="usdc">USDC</Term>.</>],
     parcel: ['arbitrum', moved ? 'The contract held the money, then paid' : 'The contract holds the money', <>It is an <Term id="escrow">escrow</Term>: {moved ? 'it kept the money until the order was settled.' : 'it waits for her answer, or three days.'}</>],
@@ -41,7 +41,7 @@ export function Feed({ f }: { f: Flow }) {
   return (
     <section className="p-feed" data-guide="feed" data-wide={wide || undefined} aria-label="What the technology does">
       <button type="button" className="p-chain" data-guide="contract" aria-expanded={wide} onClick={() => setWide(!wide)}>
-        <i aria-hidden="true" /><ArbitrumMark size={18} /><b>{f.practice ? 'Arbitrum One, practice copy' : 'Arbitrum One'}</b><span>{block ? `block ${block}` : f.net ? 'ready' : 'connecting'}</span>
+        {f.step === 'ask' ? <><Mark of="stillwater" size={18} /><b>What happens to her words</b></> : <><i aria-hidden="true" /><ArbitrumMark size={18} /><b>{f.practice ? 'Arbitrum One, practice copy' : 'Arbitrum One'}</b><span>{block ? `block ${block}` : f.net ? 'ready' : 'connecting'}</span></>}
       </button>
       {f.step === 'ask' ? <Way /> : <ol className="p-story" data-guide="story">
         {[f.step, ...past].map((s) => {
@@ -65,14 +65,16 @@ function Way() {
   const { lines, kept } = useTalk(), voice = useVoice(), last = lines.findLast((l) => l.who === 'ana')
   const live = voice.state === 'listening', said = live ? voice.heard : last?.text, caught = live ? [] : last?.pieces?.filter((p) => p.kind === 'fact') ?? []
   const cut = caught.length > 0 && kept?.line === last?.id || lines.some((l) => l.who === 'phone' && last && l.id > last.id), through = said && !live && (!caught.length || cut)
+  // The panel follows her bubble: it does not show a sentence that she is still saying.
+  const typed = live || !last ? 0 : last.text.split(/(?<=\s)/).length * last.ms / 1000, after = (s: number) => ({ animationDelay: `${s}s` })
   return (
     <div className="p-way" data-guide="story" key={live ? 'live' : last?.id}>
       <section><h3><Mark of="ana" size={26} />Ana says</h3>
-        <p>{said ? (live ? said : last!.pieces!.map((p, i) => (p.kind === 'fact' ? <mark key={i}>{p.said}</mark> : p.text))) : 'Whatever she likes, in her own words.'}</p></section>
+        <p className={typed ? 'p-late' : undefined} style={after(typed)}>{said ? (live ? said : last!.pieces!.map((p, i) => (p.kind === 'fact' ? <mark key={i}>{p.said}</mark> : p.text))) : 'Whatever she likes, in her own words.'}</p></section>
       <section><h3><Mark of="stillwater" size={26} />The guard on her phone</h3>
-        {cut ? <div className="p-kept">{caught.map((c, i) => c.kind === 'fact' && <em key={i} style={{ animationDelay: `${.2 + i * .12}s` }}>{c.name}</em>)}<b>{caught.length > 1 ? 'stay' : 'stays'} on her phone</b></div> : <p>{said && !live && !caught.length ? 'Nothing to cut out here. It may pass.' : 'It cuts out the numbers, names and addresses it recognizes.'}</p>}</section>
+        {cut ? <div className="p-kept">{caught.map((c, i) => c.kind === 'fact' && <em key={i} style={{ animationDelay: `${.2 + i * .12}s` }}>{c.name}</em>)}<b>{caught.length > 1 ? 'stay' : 'stays'} on her phone</b></div> : <p className={typed ? 'p-late' : undefined} style={after(typed + .2)}>{said && !live && !caught.length ? 'Nothing to cut out here. It may pass.' : 'It cuts out the numbers, names and addresses it recognizes.'}</p>}</section>
       <section data-wait={!through || undefined}><h3><ClaudeMark size={26} />Her AI hears</h3>
-        <p>{through ? last!.forAI!.split(/(\[[a-z ]*kept back\])/).map((t, i) => (i % 2 ? <i key={i}>{t.slice(1, -1)}</i> : t)) : 'Only what is left.'}</p></section>
+        <p style={after(caught.length ? .5 : typed + .5)}>{through ? last!.forAI!.split(/(\[[a-z ]*kept back\])/).map((t, i) => (i % 2 ? <i key={i}>{t.slice(1, -1)}</i> : t)) : 'Only what is left.'}</p></section>
     </div>
   )
 }

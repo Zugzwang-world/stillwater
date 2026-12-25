@@ -60,7 +60,7 @@ function ana(f: Flow): [ReactNode, ReactNode?] {
   if (f.step === 'ask') return [<Ask f={f} />, <AskFoot f={f} />]
   if (f.step === 'facts') return [<Facts f={f} />, f.sealed && f.busy !== 'sealing'
     ? <><B kind="quiet" go={startFresh}>Forget everything</B><B at="seal" go={() => goTo('rules')}>Set the rules</B></>
-    : <><B kind="plain" at="use-ana" off={f.busy !== ''} go={fillAna}>Use Ana</B><B at="seal" off={f.busy !== '' || !Object.values(f.typed).some(Boolean) || wrongFacts().length > 0} go={seal}>{f.busy === 'sealing' ? 'Sealing' : 'Seal on this device'}</B></>]
+    : <><B kind="plain" at="use-ana" off={f.busy !== ''} go={fillAna}>Fill in Ana's facts</B><B at="seal" off={f.busy !== '' || !Object.values(f.typed).some(Boolean) || wrongFacts().length > 0} go={seal}>{f.busy === 'sealing' ? 'Sealing' : 'Seal on this device'}</B></>]
   if (f.step === 'rules') return [<Rules key={f.place} f={f} />, <B at="save-rules" off={f.busy !== '' || !outcome(f.shop, f.rules).learns.length || (f.rulesSaved && noWay(f))} go={f.rulesSaved ? () => goTo('buy') : saveRules}>{f.busy === 'saving' ? 'Saving' : f.rulesSaved ? 'Go shopping' : 'Save these rules'}</B>]
   if (f.step === 'buy') return [<Chat f={f} net={f.net} />]
   if (f.step === 'proof') return [<Proof f={f} />, f.phase === 'held' && <B at="next" off={f.busy !== ''} go={toParcel}>{isShirt(f) ? 'On to the parcel' : 'On to the ticket'}</B>]
@@ -85,7 +85,7 @@ function Facts({ f }: P) {
           )
         })}
       </div>
-      <p className="p-note">{f.sealed ? 'Sealed on this device.' : 'These stay on this device.'}</p>
+      <p className="p-note">{f.sealed ? 'Sealed on this device.' : 'These stay on this device until you share one.'}</p>
     </>
   )
 }
@@ -229,7 +229,7 @@ function Picture({ f }: P) {
   const key = f.order!.choice.key, m = measured(f), bad = f.packed === 'mismatch'
   if (!isShirt(f)) return <div className="p-open"><Ticket size={200} /></div>
   return <div className="p-open"><Shirt size={140} mark={f.packed === 'wrong size' ? otherSize(f)?.key : key} cut={bad ? .84 : 1} tape={f.packed === 'wrong size' ? undefined : `${m.tape}`} bad={bad} wrong={bad} />
-    {f.packed !== 'wrong size' && <dl><div data-bad={bad || undefined}><dt>on the tape</dt><dd>{m.tape} cm</dd></div><div><dt>on the chart</dt><dd>{m.chart}</dd></div></dl>}</div>
+    {f.packed !== 'wrong size' && <dl><div data-bad={bad || undefined}><dt>this {goods()}, on the tape</dt><dd>{m.tape} cm</dd></div><div><dt>a size {key} {goods()}, on the chart</dt><dd>{m.chart}</dd></div></dl>}</div>
 }
 function Arrival({ f }: P) {
   const state = f.order!.order.state
@@ -275,7 +275,7 @@ function Case({ f }: P) {
         <p className="p-note">{f.practice ? 'Simulated jurors, in the real contracts of Kleros' : `Case ${o.order.disputeId} at Kleros`}</p>
         <p><b>{o.terms.jurorQuestion}</b></p>
         <ol className="p-votes">{Array.from({ length: o.jurors }, (_, i) => <li key={`${i}/${voted}`} data-vote={o.ruling} style={{ animationDelay: `${i * .45}s` }}>{voted ? ['refused', 'yes', 'no'][o.ruling!] : 'juror'}</li>)}</ol>
-        {!voted && f.practice && (f.busy === 'voting' ? <Wait>The jurors vote</Wait> : <div className="p-row"><B at="juror-yes" off={f.busy !== ''} go={() => juror('yes')}>Yes</B><B at="juror-no" off={f.busy !== ''} go={() => juror('no')}>No</B><B kind="plain" at="juror-refuse" off={f.busy !== ''} go={() => juror('refuse')}>Refuse</B></div>)}
+        {!voted && f.practice && (f.busy === 'voting' ? <Wait>The jurors vote</Wait> : <><p className="p-note">You play the simulated jurors now.</p><div className="p-row"><B at="juror-yes" off={f.busy !== ''} go={() => juror('yes')}>Yes</B><B at="juror-no" off={f.busy !== ''} go={() => juror('no')}>No</B><B kind="plain" at="juror-refuse" off={f.busy !== ''} go={() => juror('refuse')}>Refuse</B></div></>)}
         {f.busy === 'waiting' && <Wait>37 hours go by</Wait>}
         <B kind="quiet" at="case-text" go={() => openSheet('case')}>What the jurors read</B>
         {tx && <p className="p-note">Opened in block {String(tx.block)}, <code>{hashOf(tx.hash)}</code></p>}
@@ -327,7 +327,7 @@ function seller(f: Flow): [ReactNode, ReactNode?] {
   const state = f.order.order.state
   const foot = f.busy ? undefined
     : f.step === 'court' && mustAccept(f).includes('shop') ? <B at="accept" go={() => accept('shop')}>{f.order.ruling === 0 ? 'Accept half each' : 'Accept the ruling'}</B>
-    : f.step === 'parcel' && (state === 1 || state === 2) ? <><B kind="quiet" at="refund" go={refund}>Give the money back</B><B kind="quiet" at="silence" go={waitThreeDays}>Say nothing for 3 days</B></> : undefined
+    : f.step === 'parcel' && (state === 1 || state === 2) ? <><B kind="quiet" at="refund" go={refund}>Give the money back</B><B kind="quiet" at="silence" go={waitThreeDays}>{state === 2 ? '3 days without a complaint' : 'Say nothing for 3 days'}</B></> : undefined
   return [<Sale f={f} />, foot]
 }
 function Store({ f }: P) {

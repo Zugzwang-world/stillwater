@@ -108,6 +108,7 @@
 }
 @media (min-width: 1181px) { .shop[data-step=ask] .p-main { grid-template-columns: minmax(320px, 430px) minmax(0, 1fr) minmax(260px, 330px); } }
 @media (max-width: 899px) { .p-feed:not([data-wide]) .p-way { display: none; } .shop[data-step=ask] .p-lead:not(:has(.s-guide)) { display: none; } }
+.p-way .p-late { animation: s-in .3s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .p-way *, .p-kept em { animation: none !important; } }
 .p-notice p::first-letter { text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .p-scene[data-held] ~ * { animation: none; } }

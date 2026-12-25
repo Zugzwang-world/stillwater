@@ -446,11 +446,12 @@ export async function approve({ share = false } = {}) {
   await patient(300)
   approval.decide(true)
   await untilChat(() => chat().step === 'pay' || chat().paid.length > before || (!chat().approval && !chat().step && chat().lines.at(-1)?.who === 'app'))
+  const sent = chat().step === 'pay' || chat().paid.length > before
   if (flow.asked) { await up; set({ phase: 'ring' }); await patient(joined) }
   await untilChat(() => chat().paid.length > before || (!chat().step && !chat().approval))
   const id = chat().paid.at(-1)
   if (chat().paid.length === before || id === undefined) {
-    const why = [...chat().lines].reverse().find((l) => l.who === 'app')?.text ?? 'Nothing was paid.'
+    const said = [...chat().lines].reverse().find((l) => l.who === 'app')?.text ?? 'Nothing was paid.', why = sent || said.includes('paid') ? said : `${sentence(said)} Nothing was paid.`
     set({ phase: 'shut' }); await beat(850)
     // Nothing was paid, so nothing is delivered: her name and address go back to where she had them.
     const back = !share || await sealRules(net, shop, hers).then(() => true, () => false)
