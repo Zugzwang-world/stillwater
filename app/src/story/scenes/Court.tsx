@@ -2,7 +2,7 @@
 import { quay } from '../art/city.ts'
 import { beam, chartBoard, coin, lid, pan, parcel, post, raft, shirt, tape } from '../art/things.ts'
 import { fish, hue, person, QUAY, type FishPiece, type Person } from '../cast.ts'
-import { art, mix, path, tone } from '../paint.ts'
+import { art, line, mix, path, tone } from '../paint.ts'
 import type { Shot, View } from '../stage.ts'
 import { go, lerp, on, wave } from '../time.ts'
 import { lift, Say, show } from '../words.tsx'
@@ -11,8 +11,8 @@ import { Piece } from '../world.ts'
 export const COURT = 10700
 const plan = (v: View) => v.tall ? { line: 0.62, scale: 0, k: 0.58, box: -158, she: -196, show: [0, 166], sk: 0.74, edge: -92, raft: 0.56 } : { line: 0.58, scale: 486, k: 0.75, box: 122, she: -18, show: [306, 200], sk: 0.86, edge: 212, raft: 0.74 }
 let she: Person, agent: Person, box: Piece, top: Piece, wrong: Piece, right: Piece, stand: Piece, bar: Piece, pans: Piece[], chart: Piece, ruler: Piece, boat: Piece, money: Piece, school: FishPiece[], ground: Piece, votes: Piece[]
-/** One vote: a small stone of jade. */
-const vote = () => art(56, 56, `${path('M28 2 L54 28 L28 54 L2 28 Z', mix('proof', 'proof-2', 0.3))}${path('M28 2 L54 28 H2 Z', mix('proof', 'paper', 0.24))}${path('M28 28 H54 L28 54 Z', mix('proof', 'proof-2', 0.72))}`)
+/** One vote, as on the page inside Kleros: a white stone with a red cross, because the shirt does not match. */
+const vote = () => art(56, 56, `${path('M28 1 L55 28 L28 55 L1 28 Z', mix('paper', 'mist', 0.12))}${path('M28 1 L55 28 L28 55 Z', mix('mist', 'mist-2', 0.4))}${line('M19 19 L37 37 M37 19 L19 37', tone('leak'), 7)}`)
 const falls = [6.5, 7, 7.5]
 export const courtShot: Shot = {
   id: 'court', move: 0.8, hold: 0.9, length: 11.5, rest: 5,
@@ -49,7 +49,7 @@ export const courtShot: Shot = {
     const from: [number, number] = [X + g.box, QUAY + 60 * K], held: [number, number] = [X + g.show[0], QUAY + g.show[1] + 130 * g.sk]
     const sx = lerp(lerp(from[0], held[0], out), lx, weigh), sy = lerp(lerp(from[1], held[1], out), ly - dish + 78 * K, weigh) + 60 * Math.sin(Math.PI * weigh), ss = lerp(lerp(0.3, g.sk, out), 0.62 * K, weigh)
     wrong.put({ x: sx, y: sy, sx: ss * 1.22, sy: ss * 1.1, a: on(t, 1, 0.3) }); right.put({ x: held[0], y: held[1], sx: g.sk * 0.92, sy: g.sk * 0.92, a: on(t, 2.1, 0.6) * (1 - on(t, 4.8, 0.5)) })
-    votes.forEach((s, i) => { const q = Math.min(1, Math.max(0, (t - falls[i]) / 0.5)), size = (v.tall ? 0.62 : 0.6), rest = ly - dish + 1; s.put({ x: lx + (i - 1) * 46 * K, y: lerp(rest + (v.tall ? 170 : 560), rest, q * q) + (since(i) > 0 ? 9 * Math.exp(-since(i) * 7) * Math.abs(Math.sin(since(i) * 14)) : 0), sx: size, sy: size, a: on(q, 0, v.tall ? 0.4 : 0.05) }) })
+    votes.forEach((s, i) => { const q = Math.min(1, Math.max(0, (t - falls[i]) / 0.5)), size = (v.tall ? 0.66 : 0.78), rest = ly - dish + 1; s.put({ x: lx + (i - 1) * 46 * K, y: lerp(rest + (v.tall ? 170 : 560), rest, q * q) + (since(i) > 0 ? 9 * Math.exp(-since(i) * 7) * Math.abs(Math.sin(since(i) * 14)) : 0), sx: size, sy: size, a: on(q, 0, v.tall ? 0.4 : 0.05) }) })
     const lay = go(t, 5.2, 1.1)
     chart.put({ x: rx - 26 * K, y: lerp(900, ry - dish - 4 * K, lay), sx: K * 0.82, sy: K * 0.82, a: lay > 0 ? 1 : 0 }); ruler.put({ x: rx + (v.tall ? 26 : 52) * K, y: lerp(1000, ry - dish - 2 * K, go(t, 5.5, 1.1)), sx: K * 0.6, sy: K * 0.6, a: go(t, 5.5, 1.1) > 0 ? 1 : 0 })
     if (hit(3.95)) { w.ring(sc, 16, 300 * K, hue('on-water'), 1.2, 3.6); w.ring(sc, 16, 180 * K, hue('on-water'), 1, 3) }
@@ -69,6 +69,6 @@ export const CourtLines = ({ tall }: { tall: boolean }) => (
     <div className="w-above"><Say isTall={tall} as="h2" wide={['The shirt gets', 'measured,']} /></div>
     <div className="w-below"><Say isTall={tall} wide={['not the person.']} /></div>
     <p className="w-note">Kleros rules on the shirt. Her exact measurements never reach the court. The jurors here are simulated.</p>
-    <p className="w-sr">The parcel holds a shirt that does not match the chart. Scales rise from the water and weigh the shirt against the chart and the tape. Three simulated jurors vote. The ruling sends the money back to her.</p>
+    <p className="w-sr">The parcel holds a shirt that does not match the chart. Scales rise from the water and weigh the shirt against the chart and the tape. Three simulated jurors vote that it does not match. The ruling sends the money back to her.</p>
   </section>
 )

@@ -18,11 +18,13 @@ export const lift = (el: Element | null | undefined, x: number, down = false) =>
   if (inner.dataset.y === y) return
   inner.dataset.y = y; inner.style.transform = `translate3d(0, ${y}%, 0)`; inner.style.visibility = x < 0.004 ? 'hidden' : 'visible'
 }
-export const show = (el: HTMLElement | null | undefined, x: number, shift = 14) => {
+/** Fades something in. `hold` keeps it in reach of the keyboard while it cannot be seen. */
+export const show = (el: HTMLElement | null | undefined, x: number, shift = 14, hold = false) => {
   if (!el) return
   const key = x.toFixed(3)
   if (el.dataset.x === key) return
-  el.dataset.x = key; el.style.opacity = key; el.style.visibility = x < 0.01 ? 'hidden' : 'visible'
+  el.dataset.x = key; el.style.opacity = key
+  if (!hold) el.style.visibility = x < 0.01 ? 'hidden' : 'visible'
   if (shift) el.style.transform = `translate3d(0, ${((1 - x) * shift).toFixed(2)}px, 0)`
 }
 

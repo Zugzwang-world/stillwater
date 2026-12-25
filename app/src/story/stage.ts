@@ -21,6 +21,7 @@ export interface Shot {
   hold: number // screens of scroll while it plays
   length: number // seconds until it rests
   rest?: number // seconds of rest before it plays again; without it, it plays once
+  stills?: number[] // with reduced motion: the moments that scrolling shows, one finished picture after the other
   cut?: boolean // the camera does not travel here: another part of the page lies between
   cam(v: View, p: number, t: number): Cam
   build(k: Kit): void
@@ -50,7 +51,7 @@ export class Stage {
   extra?: (a: { screens: number; light: number; cam: Cam }) => void
   hold: { id: string; t: number } | null = null // for looking at one moment while drawing
 
-  constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { film: number; y: number; on: boolean }) {
+  constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { y: number; on: boolean }) {
     this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights(false)
     let at = 0
     for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), built: false, owed: 0 }); at += shot.hold }
@@ -67,6 +68,10 @@ export class Stage {
   /** How far each scene has played, so that a new stage can go on where an old one stopped. */
   get clock() { return Object.fromEntries(this.stops.map((s) => [s.shot.id, s.t])) }
   set clock(c: Record<string, number>) { for (const s of this.stops) if (c[s.shot.id]) s.t = s.last = c[s.shot.id] }
+  /** Another part of the page lies before this scene, so where it begins is measured, not planned. */
+  place(id: string, from: number) { const s = this.stops.find((x) => x.shot.id === id); if (s) { s.from = from; s.to = from + s.shot.hold } }
+  /** Goes to the finished picture of one scene at once, for the keyboard. */
+  finish(s: Stop) { s.t = s.last = s.shot.length; this.seenY = -1; this.ask() }
   resize = () => {
     const c = this.world.canvas, W = c.clientWidth, H = c.clientHeight
     if (!W || !H) return
@@ -110,11 +115,11 @@ export class Stage {
       const end = s.shot.length
       let was = s.t
       if (this.hold && live) { was = s.last; s.t = this.hold.t }
-      else if (this.still) s.t = end
+      else if (this.still) s.t = s.shot.stills ? s.shot.stills[Math.min(s.shot.stills.length - 1, Math.floor(p * s.shot.stills.length))] : end
       else if (live) {
-        // An impatient visitor pushes the scene forward by scrolling, but never faster than the eye can follow.
-        s.owed = Math.min(end, s.owed + (moved / Math.max(0.3, s.shot.hold)) * end)
-        const push = Math.min(s.owed, dt * 2.4); s.owed -= push
+        // Scrolling on inside a scene hurries it a little. The scroll that led here does not count.
+        s.owed = Math.min(end, s.owed + (clamp(y - s.from, 0, moved) / Math.max(0.3, s.shot.hold)) * end)
+        const push = Math.min(s.owed, dt * 0.6); s.owed -= push
         s.t = Math.min(end, s.t + dt + (s.t < end ? push : 0))
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
       } else if (!near) { s.t = 0; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }

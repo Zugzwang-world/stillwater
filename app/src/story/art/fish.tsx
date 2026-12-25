@@ -13,4 +13,4 @@ export function fishArt(fact: FactName): Art {
   return art(124, 80, inner, '0 -8 124 80')
 }
 /** Only its outline: the shop knows roughly, not the value. */
-export const outlineFish = (c = mix('fact', 'paper', 0.25)): Art => art(124, 80, `<g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="11 7"><path d="M27 32 L8 12 L16 32 L8 52 Z"/><path d="M27 32 L70 1.5 L113 32 L70 62.5 Z"/></g>`, '0 -8 124 80')
+export const outlineFish = (c = mix('fact', 'paper', 0.12)): Art => art(124, 80, `<g fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" opacity=".7"><path d="M27 32 L8 12 L16 32 L8 52 Z"/><path d="M27 32 L70 1.5 L113 32 L70 62.5 Z"/></g>`, '0 -8 124 80')

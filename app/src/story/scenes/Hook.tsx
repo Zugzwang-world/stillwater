@@ -12,18 +12,18 @@ const beats: Beat[] = [{ in: -2, out: 2.5 }, { in: 2.7, out: 5.1 }, { in: 5.3, o
 const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
 //           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
-  ['chest', '98.3 cm', 150, -112, 222, -92], ['waist', '81.2 cm', 508, -108, 356, -146], ['shoulders', '45.1 cm', 640, -186, 208, -196], ['sleeve', '61.2 cm', 74, -240, 344, -256],
-  ['birthday', '17 April 2003', 520, -276, 66, -276], ['PIN', '4827', 196, -344, 196, -306], ['name', 'Ana Velasco', 652, -344, 76, -386], ['address', '14 Ratchaphruek Lane 3', 470, -392, 322, -376],
+  ['chest', '98.3 cm', 150, -112, 214, -92], ['waist', '81.2 cm', 508, -108, 354, -106], ['shoulders', '45.1 cm', 640, -186, 352, -172], ['sleeve', '61.2 cm', 74, -240, 0, 0], // a phone has room for seven
+  ['birthday', '17 April 2003', 520, -276, 62, -244], ['PIN', '4827', 214, -336, 212, -166], ['name', 'Ana Velasco', 652, -344, 208, -242], ['address', '14 Ratchaphruek Lane 3', 470, -392, 350, -236],
 ]
 const rest: [number, number, number, number][] = [ // where each one sleeps
-  [96, -330, 60, -330], [470, -322, 238, -322], [716, -352, 330, -368], [-24, -392, 6, -386], [590, -378, 292, -414], [212, -388, 108, -396], [676, -424, 384, -330], [352, -418, 196, -372],
+  [120, -296, 40, -196], [470, -322, 226, -164], [716, -352, 320, -206], [2, -322, 0, 0], [590, -378, 268, -262], [236, -372, 98, -258], [676, -424, 392, -168], [352, -418, 178, -216],
 ]
-const baits = [[118, 150, 40, 120], [262, 250, 150, 230], [448, 190, 262, 150], [604, 262, 396, 190], [742, 150, 300, 330]]
+const baits = [[118, 150, 40, 120], [262, 250, 150, 220], [448, 190, 262, 140], [604, 262, 396, 180], [742, 150, 300, 236]]
 
 let she: Person, agent: Person, fishes: FishPiece[], hooks: Piece[], place: ReturnType<typeof town>, words: { key: string; pieces: Piece[] }
 export const hookLine = (tall: boolean) => (tall ? 0.555 : 0.52)
 export const hookShot: Shot = {
-  id: 'hook', move: 0, hold: 0.9, length: 12.5,
+  id: 'hook', move: 0, hold: 0.9, length: 12.5, stills: [1.8, 4.8, 7.2, 12.5],
   cam: (v, p, t) => ({ x: (v.tall ? 205 : 0) + p * 40, line: hookLine(v.tall), light: 0, wind: lerp(1, 0.14, on(t, 7.7, 2.4)) }),
   build(k) {
     const w = k.w, stone = mix('water-2', 'sky-hour', 0.52), face = mix('water-2', 'deep', 0.15), far = mix('water-2', 'deep', 0.35)
@@ -48,7 +48,7 @@ export const hookShot: Shot = {
     const gone = on(leave, 0, 0.35)
     say.forEach((s, i) => { const x = beat(t, beats[i]) * (1 - gone); lift(s, x); const m = words.pieces[i]; if (m) { m.a = x * (i === 0 ? 0.95 : 0.6); m.y = (line * v.H - s.offsetTop - s.offsetHeight) / v.U - (1 - x) * s.offsetHeight / v.U } })
     low.forEach((s, i) => lift(s, beat(t, under[i]) * (1 - gone), true))
-    show(el.querySelector<HTMLElement>('.w-ways'), on(t, 11.5, 0.8) * (1 - gone))
+    show(el.querySelector<HTMLElement>('.w-start'), 1 - gone, 0, true)
     // Her facts come up around the reflection, then sink out of reach.
     const sink = go(t, 8, 2.6)
     fishes.forEach((f, i) => {
@@ -56,7 +56,7 @@ export const hookShot: Shot = {
       const x = v.tall ? tx : wx, y = v.tall ? ty : wy, [dx, dy] = v.tall ? rest[i].slice(2) : rest[i]
       const flee = on(t, 5.9 + (i % 4) * 0.2, 0.9) * (1 - sink) * 16 * (i % 2 ? 1 : -1)
       f.x = lerp(x + flee + (1 - up) * 50, dx, sink) + 12 * wave(now, 7 + i, i * 0.31); f.y = lerp(lerp(y - 90, y, up), dy, sink) + 7 * wave(now, 5.3 + i * 0.4, i * 0.2)
-      f.a = up * lerp(1, 0.9, sink) * (1 - gone); f.body.tint = [...hue(mix('water', 'water-2', 0.5)), 0.42 * sink]
+      f.a = up * lerp(1, 0.9, sink) * (1 - gone) * (v.tall && !tx ? 0 : 1); f.body.tint = [...hue(mix('water', 'water-2', 0.5)), 0.42 * sink]
       if (f.label) f.label.a = 1 - on(sink, 0, 0.5)
       f.sx = f.sy = (v.tall ? 0.84 : 1) * lerp(1, 0.8, sink); f.look(i % 2 && sink < 0.5 ? -1 : 1); f.swim(now, lerp(1 + 0.7 * on(t, 5.9, 0.8), 0.6, sink))
     })
@@ -82,6 +82,9 @@ export const HookLines = ({ tall }: { tall: boolean }) => (
     <div className="w-below">
       <Say isTall={tall} wide={['It keeps what', 'lies beneath.']} />
       <Say isTall={tall} wide={['Your secrets', 'stay still.']} />
+    </div>
+    <div className="w-start">
+      <p>A vault for AI shoppers. Zero-knowledge proofs answer the shop. Kleros settles the parcel.</p>
       <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a></p>
     </div>
   </section>

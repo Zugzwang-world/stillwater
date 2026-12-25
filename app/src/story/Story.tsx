@@ -12,6 +12,7 @@ import { OthersLines, othersShot } from './scenes/Others.tsx'
 import { RulesLines, rulesShot } from './scenes/Rules.tsx'
 import { Stage } from './stage.ts'
 import { hue } from './cast.ts'
+import { clamp } from './time.ts'
 import './story.css'
 
 const Layers = lazy(() => import('../layers/Layers.tsx').then((m) => ({ default: m.Layers })))
@@ -19,9 +20,9 @@ const Compare = lazy(() => import('../compare/Compare.tsx').then((m) => ({ defau
 const TryLive = lazy(() => import('../compare/TryLive.tsx').then((m) => ({ default: m.TryLive })))
 
 const shots = [hookShot, walkShot, bowlsShot, rulesShot, buyShot, courtShot, othersShot, closeShot]
-// The world is shown in two films. Between them the page goes inside the machine and into the test.
+// The world is shown in three films. Between them the page goes inside the machine and into the test, and lets the visitor try.
 const from = (id: string) => { let at = 0; for (const s of shots) { at += s.move; if (s.id === id) return at; at += s.hold } return at }
-const ONE = from('court') + courtShot.hold, TWO = from('others'), END = from('close') + closeShot.hold
+const ONE = from('court') + courtShot.hold, TWO = from('others'), SHOPS = TWO + othersShot.hold
 
 const useTall = () => {
   const [tall, set] = useState(() => innerWidth / innerHeight < 0.9)
@@ -49,7 +50,7 @@ const Swell = ({ down = false }: { down?: boolean }) => (
 
 export default function Story() {
   const tall = useTall()
-  const root = useRef<HTMLElement>(null), paper = useRef<HTMLDivElement>(null), one = useRef<HTMLDivElement>(null), two = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLElement>(null), paper = useRef<HTMLDivElement>(null), one = useRef<HTMLDivElement>(null), two = useRef<HTMLDivElement>(null), three = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false), [began, setBegan] = useState(false), [flat, setFlat] = useState<Record<string, string> | null>(null)
   const [life, setLife] = useState(0), clock = useRef<Record<string, number>>({})
 
@@ -59,9 +60,10 @@ export default function Story() {
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); paper.current!.prepend(canvas)
     const html = document.documentElement
     const where = () => {
-      const h = paper.current!.clientHeight || innerHeight, a = one.current!.getBoundingClientRect(), b = two.current!.getBoundingClientRect()
-      const inA = a.bottom > 0, inB = b.top < h && b.bottom > 0
-      return { film: inA ? 0 : 1, y: inB && !inA ? Math.min(END, TWO - Math.min(1, b.top / h)) : Math.min(ONE, Math.max(0, -a.top / h)), on: inA || inB }
+      const h = paper.current!.clientHeight || innerHeight, [a, b, c] = [one, two, three].map((r) => r.current!.getBoundingClientRect())
+      const last = TWO + (c.top - b.top) / h, inA = a.bottom > 0, inB = b.top < h && b.bottom > 0, inC = c.top < h
+      stage?.place('close', last)
+      return { y: inA ? clamp(-a.top / h, 0, ONE) : inC ? Math.min(last + closeShot.hold, last - c.top / h) : clamp(TWO - b.top / h, TWO - 1, SHOPS), on: inA || inB || inC }
     }
     const boot = async () => {
       await Promise.race([Promise.all(['700 40px "Bai Jamjuree"', '600 40px "Bai Jamjuree"', '500 20px "Anuphan Variable"'].map((f) => document.fonts.load(f, 'Aก'))), new Promise((r) => setTimeout(r, 1500))])
@@ -92,7 +94,10 @@ export default function Story() {
     // With the keyboard, the page goes to the scene that holds the focus.
     const seek = (e: FocusEvent) => {
       const shot = (e.target as HTMLElement).closest<HTMLElement>('.w-shot'), stop = stage?.stops.find((s) => s.el === shot)
-      if (!shot || !stop || shot.hasAttribute('data-live')) return
+      if (!shot || !stop || !(e.target as HTMLElement).matches(':focus-visible')) return
+      const live = shot.hasAttribute('data-live')
+      if (!live || stop.shot.id === 'hook') stage!.finish(stop)
+      if (live) return
       const at = stop.from + stop.shot.hold * 0.1, [film, off] = at <= ONE ? [one.current!, at] : [two.current!, at - TWO]
       scrollTo({ top: film.getBoundingClientRect().top + scrollY + off * paper.current!.clientHeight, behavior: 'instant' })
     }
@@ -103,7 +108,7 @@ export default function Story() {
   }, [life])
 
   // Every scene's words, on their own or, without a graphics card, each with a finished picture.
-  const lines: Record<string, ReactNode> = { hook: <HookLines tall={tall} />, walk: <WalkLines tall={tall} />, bowls: <BowlsLines tall={tall} />, rules: <RulesLines tall={tall} />, buy: <BuyLines />, court: <CourtLines tall={tall} />, others: <OthersLines tall={tall} />, close: <CloseLines tall={tall} /> }
+  const lines: Record<string, ReactNode> = { hook: <HookLines tall={tall} />, walk: <WalkLines tall={tall} />, bowls: <BowlsLines tall={tall} />, rules: <RulesLines tall={tall} />, buy: <BuyLines tall={tall} />, court: <CourtLines tall={tall} />, others: <OthersLines tall={tall} />, close: <CloseLines tall={tall} /> }
   const scenes = (ids: string[]) => ids.map((id) => flat ? <Flat of={id} svg={flat[id]} key={id}>{lines[id]}</Flat> : <Fragment key={id}>{lines[id]}</Fragment>)
 
   return (
@@ -114,13 +119,9 @@ export default function Story() {
       <div className="w-film" ref={one} style={{ height: `calc(${(ONE + 1).toFixed(3)} * 100lvh)` }} />
       <section className="w-part w-inside" aria-label="Inside"><Swell /><Slot className="w-layers"><Layers /></Slot></section>
       <section className="w-part w-compare" aria-label="The comparison"><Slot className="w-moments"><Compare /></Slot><Swell down /></section>
-      <div className="w-film" ref={two} style={{ height: `calc(${(END - TWO + 1).toFixed(3)} * 100lvh)` }} />
-      <section className="w-part w-try" aria-label="Be the shop"><Swell /><Slot className="w-live"><TryLive /></Slot></section>
-      <footer className="w-foot">
-        <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b><span>Still water runs deep. What looks calm on top can hold a lot below.</span></p>
-        <p className="w-real">Real here: the proofs, the contracts, the assistants and our test. Simulated: the chain, the jurors, the ID office and the money.</p>
-        <a href="https://github.com/Zugzwang-world/stillwater">Stillwater on GitHub</a>
-      </footer>
+      <div className="w-film" ref={two} style={{ height: `calc(${(othersShot.hold + 1).toFixed(3)} * 100lvh)` }} />
+      <section className="w-part w-try" aria-label="Be the shop"><Swell /><Slot className="w-live"><TryLive /></Slot><Swell down /></section>
+      <div className="w-film" ref={three} style={{ height: `calc(${(closeShot.hold + 1).toFixed(3)} * 100lvh)` }} />
     </main>
   )
 }

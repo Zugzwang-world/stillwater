@@ -58,6 +58,7 @@ export const rulesShot: Shot = {
       if (seen === 1 && state.seen === 0) { w.ring(state.x, 44, v.tall ? 230 : 330, hue('proof'), 1.9, 4.6); w.ring(state.x, 44, v.tall ? 120 : 190, hue('proof'), 1.5, 3.6) }
       if (seen === 2 || state.seen === 2) w.ring(state.x, 26, 190, hue('on-water'), 1.2, 3)
       state.seen = seen
+      if (state.drag !== null) { state.depth = seen; state.since = 0; state.tell(seen) } // the words follow the hand
     }
     if (seen === 1 && state.since > 3.4 && !still) { state.since = 0.01; w.ring(state.x, 44, v.tall ? 210 : 300, hue('proof'), 1.6, 4.4) }
     const s = g.size / 214
@@ -68,7 +69,7 @@ export const rulesShot: Shot = {
     boards.forEach((b, i) => { const want = i === seen ? 1 : 0; turned[i] = still ? want : lerp(turned[i], want, 1 - Math.exp(-dt * 9)); const side = clamp(turned[i] * 2 - 1); b.put({ a: side > 0.01 ? 1 : 0, x: g.shop - 4, y: QUAY + 246 * g.k, sx: g.k, sy: g.k * side }) })
     who.put({ x: g.shop + 122 * g.k, y: QUAY + 2, sx: 0.86 * g.k, sy: 0.86 * g.k, r: still ? 0 : lerp(who.r, seen === 0 ? -0.05 : seen === 1 ? 0.03 : 0.12, 1 - Math.exp(-dt * 5)) })
     const gone = 1 - on(leave, 0, 0.3), here = on(come, 0.55, 0.45) * gone
-    show(el.querySelector<HTMLElement>('.w-depths'), here, 0)
+    show(el.querySelector<HTMLElement>('.w-depths'), here, 0, true)
     const grab = el.querySelector<HTMLElement>('.w-grab')
     if (grab) { grab.style.transform = `translate3d(${((f.x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${(g.line * v.H - f.y * v.U).toFixed(1)}px, 0) translate(-50%, -50%)`; const nudge = el.querySelector<HTMLElement>('.w-nudge'); show(nudge, here * (state.touched ? 0 : on(t, 7.8, 0.7)), 0); if (nudge) nudge.style.transform = `translate3d(${((f.x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${(g.line * v.H - (f.y - 84 * s) * v.U).toFixed(1)}px, 0) translate(-50%, 0)` }
     void over
@@ -76,14 +77,14 @@ export const rulesShot: Shot = {
 }
 
 const names = ['Never.', 'Prove.', 'Share.'] as const
-const says = ['It stays in the deep.', 'The shop sees that size M fits.', 'This one shop gets the number.'] as const
+const says = ['It stays in the deep.', 'The shop sees that size M fits, and that her rule allowed it.', 'This one shop gets the number.'] as const
 export function RulesLines({ tall }: { tall: boolean }) {
   const [depth, set] = useState<Depth>(state.depth), grip = useRef<{ y: number; at: number; id: number } | null>(null)
   useEffect(() => { state.tell = set; return () => { state.tell = () => {} } }, [])
   const unit = () => innerHeight / 1000
   return (
     <section className="w-shot w-rules" id="s-rules" aria-label="Never. Prove. Share.">
-      <div className="w-depths" role="radiogroup" aria-label="How deep one fact lives">
+      <div className="w-depths" role="radiogroup" aria-label="How deep one fact lives" onFocus={() => { state.touched = true }}>
         {([2, 1, 0] as Depth[]).map((d) => (
           <button key={d} type="button" role="radio" aria-checked={depth === d} tabIndex={depth === d ? 0 : -1} className={`w-depth w-depth-${d}`} onClick={() => setDepth(d)}
             onKeyDown={(e) => { const go = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (!go) return; e.preventDefault(); const n = clamp(depth + go, 0, 2) as Depth; setDepth(n); e.currentTarget.parentElement?.querySelector<HTMLElement>(`.w-depth-${n}`)?.focus() }}>
