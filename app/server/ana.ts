@@ -33,7 +33,7 @@ export const anaTools: Anthropic.Tool[] = [
   },
   {
     name: 'place_order',
-    description: 'Show one of the shop\'s numbered offers to Ana for approval, and pay for it if she approves. Returns what happened. Use it once per offer.',
+    description: 'Show one of the shop\'s numbered offers to Ana for approval, and pay for it if she approves. Returns what happened. Each call is one order, so use it again only when Ana asks for another one.',
     input_schema: {
       type: 'object', additionalProperties: false, required: ['offer'],
       properties: { offer: { type: 'integer', description: "The offer's number, as the shop gave it." } },
