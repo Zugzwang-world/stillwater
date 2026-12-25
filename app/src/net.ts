@@ -74,17 +74,23 @@ export const postedOffers = (deployment: Deployment, s: Stillwater) => Promise.a
   Object.entries(sizes).map(async ([key, id]) => ({ shopId, name: deployment.names?.[shopId], key, terms: await s.terms(BigInt(id)) }))))
 
 class NoWayThrough extends Error {}
-async function send(path: string, body: unknown): Promise<any> {
-  const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(45_000) })
-    .catch(() => { throw new NoWayThrough('There is no way through to the assistants.') })
+let quietUntil = 0
+async function send(path: string, body: unknown, patience = 45_000): Promise<any> {
+  const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(patience) })
+    .catch((error) => { if (error?.name === 'TimeoutError') quietUntil = Date.now() + 60_000; throw new NoWayThrough('There is no way through to the assistants.') })
   const data = await response.json().catch(() => ({ error: `No answer (${response.status})` }))
   if (response.ok) return data
   throw new (response.status >= 500 || response.status === 404 || response.status === 405 ? NoWayThrough : Error)(data.error ?? `No answer (${response.status})`)
 }
 /** Asks our server. When the connection or the server is gone, a recorded conversation goes on, and the
- *  screen says "Recorded". The live try has its own way of doing this. */
+ *  screen says "Recorded". After 20 seconds of silence too, and then nobody waits again for a minute.
+ *  The live try has its own way of doing this. */
 export async function post(path: string, body: any): Promise<any> {
-  try { return await send(path, body) } catch (error) {
+  const talk = path.startsWith('/api/')
+  try {
+    if (talk && Date.now() < quietUntil) throw new NoWayThrough('The assistants did not answer a moment ago.')
+    return await send(path, body, talk ? 20_000 : undefined)
+  } catch (error) {
     if (!(error instanceof NoWayThrough)) throw error
     const spoken = path === '/api/ana' ? replayAna(body.shopId, body.allowed, body.messages) : path === '/api/shop' ? replayShop(body.shopId, body.offers, body.messages) : path === '/api/suggest' ? replaySuggest(body.shopId, body.says) : null
     if (!spoken) throw error
