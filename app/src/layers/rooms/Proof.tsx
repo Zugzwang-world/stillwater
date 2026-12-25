@@ -1,14 +1,14 @@
 // The real prover, in the visitor's browser. Each fact has to swim through the opening the shop asks
 // about, and the opening has to be the one she allowed. All of them together, or nothing comes out.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as snarkjs from 'snarkjs'
-import { LINEN, RIVER, asks, anasFacts, hex, inside, placeOnList, questionOf, vaultWith } from '../ana.ts'
+import { LINEN, RIVER, asks, anasFacts, entryOf, hex, inside, placeOnList, questionOf, vaultWith } from '../ana.ts'
 import { NoProof, prove, type Answer } from '../../../../zk/prove.ts'
 import { newSecret, proverInput, type Ask } from '../../../../zk/vault.ts'
 import { facts } from '../../facts.ts'
 import type { FactName } from '../../look/Fish.tsx'
 import { reducedMotion } from '../../look/motion.ts'
-import { Rise } from '../art.tsx'
+import { Weave } from '../seal.tsx'
 import { numbers } from '../data.ts'
 import { vendor } from '../../vendor/vendor.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
@@ -28,10 +28,11 @@ const uses: Record<Use, [string, string]> = {
   this: ['This order', 'Accepted. It fits this shop and this order.'], shop: ['Another shop', `Refused. It was made for ${vendor.shop}.`],
   order: ['Another order', 'Refused. It was made for one order.'], rule: ['After a new rule', 'Refused. The list has changed since.'],
 }
+const newRules = { 1: 'never', 2: 'prove', 3: 'prove', 4: 'prove' } as const
 let key: Promise<unknown> | undefined
 /** What the contract would say, asked of the same checker: the list first, then the proof itself. */
 async function accepted(a: Answer, use: Use, chest: number) {
-  if (use === 'rule') return placeOnList(vaultWith(chest, { 1: 'never', 2: 'prove', 3: 'prove', 4: 'prove' }, LEAD)).root === a.shown[1]
+  if (use === 'rule') return placeOnList(vaultWith(chest, newRules, LEAD)).root === a.shown[1]
   const shown = [...a.shown]
   if (use === 'shop') shown[2] = BigInt(RIVER)
   if (use === 'order') shown[4] = BigInt(newSecret())
@@ -93,12 +94,26 @@ function View({ w, h, tall, on }: RoomProps) {
   const rest = bed - (state === 'working' ? 12 : 0) // while the proof is made, the fish begin to rise
   const swim = (i: number) => (good ? `transform .58s var(--ease) ${i * 40}ms` : state === 'working' ? 'transform 1.6s var(--ease)' : 'transform .7s var(--ease)')
   const fail = list.some((q) => !inside(q, value(q)))
+  // The three things the proof shows, as three rings on its way up. Each closes only when its own check holds, and answers at once.
+  const hers = useMemo(() => entryOf(vaultWith(chest, undefined, LEAD)), [chest]), listed = useMemo(() => (use === 'rule' ? entryOf(vaultWith(chest, newRules, LEAD)) : hers), [use, hers, chest])
+  const gates: [string, boolean, number][] = [['range', !fail, 0.92], ['rule', ask === 'chart', 0.58], ['list', use !== 'rule', 0.24]] // from the reef up to the surface
+  const rise = mouth.y - at.y, woven = tall ? { r: 13, x: w - 78, gap: 48 } : { r: 40, x: at.x + 236, gap: 124 }
   return (
     <>
       <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" data-proof={state}>
         <Back w={w} h={h} line={line} />
         {gaps.map(([a, b], i) => <path key={i} className="r-stream" d={`M${(a + b) / 2} ${reef} C${(a + b) / 2} ${reef - (tall ? 40 : 70)} ${mouth.x} ${mouth.y + (tall ? 34 : 60)} ${mouth.x} ${mouth.y}`} fill="none" stroke="var(--proof)" strokeWidth={tall ? 4 : 7} pathLength={1} data-on={good || undefined} />)}
-        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`} className="r-column" data-on={good || undefined}><Rise /></g>
+        {gates.map(([name, holds, depth], i) => {
+          const rx = (tall ? 46 : 104) * (1 - 0.6 * depth), y = at.y + rise * depth
+          return <g key={name} className="r-gate" data-holds={holds || undefined} data-on={(good && holds) || undefined} style={{ '--i': i } as never}>
+            <ellipse cx={at.x} cy={y} rx={rx} ry={rx * 0.2} fill="none" strokeWidth={tall ? 3.5 : 6} pathLength={100} />
+            <text x={at.x - rx - (tall ? 8 : 16)} y={y + (tall ? 4 : 6)} textAnchor="end" className="r-t2 on" style={{ fontSize: tall ? 14 : 17 }}>{name}</text>
+          </g>
+        })}
+        <g className="r-same" data-same={hers === listed || undefined}>
+          <path d={`M${at.x + (tall ? 46 : 104) * 0.86 + 8} ${at.y + rise * 0.24} H${woven.x - woven.r * 1.2} M${woven.x + woven.r * 1.2} ${at.y + rise * 0.24} H${woven.x + woven.gap - woven.r * 1.2}`} fill="none" strokeWidth={tall ? 2 : 4} pathLength={1} />
+          {[[hers, 'hers'], [listed, 'the list']].map(([value, name], i) => <g key={i} transform={`translate(${woven.x + i * woven.gap} ${at.y + rise * 0.24})`}><Weave value={value as bigint} r={woven.r} n={4} />{!tall && <text y={woven.r + 30} textAnchor="middle" className="r-t2 on">{name as string}</text>}</g>)}
+        </g>
         {Array.from({ length: walls.length / 2 }, (_, i) => <path key={i} className="r-wall" d={`M${walls[2 * i]} ${reef} H${walls[2 * i + 1]} L${walls[2 * i + 1] - (i < gaps.length ? 5 : 0)} ${reef + thick} H${walls[2 * i] + (i ? 5 : 0)} Z`} fill="var(--ink)" />)}
         {asks.map((c, i) => <path key={i} d={`M${x(i) + place(c, c.low)} ${reef - 10} v-7 H${x(i) + place(c, c.high)} v7`} fill="none" stroke="var(--fact)" strokeWidth={tall ? 2.5 : 4} opacity={gaps[i][0] === x(i) + place(c, c.low) ? 0 : 1} className="r-allowed" />)}
         {good && Array.from({ length: numbers.circuit.privateNumbers }, (_, i) => {

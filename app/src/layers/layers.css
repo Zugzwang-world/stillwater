@@ -196,7 +196,12 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .r-use { display: grid; gap: 10px; transition: opacity .4s var(--ease); opacity: .25; } .r-use[data-on] { opacity: 1; } .r-use .r-pick { display: grid; grid-template-columns: 1fr 1fr; } .r-verdict { margin: 0; font-size: 18px; color: var(--on-water-soft); } .r-verdict[data-ok] { color: var(--proof); }
 .r-wall { transition: d .5s var(--ease); } .r-allowed { transition: opacity .4s var(--ease); }
 .r-stream { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: opacity .2s linear; } .r-stream[data-on] { opacity: .55; stroke-dashoffset: 0; transition: stroke-dashoffset .8s var(--ease) .7s, opacity .2s linear .7s; }
-.r-column { opacity: .2; transition: opacity .5s var(--ease); } .r-column[data-on] { opacity: 1; transition: opacity .3s var(--ease) 1.2s; }
+/* a check that does not hold leaves its ring open */
+.r-gate ellipse { stroke: var(--sky-hour); stroke-dasharray: 62 38; stroke-dashoffset: -14; transition: stroke .2s linear, stroke-dasharray .4s var(--ease), stroke-dashoffset .4s var(--ease); }
+.r-gate[data-holds] ellipse { stroke: var(--on-water-soft); stroke-dasharray: 88 12; stroke-dashoffset: -6; }
+.r-gate[data-on] ellipse { stroke: var(--proof); stroke-dasharray: 100 0; stroke-dashoffset: 0; transition: stroke .25s linear calc(1.05s + var(--i) * .2s), stroke-dasharray .4s var(--ease) calc(1.05s + var(--i) * .2s), stroke-dashoffset .4s var(--ease) calc(1.05s + var(--i) * .2s); }
+.r-gate text { opacity: .55; transition: opacity .3s linear; } .r-gate[data-holds] text { opacity: 1; } .r-gate:not([data-holds]) text { text-decoration: line-through; }
+.r-same > path { stroke: var(--on-water-soft); stroke-dasharray: .03 .05; } .r-same[data-same] > path { stroke-dasharray: 1 0; }
 .r-private { animation: r-private .75s cubic-bezier(.4, 0, .3, 1) calc(.55s + var(--i) * 9ms) both; }
 @keyframes r-private { 0% { opacity: 0; transform: translate(var(--x0), var(--y0)); } 15% { opacity: 1; } 45% { transform: translate(var(--x1), var(--y1)); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x2), var(--y2)); } }
 .r-public { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.4); transition: opacity .2s linear, transform .25s var(--ease); } .r-public[data-on] { opacity: 1; transform: none; transition: opacity .2s linear, transform .32s var(--ease); transition-delay: calc(1.7s + var(--i) * 70ms); }
@@ -206,6 +211,10 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .r-hand { animation: r-hand 1s var(--ease) both; transition: opacity .35s linear .3s; } .r-hand[data-done] { opacity: 0; }
 @keyframes r-hand { from { transform: translate(var(--x0), var(--y0)); } to { transform: translate(var(--x1), var(--y1)); } }
 .r-lamp { fill: var(--sky-hour); transform: scale(.82); transform-box: fill-box; transform-origin: center; transition: fill .3s var(--ease), transform .45s var(--ease); } .r-lamp[data-on] { fill: var(--proof); transform: none; }
+.pan { transition: translate .7s var(--ease); } .beam { transition: rotate .7s var(--ease); } .r-rest { transition: transform .7s var(--ease); }
+/* the coin rolls down the beam, leaves its end and falls to the one it belongs to */
+.r-roll { animation: r-roll 1.9s linear .15s both; }
+@keyframes r-roll { 0% { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)); animation-timing-function: cubic-bezier(.55, 0, .9, .7); } 46% { transform: translate(var(--xe), var(--ye)) rotate(var(--r1)); animation-timing-function: linear; } 68% { transform: translate(var(--mx), var(--my)) rotate(calc(var(--r1) * .5 + var(--r2) * .5)); animation-timing-function: cubic-bezier(.4, .5, .5, 1); } 100% { transform: translate(var(--x1), var(--y1)) rotate(var(--r2)); } }
 .r-pay { animation: r-pay 1.7s linear .35s both; }
 @keyframes r-pay { 0% { transform: translate(var(--x0), var(--y0)); animation-timing-function: cubic-bezier(.3, 0, .6, 1); } 50% { transform: translate(var(--mx), var(--my)); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 100% { transform: translate(var(--x1), var(--y1)); } }
 .r-ends { position: absolute; left: 22px; right: 22px; display: grid; gap: 26px; justify-items: center; text-align: center; } .r-ends .r-big { min-height: 1.15em; animation: l-say .45s var(--ease) both; }

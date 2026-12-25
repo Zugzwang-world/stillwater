@@ -51,10 +51,19 @@ function View({ w, h, tall, on }: RoomProps) {
   const jx = (i: number) => at.x + (i - 1) * (tall ? 82 : 226), jy = at.y + (tall ? 6 : 10), js = tall ? 0.94 : 1.42
   const home = (i: number) => `translate(${at.x + (i - 1) * 46 * at.k}px, ${at.y - 24 * at.k}px) scale(${0.92 * at.k})`
   const below = Math.max(at.y + 246, h * 0.845) // under the jurors, where none of them looks
-  const start: [number, number] = [at.x, at.y - 214 * at.k], r = tall ? 24 : 46
+  const r = tall ? 24 : 40
+  /** The votes are the weight: every "does not match" pulls the beam down on Ana's side, every "matches" on the shop's. */
+  const pull = votes.reduce<number>((sum, v) => sum + (v === 2 ? -1 : v === 1 ? 1 : 0), 0), tilt = pull * 3.6 + (fits ? 0 : -2)
+  /** A place on top of the beam, `along` its length from -1 to 1. The coin rests there and rolls when the beam tips. */
+  const beam = (along: number): [number, number] => {
+    const a = (tilt * Math.PI) / 180, x = along * 100 * at.k, up = 3 * at.k + r
+    return [at.x + x * Math.cos(a) + up * Math.sin(a), at.y - 206 * at.k + x * Math.sin(a) - up * Math.cos(a)]
+  }
+  const start = beam(pull * 0.07)
   const fly = (to: 'ana' | 'shop', text: string, small?: boolean) => {
     const goal = to === 'ana' ? (tall ? [ana.x + 10, ana.y - 222 * ana.k] : [ana.x + 106, ana.y - 132 * ana.k]) : [shop.x - (tall ? 4 : 20), shop.y - (tall ? 300 : 262) * shop.k]
-    return <g key={`${ruling}${to}`} className="r-pay" style={{ '--x0': `${start[0]}px`, '--y0': `${start[1]}px`, '--x1': `${goal[0]}px`, '--y1': `${goal[1]}px`, '--mx': `${(start[0] + goal[0]) / 2}px`, '--my': `${Math.min(start[1], goal[1]) - (tall ? 10 : 24)}px` } as never}><Coin r={r * (small ? 0.8 : 1)} text={text} half={small} /></g>
+    const edge = beam(to === 'ana' ? -1 : 1), side = to === 'ana' ? -1 : 1
+    return <g key={`${ruling}${to}`} className="r-roll" style={{ '--xe': `${edge[0]}px`, '--ye': `${edge[1]}px`, '--r0': `${pull * 16}deg`, '--r1': `${side * 220}deg`, '--r2': `${side * 360}deg`, '--x0': `${start[0]}px`, '--y0': `${start[1]}px`, '--x1': `${goal[0]}px`, '--y1': `${goal[1]}px`, '--mx': `${edge[0] + (goal[0] - edge[0]) * 0.45}px`, '--my': `${edge[1] + (goal[1] - edge[1]) * 0.14}px` } as never}><Coin r={r * (small ? 0.8 : 1)} text={text} half={small} /></g>
   }
   const cuts = <Pick<Cut> label="The delivered shirt" value={shirt} onPick={bring} options={(['short', 'fine'] as Cut[]).map((c) => [c, `It measures ${measures[c]} cm`])} />
   return (
@@ -65,7 +74,7 @@ function View({ w, h, tall, on }: RoomProps) {
         <rect x={-40} y={ana.y - 15 * ana.k} width={ana.x + 60 * ana.k + 40} height={9 * ana.k} fill="var(--ink)" />
         <g transform={`translate(${ana.x} ${ana.y - 12 * ana.k}) scale(${ana.k})`}><Person /></g>
         <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><House /></g>
-        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Scales jurors={false} tilt={fits ? 0 : -7} left={<PanShirt wrong={!fits} />} right={<Chart />} /></g>
+        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Scales jurors={false} tilt={tilt} left={<PanShirt wrong={!fits} />} right={<Chart />} /></g>
         <Line w={w} y={at.y} />
         {!tall && <g className="swim"><g transform={`translate(${at.x - 196} ${below})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
         {[0, 1, 2].map((i) => {
@@ -76,7 +85,7 @@ function View({ w, h, tall, on }: RoomProps) {
             <g className="r-vote" data-in={vote !== null || undefined}>{vote !== null && <g key={vote} className="r-turn"><Ballot vote={vote} /></g>}</g>
           </g>
         })}
-        {ruling === null ? <g transform={`translate(${start[0]} ${start[1]})`}><Coin r={r} text={price} /></g>
+        {ruling === null ? <g className="r-rest" style={{ transform: `translate(${start[0]}px, ${start[1]}px) rotate(${pull * 16}deg)` }}><Coin r={r} text={price} /></g>
           : ruling === 0 ? <>{fly('ana', half, true)}{fly('shop', half, true)}</> : fly(ruling === 1 ? 'shop' : 'ana', price)}
       </svg>
       {votes.map((v, i) => <button key={i} type="button" className="r-seat" disabled={v === null} onClick={() => turn(i)} aria-label={`Juror ${i + 1}: ${v === null ? 'has not voted' : says[v]}. Press to turn the vote.`}
