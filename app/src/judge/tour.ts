@@ -51,7 +51,7 @@ const order = (stage: Stage, order: 'play' | 'pause' | 'go', beat = 0) => {
 /** For the presenter, Next goes through the beats of a walkthrough before it leaves the page. */
 let cue: (() => void) | undefined
 function onward(by: number) {
-  if (cue && by > 0) { cue(); cue = undefined; return true }
+  if (cue && by > 0 && get().phase === 'play') { cue(); cue = undefined; return true } // after their own talk, Next leaves the step
   const stage = stageNow(), w = walkIn(stage)
   if (!stage || !w || get().busy) return false
   const to = Number(w.dataset.at) + by
@@ -286,7 +286,7 @@ export async function play(id: string, { quick = get().quick, present = get().pr
   for (let i = first; i < list.length; i++) {
     const { id } = list[i]
     const act = acts[id]
-    history.replaceState(null, '', `#/judge/${id}`)
+    history.replaceState(null, '', `#/judge/${present ? 'present/' : ''}${id}`) // a reload comes back here
     set({ at: i, say: undefined, evidence: undefined, source: undefined, took: false, open: undefined })
     if (!act && !quick && impact) { hand.show(false); if (present) stayPresenting(); location.hash = '#/impact'; return } // it ends on what changed, in full size
     if (!act) { hand.show(false); set({ phase: 'end', busy: false, passed: [...get().passed, id] }); return }

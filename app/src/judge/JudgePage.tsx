@@ -13,7 +13,7 @@ import './judge.css'
 
 const asked = () => location.hash.replace(/^#\/?judge\/?/, '')
 
-const present = () => void play('ask', { quick: false, present: true, anew: true })
+const present = (from = 'ask') => void play(from, { quick: false, present: true, anew: true })
 
 export default function Page() {
   // Inside the frame this page has one job: to open the stage. The app itself takes over from there.
@@ -40,7 +40,7 @@ function Guide() {
 
   // A link to one step starts there, and the "Judges" link in the bar goes back to the start.
   useEffect(() => {
-    const read = () => { const id = asked(); if (!location.hash.startsWith('#/judge')) return; if (id === 'present') present(); else if (id) void play(id, { quick: false, present: false, anew: true }); else leave() }
+    const read = () => { const id = asked(); if (!location.hash.startsWith('#/judge')) return; const [mode, from] = id.split('/'); if (mode === 'present') present(from); else if (id) void play(id, { quick: false, present: false, anew: true }); else leave() }
     if (asked()) read()
     addEventListener('hashchange', read)
     return () => removeEventListener('hashchange', read)
@@ -158,7 +158,7 @@ function StartWater() {
           <a className="btn light j-use" href="#/shop">{start.use}</a>
         </div>
         <button className="j-link" onClick={() => void play('rule', { quick: true, present: false, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
-        <button className="j-link j-wide" onClick={present} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
+        <button className="j-link j-wide" onClick={() => present()} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
         <BuiltWith className="j-built" />
