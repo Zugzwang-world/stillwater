@@ -69,10 +69,13 @@ export function openPurse(store: Store, { day = DAY_USD, visitor = VISITOR_USD, 
       if (keys.some(([key, limit]) => sum(key) + most > limit + 1e-9)) throw new NothingLeft()
       for (const [key] of keys) change(key, most) // nothing is awaited since the check, so no other call slips in between
       try { await Promise.all(keys.map(([key]) => write(key))) } catch (cause) { throw new NothingLeft('The count cannot be written', { cause }) }
-      return async (real) => {
+      const settle = async (real: number) => {
         for (const [key] of keys) change(key, real - most)
         await Promise.all(keys.map(([key]) => write(key))).catch(() => {}) // the larger number stays, which is the safe side
       }
+      // Another copy may have taken the last of it at the same moment. Its line is known by now.
+      if (keys.some(([key, limit]) => sum(key) > limit + 1e-9)) { await settle(0); throw new NothingLeft() }
+      return settle
     },
     used: (who?: string) => sum(who ? `one/${who}/${today()}` : `all/${today()}`),
   }

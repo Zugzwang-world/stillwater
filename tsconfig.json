@@ -25,6 +25,8 @@
     "app",
     "attack",
     "real",
+    "api",
+    "tools",
     "contracts/abi.ts"
   ]
 }
