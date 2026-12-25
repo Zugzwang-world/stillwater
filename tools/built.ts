@@ -7,6 +7,7 @@ import { createServer, type Server } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 import { openPurse, visitorOf } from '../app/server/limit.ts'
 import { TALKING_PACE, handle } from '../app/server/routes.ts'
+import { TALK_HEADERS, talk } from '../app/server/talk.ts'
 
 const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4' }
 
@@ -21,7 +22,14 @@ export async function serveBuilt(port: number, folder: string, api = process.env
       if (api) {
         const reply = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text }).catch(() => null)
         if (!reply) return response.writeHead(502, { 'content-type': 'application/json' }).end('{"error":"The assistants are not there."}')
-        return response.writeHead(reply.status, { 'content-type': 'application/json' }).end(await reply.text())
+        return response.writeHead(reply.status, { 'content-type': reply.headers.get('content-type') ?? 'application/json' }).end(await reply.text())
+      }
+      if (path === '/api/talk') {
+        const spoken = await talk(JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse })
+        if (!('parts' in spoken)) return response.writeHead(spoken.status, { 'content-type': 'application/json' }).end(JSON.stringify({ error: spoken.error }))
+        response.writeHead(200, TALK_HEADERS)
+        for await (const part of spoken.parts) { if (response.destroyed) break; response.write(`${JSON.stringify(part)}\n`) }
+        return response.end()
       }
       const { status, body } = await handle(path, JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse, pace: Number(process.env.PACE ?? TALKING_PACE) })
       return response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
