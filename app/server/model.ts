@@ -29,8 +29,9 @@ export async function askClaude(system: string, messages: Turn[], { maxTokens, t
   }
   const settle = await pay?.(mostItCosts(model, new TextEncoder().encode(JSON.stringify(sent)).length, maxTokens))
   const started = performance.now()
-  // When the call breaks, the sum stays set aside, because nobody can say what it did cost.
+  // When the call breaks, the sum stays set aside, because nobody can say what it did cost. A refused key cost nothing.
   const reply = await client.beta.messages.create({ ...sent, betas: model === MODEL ? ['server-side-fallback-2026-07-01'] : [] })
+    .catch(async (error: unknown) => { if (error instanceof Anthropic.AuthenticationError) await settle?.(0); throw error })
   const usd = costOf(model, reply.usage as Parameters<typeof costOf>[1])
   await settle?.(usd)
   return { content: reply.content, stop_reason: reply.stop_reason, sent, ms: Math.round(performance.now() - started), usd, tokens: reply.usage.output_tokens }
