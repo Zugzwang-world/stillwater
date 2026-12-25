@@ -19,6 +19,10 @@ export type Stage = typeof stage
 
 document.documentElement.classList.add('in-guide')
 const quiet = document.createElement('style')
-// The guide has its own bar, so the app's bar is hidden here.
-quiet.textContent = '.in-guide .top { display: none !important } .in-guide { scrollbar-width: none } .in-guide::-webkit-scrollbar { display: none }'
+// One voice at a time: while the guide speaks, the app's bar, titles and own hints are silent. They are
+// back as soon as the judge drives.
+quiet.textContent = `.in-guide .top { display: none !important } .in-guide { scrollbar-width: none } .in-guide::-webkit-scrollbar { display: none }
+.in-guide :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { transition: opacity .35s, visibility .35s }
+.in-guide:not(.driving) :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { opacity: 0; visibility: hidden }
+@media (max-width: 759px) { .in-guide:not(.driving) .s-guide { display: none } }`
 document.head.append(quiet)

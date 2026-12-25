@@ -5,16 +5,20 @@ import type { Stage } from './stage.ts'
 export type Needs = 'nothing' | 'facts' | 'rules' | 'paid'
 const ana = { 1: 983, 2: 812, 3: 451, 4: 612 }
 
-export async function prepare(stage: Stage, needs: Needs, place: 'shirt' | 'club' = 'shirt') {
+export async function prepare(stage: Stage, needs: Needs, place: 'shirt' | 'club' = 'shirt', alive: () => void = () => {}) {
   const { vault, facts, orders, shops, shop } = stage
   if (needs !== 'nothing') {
     const net = await stage.net.connect()
+    alive()
     await vault.saveFacts(net, { ...ana, [facts.BIRTHDAY]: facts.dayNumber('2003-04-17'), [facts.PIN]: 14_827 }, { name: 'Ana Velasco', address: '14 Ratchaphruek Lane 3, Chiang Mai 50200' })
     const linen = shops.linenHouse
     const choice = linen.choices.find((c) => vault.fits(vault.getVault(), linen, c)) ?? linen.choices[0]
+    alive()
     if (needs !== 'facts') await vault.saveRules(net, linen, { choice: choice.key, switches: Object.fromEntries(linen.asks.map((n) => [n, 'prove' as const])), words: { name: 'share', address: 'share' } })
+    alive()
     if (needs === 'paid') {
       const { orderId, asked } = await orders.pay(net, linen, choice, () => {})
+      alive()
       const was = { step: 'proof', done: ['facts', 'rules', 'buy'], orderId: Number(orderId), statement: '', accepted: [], lines: [], sent: [], phase: 'held', asked: { ...asked, shop: 0, choice: choice.key, at: +asked.at } }
       localStorage.setItem('stillwater.shop', JSON.stringify({ [`${net.deployment.run}/shirt`]: was }, (_, v) => (typeof v === 'bigint' ? { $n: String(v) } : v)))
     }

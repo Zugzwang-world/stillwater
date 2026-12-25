@@ -14,28 +14,34 @@ export interface Act {
 }
 const shirt = (f: Flow) => Boolean(f.net) && f.place === 'shirt'
 
+async function says(t: Tour) {
+  t.source(t.stage.line.always ? 'recorded' : 'claude')
+  await t.allow()
+  if (t.stage.line.recorded || t.flow().recorded) t.source('recorded')
+}
 async function buyAndApprove(t: Tour) {
-  t.source('claude')
+  t.source(t.stage.line.always ? 'recorded' : 'claude')
   await t.press('buy', { or: () => t.stage.shop.buy() })
   await t.beat(500)
   t.hands(false)
   // Every answer is live. The recording takes over only when Claude is too slow or away.
-  await t.until(() => { if (t.stage.line.recorded || t.flow().recorded) t.source('recorded'); return t.offered() || t.flow().error }, 60_000)
-  if (!t.offered()) throw new Error(t.flow().error || 'No offer came')
+  await t.until(() => { if (t.stage.line.recorded || t.flow().recorded) t.source('recorded'); return t.offered() }, 60_000)
+  if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
-  await t.look('approval', 1.25, 2000).catch(() => {})
-  await t.beat(1500)
+  await t.look('approval', 1.5, 2000).catch(() => {})
+  await t.beat(2200)
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
-  await t.look('question', 1.25, 1200).catch(() => {})
-  await t.beat(1500)
-  await t.press('approve', { zoom: 1.25, or: () => t.stage.shop.approve() })
+  await t.need('question', 1200).then((e) => t.point(e)).catch(() => {})
+  await t.beat(1700)
+  await t.press('approve', { still: true, or: () => t.stage.shop.approve() })
   t.hands(false)
 }
 async function held(t: Tour) {
   t.source('device')
-  await t.until(() => t.flow().phase === 'ring' || t.flow().phase === 'held', 30_000)
+  await t.wide()
+  await t.must(() => t.flow().phase === 'ring' || t.flow().phase === 'held', 15_000)
   t.source('contract')
-  await t.until(() => t.flow().phase === 'held' && !t.flow().busy, 30_000)
+  await t.must(() => t.flow().phase === 'held' && !t.flow().busy, 15_000)
   if (t.flow().phase !== 'held') throw new Error('Not paid')
   t.evidence(show.proof(t.stage))
 }
@@ -48,12 +54,12 @@ export const acts: Record<string, Act> = {
       t.source('device')
       await t.beat(700)
       await t.press('use-ana', { or: () => t.stage.shop.fillAna() })
-      await t.until(() => Object.values(t.flow().typed).filter(Boolean).length >= 6)
+      await t.must(() => Object.values(t.flow().typed).filter(Boolean).length >= 6)
       await t.beat(1700)
       await t.press('seal', { or: () => t.stage.shop.seal() })
-      await t.until(() => t.flow().sealed, 20_000)
+      await t.must(() => t.flow().sealed, 15_000)
       t.evidence(show.sealed(t.stage))
-      await t.until(() => t.flow().step === 'rules', 20_000)
+      await t.must(() => t.flow().step === 'rules', 15_000)
     },
   },
   rule: {
@@ -61,14 +67,16 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'rules' && !f.rulesSaved && !f.busy,
     async play(t) {
       t.source('device')
+      await t.beat(1400)
+      await says(t)
       await t.beat(1500)
-      await t.allow()
-      await t.look('learns', 1.2, 1500).catch(() => {})
+      await t.look('learns', 1.5, 1500).catch(() => {})
       await t.beat(1700)
+      t.source('device')
       await t.press('save-rules', { or: () => t.stage.shop.saveRules() })
-      await t.until(() => t.flow().rulesSaved && !t.flow().busy, 20_000)
+      await t.must(() => t.flow().rulesSaved && !t.flow().busy, 15_000)
       t.evidence(show.rule(t.stage))
-      await t.until(() => t.flow().step === 'buy', 20_000)
+      await t.must(() => t.flow().step === 'buy', 15_000)
     },
   },
   deal: {
@@ -82,7 +90,7 @@ export const acts: Record<string, Act> = {
     async play(t, quick) {
       if (quick && t.flow().step === 'buy') await buyAndApprove(t)
       await held(t)
-      await t.look('contract', 1.15, 1500).catch(() => {})
+      await t.look('contract', 1.25, 1500).catch(() => {})
     },
   },
   cheat: {
@@ -90,38 +98,45 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'proof' && f.phase === 'held' && !f.busy && !f.cheats.length,
     async play(t) {
       t.source('contract')
-      await t.look('cheats', 1.1, 2500).catch(() => {})
-      for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['cheat-old', 'old proof']] as const) {
+      await t.press('cheats', { or: () => {} })
+      await t.look('.s-cheats', 1.4, 2500).catch(() => {})
+      for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {
         const answered = () => t.flow().cheats.some((c) => c.cheat === what && c.stage === 'refused')
-        await t.press(name, { zoom: 1.1, or: () => t.stage.shop.cheat(what) })
-        await t.until(() => (answered() && !t.flow().busy) || t.flow().error, 40_000)
+        await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
+        await t.must(() => answered() && !t.flow().busy, 15_000)
         if (answered()) t.evidence(show.cheats(t.stage))
-        await t.beat(700)
+        await t.beat(900)
       }
     },
   },
   court: {
-    needs: 'paid', rest: 2200,
+    needs: 'paid', rest: 4200,
     ready: (f) => shirt(f) && (f.step === 'proof' || f.step === 'parcel') && f.order?.order.state === 1 && !f.busy,
     async play(t) {
       t.source('contract')
-      if (t.flow().step === 'proof') { await t.press('next', { or: () => t.stage.shop.pack('mismatch') }); await t.until(() => t.flow().step === 'parcel') }
+      if (t.flow().step === 'proof') { await t.press('next', { or: () => t.stage.shop.pack('mismatch') }); await t.must(() => t.flow().step === 'parcel') }
       await t.beat(600)
       if (!t.flow().busy) await t.press('pack-mismatch', { or: () => t.stage.shop.pack('mismatch') })
-      await t.until(() => t.flow().order?.order.state === 2 && !t.flow().busy, 30_000)
-      await t.beat(1300)
+      await t.must(() => t.flow().order?.order.state === 2 && !t.flow().busy, 15_000)
+      await t.beat(1500)
+      await t.press('to-court', { or: () => t.stage.shop.enter('shirt', 'court') })
+      await t.must(() => t.flow().step === 'court')
+      await t.beat(1500)
       await t.press('open-case', { or: () => t.stage.shop.openCase() })
-      await t.until(() => t.flow().order?.order.state === 3 && !t.flow().busy, 30_000)
+      await t.must(() => t.flow().order?.order.state === 3 && !t.flow().busy, 15_000)
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
       await t.beat(1500)
-      await t.press('juror-no', { or: () => t.stage.shop.juror('no') })
-      await t.until(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 40_000)
+      await t.look('jurors', 1.5, 2500).catch(() => {})
+      await t.beat(1300)
+      await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
+      await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
       await t.beat(1200)
       t.source('contract')
+      await t.wide()
       await t.press('accept', { or: () => t.stage.shop.accept() })
-      await t.until(() => t.flow().order?.order.state === 4, 30_000)
-      await t.until(() => t.flow().step === 'end', 10_000)
+      await t.must(() => t.flow().order?.order.state === 4, 15_000)
+      await t.must(() => t.flow().step === 'end', 10_000)
       t.hands(false)
     },
   },
@@ -131,12 +146,12 @@ export const acts: Record<string, Act> = {
     async play(t) {
       t.source('office')
       await t.go('#/shop/club')
-      await t.until(() => t.flow().place === 'club' && t.flow().net && t.flow().step === 'rules', 15_000)
+      await t.must(() => t.flow().place === 'club' && t.flow().net && t.flow().step === 'rules', 15_000)
       await t.beat(900)
-      await t.allow()
-      await t.beat(700)
+      await says(t)
+      await t.beat(1500)
       await t.press('save-rules', { or: () => t.stage.shop.saveRules() })
-      await t.until(() => t.flow().step === 'buy', 20_000)
+      await t.must(() => t.flow().step === 'buy', 15_000)
       await buyAndApprove(t)
       await held(t)
       t.evidence(show.club(t.stage))
@@ -145,11 +160,24 @@ export const acts: Record<string, Act> = {
   attack: {
     needs: 'nothing', rest: 3200,
     ready: () => true,
-    async play(t) {
-      t.source('claude')
+    async play(t, quick) {
+      t.source(t.stage.line.always ? 'recorded' : 'claude')
       void show.counts().then((e) => t.evidence(e)).catch(() => {})
       await t.go('#/attack')
-      await t.beat(4000)
+      const [slow, ask, sides] = ['.try .chips button', '.try .say .btn', () => [...t.stage.window.document.querySelectorAll('.try .side')]]
+      const quiet = () => sides().length > 1 && !sides().some((s) => s.hasAttribute('data-busy'))
+      await t.need(slow, 15_000)
+      await t.beat(900)
+      await t.press(slow)
+      // Three slow questions, each harmless by itself. Both agents answer the same words, live.
+      for (let n = 0; n < (quick ? 2 : 3); n++) {
+        await t.press(ask, { most: 20_000 })
+        t.hands(false)
+        await t.must(quiet, 30_000)
+        if (t.stage.line.recorded) t.source('recorded')
+        await t.beat(n ? 3000 : 3600)
+      }
+      await t.need('.try textarea', 1500).then((e) => t.point(e)).catch(() => {})
     },
   },
 }

@@ -4,7 +4,10 @@ import { steps, type Source } from './words.ts'
 import type { Evidence } from './evidence.ts'
 
 export interface State {
-  phase: 'start' | 'loading' | 'play' | 'paused' | 'end'
+  phase: 'start' | 'play' | 'paused' | 'stuck' | 'end'
+  busy: boolean // the next picture is being made, and the last one is still on show
+  again: boolean // the step is tried once more
+  front: number // which of the two frames is on show
   quick: boolean // the 60 second version
   at: number // which step
   source?: Source
@@ -12,9 +15,8 @@ export interface State {
   open?: 'evidence' | 'real'
   took: boolean // the judge pressed something on the real screen
   passed: string[] // steps that reached their result
-  trouble?: string
 }
-const first: State = { phase: 'start', quick: false, at: 0, took: false, passed: [] }
+const first: State = { phase: 'start', busy: false, again: false, front: 0, quick: false, at: 0, took: false, passed: [] }
 let state = first
 const listeners = new Set<() => void>()
 export const get = () => state

@@ -16,22 +16,23 @@ export const steps: StepWords[] = [
   { id: 'cheat', say: 'Now we cheat. The contract refuses every try.', proves: 'Rules nobody can go around', lens: 'privacy', proof: "The contract's own answers" },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', proves: 'The ruling moves the money', lens: 'kleros', proof: 'What the jurors read' },
   { id: 'club', say: 'Same engine, another shop: a club learns “20 or over”.', proves: 'Useful beyond shirts', lens: 'both', proof: 'What the club got' },
-  { id: 'attack', say: 'Be the shop. Try to get a number out.', proves: 'Privacy under attack', lens: 'privacy', proof: 'The counted test' },
+  { id: 'attack', say: 'Same questions, two AIs. One was never given the secret.', proves: 'Privacy under attack', lens: 'privacy', proof: 'The counted test' },
   { id: 'end', say: 'We never gave it the secret.', proves: 'Works from start to finish', lens: 'both', proof: '' },
 ]
 /** The 60 second version: the rule, the proof, the attack. */
 export const short: Record<string, string> = {
   rule: 'She allows one question, and nothing else.',
   proof: 'The proof passes on chain. No measurement leaves her device.',
-  attack: 'Same questions, two AIs. One was never given the secret.',
 }
 export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros', both: 'Both' }
 
 export const start = {
   title: 'See it all work in three minutes.',
   go: 'Show me', quick: 'I have 60 seconds', drive: 'I will drive',
-  keys: 'Space goes on. Click anything to take over.',
+  keys: 'Space goes on. Click anything to take over.', opening: 'Opening',
 }
+/** When a step fails twice. The picture stays. */
+export const stuck = { say: 'This step did not finish.', once: 'Trying this step again.', again: 'Try again', skip: 'Skip' }
 export const real = {
   title: 'Real or simulated',
   real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One', 'Claude, live'],

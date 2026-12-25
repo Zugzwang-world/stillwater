@@ -13,14 +13,18 @@ class Stopped extends Error {}
 /** What the step needed is not on the screen, for example because the judge went elsewhere. */
 class Lost extends Error {}
 
-let view: HTMLIFrameElement | null = null
+// Two frames. One is on show, and the other gets the next picture ready behind it, so that the judge
+// never looks at an empty screen.
+let frames: HTMLIFrameElement[] = []
+let front = 0
 let round = 0
 export const times: { id: string; seconds: number }[] = []
 ;(window as any).__tour = { times, get }
 
-export const hold = (frame: HTMLIFrameElement | null) => { view = frame }
-const stageNow = () => (view?.contentWindow as any)?.__stage as Stage | undefined
+const stageOf = (i: number) => (frames[i]?.contentWindow as any)?.__stage as Stage | undefined
+const stageNow = () => stageOf(front)
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const within = <V>(ms: number, work: Promise<V>) => Promise.race([work, sleep(ms).then((): V => { throw new Error(`Nothing after ${ms / 1000} s`) })])
 
 export type Tour = ReturnType<typeof tour>
 function tour(mine: number, stage: Stage) {
@@ -36,16 +40,29 @@ function tour(mine: number, stage: Stage) {
       last = now
     }
   }
+  /** The app says what went wrong and can do the same action again. The guide lets it, once. */
+  let mended = 0
+  const mend = () => {
+    const wrong = stage.window.location.hash.startsWith('#/shop') && flow().error
+    if (!wrong) return
+    if (mended++) throw new Error(wrong)
+    console.info('The app tries again:', wrong)
+    void stage.shop.retry()
+  }
   const until = async <V>(test: () => V, most = 8000): Promise<V | undefined> => {
-    for (let left = most; left > 0; left -= 60) { const v = test(); if (v) return v; await beat(60) }
+    for (let left = most; left > 0; left -= 60) { mend(); const v = test(); if (v) return v; await beat(60) }
     return test() || undefined
   }
+  /** The same, and without the result the step has failed. Nothing is ever shown as done that was not. */
+  const must = async <V>(test: () => V, most = 12_000) => { const v = await until(test, most); if (!v) throw new Error(`No result after ${most / 1000} s`); return v }
   const need = async (name: string, most = 8000) => {
     const e = await until(() => { const e = find(name, stage.window.document, document); return e && usable(e) ? e : undefined }, most)
     if (!e) throw new Lost(name)
     return e
   }
-  const look = async (name: string, zoom = 1, most = 8000) => { const e = await need(name, most); void hand.focus(e, zoom); await beat(420); return e }
+  const look = async (name: string, zoom = 0, most = 8000) => { const e = await need(name, most); hand.show(false); void hand.focus(e, zoom); await beat(500); return e }
+  /** Back to the whole picture. */
+  const wide = async () => { void hand.focus(null); await beat(300) }
   const point = async (e: HTMLElement) => { await beat(hand.moveTo(e)) }
   /** Moves the hand to a button and presses it. `or` does the same thing if the button is not on the screen. */
   const press = async (name: string, { zoom, still, most, pause = 260, or }: { zoom?: number; still?: boolean; most?: number; pause?: number; or?: () => unknown } = {}) => {
@@ -84,18 +101,19 @@ function tour(mine: number, stage: Stage) {
     if (ready) await need(ready, 15_000)
     alive()
   }
-  /** Allows the one question of this shop, the way the screen offers it. */
+  /** She says what this shop may check, in her own words, and her fish rise to that depth. */
   const allow = async () => {
-    const to = flow().place === 'club' ? 'check' : 'check and deliver'
-    if (seen('allow')) await press('allow')
-    else { if (seen('depths')) await look('depths'); await stage.shop.setRules(to) }
+    const proves = () => Object.values(flow().rules.switches).includes('prove')
+    await press('say-rules .btn', { or: () => stage.shop.setRules('check') })
+    await until(() => proves() && !flow().busy, 20_000)
+    if (!proves()) await stage.shop.setRules('check')
   }
   const flow = () => stage.shop.drive.get()
   const seen = (name: string) => Boolean(find(name, stage.window.document, document))
   /** The shop's offer waits for her tap. */
   const offered = () => { const f = flow(); return seen('approve') || (f.step === 'buy' && !f.busy && f.lines.length > 0 && !f.error && f.lines.at(-1)?.who !== 'app' && stage.waiting(f.net!, f.shop)) }
   return {
-    stage, flow, seen, offered, allow, beat, until, need, look, press, type, go, alive,
+    stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
     set: (change: Parameters<typeof set>[0]) => { alive(); set(change) },
@@ -103,24 +121,56 @@ function tour(mine: number, stage: Stage) {
   }
 }
 
-/** A frame that has never been used: nobody's facts, no old chat, no old order on the way. */
-async function clean(mine: number, act?: Act): Promise<Stage> {
-  const stage = await open(mine)
-  if (new URLSearchParams(location.search).has('recorded')) stage.line.always = true
-  await prepare(stage, act?.needs ?? 'nothing', act?.place)
-  return stage
-}
-async function open(mine: number): Promise<Stage> {
-  const old = stageNow()
-  if (old) (old.window as any).__stage = undefined
+/** Loads the app in one of the frames, with nobody's facts in it. */
+let sweeping: ReturnType<typeof setTimeout> | undefined
+async function open(i: number): Promise<Stage> {
+  clearTimeout(sweeping) // this frame is needed again
+  const page = frames[i].contentWindow!
+  ;(page as any).__stage = undefined
   keepVisitor()
-  view!.contentWindow!.location.replace(`${location.pathname}?stage=${mine}#/judge/stage`)
-  for (let i = 0; i < 400; i++) {
-    const now = stageNow()
-    if (now) return now
+  const own = new URLSearchParams(location.search).has('own-chain') ? '&own-chain' : ''
+  page.location.replace(`${location.origin}${location.pathname}?stage=${++loads}${own}#/judge/stage`)
+  for (let n = 0; n < 400; n++) {
+    const stage = stageOf(i)
+    if (stage) { if (new URLSearchParams(location.search).has('recorded')) stage.line.always = true; return stage }
     await sleep(50)
   }
   throw new Error('The app did not open')
+}
+let loads = 0
+/** The next picture is made in the frame behind, and then takes the place of the old one. */
+async function clean(mine: number, act: Act): Promise<Stage> {
+  const back = frames.length > 1 ? 1 - front : front
+  const stage = await open(back)
+  const alive = () => { if (mine !== round) throw new Stopped() }
+  alive()
+  await within(12_000, prepare(stage, act.needs, act.place, alive))
+  alive()
+  turn(back)
+  return stage
+}
+function turn(to: number) {
+  const old = front
+  front = to
+  hand.attach({ view: frames[to] })
+  void hand.focus(null)
+  set({ front: to })
+  // The old picture has faded out, and its chain and its app can stop.
+  if (old !== to) sweeping = setTimeout(() => frames[old]?.contentWindow?.location.replace('about:blank'), 900)
+}
+
+let warming: Promise<unknown> = Promise.resolve()
+/** Opens the shop behind the start screen, so that the first step begins at once. */
+function warm(after = 0) {
+  const mine = round
+  warming = sleep(after).then(() => (mine === round ? open(front) : undefined)).then((stage) => stage?.open('#/shop')).catch(() => {})
+}
+export function begin(both: HTMLIFrameElement[]) {
+  frames = both; front = 0; round++
+  hand.attach({ view: both[0] })
+  fresh({})
+  warm()
+  addEventListener('pagehide', giveBack)
 }
 
 const NAMES = ['stillwater.vault', 'stillwater.shop', 'stillwater.shop-inbox']
@@ -137,56 +187,74 @@ function giveBack() {
 
 const isReady = (stage: Stage, act: Act, quick: boolean) => { try { return act.ready(stage.shop.drive.get(), quick) } catch { return false } }
 
+/** Nothing helped. The picture stays, and the judge chooses. An untouched tour goes on by itself. */
+let choose: ((skip: boolean) => void) | undefined
+export const decide = (skip: boolean) => choose?.(skip)
+const askJudge = () => new Promise<boolean>((done) => { const timer = setTimeout(() => done(true), 12_000); choose = (skip) => { clearTimeout(timer); done(skip) } })
+
+const PLAYING = ['play', 'paused', 'stuck']
 export async function play(id: string, { quick = get().quick, anew = false } = {}) {
   const mine = ++round
   const list = route(quick)
   const first = Math.max(0, list.findIndex((s) => s.id === id))
-  let stage = anew ? undefined : stageNow()
-  fresh({ phase: 'loading', quick, at: first, passed: list.slice(0, first).map((s) => s.id) })
+  const phase = PLAYING.includes(get().phase) ? 'play' : get().phase // the old picture stays until the new one is there
+  driving(false)
   hand.show(false)
+  fresh({ phase, busy: true, front, quick, at: first, passed: list.slice(0, first).map((s) => s.id) })
   if (anew) times.length = 0
-  try {
-    for (let i = first; i < list.length; i++) {
-      const { id } = list[i]
-      const act = acts[id]
-      history.replaceState(null, '', `#/judge/${id}`)
-      set({ at: i, evidence: undefined, source: undefined, took: false, open: undefined })
-      if (!act) { set({ phase: 'end', passed: [...get().passed, id] }); return }
-      const began = performance.now()
-      for (let tries = 0; ; tries++) {
-        if (!stage || !isReady(stage, act, quick)) {
-          set({ phase: 'loading' })
-          stage = await clean(mine, act)
-          if (mine !== round) return
-        }
-        if (get().phase !== 'paused') set({ phase: 'play' })
-        try { await act.play(tour(mine, stage), quick); break } catch (error) {
-          if (error instanceof Stopped) return
-          console.info('The guide starts this step again:', id, String(error))
-          stage = undefined
-          if (tries) break
-          set({ evidence: undefined })
-        }
+  let stage: Stage | undefined
+  if (phase !== 'end') {
+    await Promise.race([warming, sleep(8000)])
+    if (mine !== round) return
+    stage = stageNow()
+    // The shop behind the start screen may still be finding its chain.
+    for (let n = 0; n < 100 && phase === 'start' && stage && acts[id]?.needs === 'nothing' && !isReady(stage, acts[id], quick); n++) { await sleep(60); if (mine !== round) return }
+  }
+  for (let i = first; i < list.length; i++) {
+    const { id } = list[i]
+    const act = acts[id]
+    history.replaceState(null, '', `#/judge/${id}`)
+    set({ at: i, evidence: undefined, source: undefined, took: false, open: undefined })
+    if (!act) { hand.show(false); set({ phase: 'end', busy: false, passed: [...get().passed, id] }); return }
+    let began = performance.now()
+    for (let tries = 0; ; tries++) {
+      try {
+        if (!stage || !isReady(stage, act, quick)) { set({ busy: true }); hand.show(false); stage = await clean(mine, act) }
+        if (mine !== round) return
+        set({ busy: false, again: false, ...(get().phase === 'paused' ? {} : { phase: 'play' }) })
+        stage.line.recorded = false
+        await act.play(tour(mine, stage), quick)
+        set({ passed: [...new Set([...get().passed, id])] })
+        await tour(mine, stage).beat(act.rest ?? 1600)
+        break
+      } catch (error) {
+        if (error instanceof Stopped || mine !== round) return
+        console.info('This step did not finish:', id, String(error))
+        stage = undefined
+        set({ evidence: undefined, source: undefined })
+        hand.show(false)
+        if (tries % 2 === 0) { set({ again: true }); continue } // once more by itself
+        set({ phase: 'stuck', busy: false, again: false })
+        const skip = await askJudge()
+        if (mine !== round) return
+        began = performance.now()
+        set({ phase: 'play' })
+        if (skip) break
       }
-      set({ passed: [...new Set([...get().passed, id])] })
-      if (stage) await tour(mine, stage).beat(act.rest ?? 1600)
-      times.push({ id, seconds: Math.round((performance.now() - began) / 100) / 10 })
     }
-  } catch (error) {
-    if (error instanceof Stopped || mine !== round) return
-    set({ phase: 'start', trouble: 'The practice network did not answer. Please try again.' })
-    console.info('The guide stopped:', String(error))
+    times.push({ id, seconds: Math.round((performance.now() - began) / 100) / 10 })
   }
 }
 
-export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hand.show(false) } }
-export const resume = () => { if (get().phase === 'paused') set({ phase: 'play', took: false, open: undefined }) }
+const driving = (on: boolean) => stageNow()?.window.document.documentElement.classList.toggle('driving', on)
+export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hand.show(false); driving(took); if (took) void hand.focus(null) } }
+export const resume = () => { if (get().phase === 'paused') { driving(false); set({ phase: 'play', took: false, open: undefined }) } }
 export function step(by: number) {
   const list = route(get().quick)
   const to = get().at + by
-  if (to < 0 || to >= list.length || get().phase === 'start' || get().phase === 'loading') return
+  if (to < 0 || to >= list.length || !PLAYING.includes(get().phase)) return
   void play(list[to].id)
 }
-export function leave() { round++; hand.show(false); giveBack(); fresh({}); history.replaceState(null, '', '#/judge') }
+export function leave() { round++; clearTimeout(sweeping); hand.show(false); fresh({ front }); history.replaceState(null, '', '#/judge'); warm(700) }
 /** The page is closing, or the visitor opened another door. */
-export function close() { round++; giveBack(); fresh({}) }
+export function close() { round++; clearTimeout(sweeping); removeEventListener('pagehide', giveBack); giveBack(); fresh({}) }

@@ -3,10 +3,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Fish, type FactName } from '../look/Fish.tsx'
 import { Logo } from '../look/Logo.tsx'
 import { Waterline } from '../look/Ripple.tsx'
-import { attach } from './hand.ts'
+import { attach, fit } from './hand.ts'
 import { route, set, useTour } from './store.ts'
-import { close, hold, leave, pause, play, resume, step } from './tour.ts'
-import { end, lenses, real, short, sources, start } from './words.ts'
+import { begin, close, decide, leave, pause, play, resume, step } from './tour.ts'
+import { end, lenses, real, short, sources, start, stuck } from './words.ts'
 import './judge.css'
 
 const asked = () => location.hash.replace(/^#\/?judge\/?/, '')
@@ -23,13 +23,15 @@ function Guide() {
   const list = route(t.quick)
   const now = list[t.at] ?? list[0]
   const running = t.phase !== 'start' && t.phase !== 'end'
-  const view = useRef<HTMLIFrameElement>(null)
+  const views = useRef<(HTMLIFrameElement | null)[]>([])
   const frame = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    hold(view.current)
-    attach({ frame: frame.current!, view: view.current! })
-    return () => { close(); hold(null) }
+    attach({ frame: frame.current! })
+    begin(views.current as HTMLIFrameElement[])
+    const size = new ResizeObserver(fit)
+    size.observe(frame.current!)
+    return () => { size.disconnect(); close() }
   }, [])
 
   // A link to one step starts there, and the "Judges" link in the bar goes back to the start.
@@ -56,24 +58,24 @@ function Guide() {
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
     }
     const onPress = (e: Event) => { if (e.isTrusted) pause(true) }
-    const inside = () => { const w = view.current?.contentWindow; w?.addEventListener('keydown', onKey, true); w?.addEventListener('pointerdown', onPress, true) }
-    const box = view.current!
-    inside()
-    addEventListener('keydown', onKey); box.addEventListener('load', inside)
-    return () => { removeEventListener('keydown', onKey); box.removeEventListener('load', inside) }
+    const inside = (e: Event) => { const w = (e.currentTarget as HTMLIFrameElement).contentWindow; w?.addEventListener('keydown', onKey, true); w?.addEventListener('pointerdown', onPress, true) }
+    const both = [...views.current]
+    both.forEach((v) => v?.addEventListener('load', inside))
+    addEventListener('keydown', onKey)
+    return () => { removeEventListener('keydown', onKey); both.forEach((v) => v?.removeEventListener('load', inside)) }
   }, [])
 
   return (
-    <main className="judge" data-phase={t.phase} data-step={now.id}>
+    <main className="judge" data-phase={t.phase} data-busy={t.busy || undefined} data-step={now.id}>
       <div className="j-air">
-        <Start hidden={t.phase !== 'start'} trouble={t.trouble} />
+        <Start hidden={t.phase !== 'start'} />
         <div className="j-stage" inert={!running}>
           <div className="j-rim">
             <Source />
             <button className="j-real" onClick={() => set({ open: t.open === 'real' ? undefined : 'real' })} aria-expanded={t.open === 'real'}>{real.title}</button>
           </div>
           <div className="j-frame" ref={frame}>
-            <iframe ref={view} src={`${location.pathname}?stage=warm#/judge/stage`} title="The Stillwater app" />
+            {[0, 1].map((i) => <iframe key={i} ref={(e) => { views.current[i] = e }} data-front={t.front === i || undefined} inert={t.front !== i} title={t.front === i ? 'The Stillwater app' : 'The next step'} />)}
           </div>
         </div>
         {t.phase === 'end' && <p className="d1 j-end-above">{end.above}</p>}
@@ -96,12 +98,11 @@ function Guide() {
 
 // ---------------------------------------------------------------- the start
 
-function Start({ hidden, trouble }: { hidden: boolean; trouble?: string }) {
+function Start({ hidden }: { hidden: boolean }) {
   return (
     <div className="j-start" inert={hidden}>
       <h1 className="d1">{start.title}</h1>
       <p className="d1 j-mirror" aria-hidden="true">{start.title}</p>
-      {trouble && <p className="j-trouble" role="alert">{trouble}</p>}
     </div>
   )
 }
@@ -109,11 +110,12 @@ const resting: [FactName, number, number, number, boolean?][] = [
   ['chest', 46, 60, 156], ['waist', 24, 80, 126, true], ['shoulders', 62, 84, 116], ['PIN', 36, 88, 84], ['sleeve', 9, 66, 104], ['birthday', 84, 88, 128, true],
 ]
 function StartWater() {
+  const { busy, quick } = useTour()
   return (
     <>
       <div className="j-go">
-        <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })}>{start.go}</button>
-        <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })}>{start.quick}</button>
+        <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
+        <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
         <a className="j-link" href="#/shop">{start.drive}</a>
         <p className="j-keys">{start.keys}</p>
       </div>
@@ -148,11 +150,14 @@ function Desk({ say }: { say: string }) {
   const t = useTour()
   const now = route(t.quick)[t.at]
   const paused = t.phase === 'paused'
+  const lost = t.phase === 'stuck'
   return (
     <div className="j-desk">
-      <p className="d2 j-say" key={paused ? 'paused' : now.id} aria-live="polite">{paused ? (t.took ? 'You are driving.' : 'Paused.') : t.phase === 'loading' ? 'One moment.' : say}</p>
+      <p className="d2 j-say" key={t.again ? 'again' : paused || lost ? t.phase : now.id} aria-live="polite">{t.again ? stuck.once : lost ? stuck.say : paused ? (t.took ? 'You are driving.' : 'Paused.') : say}</p>
       <div className="j-hands">
-        {paused
+        {lost
+          ? <><button className="btn fact" autoFocus onClick={() => decide(false)}>{stuck.again}</button><button className="btn plain" onClick={() => decide(true)}>{stuck.skip}</button></>
+          : paused
           ? <button className="btn fact" autoFocus onClick={resume}>Continue</button>
           : <button className="btn plain j-open" disabled={!t.evidence} onClick={() => set({ open: 'evidence' })}>{now.proof || 'Evidence'}</button>}
         <div className="j-steps">
@@ -167,8 +172,8 @@ function Desk({ say }: { say: string }) {
 
 /** Who gave what is on screen now: her device, the contract, Claude, or something simulated. */
 function Source() {
-  const { source, phase } = useTour()
-  if (!source || phase === 'loading') return <span />
+  const { source, busy } = useTour()
+  if (!source || busy) return <span />
   return <span className="j-source" key={source} data-source={source} role="status"><i />{sources[source]}</span>
 }
 
@@ -208,6 +213,7 @@ const Real = () => (
 // ---------------------------------------------------------------- the end
 
 function End() {
+  const { busy } = useTour()
   return (
     <div className="j-end">
       <p className="d1">{end.below}</p>
@@ -215,7 +221,7 @@ function End() {
         {end.links.map(([to, name]) => <a key={to} href={to} {...(to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{name}</a>)}
       </nav>
       <div className="j-last">
-        <button className="btn fact" onClick={() => void play('facts', { quick: false, anew: true })}>{end.again}</button>
+        <button className="btn fact" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy}>{busy ? start.opening : end.again}</button>
         <a className="btn plain" href="#/shop">{end.drive}</a>
       </div>
       <Logo size={420} />
