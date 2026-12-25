@@ -25,6 +25,6 @@ export function Curve() {
 }
 /** The prime under BLS12-381. */
 export const P = 0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaabn
-/** Four words of 32 bytes, as the precompiles take a point: x in two, y in two. */
-export const point = (w: string[]) => { const n = w.map(BigInt); return { x: (n[0] << 256n) | n[1], y: (n[2] << 256n) | n[3] } }
+/** A point of G1 as snarkjs writes it: x, y and a one. */
+export const point = ([x, y]: string[]) => ({ x: BigInt(x), y: BigInt(y) })
 export const onCurve = ({ x, y }: { x: bigint; y: bigint }) => (y * y - x * x * x - 4n) % P === 0n
