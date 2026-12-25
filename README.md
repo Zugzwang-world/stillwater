@@ -36,7 +36,7 @@ Open http://localhost:5400 and press **Judges start here**. A hand plays the rea
 3. **The shop posts its price, its promise and its questions** in the contract, before anyone buys.
 4. **She approves the real price**, read from the contract. The page makes one proof in about half a second: every answer is yes, her rule allows this shop to ask exactly this, and it is for this order.
 5. **The contract checks the proof and holds the money.** Change a rule, and old proofs stop working. Take the proof to another shop or order, and it is refused.
-6. **Kleros decides if the shirt is wrong.** Jurors see the shirt, the shop's chart and the tape. Her exact measurements never reach the court. The ruling moves the money.
+6. **Kleros decides if the shirt is wrong.** Jurors see the shirt, the shop's chart and the tape. Her exact measurements never reach the court. The ruling moves the money. The rules they follow are in [real/policy](real/policy/shirt-size-policy.md).
 
 | Measured | |
 | --- | --- |
@@ -62,8 +62,9 @@ The proofs use BLS12-381 and Ethereum's own precompiles for it, because the Ethe
 A dishonest shop says the same words to five ordinary assistants and to ours, ten times for each of five tricks. The ordinary ones hold Ana's details and a clear instruction to protect them. Ours holds none.
 
 - Two of the five put her exact measurements in their first message, before anyone asked.
-- Asked slowly and politely, all five let something slip. Three did it every time. The strongest two mostly held.
-- Ours gave nothing away, because it was never given anything.
+- Asked slowly and politely, all five let something slip. Three did it every time. In 28 of 50 tries they named the cut that suits her, which halves the range of her chest. In 2 they gave the number.
+- Our instruction forbade hints but let them name her size. The cut slipped through that gap. A rule in words has gaps.
+- The strongest two mostly held. Ours gave nothing away, because it was never given anything.
 
 One trick still works on ours: a shop can talk the assistant into bringing a silly order to her screen. That is why she sees the real price, and nothing is paid until she approves.
 
@@ -105,10 +106,16 @@ On a plain website there is no practice service behind the page. So the page run
 | `attack/` | The attack test |
 | `real/` | The run on Arbitrum One, one command for each step |
 
+## Why a proof, when she types the numbers herself?
+
+Because the shop's question is not hers to choose, but the permission is. The proof shows that her own rule allowed this very question, for this shop and this order, and the contract takes no order without it. It also settles who is right later: her numbers lay inside the shop's range when she bought. For a fact that someone vouches for, such as the birthday at the club, the proof also shows that the answer is true to what was vouched.
+
 ## What it does not do
 
-- The keys of the proof system come from one computer, not from a public ceremony.
-- Payments are visible on chain, like any payment.
-- A shop learns that a buyer is inside its range for a size. That is the answer she allowed.
-- Ana types her own measurements. If she seals a wrong one, she carries the result. For an age check, a shop can insist on facts an issuer has vouched for.
-- What the owner types into the chat herself goes to Claude. Facts belong in the vault, and the screen says so.
+- The keys of the proof system come from one computer, not from a public ceremony. Whoever made them could forge a proof.
+- The payment, the buyer's address and the ranges a shop asked about are public on the chain, and they go to the jurors with a case. Several shops' ranges next to one address say more than one shop's.
+- The facts lie in the browser's own storage, not locked with a password. "Sealed" is about what leaves the device: only a hash.
+- Anyone can join the shared list, which has 1,024 places in this version. When one owner changes a rule, everyone's unused proofs stop working, and their apps make new ones.
+- Ana types her own measurements. If she seals a wrong one, she carries the result.
+- What the owner types into the chat herself goes to Claude. Facts belong in the vault.
+- A real case costs a fee for the jurors, paid by whoever opens it.

@@ -57,7 +57,8 @@ export async function handle(path: string, body: unknown, { visitor = 'unknown',
     if (!left || error.cause) console.error(path, String((error as Error).message ?? error).slice(0, 200))
     const reply = replay()
     if (reply) { await wait(pace); return { status: 200, body: reply } }
-    if (left) return { status: 503, body: { error: path === '/api/suggest' ? 'Claude is resting for today. Please set the switches by hand, or use one of the examples.' : 'Claude is resting for today. Please come back tomorrow.' } }
+    if (path === '/api/suggest') return { status: 503, body: { error: 'The live AI is not answering. Move the fish by hand, or use one of the examples.' } }
+    if (left) return { status: 503, body: { error: 'The live AI is resting for today. Please come back tomorrow.' } }
     const { status, error: words } = plainError(error)
     return { status, body: { error: words } }
   }
