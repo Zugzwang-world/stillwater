@@ -202,4 +202,5 @@ html[data-sky] { background: var(--deep); }
   .story[data-flat] .w-flat:not([data-of=bowls], [data-of=rules], [data-of=others]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); --line: calc(100% - 10.8vw); }
   .story[data-flat] .w-flat:not([data-of=bowls], [data-of=rules], [data-of=others]) .w-shot { align-self: start; padding-right: 0; }
   .story[data-flat] .w-flat[data-of=buy] > svg { margin-top: 8vw; }
+  .story[data-flat] .w-flat[data-of=court] .w-shot { padding-bottom: calc(10.8vw + 20px); }
 }

@@ -4,7 +4,7 @@ import { bulbs, chedi, palm, quay, rainTree, viharn } from './art/city.ts'
 import { fishArt } from './art/fish.tsx'
 import { armDown, armPhone, armsOut, dress, foot, scarf, skirt, upper } from './art/people.ts'
 import { cafe, club, day, linenShop, night, rental } from './art/shops.ts'
-import { beam, bowlBack, bowlFront, bowlWater, chartBoard, coin, pan, parcel, post, raft, shirt } from './art/things.ts'
+import { beam, bowlBack, bowlFront, bowlWater, chartBoard, coin, jurors, pan, parcel, post, raft, shirt, vote } from './art/things.ts'
 import { mix, path, rect, tone, type Art } from './paint.ts'
 import { vendor } from '../vendor/vendor.ts'
 
@@ -32,7 +32,9 @@ const pictures: Record<string, () => string> = {
     let marks = ''; for (let i = 0; i < 12; i++) marks += rect(236 + i * 14, -446, 2, i % 5 === 2 ? 16 : 9, mix('paper', 'mist', 0.1))
     return all + group(person('agent', 'out') + group(bowl, -112, 366, 0.98), -100, 26, 0.74, true) + ask + say + rect(228, -446, 170, 42, tone('leak')) + marks + mirror(all) },
   buy: () => { const s = quay(1400, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), all = put(palm(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), { x: -330, y: 24, s: 1.2 }) + put(linenShop(day()), { x: 150, y: 24, s: 1.18, flip: true }) + sign(150, 230, 1.18) + put(s) + put(parcel(), { x: -205, y: 26, s: 0.5 }); return all + group(person('ana', 'empty'), -280, 26, 0.36, true) + mirror(all) },
-  court: () => { const k = 0.8, hang = (x: number, y: number, inner: string) => put(pan(), { x, y, ay: 1, s: k * 0.86 }) + inner, all = put(post(), { y: -30, s: k }) + put(beam(), { y: 287, ay: 0.5, s: k, turn: -7 }) + hang(-212, 260, put(shirt(tone('leak'), mix('leak', 'leak-2', 0.6), mix('leak', 'paper', 0.5)), { x: -212, y: 134, s: 0.6 })) + hang(212, 312, put(chartBoard(), { x: 212, y: 190, s: 0.66 })) + put(raft(), { x: 330, y: 0, s: 0.7, ay: 0.32 }) + put(coin(), { x: 330, y: 18, s: 0.7 }); return all + mirror(all, 0.3) },
+  court: () => { const k = 0.8, X = 118, hang = (x: number, y: number, inner: string) => put(pan(), { x, y, ay: 1, s: k * 0.86 }) + inner, who = (n: keyof typeof dress) => group(person(n, 'phone'), -340, 26, 0.5, true), votes = [-1, 0, 1].map((i) => put(vote(), { x: X - 212 + i * 36, y: 146, s: 0.7 })).join('')
+    const all = put(quay(330, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), { x: -196, ax: 1 }) + put(parcel(), { x: -246, y: 26, s: 0.5 }) + put(post(), { x: X, y: -30, s: k }) + put(beam(), { x: X, y: 287, ay: 0.5, s: k, turn: -7 }) + hang(X - 212, 260, put(shirt(tone('leak'), mix('leak', 'leak-2', 0.6), mix('leak', 'paper', 0.5)), { x: X - 212, y: 134, s: 0.6 }) + votes) + hang(X + 212, 312, put(chartBoard(), { x: X + 212, y: 190, s: 0.66 })) + put(jurors(), { x: X, s: 1.1 }) + put(raft(), { x: -130, s: 0.6, ay: 0.32 })
+    return all + who('ana') + put(coin(), { x: -278, y: 176, s: 0.62 }) + mirror(all, 0.3) + mirror(who('agent'), 0.9) },
   others: () => { const d = day(), s = quay(1400, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), all = put(club(d), { x: -330, y: 24, s: 0.62 }) + put(cafe(d), { y: 24, s: 0.62 }) + put(rental(d), { x: 330, y: 24, s: 0.62 }) + put(s); return all + mirror(all, 0.3) },
   close: () => { const s = quay(1400, mix('paper', 'sky-sun', 0.34), mix(mix('sky-sun', 'agent', 0.42), 'sky-hour', 0.3), mix(mix('sky-sun', 'agent', 0.5), 'sky-hour', 0.5)), back = put(chedi(), { x: -170, y: 6 }) + put(viharn(), { x: 235, y: 6 }) + put(s); return back + group(person('ana', 'empty'), 0, 24, 0.74) + mirror(back, 0.3) + mirror(group(person('agent', 'empty'), 0, 24, 0.74), 0.9) + put(fishArt('chest'), { x: -230, y: -110, s: 0.8 }) + put(fishArt('birthday'), { x: 170, y: -140, s: 0.8 }) + put(fishArt('PIN'), { x: 330, y: -90, s: 0.8 }) },
 }

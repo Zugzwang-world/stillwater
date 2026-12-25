@@ -1,8 +1,8 @@
 // 5. The wrong shirt. The scales weigh the shirt, the chart and the tape. The fish stay below.
 import { quay } from '../art/city.ts'
-import { beam, chartBoard, coin, lid, pan, parcel, post, raft, shirt, tape } from '../art/things.ts'
+import { beam, chartBoard, coin, jurors, lid, pan, parcel, post, raft, shirt, tape, vote } from '../art/things.ts'
 import { fish, hue, person, QUAY, type FishPiece, type Person } from '../cast.ts'
-import { art, dot, line, mix, path, rect, tone } from '../paint.ts'
+import { mix, tone } from '../paint.ts'
 import type { Shot, View } from '../stage.ts'
 import { arc, go, lerp, on, wave } from '../time.ts'
 import { lift, Say, show } from '../words.tsx'
@@ -16,13 +16,6 @@ const plan = (v: View) => {
     : { line: 0.58, scale: 486, k: 0.75, high: 1, box: 122, she: -18, who: 0.74, hand: 330, show: [306, 200], sk: 0.86, edge: 212, raft: 0.74, bench: 1.2, wait: Math.min(706, v.half - 84) }
 }
 let she: Person, agent: Person, box: Piece, top: Piece, wrong: Piece, right: Piece, stand: Piece, bar: Piece, pans: Piece[], chart: Piece, ruler: Piece, boat: Piece, money: Piece, school: FishPiece[], ground: Piece, votes: Piece[], bench: Piece
-/** One vote, as on the page inside Kleros: a white stone with a red cross, because the shirt does not match. */
-const vote = () => art(56, 56, `${path('M28 1 L55 28 L28 55 L1 28 Z', mix('paper', 'mist', 0.12))}${path('M28 1 L55 28 L28 55 Z', mix('mist', 'mist-2', 0.4))}${line('M19 19 L37 37 M37 19 L19 37', tone('leak'), 7)}`)
-/** Three jurors on their bench, the same figures as on the pages inside. Box 240 by 86. */
-const jurors = () => {
-  const skin = mix('sky-sun', 'fact-2', 0.5), white = mix('paper', 'mist', 0.12), one = (x: number, robe: string) => `${path(`M${x - 24} 72 C${x - 24} 42 ${x - 14} 27 ${x} 27 C${x + 14} 27 ${x + 24} 42 ${x + 24} 72 Z`, robe)}${path(`M${x - 8} 28 L${x} 50 L${x + 8} 28 Z`, white)}${dot(x, 14, 13, skin)}`
-  return art(240, 86, one(52, mix('water', 'sky-hour', 0.5)) + one(120, mix('water', 'water-2', 0.2)) + one(188, mix('water', 'sky-hour', 0.5)) + rect(0, 70, 240, 16, mix('water-2', 'deep', 0.4)))
-}
 // Seconds. Somebody who never stops scrolling still sees the votes and the money, so nothing here may take long.
 const VOTES = [2.6, 2.95, 3.3], RULED = 3.9, BACK = 4, GIVE = 5.1
 export const courtShot: Shot = {

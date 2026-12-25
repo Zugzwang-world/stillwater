@@ -54,3 +54,11 @@ export const raft = (): Art => {
 export const sign = (w: number, h: number, c: string, edge: string): Art => art(w, h + 34, `${line(`M${w * 0.22} 0 V36 M${w * 0.78} 0 V36`, edge, 3)}${rect(0, 34, w, h, edge)}${rect(5, 39, w - 10, h - 10, c)}`)
 export const passport = (): Art => { const a = mix('leak-2', 'ink', 0.5), g = mix('sky-sun', 'paper', 0.2); return art(80, 110, `${path('M4 4 H70 C74 4 76 6 76 10 V100 C76 104 74 106 70 106 H4 Z', a)}${rect(4, 4, 8, 102, mix(a, 'ink', 0.4))}<circle cx="44" cy="46" r="17" fill="none" stroke="${g}" stroke-width="3"/>${path('M44 34 L52 46 L44 58 L36 46 Z', g)}${rect(28, 76, 32, 4, g)}${rect(32, 86, 24, 4, g)}`) }
 export const key = (): Art => { const a = mix('water', 'sky-hour', 0.2), b = mix('agent', 'agent-2', 0.4); return art(60, 110, `<circle cx="30" cy="24" r="17" fill="none" stroke="${a}" stroke-width="8"/>${rect(26, 40, 8, 58, a)}${rect(34, 74, 12, 7, a)}${rect(34, 88, 9, 7, a)}${path('M30 0 l6 6 l-6 6 l-6 -6 Z', b)}`) }
+
+/** One vote, as on the page inside Kleros: a white stone with a red cross, because the shirt does not match. */
+export const vote = (): Art => art(56, 56, `${path('M28 1 L55 28 L28 55 L1 28 Z', mix('paper', 'mist', 0.12))}${path('M28 1 L55 28 L28 55 Z', mix('mist', 'mist-2', 0.4))}${line('M19 19 L37 37 M37 19 L19 37', tone('leak'), 7)}`)
+/** Three jurors on their bench, the same figures as on the pages inside. Box 240 by 86. */
+export const jurors = (): Art => {
+  const skin = mix('sky-sun', 'fact-2', 0.5), white = mix('paper', 'mist', 0.12), one = (x: number, robe: string) => `${path(`M${x - 24} 72 C${x - 24} 42 ${x - 14} 27 ${x} 27 C${x + 14} 27 ${x + 24} 42 ${x + 24} 72 Z`, robe)}${path(`M${x - 8} 28 L${x} 50 L${x + 8} 28 Z`, white)}${dot(x, 14, 13, skin)}`
+  return art(240, 86, one(52, mix('water', 'sky-hour', 0.5)) + one(120, mix('water', 'water-2', 0.2)) + one(188, mix('water', 'sky-hour', 0.5)) + rect(0, 70, 240, 16, mix('water-2', 'deep', 0.4)))
+}
