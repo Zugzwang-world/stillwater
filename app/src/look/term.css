@@ -1,0 +1,12 @@
+.term { display: inline; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help; text-align: inherit; text-decoration: underline dotted 2px color-mix(in oklab, currentColor 55%, transparent); text-underline-offset: .22em; }
+.term:hover, .term[aria-expanded=true] { text-decoration: underline solid 2px var(--fact); }
+.term-card { position: fixed; inset: auto; margin: 0; width: min(300px, calc(100vw - 20px)); padding: 14px 18px 16px; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 18px 40px -18px rgb(7 11 46 / .55); text-align: left; white-space: normal; font: 500 17px/1.35 var(--text); letter-spacing: 0; }
+.term-card:popover-open { display: grid; gap: 6px; }
+.term-card:not(:popover-open) { display: none; }
+.term-card svg { width: 100%; height: 74px; background: var(--mist); border-radius: 5px; padding: 8px 0; }
+.term-card b { font: 700 19px/1.1 var(--display); letter-spacing: -.02em; margin-top: 4px; }
+.t-line { fill: none; stroke: var(--soft); stroke-width: 2.5; } .t-lit { fill: none; stroke: var(--fact-2); stroke-width: 4; }
+.t-soft { fill: var(--on-water-soft); } .t-main { fill: var(--water); } .t-fact { fill: var(--fact); } .t-proof { fill: var(--proof); }
+.t-text { font: 600 22px Menlo, ui-monospace, monospace; fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .term-card:popover-open { animation: term .18s var(--ease); } }
+@keyframes term { from { opacity: 0; transform: translateY(6px); } }
