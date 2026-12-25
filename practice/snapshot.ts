@@ -17,6 +17,7 @@ import { trimmed, type Base, type Recorded, type Snapshot } from '../app/src/cha
 const started = Date.now()
 const say = (words: string) => console.log(`${words}  [${((Date.now() - started) / 1000).toFixed(0)} s]`)
 const PORT = 8641
+const ROUNDS = 200
 const copy = await startPracticeChain(PORT)
 const ask = (method: string, params: unknown[]): Promise<any> => copy.pub.request({ method, params } as never)
 
@@ -43,10 +44,39 @@ const recorder: Base = {
   async slot(address, slot) {
     const mine = slots.get(address) ?? new Map<string, Uint8Array>()
     slots.set(address, mine)
-    const value = mine.get(slot) ?? trimmed(hexToBytes(await ask('eth_getStorageAt', [`0x${address}`, `0x${slot}`, 'latest'])))
-    mine.set(slot, value)
+    const value = mine.get(slot) ?? (guessing ? new Uint8Array(0) : await fetched(address, slot))
+    if (guessing && !mine.has(slot)) guessed.add(`${address}/${slot}`); else mine.set(slot, value)
     return value
   },
+}
+const fetched = async (address: string, slot: string) => trimmed(hexToBytes(await ask('eth_getStorageAt', [`0x${address}`, `0x${slot}`, 'latest'])))
+
+// Asking for one slot at a time takes hours. Nearly all that a new case reads is empty, so a flow is
+// first played with every unknown slot taken as empty. Then all of them are fetched at once, and if
+// one was not empty the flow is played again, until no guess was wrong.
+let guessing = false
+const guessed = new Set<string>()
+async function quickly<T>(play: () => Promise<T>): Promise<T> {
+  for (;;) {
+    guessing = true
+    const result = await play().then((value) => ({ value }), (error) => ({ error }))
+    guessing = false
+    engine.restore(seeded)
+    const all = [...guessed]
+    guessed.clear()
+    let wrong = 0
+    await Promise.all(Array.from({ length: 40 }, async () => {
+      for (let next = all.pop(); next; next = all.pop()) {
+        const [address, slot] = next.split('/')
+        const value = await fetched(address, slot)
+        if (value.length) wrong++
+        slots.get(address)!.set(slot, value)
+      }
+    }))
+    if (wrong) continue
+    if ('error' in result) throw result.error
+    return result.value
+  }
 }
 const { number, timestamp } = await copy.pub.getBlock()
 const engine = startEngine({ base: recorder, block: Number(number), time: Math.max(Number(timestamp), Math.floor(Date.now() / 1000)), run: 'recording' })
@@ -64,17 +94,16 @@ const { s, deployment } = await seed(chain, people)
 if (await s.usdcOf(people.ana.address) !== 500_000_000n) throw new Error('Ana did not get her play money')
 const seeded = engine.save()
 say(`Our contracts are on it, and ${Object.values(deployment.offers).flatMap((o) => Object.values(o)).length} offers are posted.`)
-const undone = async (what: string, play: () => Promise<unknown>) => { await play(); engine.restore(seeded); say(what) }
+const played = async (what: string, play: () => Promise<unknown>) => { await quickly(play); say(`Played: ${what}`) }
 
-await undone('Played: a whole visit', () => visit(chain, s, deployment.offers))
-await undone('Played: the ten endings', () => playEndings(chain, people, s, BigInt(deployment.offers['linen-house'].M), BigInt(deployment.offers['linen-house'].L), () => {}))
-await undone('Played: 24 cases in a row', () => manyCases(chain, s, 24))
-const jurors = new Set<string>()
-for (let i = 0; i < 40; i++) {
-  for (const juror of await manyCases(chain, s, 12, draw(`round ${i}`), false)) jurors.add(juror)
-  engine.restore(seeded)
+await played('a whole visit', () => visit(chain, s, deployment.offers))
+await played('the ten endings', () => playEndings(chain, people, s, BigInt(deployment.offers['linen-house'].M), BigInt(deployment.offers['linen-house'].L), () => {}))
+await played('24 cases in a row', () => manyCases(chain, s, 24))
+const jurors = new Map<string, number>()
+for (let i = 0; i < ROUNDS; i++) {
+  for (const juror of await quickly(() => manyCases(chain, s, 16, draw(`round ${i}`), false))) jurors.set(juror, (jurors.get(juror) ?? 0) + 1)
 }
-say(`Played: 480 cases with other draws, which met ${jurors.size} jurors`)
+say(`Played: ${ROUNDS * 16} cases with other draws, which met ${jurors.size} jurors, the rarest ${Math.min(...jurors.values())} times`)
 
 // ---------------------------------------------------------------- the file
 
