@@ -8,6 +8,8 @@ import { facts } from '../facts.ts'
 import { getVault, rulesFor } from '../vaultStore.ts'
 
 export const counted = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n)
+/** The rules are saved, and yet her own vault would refuse the offer. */
+export const noWay = (f: Flow) => Boolean(hitch(f.shop, f.rules, f.shop.choices.find((c) => c.key === f.rules.choice)!)?.brief.endsWith('does not fit you'))
 export const isShirt = (f: Flow) => f.shop.delivers
 /** "shirt", or whatever the vendor sells. */
 export const goods = () => vendor.item.split(' ').at(-1)!
@@ -121,6 +123,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (f.busy === 'saving') return ['Your rules are being sealed.']
     if (f.unheard) return ['Set the rows by hand, or use an example.', 'depths']
     if (!anyRule(f)) return ['A new shop knows nothing. Say what it may check.', 'say-rules']
+    if (f.rulesSaved && noWay(f)) return [`Size ${f.rules.choice} does not fit. Choose another size.`, 'sizes']
     if (f.rulesSaved) return ['These rules are saved. Go shopping.', 'save-rules']
     return ['Change any row you like, then save.', 'save-rules']
   }

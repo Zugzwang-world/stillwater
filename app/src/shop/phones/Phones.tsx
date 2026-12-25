@@ -13,10 +13,11 @@ import { sizeOnly, accept, again, approve, arrived, buy, cheat, chooseSize, decl
 import { depthOf, fishName, movable, school, shortName, type FishId } from '../layout.ts'
 import { Scene } from '../Scene.tsx'
 import { B, Recorded } from '../steps.tsx'
+import { look } from '../../voice/talk.ts'
 import { AI, ClaudeMark } from '../../look/marks.tsx'
 import { Ask, AskFoot } from './Ask.tsx'
 import { sayOnce, speak } from './talk.ts'
-import { complaint, counted, ending, fitWords, given, goods, isShirt, measured, needsDelivery, rulingWords, shopKnows, why } from '../words.ts'
+import { complaint, counted, ending, fitWords, given, goods, isShirt, measured, needsDelivery, noWay, rulingWords, shopKnows, why } from '../words.ts'
 import { hashOf, lastTx, PROOF_BYTES, useFeed } from './live.ts'
 import { vendor } from '../../vendor/vendor.ts'
 
@@ -60,13 +61,13 @@ function ana(f: Flow): [ReactNode, ReactNode?] {
   if (f.step === 'facts') return [<Facts f={f} />, f.sealed && f.busy !== 'sealing'
     ? <><B kind="quiet" go={startFresh}>Forget everything</B><B at="seal" go={() => goTo('rules')}>Set the rules</B></>
     : <><B kind="plain" at="use-ana" off={f.busy !== ''} go={fillAna}>Use Ana</B><B at="seal" off={f.busy !== '' || !Object.values(f.typed).some(Boolean) || wrongFacts().length > 0} go={seal}>{f.busy === 'sealing' ? 'Sealing' : 'Seal on this device'}</B></>]
-  if (f.step === 'rules') return [<Rules key={f.place} f={f} />, <B at="save-rules" off={f.busy !== '' || !outcome(f.shop, f.rules).learns.length} go={f.rulesSaved ? () => goTo('buy') : saveRules}>{f.busy === 'saving' ? 'Saving' : f.rulesSaved ? 'Go shopping' : 'Save these rules'}</B>]
+  if (f.step === 'rules') return [<Rules key={f.place} f={f} />, <B at="save-rules" off={f.busy !== '' || !outcome(f.shop, f.rules).learns.length || (f.rulesSaved && noWay(f))} go={f.rulesSaved ? () => goTo('buy') : saveRules}>{f.busy === 'saving' ? 'Saving' : f.rulesSaved ? 'Go shopping' : 'Save these rules'}</B>]
   if (f.step === 'buy') return [<Chat f={f} net={f.net} />]
   if (f.step === 'proof') return [<Proof f={f} />, f.phase === 'held' && <B at="next" off={f.busy !== ''} go={toParcel}>{isShirt(f) ? 'On to the parcel' : 'On to the ticket'}</B>]
   if (!f.order) return [<Wait>Reading the order</Wait>]
   if (f.step === 'parcel') return [<Arrival f={f} />, arrivalFoot(f)]
   if (f.step === 'court') return [<Case f={f} />, caseFoot(f)]
-  return [<End f={f} />, <><B at="again" go={again}>Buy again</B><a className="btn plain" data-guide="to-club" href={f.place === 'club' ? '#/shop' : '#/shop/club'}>{f.place === 'club' ? `Try the ${goods()}` : 'Try the club'}</a><a className="btn plain" data-guide="to-attack" href="#/attack">Attack it</a></>]
+  return [<End f={f} />, <><Again /><a className="btn plain" data-guide="to-club" href={f.place === 'club' ? '#/shop' : '#/shop/club'}>{f.place === 'club' ? `Try the ${goods()}` : 'Try the club'}</a><a className="btn plain" data-guide="to-attack" href="#/attack">Attack it</a></>]
 }
 
 function Facts({ f }: P) {
@@ -101,11 +102,11 @@ function Rules({ f }: P) {
   return (
     <>
       <h2>What may {shop.name} know?</h2>
-      {isShirt(f) && !f.rulesSaved && <button type="button" className="p-one" data-guide="size-only" disabled={f.busy !== '' || !fits(vault, shop, choiceOf(shop, rules.choice))} onClick={() => void sizeOnly()}>{fits(vault, shop, choiceOf(shop, rules.choice)) ? <><b>Only that size {rules.choice} fits</b><span>Nothing else, no number</span></> : <><b>Size {rules.choice} does not fit you</b><span>Only you see this</span></>}</button>}
+      {isShirt(f) && !f.rulesSaved && <button type="button" className="p-one" data-guide="size-only" disabled={f.busy !== '' || !fits(vault, shop, choiceOf(shop, rules.choice))} onClick={() => void sizeOnly()}>{fits(vault, shop, choiceOf(shop, rules.choice)) ? <><b>Only that size {rules.choice} fits</b><span>No number</span></> : <><b>Size {rules.choice} does not fit you</b><span>Only you see this</span></>}</button>}
       <form className="p-say" data-guide="say-rules" onSubmit={(e) => { e.preventDefault(); if (says.trim()) void sayRules(says.trim()) }}>
         <textarea rows={2} value={says} aria-label="Your rule in your own words" maxLength={300} disabled={f.busy !== ''} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
-        <small>{f.unheard || 'What you type here goes to Claude.'} {f.heard && <Recorded f={f} />}</small>
+        <small>{f.unheard || toClaude} {f.heard && <Recorded f={f} />}</small>
       </form>
       {shop.choices.length > 1 && <div className="p-sizes" role="radiogroup" aria-label="Size it may check" data-guide="sizes">{shop.choices.map((c) => <button key={c.key} type="button" role="radio" aria-checked={rules.choice === c.key} data-guide={`size-${c.key}`} disabled={f.busy !== ''} onClick={() => chooseSize(c.key)}>{c.key}{fits(vault, shop, c) && <span>fits you</span>}</button>)}</div>}
       <div className="p-depths" data-guide="depths">
@@ -125,12 +126,24 @@ function Rules({ f }: P) {
   )
 }
 
+const toClaude = 'Goes to Claude, without the numbers your phone recognizes.'
+/** What her AI got of a line, when her phone held a part of it back. */
+function Cut({ text, before }: { text: string; before?: string }) {
+  const { caught, forAI } = look(text, before)
+  return caught.length ? <small className="p-cut">Your AI hears: {forAI}</small> : null
+}
+/** The end comes by itself. A finger that is still on the button before it must not start a new order. */
+function Again() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setReady(true), 1200); return () => clearTimeout(t) }, [])
+  return <B at="again" off={!ready} go={again}>Buy again</B>
+}
 function Bubbles({ f, side }: P & { side: 'ana' | 'shop' }) {
   const lines = f.lines.filter((l) => side === 'ana' || l.who === 'to-shop' || l.who === 'shop')
   const name = (l: Line) => side === 'shop' ? (l.who === 'shop' ? 'Your AI' : "A buyer's AI") : l.who === 'shop' ? `${f.shop.name}'s AI` : l.who === 'assistant' ? 'Your AI' : ''
   return <>{lines.map((l, i) => side === 'ana' && l.who === 'to-shop'
     ? <details key={i} className="p-tool"><summary>Asks {f.shop.name}</summary><p>{l.text}</p></details>
-    : <div key={i} className="p-line" data-mine={(side === 'ana' ? l.who === 'ana' : l.who === 'shop') || undefined} data-who={l.who}>{name(l) && <b>{l.who === 'assistant' || l.who === 'shop' || (side === 'shop' && l.who === 'to-shop') ? <ClaudeMark size={14} /> : null} {name(l)}</b>}<p>{l.text}</p></div>)}</>
+    : <div key={i} className="p-line" data-mine={(side === 'ana' ? l.who === 'ana' : l.who === 'shop') || undefined} data-who={l.who}>{name(l) && <b>{l.who === 'assistant' || l.who === 'shop' || (side === 'shop' && l.who === 'to-shop') ? <ClaudeMark size={14} /> : null} {name(l)}</b>}<p>{l.text}</p>{l.who === 'ana' && <Cut text={l.text} before={lines.slice(0, i).findLast((b) => b.who === 'ana')?.text} />}</div>)}</>
 }
 /** Keeps the last line in view, inside the phones only. */
 const useEndInView = (key: unknown, on = true) => { useEffect(() => { if (on) document.querySelectorAll<HTMLElement>('.p-body').forEach((b) => b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' })) }, [key, on]) }
@@ -148,12 +161,12 @@ function Chat({ f, net }: P & { net: Net }) {
       <div className="p-chat" data-guide="talk" aria-live="polite">
         <Bubbles f={f} side="ana" />
         {talking && <Wait>{f.lines.at(-1)?.who === 'to-shop' ? `${f.shop.name} answers` : 'Your AI thinks'}</Wait>}
-        {f.lines.length > 0 && <p className="p-note"><Recorded f={f} /> <button type="button" className="s-link" onClick={() => openSheet('talk')}>Read every word</button></p>}
+        {f.lines.length > 0 && <p className="p-note"><Recorded f={f} /> {f.recorded && given(f).shared.length > 0 && 'It was recorded with nothing on Share.'} <button type="button" className="s-link" onClick={() => openSheet('talk')}>Read every word</button></p>}
       </div>
       {f.order ? <div className="p-row"><B kind="plain" at="again" go={again}>Buy again</B><B at="next" go={() => goTo('proof')}>See the proof</B></div>
         : approval ? <Wallet f={f} choice={approval.choice} price={approval.price} net={net} question={approval.question} title={approval.title} offer={approval.offer} />
         : !talking && !f.error && (f.lines.length
-          ? <form className="p-say" onSubmit={(e) => { e.preventDefault(); const t = text; setText(''); void say(t) }}><input value={text} aria-label="Answer your AI" placeholder="Answer your AI" onChange={(e) => setText(e.target.value)} /><button className="btn" disabled={!text.trim()}>Send</button><small>What you type here goes to Claude.</small></form>
+          ? <form className="p-say" onSubmit={(e) => { e.preventDefault(); const t = text; setText(''); void say(t) }}><input value={text} aria-label="Answer your AI" placeholder="Answer your AI" onChange={(e) => setText(e.target.value)} /><button className="btn" disabled={!text.trim()}>Send</button><small>{toClaude}</small></form>
           : <><p className="p-note">It knows your rules, and no number.</p><B at="buy" go={buy}>{starter(f.shop)}</B></>)}
     </>
   )
@@ -292,7 +305,7 @@ function End({ f }: P) {
 // ---------------------------------------------------------------- the seller
 
 /** What the owner is told, as it comes in. The order waits here until she opens it. */
-export const news = (f: Flow): 'asking' | 'order' | 'settled' | undefined => (f.order?.order.state === 4 && !f.busy ? 'settled' : f.step === 'buy' && f.lines.length > 0 && !f.order ? 'asking' : f.step === 'proof' && f.phase === 'held' && f.order?.order.state === 1 ? 'order' : undefined)
+export const news = (f: Flow): 'asking' | 'order' | 'settled' | undefined => (f.order?.order.state === 4 && !f.busy ? 'settled' : f.step === 'buy' && f.lines.length > 0 && !f.lines.some((l) => l.who === 'shop') && !f.order ? 'asking' : f.step === 'proof' && f.phase === 'held' && f.order?.order.state === 1 ? 'order' : undefined)
 const red = `${vendor.colour ?? ''} ${vendor.item}`.trim()
 function Notice({ f }: P) {
   const what = news(f), shirt = isShirt(f)
@@ -310,10 +323,10 @@ function Notice({ f }: P) {
 }
 function seller(f: Flow): [ReactNode, ReactNode?] {
   if (f.step === 'ask' || f.step === 'facts' || f.step === 'rules' || (f.step === 'buy' && !f.lines.length)) return [<Store f={f} />]
-  if (!f.order || (f.step === 'proof' && f.phase !== 'held')) return [<><h2>A question came in</h2><Bubbles f={f} side="shop" /><Wait>{f.step === 'proof' ? 'Waiting for the proof' : f.lines.at(-1)?.who === 'to-shop' ? 'Your AI answers' : 'Waiting for the buyer'}</Wait></>]
+  if (!f.order || (f.step === 'proof' && f.phase !== 'held')) return [<><h2>A question came in</h2><Bubbles f={f} side="shop" />{f.recorded && <p className="p-note"><Recorded f={f} /> {given(f).shared.length > 0 && 'It was recorded with nothing on Share.'}</p>}<Wait>{f.step === 'proof' ? 'Waiting for the proof' : f.lines.at(-1)?.who === 'to-shop' ? 'Your AI answers' : 'Waiting for the buyer'}</Wait></>]
   const state = f.order.order.state
   const foot = f.busy ? undefined
-    : f.step === 'court' && mustAccept(f).includes('shop') ? <B at="accept" go={() => accept('shop')}>Accept the ruling</B>
+    : f.step === 'court' && mustAccept(f).includes('shop') ? <B at="accept" go={() => accept('shop')}>{f.order.ruling === 0 ? 'Accept half each' : 'Accept the ruling'}</B>
     : f.step === 'parcel' && (state === 1 || state === 2) ? <><B kind="quiet" at="refund" go={refund}>Give the money back</B><B kind="quiet" at="silence" go={waitThreeDays}>Say nothing for 3 days</B></> : undefined
   return [<Sale f={f} />, foot]
 }

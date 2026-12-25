@@ -99,7 +99,7 @@ async function keepBack(line: Said, caught: Caught[], mine: number) {
   set({ kept: { line: line.id, caught, asks: false } })
   await wait(flight + caught.length * 90 + 250)
   if (mine !== run) return
-  const mayGo = caught.some(fits), full = caught.every((c) => c.word || c.fact === null) ? phoneSays.words : caught.length > 1 ? phoneSays.numbers : phoneSays.number
+  const mayGo = caught.some(fits), full = caught.some((c) => c.word || c.fact === null) ? phoneSays.words : caught.length > 1 ? phoneSays.numbers : phoneSays.number
   const words = mayGo && !/vault/.test(full) ? `${full} Put it in your vault?` : mayGo ? full : full.replace(/ Put (it|them) in your vault\?/, '')
   add('phone', words)
   set({ mode: '', kept: { line: line.id, caught, asks: true } })

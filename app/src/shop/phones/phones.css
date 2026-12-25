@@ -113,3 +113,4 @@
 @media (prefers-reduced-motion: reduce) { .p-scene[data-held] ~ * { animation: none; } }
 .p-facts, .p-chat, .p-turn, .p-depths, .p-learns { grid-template-columns: minmax(0, 1fr); } .p-turn > *, .p-chat > * { min-width: 0; } .p-cards button { overflow-wrap: anywhere; }
 @media (min-width: 900px) and (max-width: 1180px) { .p-depths button { width: 54px; font-size: 14px; } .p-depths b { font-size: 15px; } .p-chain { flex-wrap: wrap; row-gap: 2px; } .p-chain b { flex: 1; } .p-chain > span:last-child { flex-basis: 100%; margin-left: 20px; } .p-two > i { flex-basis: 20px; } .p-body { padding-inline: 14px; } .p-scene { margin-inline: -14px; } .p-facts span { width: 74px; } }
+.p-cut { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; opacity: .85; overflow-wrap: anywhere; }

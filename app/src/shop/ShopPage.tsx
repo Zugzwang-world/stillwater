@@ -5,6 +5,7 @@ import { useRoute } from '../App.tsx'
 import { Dragonfly } from './art.tsx'
 import { again, canOpen, enter, goTo, retry, skipProof, startFresh, STEPS, stepsOf, useFlow, type Flow, type StepId } from './flow.ts'
 import { useSize } from './layout.ts'
+import { Onward } from '../look/Onward.tsx'
 import { Feed } from './phones/Feed.tsx'
 import { Phones } from './phones/Phones.tsx'
 import { Scene } from './Scene.tsx'
@@ -35,6 +36,7 @@ export default function ShopPage() {
         <Rail f={f} />
         <Phones f={f} middle={<div className="p-mid"><div className="p-lead"><Title f={f} z={z} /><Guide f={f} /></div>{f.error && <Trouble f={f} />}<Feed f={f} /></div>} />
       </div>
+      {f.step === 'end' && <Onward from="shop" />}
       <Sheets f={f} />
     </main>
   )
