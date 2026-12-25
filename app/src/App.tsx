@@ -27,13 +27,30 @@ class Catch extends Component<{ children: ReactNode }, { broken: boolean }> {
   render() { return this.state.broken ? <main style={{ padding: '140px var(--side)' }}><p className="d3">This part did not load. <a href="#/">Back to the start</a></p></main> : this.props.children }
 }
 
+/** The bar steps aside while you scroll down and comes back, on a plate of its own, when you scroll up. */
+const useBar = () => {
+  const [bar, setBar] = useState('')
+  useEffect(() => {
+    let last = scrollY
+    const on = () => {
+      if (Math.abs(scrollY - last) < 6) return
+      setBar(scrollY < 80 ? '' : scrollY > last ? 'away' : 'plate')
+      last = scrollY
+    }
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
+  return bar
+}
+
 export function App() {
+  const bar = useBar()
   const [first = 'story'] = useRoute()
   const door: Door = first in doors ? (first as Door) : 'story'
   const Page = doors[door]
   return (
     <>
-      <header className={`top ${door === 'story' || door === 'layers' ? '' : 'on-mist'}`} data-door={door}>
+      <header className={`top ${door === 'story' || door === 'layers' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{name}</a>)}</nav>
       </header>
