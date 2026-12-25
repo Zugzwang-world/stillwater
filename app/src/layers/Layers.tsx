@@ -1,0 +1,225 @@
+// The architecture as a place you can swim through. The picture is the home view. Each layer is a
+// spot in it, and opening one moves the camera there. No box ever opens on top of the picture.
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { reducedMotion, useInView } from '../look/motion.ts'
+import { HOME, css, path, roomCss, type Cam } from './camera.ts'
+import { REPO, ids, layerOf, layers, type LayerId } from './data.ts'
+import { during, lengthOf, trip } from './order.ts'
+import { planFor, viewOf, type Spot } from './places.ts'
+import { World } from './World.tsx'
+import { rooms } from './rooms/index.ts'
+import './layers.css'
+
+export interface RoomProps { w: number; h: number; tall: boolean; on: boolean; deep: boolean }
+export interface Room { View: ComponentType<RoomProps>; /** where the shared drawing sits in the room */ seat(w: number, h: number, tall: boolean): Spot; /** the same drawing in the picture */ from(plan: ReturnType<typeof planFor>): Spot }
+
+const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true"><path d={d} /></svg>
+
+/** `open` and `onOpen` let a page keep the open layer in its address. Without them it remembers by itself. */
+export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: LayerId | null; onOpen?: (id: LayerId | null) => void }) {
+  const [own, setOwn] = useState<LayerId | null>(null)
+  const now = open === undefined ? own : open
+  const go = useCallback((id: LayerId | null) => { (onOpen ?? setOwn)(id) }, [onOpen])
+
+  const [root, seen] = useInView<HTMLElement>('-12% 0px')
+  const [top, underTop] = useInView<HTMLDivElement>('0px 0px -96% 0px')
+  const [size, setSize] = useState<[number, number]>([0, 0])
+  useLayoutEffect(() => {
+    const el = root.current!
+    const read = () => setSize([el.clientWidth, el.clientHeight])
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [root])
+  const [W, H] = size
+  const tall = W / H < 0.95
+  const plan = planFor(tall)
+  const view = useMemo(() => viewOf(plan, W || 1440, H || 900), [plan, W, H])
+  // Rooms are laid out in their own pixels: a phone room is 390 wide, a wide one about 1440.
+  const s = tall ? Math.min(1.35, Math.max(0.9, W / 390)) : Math.max(0.78, Math.min(W / 1440, H / 860))
+  const [w, h] = [W / s, H / s]
+
+  const camOf = useCallback((id: LayerId | null): Cam => {
+    if (!id || !W) return HOME
+    const seat = rooms[id].seat(w, h, tall), from = rooms[id].from(plan)
+    const k = (seat.k * s) / (from.k * view.k)
+    return { k, x: seat.x * s - (from.x - view.x) * view.k * k, y: seat.y * s - (from.y - view.y) * view.k * k }
+  }, [W, w, h, s, tall, plan, view])
+
+  // ---------------------------------------------------------------- the flight
+  const world = useRef<HTMLDivElement>(null)
+  const roomEls = useRef<Partial<Record<LayerId, HTMLDivElement | null>>>({})
+  const [shown, setShown] = useState<LayerId | null>(now) // where the camera last came to rest
+  const [flying, setFlying] = useState(false)
+  const flight = useRef<{ camAt(): Cam; stop(): void } | null>(null)
+  const rest = useRef<Cam>(HOME)
+  const leaving = flying && shown !== now ? shown : null
+
+  useLayoutEffect(() => {
+    if (!W || !world.current) return
+    const to = camOf(now)
+    const from = flight.current?.camAt() ?? rest.current
+    flight.current?.stop(); flight.current = null
+    const settle = () => {
+      flight.current = null; rest.current = to
+      world.current!.style.transform = css(to)
+      const el = now && roomEls.current[now]
+      if (el) { el.style.transform = 'none'; el.style.opacity = '1' }
+      setShown(now); setFlying(false)
+    }
+    const same = shown === now
+    if (same || reducedMotion()) { settle(); return }
+    setFlying(true)
+    const go = path(from, to, W, H)
+    const ms = now && shown ? 1350 : now ? 1250 : 1000
+    const N = 56
+    const cams = Array.from({ length: N + 1 }, (_, i) => go(i / N))
+    const all: Animation[] = []
+    const opts: KeyframeAnimationOptions = { duration: ms, easing: 'linear', fill: 'both' }
+    all.push(world.current.animate(cams.map((c) => ({ transform: css(c) })), opts))
+    const [inEl, outEl] = [now && roomEls.current[now], shown && roomEls.current[shown]]
+    const fade = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+    if (inEl) all.push(inEl.animate(cams.map((c, i) => ({ transform: roomCss(c, to), opacity: fade(i / N, 0.34, 0.66) })), opts))
+    if (outEl && shown) { const old = camOf(shown); all.push(outEl.animate(cams.map((c, i) => ({ transform: roomCss(c, old), opacity: 1 - fade(i / N, 0.12, 0.42) })), opts)) }
+    const begun = performance.now()
+    flight.current = { camAt: () => go(Math.min(1, (performance.now() - begun) / ms)), stop: () => all.forEach((a) => a.cancel()) }
+    all[0].onfinish = () => { settle(); all.forEach((a) => a.cancel()) }
+  }, [now, camOf]) // eslint-disable-line
+
+  const mounted = [...new Set([shown, now].filter(Boolean))] as LayerId[]
+  const arrived = !flying && shown === now
+  const dive = (id: LayerId | null) => { setPlaying(false); setBuilt(false); go(id) }
+
+  // ---------------------------------------------------------------- one order, played
+  const steps = useMemo(() => trip(plan), [plan])
+  const traveller = useRef<SVGGElement>(null)
+  const [step, setStep] = useState(-1)
+  const [playing, setPlaying] = useState(false)
+  const [lit, setLit] = useState<LayerId[]>([])
+  const [hover, setHover] = useState<LayerId | null>(null)
+  const clock = useRef(0)
+  const once = useRef(false)
+  const draw = useCallback((i: number, ms: number) => {
+    const g = traveller.current
+    if (!g || i < 0) return
+    const d = during(steps[i], ms)
+    g.style.opacity = String(d.done ? 0 : Math.min(1, d.size * 1.4))
+    g.style.transform = `translate(${d.x}px, ${d.y}px) scale(${((0.7 + 0.3 * d.size) * (tall ? 1.25 : 1)).toFixed(3)})`
+    g.dataset.now = d.token
+    setLit((old) => (old.join() === d.lit.join() ? old : d.lit))
+  }, [steps, tall])
+  useEffect(() => {
+    if (!playing || !seen || now || step < 0) return
+    let frame = 0, last = performance.now()
+    const tick = (t: number) => {
+      clock.current += Math.min(64, t - last); last = t
+      if (clock.current >= lengthOf(steps[step])) {
+        clock.current = 0
+        if (step === steps.length - 1) { setPlaying(false); return }
+        setStep(step + 1); return
+      }
+      draw(step, clock.current)
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, seen, now, step, steps, draw])
+  const jump = (i: number, play = true) => { clock.current = 0; setStep(i); draw(i, reducedMotion() ? lengthOf(steps[i]) : 0); setPlaying(play && !reducedMotion()) }
+  useEffect(() => { // plays by itself once, the first time somebody sees it
+    if (!seen || once.current || now || reducedMotion() || !W) return
+    const t = setTimeout(() => { once.current = true; setStep(0); setPlaying(true) }, 1400)
+    return () => clearTimeout(t)
+  }, [seen, now, W])
+
+  // ---------------------------------------------------------------- keys, focus and the header's colour
+  const [built, setBuilt] = useState(false)
+  const upButton = useRef<HTMLButtonElement>(null)
+  const spotEls = useRef<Partial<Record<LayerId, HTMLButtonElement | null>>>({})
+  const last = useRef<LayerId | null>(null)
+  useEffect(() => {
+    if (now) { if (last.current === null && document.activeElement !== document.body) upButton.current?.focus({ preventScroll: true }) }
+    else if (last.current && root.current?.contains(document.activeElement)) spotEls.current[last.current]?.focus({ preventScroll: true })
+    last.current = now
+  }, [now, root])
+  const place = now ? ids.indexOf(now) : -1
+  useEffect(() => {
+    if (!now || !seen) return
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      if (e.key === 'Escape') { if (built) setBuilt(false); else dive(null) }
+      else if (e.key === 'ArrowRight' && place < ids.length - 1) dive(ids[place + 1])
+      else if (e.key === 'ArrowLeft') dive(place > 0 ? ids[place - 1] : null)
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  })
+  const light = Boolean(now && !layerOf(now).dark)
+  useEffect(() => {
+    if (!underTop || !light) return
+    document.documentElement.dataset.layersTone = 'mist'
+    return () => { delete document.documentElement.dataset.layersTone }
+  }, [underTop, light])
+
+  const px = (x: number) => (x - view.x) * view.k, py = (y: number) => (y - view.y) * view.k
+  const layer = now ? layerOf(now) : null
+  const said = hover ? layerOf(hover).line : step >= 0 ? steps[step].words : 'Press any place in the picture to go inside.'
+  const title = useId()
+  return (
+    <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}>
+      <div ref={top} className="l-top" />
+      <h2 id={title} className="l-sr">The seven layers of Stillwater</h2>
+      <div ref={world} className="l-world" data-lit={lit.length && step >= 0 && !now ? '' : undefined} style={{ visibility: now && arrived ? 'hidden' : undefined }}
+        {...Object.fromEntries((hover ? [hover] : step >= 0 ? lit : []).map((id) => [`data-lit-${id}`, '']))}>
+        {W > 0 && <World plan={plan} view={view} traveller={traveller} />}
+      </div>
+
+      {W > 0 && mounted.map((id) => {
+        const { View } = rooms[id]
+        return (
+          <div key={id} ref={(el) => { roomEls.current[id] = el }} className="l-room" data-room={id} inert={id !== now} style={{ opacity: id === now && arrived ? 1 : 0 }}>
+            <div className="l-stage" style={{ width: w, height: h, transform: s === 1 ? undefined : `scale(${s})` }}>
+              <View w={w} h={h} tall={tall} on={id === now && arrived && seen} deep={full} />
+              <div className="l-title"><h3 className="d2">{layerOf(id).name}</h3><p>{layerOf(id).line}</p></div>
+            </div>
+          </div>
+        )
+      })}
+
+      <div className="l-home" inert={Boolean(now)} aria-hidden={Boolean(now) || undefined}>
+        <div className="l-head"><p className="d2">One order, seven layers</p></div>
+        {W > 0 && layers.map(({ id, short, line }, i) => {
+          const [x, y, bw, bh] = plan.hit[id], [sx, sy] = plan.sign[id]
+          return (
+            <button key={id} ref={(el) => { spotEls.current[id] = el }} type="button" className="l-spot" data-on={(hover === id || (!hover && step >= 0 && lit.includes(id))) || undefined}
+              style={{ left: px(x), top: py(y), width: bw * view.k, height: bh * view.k, '--i': i, '--sx': `${(sx - x) * view.k}px`, '--sy': `${(sy - y) * view.k}px` } as CSSProperties}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(id) }} onPointerLeave={() => setHover(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover(id) }} onBlur={() => setHover(null)}
+              onClick={() => { setHover(null); dive(id) }} aria-label={`${short}. ${line} Open this layer.`}><span>{short}</span></button>
+          )
+        })}
+        <div className="l-player">
+          <p className="l-said" aria-live="polite" key={said}>{said}</p>
+          <div className="l-steps" role="group" aria-label="One order, step by step">
+            <button type="button" className="l-round" aria-label={playing ? 'Pause' : 'Play one order'} onClick={() => { if (playing) setPlaying(false); else if (step < 0 || (step === steps.length - 1 && clock.current === 0)) jump(0); else if (reducedMotion()) jump((step + 1) % steps.length); else setPlaying(true) }}>
+              {playing ? <Icon d="M6 4 V16 M14 4 V16" /> : <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 L18 10 L5 18 Z" fill="currentColor" /></svg>}
+            </button>
+            {steps.map(({ key }, i) => <button type="button" key={key} className="l-step" aria-label={key} data-done={i < step || undefined} aria-current={i === step ? 'step' : undefined} onClick={() => jump(i)}><i /><span>{key}</span></button>)}
+          </div>
+        </div>
+      </div>
+
+      <nav className="l-nav" aria-label="Between the layers" inert={!now} data-shown={now ? '' : undefined}>
+        <button type="button" className="l-round" disabled={place <= 0} aria-label={place > 0 ? `Back to ${layers[place - 1].name}` : 'This is the top layer'} onClick={() => dive(ids[place - 1])}><Icon d="M12 4 L6 10 L12 16" /></button>
+        <button type="button" ref={upButton} className="l-up" onClick={() => dive(null)}><Icon d="M4 12 L10 6 L16 12" />Surface</button>
+        <button type="button" className="l-round" disabled={place < 0 || place === ids.length - 1} aria-label={place >= 0 && place < ids.length - 1 ? `On to ${layers[place + 1].name}` : 'This is the last layer'} onClick={() => dive(ids[place + 1])}><Icon d="M8 4 L14 10 L8 16" /></button>
+        <button type="button" className="l-how" aria-expanded={built} onClick={() => setBuilt(!built)}>{built ? 'Close' : 'How it is built'}</button>
+      </nav>
+
+      <div className="l-built" data-open={built || undefined} inert={!built}>
+        {layer && <ul>{layer.built.map((f) => (
+          <li key={f.text}><p>{f.text}</p>{f.link && <a href={f.link[1]} target="_blank" rel="noreferrer">{f.link[0]}</a>}<a href={REPO + f.file} target="_blank" rel="noreferrer">{f.file}</a></li>
+        ))}</ul>}
+      </div>
+    </section>
+  )
+}

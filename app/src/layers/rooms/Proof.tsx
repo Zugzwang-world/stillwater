@@ -1,0 +1,127 @@
+// The real prover, in the visitor's browser. Each fact has to swim through the opening the shop asks
+// about, and the opening has to be the one she allowed. All of them together, or nothing comes out.
+import { useEffect, useRef, useState } from 'react'
+import * as snarkjs from 'snarkjs'
+import { LINEN, RIVER, asks, anasFacts, hex, placeOnList, questionOf, vaultWith } from '../ana.ts'
+import { NoProof, prove, type Answer } from '../../../../zk/prove.ts'
+import { newSecret, proverInput, type Ask } from '../../../../zk/vault.ts'
+import { CHEST, facts } from '../../facts.ts'
+import type { FactName } from '../../look/Fish.tsx'
+import { Rise } from '../art.tsx'
+import { numbers } from '../data.ts'
+import type { Room, RoomProps } from '../Layers.tsx'
+import { OneFish } from '../World.tsx'
+import { Back, Line, Pick, Rings, between } from './parts.tsx'
+
+const names: FactName[] = ['chest', 'waist', 'shoulders', 'sleeve']
+const shownNames = ['tag', 'list', 'shop', 'question', 'order'] // the order of the five public numbers
+const narrow: Ask[] = asks.map((q) => (q.fact === CHEST ? { ...q, low: q.low + 20, high: q.high - 20 } : q))
+const files = { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' }
+const order = BigInt(newSecret())
+type Use = 'this' | 'shop' | 'order' | 'rule'
+const uses: Record<Use, [string, string]> = {
+  this: ['This order', 'Accepted. It fits this shop and this order.'], shop: ['Another shop', 'Refused. It was made for Linen House.'],
+  order: ['Another order', 'Refused. It was made for one order.'], rule: ['After a new rule', 'Refused. The list has changed since.'],
+}
+let key: Promise<unknown> | undefined
+/** What the contract would say, asked of the same checker: the list first, then the proof itself. */
+async function accepted(a: Answer, use: Use, chest: number) {
+  if (use === 'rule') return placeOnList(vaultWith(chest, { 1: 'never', 2: 'prove', 3: 'prove', 4: 'prove' })).root === a.shown[1]
+  const shown = [...a.shown]
+  if (use === 'shop') shown[2] = BigInt(RIVER)
+  if (use === 'order') shown[4] = BigInt(newSecret())
+  key ??= fetch('/zk/answer.vk.json').then((r) => r.json())
+  return snarkjs.groth16.verify(await key, shown.map(String), a.raw)
+}
+
+const lineOf = (h: number, tall: boolean) => h * (tall ? 0.31 : 0.37)
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: lineOf(h, tall) + 3, k: 0.62 } : { x: w * 0.68, y: lineOf(h, tall) + 5, k: 1.12 })
+
+function View({ w, h, tall, on }: RoomProps) {
+  const [chest, setChest] = useState(anasFacts[CHEST])
+  const [ask, setAsk] = useState<'chart' | 'narrow'>('chart')
+  const [state, setState] = useState<'idle' | 'working' | 'proof' | 'none' | 'broken'>('idle')
+  const [answer, setAnswer] = useState<{ a: Answer; ms: number } | null>(null)
+  const [use, setUse] = useState<Use>('this')
+  const [verdict, setVerdict] = useState<boolean | null>(null)
+  const run = useRef(0)
+  const list = ask === 'chart' ? asks : narrow
+
+  useEffect(() => {
+    if (!on) return
+    const mine = ++run.current
+    setState('idle'); setAnswer(null); setVerdict(null); setUse('this')
+    const t = setTimeout(async () => {
+      setState('working')
+      try {
+        const vault = vaultWith(chest)
+        const input = proverInput(vault, { shop: LINEN, question: questionOf(list), order }, placeOnList(vault))
+        const started = performance.now()
+        const a = await prove(input, files)
+        if (mine !== run.current) return
+        setAnswer({ a, ms: performance.now() - started }); setState('proof')
+      } catch (error) { if (mine === run.current) setState(error instanceof NoProof ? 'none' : 'broken') }
+    }, 420)
+    return () => clearTimeout(t)
+  }, [on, chest, ask]) // eslint-disable-line
+  useEffect(() => {
+    if (!answer) return
+    let live = true
+    accepted(answer.a, use, chest).then((ok) => { if (live) setVerdict(ok) })
+    return () => { live = false }
+  }, [answer, use, chest])
+
+  const line = lineOf(h, tall), at = seat(w, h, tall)
+  const unit = tall ? 44 : 88 // the width of an opening
+  const x = (i: number) => (tall ? 51 + i * ((w - 102) / 3) : w * 0.435 + i * w * 0.163)
+  const place = (q: Ask, v: number) => ((v - (q.low + q.high) / 2) / (q.high - q.low)) * unit
+  const reef = tall ? h * 0.44 : h * 0.665, bed = tall ? h * 0.525 : h * 0.79
+  const value = (q: Ask) => (q.fact === CHEST ? chest : anasFacts[q.fact])
+  const good = state === 'proof', mouth = { x: at.x, y: at.y + 150 * at.k }
+  const thick = tall ? 13 : 24
+  const gaps = list.map((q, i) => { const c = asks[i]; return [x(i) + place(c, q.low), x(i) + place(c, q.high)] })
+  const walls = [tall ? -20 : x(0) - 150, ...gaps.flat(), w + 20]
+  const seconds = answer && (answer.ms / 1000).toFixed(answer.ms < 1000 ? 2 : 1)
+  const fail = asks[0] && (chest < list[0].low || chest > list[0].high)
+  return (
+    <>
+      <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" data-proof={state}>
+        <Back w={w} h={h} line={line} />
+        {gaps.map(([a, b], i) => <path key={i} className="r-stream" d={`M${(a + b) / 2} ${reef} C${(a + b) / 2} ${reef - (tall ? 40 : 70)} ${mouth.x} ${mouth.y + (tall ? 34 : 60)} ${mouth.x} ${mouth.y}`} fill="none" stroke="var(--proof)" strokeWidth={tall ? 4 : 7} pathLength={1} data-on={good || undefined} />)}
+        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`} className="r-column" data-on={good || undefined}><Rise /></g>
+        {Array.from({ length: walls.length / 2 }, (_, i) => <path key={i} className="r-wall" d={`M${walls[2 * i]} ${reef} H${walls[2 * i + 1]} L${walls[2 * i + 1] - (i < 4 ? 5 : 0)} ${reef + thick} H${walls[2 * i] + (i ? 5 : 0)} Z`} fill="var(--ink)" />)}
+        {asks.map((c, i) => <path key={i} d={`M${x(i) + place(c, c.low)} ${reef - 10} v-7 H${x(i) + place(c, c.high)} v7`} fill="none" stroke="var(--fact)" strokeWidth={tall ? 2.5 : 4} opacity={gaps[i][0] === x(i) + place(c, c.low) ? 0 : 1} className="r-allowed" />)}
+        {good && Array.from({ length: numbers.circuit.privateNumbers }, (_, i) => {
+          const c = (gaps[i % 4][0] + gaps[i % 4][1]) / 2
+          return <path key={`${run.current}-${i}`} className="r-private" d="M0 -7 L7 0 L0 7 L-7 0 Z" fill="var(--fact)" style={{ '--i': i, '--x0': `${c + ((i * 7) % 5 - 2) * (tall ? 7 : 14)}px`, '--y0': `${bed + 10}px`, '--x1': `${c}px`, '--y1': `${reef}px`, '--x2': `${mouth.x}px`, '--y2': `${mouth.y}px` } as never} />
+        })}
+        <Line w={w} y={line} />
+        {good && <Rings x={at.x} y={at.y} r={tall ? 100 : 190} play={run.current} />}
+        {asks.map((q, i) => (
+          <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i) + place(q, value(q))}px, ${good ? reef + thick / 2 + (tall ? 8 : 14) : bed}px) rotate(${good ? -90 : 0}deg) scale(${tall ? 0.42 : 0.72})`, transitionDelay: `${i * 60}ms` }}><OneFish name={names[i]} /></g>
+        ))}
+        {shownNames.map((n, i) => {
+          const px = tall ? 45 + i * ((w - 90) / 4) : at.x + (i - 2) * 142, py = line - (tall ? 44 : 78)
+          return <g key={n} className="r-public" data-on={good || undefined} style={{ '--i': i, '--fx': `${at.x - px}px`, '--fy': `${line - py}px` } as never}><g transform={`translate(${px} ${py})`}>
+            <path d="M0 -13 L13 0 L0 13 L-13 0 Z" transform={`scale(${tall ? 0.7 : 1})`} fill="var(--proof-2)" /><text y={tall ? 24 : 36} textAnchor="middle" className="r-t" style={{ fontSize: tall ? 14 : 18 }}>{n}</text>
+            {!tall && answer && <text y="56" textAnchor="middle" className="r-t2">{hex(answer.a.shown[i]).slice(0, 4)}…{hex(answer.a.shown[i]).slice(-4)}</text>}
+          </g></g>
+        })}
+        {asks.map((q, i) => <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i)}px, ${good ? reef + (tall ? 46 : 92) : bed + (tall ? 32 : 58)}px)`, transitionDelay: `${i * 60}ms` }}><text textAnchor="middle" className="r-t on" style={{ fontSize: tall ? 14 : 19 }}>{facts[q.fact].name}</text>{!tall && <text y="24" textAnchor="middle" className="r-t2 on">{between(q.fact, list[i].low, list[i].high)}</text>}</g>)}
+      </svg>
+      <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.588 } : { left: 80, top: line + 44, width: 380 }}>
+        <label className="r-slide"><span>Her chest<b>{facts[CHEST].show(chest)}</b></span>
+          <input type="range" min={920} max={1040} value={chest} onChange={(e) => setChest(Number(e.target.value))} /></label>
+        <Pick<'chart' | 'narrow'> label="What the shop asks" value={ask} onPick={setAsk} options={[['chart', `Asks ${between(CHEST, asks[0].low, asks[0].high)}`], ['narrow', `Asks ${between(CHEST, narrow[0].low, narrow[0].high)}`]]} />
+        <p className="r-state" data-yes={good || undefined} aria-live="polite">
+          {state === 'proof' ? `Proof made in your browser in ${seconds} s.` : state === 'none' ? (fail ? 'No proof. The shop is not told why.' : 'No proof. She never allowed that question.') : state === 'broken' ? 'The prover did not start in this browser.' : 'Making the proof.'}
+        </p>
+        <div className="r-use" data-on={good || undefined} inert={!good}>
+          <Pick label="Use the proof for" value={use} onPick={(u) => { setVerdict(null); setUse(u) }} options={(Object.keys(uses) as Use[]).map((u) => [u, uses[u][0]])} />
+          <p className="r-verdict" data-ok={verdict === true || undefined} aria-live="polite">{verdict === null ? 'Checking.' : verdict === (use === 'this') ? uses[use][1] : 'Something is wrong with this check.'}</p>
+        </div>
+      </div>
+    </>
+  )
+}
+export const Proof: Room = { seat, from: (p) => ({ x: p.rise.x, y: p.rise.y, k: 1 }), View }

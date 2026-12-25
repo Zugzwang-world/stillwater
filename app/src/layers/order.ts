@@ -1,0 +1,43 @@
+// One order, followed through every layer. Each step is a path in the picture, what travels on it,
+// and the places that light up. The whole trip is a function of time, so it can play, stop and step.
+import type { LayerId } from './data.ts'
+import { price } from './data.ts'
+import type { Plan } from './places.ts'
+
+export type Token = 'word' | 'ask' | 'proof' | 'coin' | 'shirt' | 'wrong' | 'ruling'
+type P = [number, number]
+interface Leg { from: P; to: P; bend: number; token: Token; lit: LayerId[] } // bend: how high the path arcs
+export interface Step { key: string; words: string; legs: Leg[] }
+
+export function trip(p: Plan): Step[] {
+  const agent: P = [p.ana.x + 6, p.line + 62], ana: P = [p.ana.x + 30, p.ana.y - 120]
+  const shop: P = [p.shop.x + 40, p.shop.y - 70], rules: P = [p.touch.x, p.line - 4], deep: P = [p.shoal.x, p.shoal.y]
+  const top: P = [p.rise.x, p.rise.y - 4], hall: P = [p.sala.x, p.sala.y - 90 * p.sala.k], court: P = [p.scales.x - 88 * p.scales.k, p.scales.y - 158 * p.scales.k]
+  const leg = (from: P, to: P, bend: number, token: Token, ...lit: LayerId[]): Leg => ({ from, to, bend, token, lit })
+  return [
+    { key: 'Ask', words: 'Her AI asks the shop for a linen shirt.', legs: [leg(agent, shop, 70, 'word', 'agent'), leg(shop, agent, -60, 'ask', 'shop')] },
+    { key: 'Rule', words: 'Her rules let this shop ask one thing: does size M fit?', legs: [leg(agent, rules, 40, 'ask', 'rules')] },
+    { key: 'Proof', words: 'Her vault answers with a proof, and no number.', legs: [leg(rules, deep, 0, 'ask', 'vault'), leg(deep, top, -30, 'proof', 'proof')] },
+    { key: 'Payment', words: `The contract checks the proof and holds ${price} USDC.`, legs: [leg(top, hall, 60, 'proof', 'contract'), leg(ana, hall, 150, 'coin', 'contract')] },
+    { key: 'Parcel', words: 'The shop sends a shirt. It is the wrong size.', legs: [leg(shop, ana, 90, 'wrong', 'shop')] },
+    { key: 'Court', words: "Kleros weighs the shirt against the shop's own chart.", legs: [leg(ana, court, 190, 'wrong', 'kleros')] },
+    { key: 'Money', words: `The ruling sends ${price} USDC back to Ana.`, legs: [leg([p.scales.x, p.scales.y - 120 * p.scales.k], hall, 60, 'ruling', 'kleros', 'contract'), leg(hall, ana, 150, 'coin', 'contract')] },
+  ]
+}
+export const LEG = 1500, REST = 1100 // milliseconds on a path, and to read the line after it
+export const lengthOf = (s: Step) => s.legs.length * LEG + REST
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+/** Where the traveller is `ms` into a step. */
+export function during(step: Step, ms: number) {
+  const i = Math.min(step.legs.length - 1, Math.floor(ms / LEG))
+  const leg = step.legs[i]
+  const raw = Math.min(1, (ms - i * LEG) / (LEG * 0.86))
+  const t = ease(raw), u = 1 - t
+  const mx = (leg.from[0] + leg.to[0]) / 2, my = Math.min(leg.from[1], leg.to[1]) - leg.bend
+  const mid: P = leg.bend < 0 ? [mx, Math.max(leg.from[1], leg.to[1]) - leg.bend] : [mx, my]
+  const x = u * u * leg.from[0] + 2 * u * t * mid[0] + t * t * leg.to[0]
+  const y = u * u * leg.from[1] + 2 * u * t * mid[1] + t * t * leg.to[1]
+  const size = Math.min(1, raw / 0.14, i === step.legs.length - 1 && ms > step.legs.length * LEG ? 0 : 1)
+  return { x, y, size: Math.max(0, size), token: leg.token, lit: leg.lit, done: ms >= step.legs.length * LEG }
+}
