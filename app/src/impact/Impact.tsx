@@ -11,7 +11,7 @@ import './impact.css'
 
 const beats = (r: Results | null): Beat[] => [
   { id: 'before', say: 'Before: an AI carries all her facts into every shop.', real: 'Her sizes, her birthday, her PIN, her address, and a promise to keep quiet.', ms: 7800 },
-  { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The water stands still. Each shop sees one fin, and holds one word.', ms: 9000 },
+  { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The fish are her secrets. They stay in the water. Each shop gets one short answer.', ms: 9000 },
   { id: 'numbers', say: 'What it achieves, in four numbers.', real: `Our own test, ${longDate(r?.date ?? '2026-12-25')}, with our prompts${r ? `: ${inWords[r.tricks.length].toLowerCase()} tricks, ${r.times} tries each` : ''}.${r?.same ? ` Ours on ${ai(sonnet(r)).replace('Claude ', '')}: ${sonnet(r).value} of ${sonnet(r).tries} too.` : ''}`, ms: 12000 },
   { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop, the club and the payment work here today. The other four are next.', ms: 8500 },
   { id: 'close', say: 'Ordinary agents are asked to keep your secret.\nWe never gave ours the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
@@ -44,7 +44,7 @@ function Up({ to, on, wait = 0 }: { to: number; on: boolean; wait?: number }) {
     if (!on) return
     if (reducedMotion()) return set(to)
     let frame = 0; const from = performance.now() + wait
-    const tick = (t: number) => { const q = Math.min(1, Math.max(0, (t - from) / 1300)); set(Math.round(to * (1 - (1 - q) ** 3))); if (q < 1) frame = requestAnimationFrame(tick) }
+    const tick = (t: number) => { const q = Math.min(1, Math.max(0, (t - from) / 800)); set(Math.round(to * (1 - (1 - q) ** 3))); if (q < 1) frame = requestAnimationFrame(tick) }
     frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame)
   }, [on, to, wait])
   return <>{n}</>

@@ -25,6 +25,8 @@ const shops = (): Shop[] => [
 const lakes = [{ x: 0, y: 376, rx: 512, ry: 142 }, { x: 0, y: 324, rx: 110, ry: 122 }]
 const facts = ['chest', 'waist', 'shoulders', 'sleeve', 'birthday', 'PIN', 'name', 'address'] as const
 
+/** The fish that carry their fact as a label: one to the left, one to the middle, one to the right. */
+const labels: Record<string, string> = { shark0: 'Born 17 April 2003', chest4: 'Chest 98.3 cm', PIN3: 'PIN 4827' }, told = (f: { kind: string; shop: number }) => labels[f.kind + f.shop] ?? ''
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const ease = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t) }, away = (v: number) => 1 - (1 - clamp(v)) ** 3
 const css = (hex: string, a: number) => { const [r, g, b] = rgb(hex); return `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)} / ${a})` }
@@ -115,7 +117,7 @@ export class Lake {
     this.dawn = near(this.dawn, this.beat > 0 ? 1 : 0, 1.1); this.small = near(this.small, this.beat === 2 ? 1 : 0, 3.4)
     const out = this.beat === 0 ? 1 : 0; let sum = 0
     for (const f of this.swimmers) { // each goes its own way in and out of the shops
-      const go = clamp((t - 0.7 - f.wait) / 1.5), was = f.u
+      const go = clamp((t - 0.7 - (told(f) ? 0 : f.wait)) / (told(f) ? 3.4 : 1.5)), was = f.u
       f.u = out ? Math.max(f.u, go) : Math.min(f.u, 1 - clamp((t - 0.2 - f.wait * 0.7) / 1.4)); sum += f.u
       if (!this.still && ((was === 0 && f.u > 0) || (was > 0 && f.u === 0)) && f.kind !== 'coin') this.ring(f.x, f.y, tone('on-water'), phone ? 16 : 34)
     }
@@ -156,12 +158,17 @@ export class Lake {
     this.list.forEach((p, i) => { const q = s[`shop${i}`], x = p.at[phone * 2], y = p.at[phone * 2 + 1], awake = out || p.from === 1 ? 1 : lerp(0.4, 1, this.lit[i]); if (awake < 0.99 || this.dawn < 0.99) pic(q.deep, x - q.w / 2, y - q.h, q.w, q.h); g.globalAlpha = awake * lerp(0.62, 1, this.dawn); pic(q.c, x - q.w / 2, y - q.h, q.w, q.h); g.globalAlpha = 1 })
     // Her facts on their way over the shore.
     const got = this.list.map(() => 0), all = this.list.map(() => 0)
+    const names: [string, number, number][] = []
     for (const f of this.swimmers) {
       all[f.shop]++; got[f.shop] += f.u >= 0.98 ? 1 : 0; if (f.u <= 0 || f.u >= 1) continue
       const p = this.list[f.shop], e = ease(f.u), tx = p.at[phone * 2], ty = p.at[phone * 2 + 1] - (phone ? 12 : 26), hx = (f.x + tx) / 2, hy = Math.min(f.y, ty) - f.high * (phone ? 0.5 : 1)
       const x = (1 - e) ** 2 * f.x + 2 * e * (1 - e) * hx + e * e * tx, y = (1 - e) ** 2 * f.y + 2 * e * (1 - e) * hy + e * e * ty, way = out ? 1 : -1, vx = way * (2 * (1 - e) * (hx - f.x) + 2 * e * (tx - hx)), vy = way * (2 * (1 - e) * (hy - f.y) + 2 * e * (ty - hy)), q = s[f.kind], dir = vx < 0 ? -1 : 1, z1 = f.size * lerp(1, 0.42, e ** 3)
+      if (told(f) && !names.some((n) => n[0] === told(f))) names.push([told(f), x, y + q.h * z1 * 0.5 + (phone ? 9 : 15)])
       g.save(); g.translate(x, y); g.scale(dir * z1, z1); g.rotate(clamp(Math.atan2(vy, Math.abs(vx) + 1), -1.1, 1.1)); pic(q.c, -q.w / 2, -q.h / 2, q.w, q.h); g.restore()
     }
+    // Three of them say aloud what they are, so nobody takes the fish for a danger.
+    const small = phone ? 11.5 : 18; g.font = `700 ${small}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
+    for (const [word, x, y] of names) { const wide = g.measureText(word).width + small; g.fillStyle = tone('paper'); g.fillRect(x - wide / 2, y - small * 0.8, wide, small * 1.6); g.fillStyle = tone('ink'); g.fillText(word, x, y + small * 0.07) }
     // Every shop holds what it was given: everything, or one word.
     const type = Math.max(phone ? 14.5 : 23, (phone ? 10.5 : 11.5) / z); g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
     this.list.forEach((p, i) => {
