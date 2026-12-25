@@ -46,7 +46,7 @@ function Chart({ r }: { r: Results }) {
       const w = el.clientWidth
       if (!w) return
       const phone = w < 720
-      const l = school.measure(w, Math.min(80, Math.max(20, w * 0.05)), phone ? 66 : 92, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
+      const l = school.measure(w, parseFloat(getComputedStyle(el.parentElement!.querySelector('.count-head')!).paddingLeft), phone ? 66 : 92, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
       const c = canvas.current!, dpr = Math.min(2, devicePixelRatio || 1)
       c.width = l.width * dpr; c.height = l.height * dpr; c.style.height = `${l.height}px`
       school.prepare(getComputedStyle(el), dpr)
