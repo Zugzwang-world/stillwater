@@ -24,7 +24,22 @@ export const times: { id: string; seconds: number }[] = []
 const stageOf = (i: number) => (frames[i]?.contentWindow as any)?.__stage as Stage | undefined
 const stageNow = () => stageOf(front)
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
-const within = <V>(ms: number, work: Promise<V>) => Promise.race([work, sleep(ms).then((): V => { throw new Error(`Nothing after ${ms / 1000} s`) })])
+
+/** A slow laptop is not a broken one. While the chain in the frame still answers, a wait may go on, up to this long. */
+const PATIENCE = 90_000
+const answers = (stage: Stage) => Promise.race([
+  Promise.resolve(stage.shop.drive.get().net ?? stage.net.connect()).then((net) => net.s.deal.read('core')).then(() => true, () => false),
+  sleep(8000).then(() => false),
+])
+const LATE = Symbol('late')
+async function patient<V>(stage: Stage, work: Promise<V>, most: number): Promise<V> {
+  work.catch(() => {}) // when it fails after we have gone on
+  for (let waited = most; ; waited += most) {
+    const v = await Promise.race([work, sleep(most).then(() => LATE)])
+    if (v !== LATE) return v as V
+    if (waited >= PATIENCE || !(await answers(stage))) throw new Error(`Nothing after ${waited / 1000} s`)
+  }
+}
 
 export type Tour = ReturnType<typeof tour>
 function tour(mine: number, stage: Stage) {
@@ -54,17 +69,24 @@ function tour(mine: number, stage: Stage) {
     return test() || undefined
   }
   /** The same, and without the result the step has failed. Nothing is ever shown as done that was not. */
-  const must = async <V>(test: () => V, most = 12_000) => { const v = await until(test, most); if (!v) throw new Error(`No result after ${most / 1000} s`); return v }
+  const must = async <V>(test: () => V, most = 12_000): Promise<V> => {
+    for (let waited = most; ; waited += most) {
+      const v = await until(test, most)
+      if (v) return v
+      if (!flow().busy || waited >= PATIENCE || !(await answers(stage))) throw new Error(`No result after ${waited / 1000} s`)
+      alive()
+    }
+  }
   const need = async (name: string, most = 8000, press = false) => {
     const e = await until(() => { const e = find(name, stage.window.document, document); return e && (!press || usable(e)) ? e : undefined }, most)
     if (!e) throw new Lost(name)
     return e
   }
   /** Shows one thing, or several together, close and whole. */
-  const look = async (names: string | string[], zoom = 0, most = 2500, below = 0) => {
+  const look = async (names: string | string[], zoom = 0, most = 2500, room: Parameters<typeof hand.focus>[2] = {}) => {
     const all = await Promise.all([names].flat().map((n) => need(n, most)))
     hand.show(false)
-    void hand.focus(all, zoom, below)
+    void hand.focus(all, zoom, room)
     await beat(600)
   }
   /** Back to the whole picture. */
@@ -119,7 +141,7 @@ function tour(mine: number, stage: Stage) {
   /** The shop's offer waits for her tap. */
   const offered = () => { const f = flow(); return seen('approve') || (f.step === 'buy' && !f.busy && f.lines.length > 0 && !f.error && f.lines.at(-1)?.who !== 'app' && stage.waiting(f.net!, f.shop)) }
   return {
-    stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
+    narrow: stage.window.innerWidth < 760, stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
     set: (change: Parameters<typeof set>[0]) => { alive(); set(change) },
@@ -150,7 +172,7 @@ async function clean(mine: number, act: Act): Promise<Stage> {
   const stage = await open(back)
   const alive = () => { if (mine !== round) throw new Stopped() }
   alive()
-  await within(12_000, prepare(stage, act.needs, act.place, alive))
+  await patient(stage, prepare(stage, act.needs, act.place, alive), 12_000)
   alive()
   turn(back)
   return stage
@@ -228,7 +250,10 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
         if (!stage || !isReady(stage, act, quick)) { set({ busy: true }); hand.show(false); stage = await clean(mine, act) }
         if (mine !== round) return
         set({ busy: false, again: false, ...(get().phase === 'paused' ? {} : { phase: 'play' }) })
-        stage.line.recorded = false
+        const { line } = stage
+        line.live = line.recorded = false
+        // The chip says "live" only after a live answer, and one recorded answer makes it a recorded talk.
+        line.heard = () => { if (mine === round) set({ live: get().live || line.live, taped: get().taped || line.recorded, ...(['asking', 'claude'].includes(get().source ?? '') ? { source: line.recorded ? 'recorded' : 'claude' } : {}) }) }
         hand.stand(act.tall)
         await act.play(tour(mine, stage), quick)
         set({ passed: [...new Set([...get().passed, id])] })

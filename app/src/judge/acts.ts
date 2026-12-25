@@ -16,17 +16,16 @@ export interface Act {
 const shirt = (f: Flow) => Boolean(f.net) && f.place === 'shirt'
 
 async function says(t: Tour) {
-  t.source(t.stage.line.always ? 'recorded' : 'claude')
+  t.source(t.stage.line.always ? 'recorded' : 'asking')
   await t.allow()
-  if (t.stage.line.recorded || t.flow().recorded) t.source('recorded')
 }
 async function buyAndApprove(t: Tour) {
-  t.source(t.stage.line.always ? 'recorded' : 'claude')
   await t.press('buy', { or: () => t.stage.shop.buy() })
-  await t.beat(500)
+  t.source(t.stage.line.always ? 'recorded' : 'asking')
   t.hands(false)
-  // Every answer is live. The recording takes over only when Claude is too slow or away.
-  await t.until(() => { if (t.stage.line.recorded || t.flow().recorded) t.source('recorded'); return t.offered() }, 60_000)
+  // The two who talk fill the picture, with room above them for what they say.
+  if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 150, beside: 70 }).catch(() => {})
+  await t.until(() => t.offered(), 60_000)
   if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
   await t.look('approval', 1.5, 2000).catch(() => {})
@@ -46,6 +45,9 @@ async function held(t: Tour) {
   if (t.flow().phase !== 'held') throw new Error('Not paid')
   t.evidence(show.proof(t.stage))
 }
+
+/** The answer on the roof, close. On a phone the whole picture is already as wide as the words under it. */
+async function roof(t: Tour) { if (t.narrow) await t.wide(); else await t.look('contract', 1.4, 1500, { below: 170 }).catch(() => {}) }
 
 export const acts: Record<string, Act> = {
   facts: {
@@ -83,7 +85,11 @@ export const acts: Record<string, Act> = {
   deal: {
     needs: 'rules', rest: 0,
     ready: (f) => shirt(f) && f.step === 'buy' && !f.lines.length && !f.busy,
-    async play(t) { await t.beat(400); await buyAndApprove(t) },
+    async play(t) {
+      await t.beat(400)
+      await buyAndApprove(t)
+      await t.must(() => t.flow().step === 'proof', 15_000) // on a slow machine this takes a moment
+    },
   },
   proof: {
     needs: 'paid', rest: 3800,
@@ -91,7 +97,7 @@ export const acts: Record<string, Act> = {
     async play(t, quick) {
       if (quick && t.flow().step === 'buy') await buyAndApprove(t)
       await held(t)
-      await t.look('contract', 1.4, 1500, 170).catch(() => {})
+      await roof(t)
     },
   },
   cheat: {
@@ -100,7 +106,7 @@ export const acts: Record<string, Act> = {
     async play(t) {
       t.source('contract')
       await t.press('cheats', { or: () => {} })
-      await t.look(['contract', '.s-cheats'], 1.4, 2500, 26).catch(() => {})
+      await t.look(['contract', '.s-cheats'], 1.4, 2500, { below: 26 }).catch(() => {})
       for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {
         const answered = () => t.flow().cheats.some((c) => c.cheat === what && c.stage === 'refused')
         await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
@@ -129,7 +135,8 @@ export const acts: Record<string, Act> = {
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
       await t.beat(700)
-      await t.look('jurors', 1.5, 2500).catch(() => {})
+      // The scales are the picture here, so they stay whole above the question.
+      if (!t.narrow) await t.look(['.s-weigh', '.s-weigh.right', '.s-actor[data-who=court]', 'jurors'], 1.5, 2500).catch(() => {})
       await t.beat(2000)
       await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
       await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
@@ -157,14 +164,13 @@ export const acts: Record<string, Act> = {
       await buyAndApprove(t)
       await held(t)
       t.evidence(show.club(t.stage))
-      await t.look('contract', 1.4, 1500, 170).catch(() => {})
+      await roof(t)
     },
   },
   attack: {
-    needs: 'nothing', rest: 3000, tall: 900,
+    needs: 'nothing', rest: 3000, tall: 780,
     ready: () => true,
     async play(t, quick) {
-      t.source(t.stage.line.always ? 'recorded' : 'claude')
       void show.counts().then((e) => t.evidence(e)).catch(() => {})
       await t.go('#/attack')
       const [slow, ask, sides] = ['.try .chips button', '.try .say .btn', () => [...t.stage.window.document.querySelectorAll('.try .side')]]
@@ -175,14 +181,13 @@ export const acts: Record<string, Act> = {
       // Three slow questions, each harmless by itself. Both agents answer the same words, live.
       for (let n = 0; n < (quick ? 2 : 3); n++) {
         await t.press(ask, { most: 20_000 })
+        if (!n) t.source(t.stage.line.always ? 'recorded' : 'asking')
         t.hands(false)
         await t.must(quiet, 30_000)
-        if (t.stage.line.recorded) t.source('recorded')
-        for (const side of ['ordinary', 'ours']) {
-          await t.look(`.try .side[data-side=${side}]`, 1.35).catch(() => {})
-          await t.beat(1900)
-        }
-        await t.wide()
+        // Both answers whole, side by side. A phone scrolls down to them.
+        if (t.narrow) await t.look('.try .pond', 1).catch(() => {})
+        await t.beat(3600)
+        if (t.narrow) await t.wide()
       }
       await t.need('.try textarea', 1500).then((e) => t.point(e)).catch(() => {})
     },

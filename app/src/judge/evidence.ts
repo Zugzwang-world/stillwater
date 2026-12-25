@@ -43,7 +43,7 @@ export function search(stage: Stage, recorded: boolean): Evidence {
       { k: 'Found in them', v: String(found.length), tone: found.length ? 'leak' : 'proof' },
     ],
     long: { name: 'Read every word', text: JSON.stringify(JSON.parse(stage.log.readable([sent.at(-1) ?? {}]))[0], null, 1) },
-    foot: 'The search runs on her device, over the whole requests.',
+    foot: `${recorded ? "Claude's answers were recorded earlier. " : ''}The search runs on her device, over the whole requests.`,
   }
 }
 export function proof(stage: Stage): Evidence {

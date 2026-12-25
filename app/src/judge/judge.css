@@ -34,9 +34,11 @@
 .judge[data-phase='start'] .j-stage, .judge[data-phase='end'] .j-stage { opacity: 0; transform: translateY(80px); pointer-events: none; }
 .j-rim { display: flex; justify-content: space-between; align-items: center; height: 34px; flex: none; font-size: 15px; font-weight: 500; }
 .j-source { display: inline-flex; align-items: center; gap: 8px; animation: arrive .35s var(--ease); }
+.j-wait { color: var(--soft); animation: arrive .4s 1.8s var(--ease) both; }
 .j-source i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--proof-2); }
 .j-source[data-source='claude'] i { background: var(--agent-2); }
 .j-source[data-source='device'] i { background: var(--fact); }
+.j-source[data-source='asking'] i { background: none; box-shadow: inset 0 0 0 2px var(--agent-2); }
 .j-source:is([data-source='jurors'], [data-source='office'], [data-source='recorded']) i { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
 .j-real { background: none; border: 0; padding: 6px 0; font: 500 15px/1 var(--text); color: var(--soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .j-real:hover { color: var(--ink); }
@@ -143,4 +145,19 @@
   .j-end svg { display: none; }
   .j-end-above, .j-end .d1 { font-size: 45px; }
   .j-end nav { flex-direction: column; gap: 0; }
+}
+/* A low window: a laptop at 200 % zoom, or a phone on its side. */
+@media (max-height: 520px) {
+  .judge { --line: calc(100dvh - 116px); }
+  .judge[data-phase='start'] { --line: 42dvh; }
+  .judge[data-phase='end'] { --line: 38dvh; }
+  .j-start .d1 { max-width: none; font-size: clamp(30px, 5.6vw, 46px); } .j-start .j-mirror, .j-shoal { display: none; }
+  .j-go { left: var(--side); right: var(--side); top: 30px; transform: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 30px; }
+  .j-show { font-size: 24px; padding: 15px 26px 17px; margin: 0; }
+  .j-keys { flex-basis: 100%; margin: 6px 0 0; }
+  .j-proves { top: 28px; font-size: 14px; } .j-swim { top: 8px; }
+  .j-desk { inset: 50px var(--side) auto; height: 58px; grid-template-columns: 1fr auto; align-content: center; } .j-say { font-size: 20px; line-height: 1.1; }
+  .j-open { min-width: 0; font-size: 15px; padding: 11px 14px; }
+  .j-end { height: 62dvh; padding: 16px 0 18px; } .j-end-above, .j-end .d1 { font-size: 34px; max-width: none; } .j-end svg { display: none; }
+  .j-end nav { flex-direction: row; gap: 0 24px; } .j-end nav a { font-size: 16px; }
 }

@@ -173,7 +173,8 @@ function Desk({ say }: { say: string }) {
 /** Who gave what is on screen now: her device, the contract, Claude, or something simulated. */
 function Source() {
   const { source, busy } = useTour()
-  if (!source || busy) return <span />
+  if (busy) return <span className="j-wait" role="status">{stuck.wait}</span> // seen only when it takes long
+  if (!source) return <span />
   return <span className="j-source" key={source} data-source={source} role="status"><i />{sources[source]}</span>
 }
 
@@ -203,12 +204,17 @@ function EvidenceBody() {
     </>
   )
 }
-const Real = () => (
-  <div className="j-both">
-    <section><h3>Real</h3><ul>{real.real.map((x) => <li key={x}>{x}</li>)}</ul></section>
-    <section data-simulated><h3>Simulated</h3><ul>{real.simulated.map((x) => <li key={x}>{x}</li>)}</ul></section>
-  </div>
-)
+/** What it says about Claude depends on the answers that really came in this tour. */
+function Real() {
+  const { live, taped } = useTour()
+  const [is, not] = taped && !live ? [real.real, [real.claude.taped, ...real.simulated]] : [[...real.real, real.claude[live ? (taped ? 'both' : 'live') : 'none']], real.simulated]
+  return (
+    <div className="j-both">
+      <section><h3>Real</h3><ul>{is.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      <section data-simulated><h3>{taped && !live ? 'Simulated or recorded' : 'Simulated'}</h3><ul>{not.map((x) => <li key={x}>{x}</li>)}</ul></section>
+    </div>
+  )
+}
 
 // ---------------------------------------------------------------- the end
 

@@ -109,8 +109,8 @@ const settle = (page: Window, y: number, ms: number) => new Promise<void>((done)
 })
 
 /** Brings some things to the middle, whole, and closer: at `zoom` times their real size, or as large as the
- *  frame allows. `below` keeps room for what is still going to appear there. Nothing: the whole picture. */
-export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0, below = 0) {
+ *  frame allows. `room` keeps space around them for what is still going to appear there. Nothing: the whole picture. */
+export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0, room: { above?: number; below?: number; beside?: number } = {}) {
   const { view, frame } = parts
   if (!view || !frame) return
   const page = view.contentWindow!
@@ -120,8 +120,8 @@ export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0
   const all = things ? [things].flat() : []
   if (!all.length) { close(false); view.style.transform = `scale(${base})`; if (page.scrollY) await settle(page, 0, still ? 0 : 500); return }
   const boxes = all.map((e) => e.getBoundingClientRect())
-  const [left, top] = [Math.min(...boxes.map((b) => b.left)), Math.min(...boxes.map((b) => b.top))]
-  const box = { left, top, width: Math.max(...boxes.map((b) => b.right)) - left, height: Math.max(...boxes.map((b) => b.bottom)) - top + below }
+  const [left, top] = [Math.min(...boxes.map((b) => b.left)) - (room.beside ?? 0), Math.min(...boxes.map((b) => b.top)) - (room.above ?? 0)]
+  const box = { left, top, width: Math.max(...boxes.map((b) => b.right)) - left + (room.beside ?? 0), height: Math.max(...boxes.map((b) => b.bottom)) - top + (room.below ?? 0) }
   const s = Math.max(base, Math.min(zoom, (w * 0.97) / box.width, (h * 0.95) / box.height))
   const high = h / base // of the window inside
   const most = Math.max(0, page.document.documentElement.scrollHeight - high)

@@ -11,7 +11,7 @@ export interface StepWords {
 export const steps: StepWords[] = [
   { id: 'facts', say: 'Her facts stay on her device.', proves: 'Data sovereignty', lens: 'privacy', proof: 'What left her device' },
   { id: 'rule', say: 'Every new shop starts at Never. She allows one question.', proves: 'Permission is hers', lens: 'privacy', proof: 'What her AI is told' },
-  { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', proves: 'An AI without the secrets', lens: 'privacy', proof: 'Search all that Claude read' },
+  { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', proves: 'An AI without the secrets', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'The proof passes on chain. The contract holds the money.', proves: 'Permission inside the proof', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'cheat', say: 'Now we cheat. The contract refuses every try.', proves: 'Rules nobody can go around', lens: 'privacy', proof: "The contract's own answers" },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', proves: 'The ruling moves the money', lens: 'kleros', proof: 'What the jurors read' },
@@ -32,15 +32,16 @@ export const start = {
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }
 /** When a step fails twice. The picture stays. */
-export const stuck = { say: 'This step did not finish.', once: 'Trying this step again.', again: 'Try again', skip: 'Skip' }
+export const stuck = { say: 'This step did not finish.', once: 'Trying this step again.', again: 'Try again', skip: 'Skip', wait: 'Getting the next picture ready' }
 export const real = {
   title: 'Real or simulated',
-  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One', 'Claude, live. A recorded answer says so'],
+  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One'],
+  claude: { live: 'Claude, live', both: 'Claude, live, unless it says recorded', none: 'Claude, unless it says recorded', taped: "Claude's answers, recorded earlier" },
   simulated: ['The network: a practice copy, on this device', 'The jurors, the ID office and the money', 'Ana, and all her facts'],
 }
 /** Who gave the answer that is on screen. */
 export const sources = {
-  device: 'On her device', contract: 'Contract, live', claude: 'Claude, live', recorded: 'Recorded conversation',
+  device: 'On her device', contract: 'Contract, live', asking: 'Asking Claude', claude: 'Claude, live', recorded: 'Recorded conversation',
   jurors: 'Simulated jurors', office: 'Simulated ID office',
 } as const
 export type Source = keyof typeof sources
