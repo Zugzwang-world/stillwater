@@ -13,12 +13,6 @@ export const bowlTop = (): Art => art(160, 20, `<ellipse cx="80" cy="10" rx="78"
 /** A fishing hook on its line. Box 40 by 620, the hook at the bottom. */
 export const hook = (thread = mix('on-water', 'sky-hour', 0.25), steel = mix('mist', 'paper', 0.4)): Art => art(40, 1400, `${line('M20 0 V1346', thread, 1.8)}<circle cx="20" cy="1350" r="5" fill="none" stroke="${steel}" stroke-width="3.4"/>${line('M20 1355 V1376 C20 1392 2 1392 3 1376 L4 1370', steel, 4.4)}${path('M4 1362 L-1 1374 L10 1372 Z', steel)}`)
 
-/** An open question, on a card at the end of the line. Pictures, so nobody has to read. Box 120 by 120. */
-const card = (inner: string, c = mix('paper', 'mist', 0.3)) => art(120, 120, `${path('M10 6 H110 V102 H72 L60 116 L48 102 H10 Z', c)}${inner}`)
-export const askCut = (): Art => card(`${path('M34 30 L46 24 C50 30 58 30 62 24 L74 30 L70 44 L66 42 V84 H42 V42 L38 44 Z', mix('water', 'sky-hour', 0.2))}`)
-export const askCake = (): Art => { const i = mix('water', 'sky-hour', 0.2), w = mix('sky-sun', 'agent', 0.3); return card(`${path('M28 62 H92 V88 H28 Z', i)}${path('M28 62 C28 54 34 52 40 52 H80 C86 52 92 54 92 62 C86 70 80 70 76 63 C70 71 62 71 60 63 C54 71 46 71 44 63 C38 70 32 69 28 62 Z', w)}${rect(43, 36, 4, 16, i)}${rect(58, 36, 4, 16, i)}${rect(73, 36, 4, 16, i)}${path('M45 24 l4 7 l-4 5 l-4 -5 Z M60 24 l4 7 l-4 5 l-4 -5 Z M75 24 l4 7 l-4 5 l-4 -5 Z', mix('sky-sun', 'leak', 0.35))}`) }
-export const askHome = (): Art => { const i = mix('water', 'sky-hour', 0.2); return card(`${path('M24 54 L60 24 L96 54 L88 58 V88 H32 V58 Z', i)}${rect(52, 62, 16, 26, mix('sky-sun', 'paper', 0.2))}${rect(38, 60, 9, 11, mix('sky-sun', 'paper', 0.2))}${rect(73, 60, 9, 11, mix('sky-sun', 'paper', 0.2))}`) }
-
 /** The shirt. `wide` is how much too big it is. Box 260 by 250. */
 export const shirt = (c: string, d: string, stitch: string, o: { ghost?: boolean } = {}): Art => {
   const body = 'M84 20 L40 40 L8 118 L50 136 L62 108 V236 H198 V108 L210 136 L252 118 L220 40 L176 20 C166 44 94 44 84 20 Z'

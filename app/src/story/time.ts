@@ -18,6 +18,4 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 /** From 0 to 1, starting at `from` seconds and taking `dur` seconds. */
 export const on = (t: number, from: number, dur = 0.8) => ease((t - from) / dur)
 export const go = (t: number, from: number, dur = 1) => glide((t - from) / dur)
-/** In at `from`, out again at `to`. */
-export const inOut = (t: number, from: number, to: number, dur = 0.6) => on(t, from, dur) * (1 - on(t, to, dur))
 export const wave = (t: number, every: number, shift = 0) => Math.sin((t / every + shift) * Math.PI * 2)
