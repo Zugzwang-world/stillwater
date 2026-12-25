@@ -1,6 +1,6 @@
 // The free talk between Ana and her AI, before any shop is asked. Fast and short, because it is spoken.
-// Her phone has already taken out every number, her name and her address. This file does it once more,
-// so that even a mistake in the page could not bring one to Claude.
+// Her phone has already taken out the numbers, names and addresses it recognizes. This file runs the same
+// guard once more, on both sides of the talk but without her vault, in case the page makes a mistake.
 import { NothingLeft } from './limit.ts'
 import { plainError, streamClaude } from './model.ts'
 import type { Caller } from './routes.ts'
@@ -51,7 +51,7 @@ function messagesIn(body: unknown): TalkRequest['messages'] | null {
   if (!Array.isArray(messages) || !messages.length || messages.length > MOST_MESSAGES || messages.at(-1)?.role !== 'user') return null
   if (!messages.every((m) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())) return null
   if (new TextEncoder().encode(JSON.stringify(messages)).length > MOST_BYTES) return null
-  return messages.map(({ role, content }) => ({ role, content: role === 'user' ? guard(content).forAI : content }))
+  return messages.map(({ role, content }, i) => ({ role, content: guard(content, undefined, messages[i - 2]?.content).forAI }))
 }
 
 type Answered = { status: number; error: string } | { status: 200; parts: AsyncGenerator<TalkPart> }

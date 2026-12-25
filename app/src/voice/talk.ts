@@ -31,7 +31,7 @@ export function talkAgain() { round++; talk = fresh(); set({}) }
 /** What is in the vault now, for the guard to look for. */
 export const hers = (): Hers => { const v = getVault(); return { facts: { ...v.own.facts, ...v.card.facts }, words: v.words } }
 /** Her sentence as the guard sees it. Good for showing what is held back before anything is sent. */
-export const look = (text: string): Guarded => guard(text, hers())
+export const look = (text: string, before = talk.lines.findLast((l) => l.who === 'ana')?.text): Guarded => guard(text, hers(), before)
 
 /** Sends her words, without what the guard held back, and gives what her AI said. */
 export async function say(text: string, onWords: (more: string) => void = () => {}): Promise<Told & { recorded: boolean }> {
@@ -80,9 +80,10 @@ async function ask(request: TalkRequest, onWords: (more: string) => void): Promi
   } finally { clearTimeout(patience); stop.abort() }
 }
 
+const firstCards: Told = { say: 'Here are three I like. Which one is it?', show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null }
 /** The written conversation, by what she just said. */
 export function preparedAnswer(messages: TalkRequest['messages']): Told {
   const said = messages.filter((m) => m.role === 'user').map((m) => m.content)
-  if (said.length === 1 && !/\b(shirt|dress|cardigan|scarf)\b/i.test(said[0])) return preparedStart
-  return answers.find((t) => t.when.test(said.at(-1) ?? ''))?.told ?? { say: 'Here are three I like. Which one is it?', show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null }
+  if (said.length === 1) return /\b(shirt|dress|cardigan|scarf|jacket)\b/i.test(said[0]) ? firstCards : preparedStart
+  return answers.find((t) => t.when.test(said.at(-1) ?? ''))?.told ?? firstCards
 }

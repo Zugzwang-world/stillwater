@@ -40,9 +40,10 @@ export async function tell(net: Net, shop: Shop, text: string, onAsked: (a: Aske
   if (chat.state.working) return
   const first = !chat.assistant
   chat.assistant ??= begin(net, shop, id, onAsked)
+  // On her own screen her words stay whole. The assistant gets them without a number of hers.
+  const { forAI } = look(text, chat.state.lines.findLast((l) => l.who === 'ana')?.text)
   say(id, 'ana', text)
   set(id, { working: true })
-  const { forAI } = look(text) // on her own screen her words stay whole; the assistant gets them without a number of hers
   try { await chat.assistant.tell(first ? lookingAt(shop, forAI) : forAI) } catch (e) { say(id, 'app', inWords(e)) }
   set(id, { working: false, approval: undefined, step: undefined })
 }
