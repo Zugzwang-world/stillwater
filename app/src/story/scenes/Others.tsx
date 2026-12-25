@@ -69,7 +69,7 @@ export const OthersLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-others" id="s-others" aria-label="Other shops on the same water">
     <Say isTall={tall} as="h2" wide={['Another shop asks for another fish.']} tall={['Another shop asks', 'for another fish.']} />
     <div className="w-places">
-      <p className="w-place"><b>River Club</b><span>Her age is proven. Her birthday stays.</span><a className="btn light" href="#/shop/club">Go to the club</a></p>
+      <p className="w-place"><b>River Club</b><span>Her age is proven. Her birthday stays. The ID office is simulated.</span><a className="btn light" href="#/shop/club">Go to the club</a></p>
       <p className="w-place"><b>A café</b><span>Her diet is proven. Her health record stays.</span><em>Planned</em></p>
       <p className="w-place"><b>Scooter rental</b><span>Her licence is proven. Her passport stays.</span><em>Planned</em></p>
     </div>
