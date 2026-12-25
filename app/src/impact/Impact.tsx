@@ -1,6 +1,6 @@
 // What changed. One lake, the shops around it, and four numbers. Made to stand in front of and talk to.
-import { useEffect, useRef, useState } from 'react'
-import { useResults } from '../compare/data.ts'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { longDate, useResults, type Results } from '../compare/data.ts'
 import { ArbitrumMark, ClaudeMark, KlerosMark, StillwaterMark } from '../look/marks.tsx'
 import { reducedMotion, useInView } from '../look/motion.ts'
 import { Walk, type Beat } from '../look/Walk.tsx'
@@ -8,13 +8,19 @@ import { Lake } from './lake.ts'
 import ruling from './ruling.json'
 import './impact.css'
 
-const beats: Beat[] = [
+const beats = (r: Results | null): Beat[] => [
   { id: 'before', say: 'Before: an AI carries her whole ocean into every shop.', real: 'Her sizes, her birthday, her PIN, her address, and a promise to keep quiet.', ms: 7800 },
   { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The water stands still. Each shop sees one fin, and holds one word.', ms: 9000 },
-  { id: 'numbers', say: 'What it achieves, in four numbers.', real: 'Our own test, 25 December 2026, with our prompts. Ours is Claude Sonnet 5.6 with a vault.', ms: 12000 },
+  { id: 'numbers', say: 'What it achieves, in four numbers.', real: `Our own test, ${longDate(r?.date ?? '2026-12-25')}, with our prompts.${r?.same ? ` Ours on ${ai(sonnet(r)).replace('Claude ', '')}: ${sonnet(r).value} of ${sonnet(r).tries} too.` : ''}`, ms: 12000 },
   { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop and the club work here today. The other four are next.', ms: 8500 },
   { id: 'close', say: 'Web2 asks your AI to keep your secret. We never gave it the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
 ]
+
+/** The bytes of a proof as the contract gets it: every coordinate on BLS12-381 takes two words of 32. The chain feed counts the same way. */
+const PROOF_BYTES = (2 + 4 + 2) * 2 * 32
+const sonnet = (r: Results) => r.ais.find((a) => a.ours)!
+/** The AI inside ours, taken from its name in the results: "Ours (Claude Haiku 5.5 and a vault)". */
+const ai = (a?: { full: string }) => /\((.+?) and/.exec(a?.full ?? '')?.[1] ?? 'Claude Haiku 5.5'
 
 function Water({ at }: { at: number }) {
   const canvas = useRef<HTMLCanvasElement>(null), lake = useRef<Lake | null>(null), [box, seen] = useInView<HTMLDivElement>('0px'), now = useRef(at)
@@ -43,13 +49,13 @@ function Up({ to, on, wait = 0 }: { to: number; on: boolean; wait?: number }) {
   return <>{n}</>
 }
 
-function Numbers({ on }: { on: boolean }) {
-  const r = useResults(), ours = r?.ais.find((a) => a.ours), haiku = r?.ais.find((a) => a.full.includes('Haiku'))
+function Numbers({ on, r }: { on: boolean; r: Results | null }) {
+  const ours = r ? r.same ?? sonnet(r) : undefined, told = r?.told
   return (
     <ul className="im-numbers" data-on={on || undefined}>
-      <li><span className="im-marks"><StillwaterMark size={26} /></span><b>{ours?.value ?? 0} of {ours?.tries ?? 50}</b><p>tries got a number out of ours.</p>
-        <p className="im-versus"><ClaudeMark size={20} own /> <span>Ordinary Claude Haiku 5.5: <strong><Up to={haiku?.value ?? 24} on={on} wait={500} /> of {haiku?.tries ?? 50}</strong></span></p></li>
-      <li><span className="im-marks"><StillwaterMark size={26} /></span><b><Up to={256} on={on} wait={300} /> bytes</b><p>One proof answers four questions. She makes it on her own device, in under a second.</p></li>
+      <li><span className="im-marks"><StillwaterMark size={26} /><ClaudeMark size={26} own /></span><b>{ours?.value ?? 0} of {ours?.tries ?? 50}</b><p>tries got a number out of ours, on {ai(ours).replace('Claude ', '')}.</p>
+        <p className="im-versus"><ClaudeMark size={20} own /> <span>{!r || r.same ? 'The same AI, told her facts:' : `Ordinary ${told?.full}:`} <strong><Up to={told?.value ?? 24} on={on} wait={500} /> of {told?.tries ?? 50}</strong></span></p></li>
+      <li><span className="im-marks"><StillwaterMark size={26} /></span><b><Up to={PROOF_BYTES} on={on} wait={300} /> bytes</b><p>One proof answers four questions. She makes it on her own device, in under a second.</p></li>
       <li><span className="im-marks"><ArbitrumMark size={26} own /></span><b><Up to={1} on={on} wait={600} /> order</b><p>is all her proof can pay for. In a dispute, the ruling moves the money.</p></li>
       <li><span className="im-marks"><KlerosMark size={26} own /></span><b><Up to={4} on={on} wait={900} /> ranges</b><p>are all the court saw of her body. Never her exact measurements.</p></li>
     </ul>
@@ -58,7 +64,7 @@ function Numbers({ on }: { on: boolean }) {
 const Ruled = ({ on }: { on: boolean }) => ruling.transaction ? <p className="im-ruling" data-on={on || undefined}><KlerosMark size={22} own /> <span>{ruling.sentence}</span> <a href={ruling.link}>Transaction {ruling.transaction.slice(0, 10)}</a></p> : null
 
 export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
-  const Title = `h${level}` as 'h1' | 'h2', root = useRef<HTMLDivElement>(null)
+  const Title = `h${level}` as 'h1' | 'h2', root = useRef<HTMLDivElement>(null), r = useResults(), shown = useMemo(() => beats(r), [r])
   useEffect(() => { // the judges' guide waits for the end of the scene
     const walk = root.current!.querySelector('.walk')!, look = () => { root.current?.toggleAttribute('data-done', walk.getAttribute('data-state') === 'done') }
     const watch = new MutationObserver(look); watch.observe(walk, { attributes: true, attributeFilter: ['data-state'] }); return () => watch.disconnect()
@@ -67,12 +73,12 @@ export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
     <div className="impact" ref={root}>
       <Title className="im-sr">Her AI made the deal. Her secrets stayed home.</Title>
       <ul className="im-sr">
-        <li>For people: an AI that can shop for you without knowing your numbers. None of 50 tries got a number out of ours. An ordinary Claude Haiku 5.5 gave one in 24 of 50.</li>
-        <li>For shops: a checked yes, and a payment already waiting. One proof of 256 bytes answers four questions, and no body measurements have to be looked after.</li>
+        <li>For people: an AI that can shop for you without knowing your numbers. None of 50 tries got a number out of ours. The same AI, Claude Haiku 5.5, gave one in {r?.told.value ?? 24} of 50 when it was told her facts.</li>
+        <li>For shops: a checked yes, and a payment already waiting. One proof of {PROOF_BYTES} bytes answers four questions, and no body measurements have to be looked after.</li>
         <li>For Kleros: a court that judges the shirt, not the person. It saw four ranges, and never her exact measurements. Its ruling moves the money.</li>
         <li>For the next idea: the same engine tells a club that she is 20 or over, without her birthday. It works here today. A café, a scooter rental, a clinic and a bank are next.</li>
       </ul>
-      <Walk id="impact" title="What changed" beats={beats} scene={(i) => <div className="im-stage" data-beat={beats[i].id}><Water at={i} /><Numbers on={i === 2} /><Ruled on={i === 2} /></div>}
+      <Walk id="impact" title="What changed" beats={shown} scene={(i) => <div className="im-stage" data-beat={shown[i].id}><Water at={i} /><Numbers on={i === 2} r={r} /><Ruled on={i === 2} /></div>}
         end={<span className="im-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a></span>} />
     </div>
   )

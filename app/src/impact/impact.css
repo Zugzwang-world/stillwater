@@ -5,13 +5,14 @@
 .impact .walk { height: 100svh; }
 .im-stage, .im-water, .im-water canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .im-numbers { position: absolute; left: var(--side); right: var(--side); bottom: clamp(10px, 2vh, 24px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 40px); color: var(--ink); pointer-events: none; }
+.im-numbers { isolation: isolate; } .im-numbers::before { content: ''; position: absolute; z-index: -1; inset: -20px calc(var(--side) * -1) -30px; background: color-mix(in srgb, var(--mist) 66%, var(--sky-sun)); border-radius: 50% 50% 0 0 / 22px 22px 0 0; opacity: 0; transition: opacity .4s var(--ease); } .im-numbers[data-on]::before { opacity: 1; } /* the near shore, also over the lake when the screen is short */
 .im-numbers li { opacity: 0; transform: translateY(26px); transition: opacity .3s var(--ease), transform .3s var(--ease); display: grid; align-content: start; justify-items: start; gap: 4px; }
 .im-numbers[data-on] li { opacity: 1; transform: none; transition-duration: .8s; }
 .im-numbers[data-on] li:nth-child(2) { transition-delay: .3s; } .im-numbers[data-on] li:nth-child(3) { transition-delay: .6s; } .im-numbers[data-on] li:nth-child(4) { transition-delay: .9s; }
 .im-numbers b { font: 700 clamp(30px, 3.9vw, 60px)/1 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .im-numbers p { margin: 0; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.32; text-wrap: pretty; }
 .im-marks { display: flex; gap: 8px; height: 26px; }
-.im-versus { display: flex; align-items: center; gap: 6px; } .im-versus strong { font-variant-numeric: tabular-nums; }
+.im-versus { display: flex; align-items: center; gap: 6px; } .im-versus strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .im-ruling { position: absolute; left: 50%; top: 12px; translate: -50% 0; margin: 0; padding: 10px 16px; background: var(--paper); color: var(--ink); display: flex; gap: 10px; align-items: center; opacity: 0; transition: opacity .6s var(--ease); } .im-ruling[data-on] { opacity: 1; }
 .im-ways { display: inline-flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 720px), (max-aspect-ratio: 105/100) {

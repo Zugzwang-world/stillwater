@@ -43,7 +43,7 @@ interface Swimmer { kind: string; shop: number; size: number; x: number; y: numb
 
 export class Lake {
   private g: CanvasRenderingContext2D; private s: Record<string, Sprite> = {}; private skies: HTMLCanvasElement[] = []; private list = shops(); private swimmers: Swimmer[] = []
-  private W = 0; private H = 0; private k = 1; private dpr = 1; private pad = 0; private tall = false
+  private W = 0; private H = 0; private k = 1; private dpr = 1; private pad = 0; private room = 0; private tall = false
   private beat = -1; private since = 0; private now = 0; private last = 0; private frame = 0; private run = false; private life = 0
   private dawn = 0; private small = 0; private calm = 0; private lit: number[] = []; private rings: { x: number; y: number; at: number; c: string; r: number }[] = []
   private still = reducedMotion(); private el: HTMLCanvasElement
@@ -54,12 +54,13 @@ export class Lake {
     this.W = box.width; this.H = box.height; if (!this.W || !this.H) return
     this.dpr = Math.min(2, devicePixelRatio || 1); this.tall = this.W / this.H < 1.05
     this.pad = this.tall ? 46 : 58; this.k = this.tall ? Math.min(this.W / 390, (this.H - this.pad) / 500) : Math.min((this.H - this.pad) / 600, this.W / 1420) // the bar of the page lies over the top
+    this.room = this.el.closest('.im-stage')?.querySelector<HTMLElement>('.im-numbers')?.offsetHeight ?? 0 // what the four numbers need on the near shore
     const px = this.k * this.dpr, phone = this.tall ? 1 : 0
     const want: [string, Art, number][] = [
       ...this.list.map((p, i): [string, Art, number] => [`shop${i}`, p.make(), p.w[phone]]), ...this.list.map((p, i): [string, Art, number] => [`fin${i}`, fin(...p.colours), phone ? 32 : 66]),
       ...facts.map((f): [string, Art, number] => [f, fishArt(f), phone ? 26 : 40]), ['shark', shark(), phone ? 96 : 250], ['ray', ray(), phone ? 46 : 104], ['whale', whale(), phone ? 170 : 520], ['coin', coin(), phone ? 11 : 18],
       ['ana', figure('ana', 'phone'), phone ? 46 : 62], ['agent', figure('agent', 'phone'), phone ? 46 : 62],
-      ['tree', rainTree(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 70 : 130], ['palm', palm(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 52 : 96], ['mountain', mountain(), phone ? 520 : 1500],
+      ['tree', rainTree(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 70 : 130], ['palm', palm(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 52 : 96], ['mountain', mountain(), phone ? 520 : 1000],
     ]
     const made = await Promise.all(want.map(async ([n, a, w]) => [n, await sprite(a, w, px)] as const))
     if (turn !== this.life) return
@@ -69,10 +70,12 @@ export class Lake {
   /** The sky, the mountain and the land. They never change, so each hour is painted once. */
   private paintSky(dawn: boolean) {
     const el = document.createElement('canvas'), g = el.getContext('2d')!, { W, H, k } = this, m = W / 2, line = (this.tall ? 128 : 152) * k + this.pad; el.width = this.el.width; el.height = this.el.height; g.scale(this.dpr, this.dpr)
-    const bands = dawn ? [mix('sky-first', 'sky-hour', 0.42), mix(mix('agent', 'paper', 0.45), 'sky-hour', 0.28), mix('agent', 'sky-sun', 0.62), mix('sky-sun', 'agent', 0.16), tone('sky-sun')] : [mix('sky-night', 'water-2', 0.35), mix('water-2', 'sky-hour', 0.35), mix('sky-hour', 'agent-2', 0.24), mix('sky-hour', 'agent-2', 0.44), mix('sky-hour', 'agent', 0.5)]
+    const bands = dawn ? [mix('sky-night', 'water-2', 0.3), mix('sky-hour', 'agent-2', 0.34), mix(mix('agent', 'paper', 0.45), 'sky-hour', 0.28), mix('agent', 'sky-sun', 0.62), mix('sky-sun', 'agent', 0.16), tone('sky-sun')] : [mix('sky-night', 'water-2', 0.35), mix('water-2', 'sky-hour', 0.35), mix('sky-hour', 'agent-2', 0.24), mix('sky-hour', 'agent-2', 0.44), mix('sky-hour', 'agent', 0.5)]
     g.fillStyle = bands[0]; g.fillRect(0, 0, W, H)
-    bands.slice(1).forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.ellipse(m, line + 40 * k, (980 - i * 225) * k * (this.tall ? 0.42 : 1), (330 - i * 74) * k * (this.tall ? 0.7 : 1), 0, 0, 7); g.fill() })
-    const s = this.s.mountain, mh = s.h * k; g.globalAlpha = 1; g.drawImage(dawn ? s.c : s.deep, m - s.w * k / 2, line - mh + 10 * k, s.w * k, mh)
+    // At dawn the last of the night stays along the top, so the page bar stays readable.
+    const top = (this.tall ? 168 : 192) * k + 12
+    bands.slice(1).forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.ellipse(m, line + 40 * k, (dawn ? 1560 - i * 270 : 980 - i * 225) * k * (this.tall ? 0.42 : 1), dawn ? top - [0, 17, 48, 82, 116][i] * k : (330 - i * 74) * k * (this.tall ? 0.7 : 1), 0, 0, 7); g.fill() })
+    const s = this.s.mountain, mh = s.h * k; g.globalAlpha = 1; if (!this.tall) g.drawImage(dawn ? s.c : s.deep, m - 950 * k, line - 80 * k, 1900 * k, 90 * k) /* its foothills run off the screen */; g.drawImage(dawn ? s.c : s.deep, m - s.w * k / 2, line - mh + 10 * k, s.w * k, mh)
     const land = dawn ? [mix('proof-2', 'sky-first', 0.52), mix('sky-first', 'sky-sun', 0.36), mix('mist', 'sky-sun', 0.34)] : [mix('water-2', 'deep', 0.35), mix('water-2', 'deep', 0.12), mix('water-2', 'sky-hour', 0.24)]
     land.forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.moveTo(0, line + (i * 34 + 6) * k); g.bezierCurveTo(W * 0.3, line + (i * 34 - 16) * k, W * 0.66, line + (i * 36 + 18) * k, W, line + (i * 30 - 4) * k); g.lineTo(W, H); g.lineTo(0, H); g.fill() })
     const trees: Four[] = [[-118, 214, -62, 176], [122, 214, 66, 176], [-368, 268, -188, 250], [372, 268, 190, 250], [-690, 330, -190, 420], [704, 330, 192, 420]]
@@ -111,7 +114,7 @@ export class Lake {
     const gone = sum / Math.max(1, this.swimmers.length), level = 1 - 0.66 * ease(gone * 1.08); this.calm = near(this.calm, out || gone > 0.02 ? 0 : 1, 1.6)
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalAlpha = 1; g.drawImage(this.skies[this.dawn > 0.996 ? 1 : 0], 0, 0, W, H)
     if (this.dawn > 0.004 && this.dawn <= 0.996) { g.globalAlpha = this.dawn; g.drawImage(this.skies[1], 0, 0, W, H); g.globalAlpha = 1 }
-    const z = k * lerp(1, phone ? 0.62 : 0.8, this.small); g.translate(W / 2, this.pad); g.scale(z, z)
+    const less = clamp((H - this.pad - this.room - 22) / ((phone ? 482 : 524) * k), phone ? 0.5 : 0.62, phone ? 0.72 : 0.86), z = k * lerp(1, less, this.small); g.translate(W / 2, this.pad); g.scale(z, z)
     const oval = (q: number, dy = 0) => { g.beginPath(); g.ellipse(l.x, l.y + dy, l.rx * q, l.ry * q, 0, 0, 7) }
     const pic = (q: HTMLCanvasElement, x: number, y: number, w: number, h: number) => g.drawImage(q, x, y, w, h)
     // The bed of the lake, and the water in it.
@@ -152,7 +155,7 @@ export class Lake {
       g.save(); g.translate(x, y); g.scale(dir * z1, z1); g.rotate(clamp(Math.atan2(vy, Math.abs(vx) + 1), -1.1, 1.1)); pic(q.c, -q.w / 2, -q.h / 2, q.w, q.h); g.restore()
     }
     // Every shop holds what it was given: everything, or one word.
-    const type = phone ? 14.5 : 23; g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const type = phone ? 14.5 * lerp(1, Math.min(1.25, 0.74 / less), this.small) : 23; g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
     this.list.forEach((p, i) => {
       const q = s[`shop${i}`], full = got[i] / Math.max(1, all[i]), much = clamp(full * 2.2 - 0.3) * (out ? 1 : clamp(1 - t * 1.4)), one = this.lit[i], word = one > 0.02 ? p.word : 'everything', pop = one > 0.02 ? away(one) : much; if (pop < 0.02) return
       const next = p.from === 3 && one > 0.02, b = phone ? 2 : 3.5, h = type * 1.75, more = next ? type * 2.35 : 0, own = g.measureText(word).width + type * 1.2, wide = own + more, edge = W / 2 / z - wide / 2 - 5, x = clamp(p.at[phone * 2], -edge, edge), y = p.at[phone * 2 + 1] - q.h - h * 0.62
