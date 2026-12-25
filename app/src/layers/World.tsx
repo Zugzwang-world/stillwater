@@ -92,7 +92,7 @@ export const World = memo(function World({ plan, view, traveller, trail, coin, s
       <g className="place" data-place="vault" style={base(plan.shoal)}><g transform={at(plan.shoal)}>
         {lineNames.map((name, n) => { const [x, y] = shoal[slotOf[n]]; return <g key={n} transform={`translate(${x} ${y})`}><OneFish name={name} w={112} className="swim" i={n} /></g> })}
       </g></g>
-      <g className="place" data-place="proof" style={base(plan.rise)}><g transform={`translate(${plan.rise.x} ${plan.rise.y})`}><Rise h={plan.rise.h} /></g></g>
+      <g className="place" data-place="proof" style={base(plan.rise)}><g transform={at(plan.rise)}><Rise h={plan.rise.h} /></g></g>
       <g className="place" data-place="rules" style={base(plan.touch)}>
         <g transform={at({ ...plan.touch, y: line + 3, k: 1 })}><ellipse rx="66" ry="10" fill="none" stroke="var(--on-water)" strokeWidth="3" className="touch-ring" /><ellipse rx="36" ry="5.4" fill="none" stroke="var(--on-water)" strokeWidth="2.4" className="touch-ring" /></g>
         <g transform={at(plan.touch, 'rotate(-34)')}><OneFish name="chest" /></g>

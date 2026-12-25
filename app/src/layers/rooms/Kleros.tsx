@@ -71,7 +71,7 @@ function View({ w, h, tall, on }: RoomProps) {
       <div className="r-court" style={tall ? { left: 22, right: 22, top: h * 0.72 } : { left: 80, top: at.y + 48, width: 400 }}>
         <p className="r-big on" key={`${ruling}${round}`} aria-live="polite">{ruling === null ? (votes.some((v) => v !== null) ? 'The votes are sealed.' : 'Vote as all three jurors.') : rulings[ruling]}</p>
         <Pick<'99' | '108'> label="The delivered shirt" value={shirt} onPick={setShirt} options={[['99', 'It measures 99 cm'], ['108', 'It measures 108 cm']]} />
-        <p className="r-note">The chart says {low} to {high} cm. {tall ? 'These jurors are simulated.' : 'On the practice copy the jurors are simulated.'}</p>
+        <p className="r-note">The chart says {low} to {high} cm. {tall ? 'Simulated jurors.' : 'On the practice copy the jurors are simulated.'}</p>
       </div>
       {!tall && <p className="r-note r-below" style={{ left: 196, top: h * 0.852 }}>Her exact measurements stay below.</p>}
     </>

@@ -118,7 +118,7 @@ function View({ w, h, tall, on }: RoomProps) {
         </p>
         <div className="r-use" data-on={good || undefined} inert={!good}>
           <Pick label="Use the proof for" value={use} onPick={(u) => { setVerdict(null); setUse(u) }} options={(Object.keys(uses) as Use[]).map((u) => [u, uses[u][0]])} />
-          <p className="r-verdict" data-ok={verdict === true || undefined} aria-live="polite">{verdict === null ? 'Checking.' : verdict === (use === 'this') ? uses[use][1] : 'Something is wrong with this check.'}</p>
+          <p className="r-verdict" data-ok={verdict === true || undefined} aria-live="polite">{!good ? '' : verdict === null ? 'Checking.' : verdict === (use === 'this') ? uses[use][1] : 'Something is wrong with this check.'}</p>
         </div>
       </div>
     </>
