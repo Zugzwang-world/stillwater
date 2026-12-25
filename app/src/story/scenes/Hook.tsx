@@ -26,6 +26,7 @@ const lanterns: [number, number, number, number][] = [
   [214, 0.15, 70, 0.8], [300, 0.95, 118, 1], [452, 0.3, 214, 0.6], [520, 1, 262, 1], [604, 0, 398, 0.2], [650, 0.8, 318, 0.9], [716, 0.35, 424, 0.5], [774, 0.9, 24, 0.9],
   [246, 0.7, 168, 0.7], [410, 1, 356, 0.65], [560, 0.55, 292, 0.75], [690, 0.08, 96, 0.6], [182, 1, 236, 0.95], [750, 0.6, 410, 1], [330, 0.6, 2, 0.65], [480, 0.85, 190, 1],
   [620, 0.5, 336, 1], [268, 1, 140, 0.85], [704, 1, 48, 1], [540, 0.75, 372, 0.95], [786, 0.2, 280, 0.6], [386, 0.8, 84, 0.95],
+  [160, 0.75, 12, 0.7], [236, 0.55, 60, 0.62], [428, 0.62, 110, 0.75], [574, 0.9, 156, 0.9], [664, 0.45, 200, 0.65], [736, 0.7, 246, 0.8], [798, 0.5, 306, 0.62], [500, 0.4, 344, 0.85],
 ]
 const baits = [[118, 150, 40, 120], [262, 250, 150, 220], [448, 190, 262, 140], [604, 262, 396, 180], [742, 150, 300, 236]]
 
@@ -39,7 +40,7 @@ export const hookShot: Shot = {
     words = { key: '', pieces: [] }
     place = town(k, 0, { name: 'dusk', top: stone, face, joint: far, farJoint: far })
     she = person(k, 'ana', 'phone', { x: SHE, y: 24, z: 10, seen: 'above' }); agent = person(k, 'agent', 'phone', { x: SHE, y: 24, z: 10, seen: 'mirror' }, true)
-    sky = lanterns.map((l) => (['above', 'mirror'] as const).map((seen) => k.piece('lantern', () => lantern(), { seen, ay: 0, z: l[k.tall ? 3 : 1] > 0.5 ? -51 : -29.6 })) as [Piece, Piece])
+    sky = lanterns.map((l) => (['above', 'mirror'] as const).map((seen) => k.piece('lantern', () => lantern(), { seen, ay: 0, z: k.tall && l[3] > 0.5 ? -51 : -29.6 })) as [Piece, Piece])
     tear = [k.piece('drop', () => drop(tone('on-water')), { z: 60, ay: 0, bright: true }), k.piece('drop-agent', () => drop(tone('agent')), { z: 60, ay: 0, bright: true, sy: -1 })]
     splash = [0, 1, 2, 3, 4].map(() => k.piece('drop', () => drop(tone('on-water')), { z: 60, ay: 0.4, bright: true })); shy = school.map(() => ({ x: 0, y: 0, n: 0 })); hello = 0
     fishes = school.map(([f, value, x, y]) => fish(k, f, value, { x, y, z: 40 }))
@@ -50,12 +51,12 @@ export const hookShot: Shot = {
     const line = hookLine(v.tall), t = clock - LATE, hit = (s: number) => at(s + LATE)
     // One drop. In the water its reflection rises to meet it. Where they touch, the ring begins, and everything it passes is there.
     const dx = SHE - (v.tall ? 34 : 60), dd = v.tall ? 150 : 176, q = clamp(clock / FALL), high = 640 * (1 - q * q), falls = clock > 0.02 && clock < FALL ? 1 : 0
-    tear[0].put({ x: dx, y: -dd + high, a: falls, sy: 1 + 0.5 * q }); tear[1].put({ x: dx, y: -dd - high, a: falls * (v.tall && dd + high > 290 ? 0 : 0.95), sy: -1 - 0.5 * q })
+    tear[0].put({ x: dx, y: -dd + high, a: falls, sx: 1.25, sy: 1.25 + 0.6 * q }); tear[1].put({ x: dx, y: -dd - high, a: falls * (v.tall && dd + high > 290 ? 0 : 0.95), sx: 1.25, sy: -1.25 - 0.6 * q })
     splash.forEach((s, i) => { const f = clamp((clock - FALL) / (0.5 + 0.07 * i)); s.put({ x: dx + (i - 2) * 46 * f, y: -dd + (150 - 26 * Math.abs(i - 2)) * 4 * f * (1 - f) * 0.8, a: f > 0 && f < 1 ? 1 : 0, sx: 0.42, sy: 0.42 }) })
     if (at(FALL)) { w.ring(dx, dd, 300, hue('agent'), 1.5, 3.6); w.ring(dx, dd, 150, hue('on-water'), 1.2, 2.6) }
     if (clock < OPEN) {
       const wide = Math.hypot(v.half + Math.abs(dx - w.cam.x), ((1 - line) * 1000 - dd) / 0.3) + 160
-      w.dawn = { x: dx, d: dd, run: lerp(-40, wide, clamp((clock - FALL) / 1.3) ** 0.9), rise: lerp(-40, line * 1000 + 230, (ease((clock - 1.6) / 1.4) + clamp((clock - 1.6) / 1.4)) / 2) }
+      w.dawn = { x: dx, d: dd, run: lerp(-40, wide, clamp((clock - FALL) / 1.3) ** 0.9), rise: lerp(-40, line * 1000 + 230, (ease((clock - 1.7) / 1.3) + clamp((clock - 1.7) / 1.3)) / 2) }
     }
     // Paper lanterns rise over the town, and in the water they sink.
     sky.forEach(([up, low], i) => {

@@ -123,7 +123,9 @@ export class Stage {
         // Scrolling on inside a scene hurries it a little. The scroll that led here does not count.
         s.owed = Math.min(end, s.owed + (clamp(y - s.from, 0, moved) / Math.max(0.3, s.shot.hold)) * end)
         const push = Math.min(s.owed, dt * 0.6); s.owed -= push
-        if (first && s.t < 0.01 && !w.ready && (s.wait += dt) < 1.4) dt = 0 // the opening begins when its drawings are there
+        if (first && s.t < 0.01 && !opened) { // the opening begins when its drawings are there; on a slow phone the drop is already on its way
+          if (!w.ready && (s.wait += dt) < 1.4) dt = 0; else { const late = performance.now() / 1000; s.t = late < 9 ? clamp(late - 1.2, 0, 0.42) : 0 }
+        }
         s.t = Math.min(end, Math.max(s.t + dt + (s.t < end ? push : 0), s.shot.carry ? Math.min(p * 1.15 * end, s.t + dt * 3) : 0))
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
       } else if (!near) { s.start = first; s.t = s.start; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
