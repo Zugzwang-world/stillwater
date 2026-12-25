@@ -1,7 +1,7 @@
 // The guided mode for judges: the real app in a frame above the water, and the guide in the water below it.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { Logo } from '../look/Logo.tsx'
 import { Waterline } from '../look/Ripple.tsx'
 import { attach, fit } from './hand.ts'
 import { route, set, useTour } from './store.ts'
@@ -78,7 +78,7 @@ function Guide() {
             {[0, 1].map((i) => <iframe key={i} ref={(e) => { views.current[i] = e }} data-front={t.front === i || undefined} inert={t.front !== i} title={t.front === i ? 'The Stillwater app' : 'The next step'} />)}
           </div>
         </div>
-        {t.phase === 'end' && <p className="d1 j-end-above">{end.above}</p>}
+        {t.phase === 'end' && <><i className="j-sun" /><p className="d1 j-end-above">{end.above}</p></>}
       </div>
 
       <div className="j-water under">
@@ -106,7 +106,13 @@ function Start({ hidden }: { hidden: boolean }) {
     </div>
   )
 }
-const resting: [FactName, number, number, number, boolean?][] = [
+type Rest = [FactName, x: number, y: number, size: number, flip?: boolean]
+const Shoal = ({ of, name = '' }: { of: Rest[]; name?: string }) => (
+  <div className={`j-shoal ${name}`} aria-hidden="true">
+    {of.map(([fact, x, y, size, flip], i) => <span key={fact} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 1.7}s` }}><Fish fact={fact} size={size} flip={flip} /></span>)}
+  </div>
+)
+const resting: Rest[] = [
   ['chest', 46, 60, 156], ['waist', 24, 80, 126, true], ['shoulders', 62, 84, 116], ['PIN', 36, 88, 84], ['sleeve', 9, 66, 104], ['birthday', 84, 88, 128, true],
 ]
 function StartWater() {
@@ -120,9 +126,7 @@ function StartWater() {
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
       </div>
-      <div className="j-shoal" aria-hidden="true">
-        {resting.map(([fact, x, y, size, flip], i) => <span key={fact} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 1.7}s` }}><Fish fact={fact} size={size} flip={flip} /></span>)}
-      </div>
+      <Shoal of={resting} />
     </>
   )
 }
@@ -219,9 +223,21 @@ function Real() {
 
 // ---------------------------------------------------------------- the end
 
+/** Her facts in the deep, where they were at the start. They keep clear of the words on the left. */
+const kept: Rest[] = [
+  ['chest', 62, 33, 132], ['waist', 92, 42, 112, true], ['shoulders', 69, 65, 106], ['birthday', 91.5, 78, 122, true], ['PIN', 80.4, 87, 76], ['sleeve', 57, 86, 96],
+]
 function End() {
   const { busy } = useTour()
   return (
+    <>
+    <Shoal of={kept} name="j-kept" />
+    <svg className="j-ana" viewBox="-60 -182 120 364" aria-hidden="true">
+      <Mirror depth={172} squash={1}><Person ai /></Mirror>
+      <path d="M-26 -8 V5 M26 -8 V5" stroke="var(--water)" strokeWidth="5" />
+      <g transform="translate(0 -10)"><Person /></g>
+      <rect x="-36" y="-14" width="72" height="8" fill="var(--ink)" />
+    </svg>
     <div className="j-end">
       <p className="d1">{end.below}</p>
       <nav aria-label="Look further">
@@ -231,8 +247,8 @@ function End() {
         <button className="btn fact" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy}>{busy ? start.opening : end.again}</button>
         <a className="btn plain" href="#/shop">{end.drive}</a>
       </div>
-      <Logo size={420} />
     </div>
+    </>
   )
 }
 
