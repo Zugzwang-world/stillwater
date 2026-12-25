@@ -84,6 +84,7 @@ function Rules({ f, z }: P) {
   const ids: FishId[] = [...movable(shop), PIN]
   const set = (id: FishId, to: 'never' | 'prove' | 'share') => (typeof id === 'number' ? setSwitch(id, to) : setWord(id, to === 'share' ? 'share' : 'never'))
   const kept = needsDelivery(f) ? outcome(shop, { ...rules, words: { name: 'share', address: 'share' } }).not : not
+  const others = phone && shop.asks.some((n) => rules.switches[n] === 'share') && shop.asks.length > 1 // there is less room
   const later = (['name', 'address'] as const).filter((w) => rules.words[w] !== 'share').map((w) => `your ${w}`)
   const gap = phone ? tall(z, 68, 74) : 96
   const no = learns.length ? hitch(shop, rules, choiceOf(shop, rules.choice)) : undefined // only she sees it
@@ -131,7 +132,7 @@ function Rules({ f, z }: P) {
       <div className="s-learns" data-guide="learns" aria-live="polite" style={phone ? { top: floor(z) - tall(z, 60, 74) } : { left: z.w * .67, width: z.w * .3, top: line + 164 }}>
         <p><b>{shop.name} will learn</b> {no ? `nothing, ${no.brief}` : learns.length ? list(learns) : 'nothing yet'}</p>
         {needsDelivery(f) && !no && <p><b>Only if you approve</b> {list(later)}</p>}
-        <p><b>It will not learn</b> {kept}</p>
+        <p><b>It will not learn</b> {others ? 'your other numbers and your PIN' : kept}</p>
         {f.place === 'club' && f.practice && <p className="s-small">A simulated ID office vouches for the birthday.</p>}
       </div>
     </>
@@ -277,7 +278,7 @@ function Cheats({ f, top, back }: { f: Flow; top: { top?: number; bottom?: numbe
     </div>
   )
 }
-const ProofDock = ({ f }: { f: Flow }) => f.phase !== 'held' ? <p className="s-wait" data-proof={f.phase === 'rising' || undefined}>{f.phase === 'rising' ? 'Making the proof' : 'The contract checks it'}</p>
+const ProofDock = ({ f }: { f: Flow }) => f.phase !== 'held' ? <p className="s-wait" data-proof={f.phase === 'rising' || undefined}>{f.phase === 'rising' ? 'Making the proof' : f.phase === 'shut' ? 'It did not go through' : 'The contract checks it'}</p>
   : <>
     {f.cheats.length > 0 && <><B kind="quiet" at="received" go={() => openSheet('received')}>What the {isShirt(f) ? 'shop' : 'club'} received</B><B kind="quiet" at="told" go={() => openSheet('told')}>What the AI was told</B></>}
     <B kind="light" at="next" off={f.busy !== ''} go={toParcel}>{isShirt(f) ? 'On to the parcel' : 'On to the ticket'}</B>

@@ -26,7 +26,7 @@ export default function ShopPage() {
   const [grab, pick] = useDrag(f, z)
   return (
     <main className="shop" data-place={f.place} data-step={f.step} data-phase={f.phase || undefined} data-busy={f.busy || undefined} data-paying={f.paying || undefined} data-order={f.order && `${f.order.id}/${f.order.order.state}`}>
-      <div className="s-stage" ref={ref} onClick={skipProof}>
+      <div className="s-stage" ref={ref} onClick={(e) => { if (!(e.target as Element).closest('button, a')) skipProof() }}>
         <Scene f={f} z={z} grab={grab} onGrab={pick} />
         <Rail f={f} />
         <Title f={f} z={z} />

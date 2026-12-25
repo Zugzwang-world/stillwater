@@ -10,6 +10,7 @@ import type { Order, Terms } from '../stillwater.ts'
 import { choiceOf, factOf, fits, forgetEverything, getVault, noRules, open, rulesFor, vaultFor, saveFacts, saveRules as sealRules, settleIn, type Rules, type Word } from '../vaultStore.ts'
 import type { Switch } from '../../../zk/vault.ts'
 import { reducedMotion } from '../look/motion.ts'
+import { joined, risen } from './Sealing.tsx'
 
 export type Place = 'shirt' | 'club'
 export type StepId = 'facts' | 'rules' | 'buy' | 'proof' | 'parcel' | 'court' | 'end'
@@ -20,7 +21,7 @@ export type Packing = 'right' | 'wrong size' | 'mismatch'
 export type JurorAnswer = 'yes' | 'no' | 'refuse'
 export type Sheet = 'received' | 'told' | 'case' | 'talk' | 'sent'
 /** The proof, moment by moment: the fish rise, a ring widens, the contract holds the money. */
-export type Phase = '' | 'rising' | 'ring' | 'held'
+export type Phase = '' | 'rising' | 'ring' | 'held' | 'shut'
 export type Busy = '' | 'sealing' | 'reading' | 'saving' | 'talking' | 'proving' | 'testing' | 'packing' | 'opening' | 'voting' | 'settling' | 'waiting'
 
 export interface OrderView {
@@ -421,15 +422,16 @@ export async function approve({ share = false } = {}) {
   const given = rulesFor(getVault(), shop)
   set({ step: 'proof', phase: 'rising', given, busy: 'proving', error: '', asked: undefined, old: '', cheats: [], order: undefined, paying: '', hurry: false })
   // Her facts rise one by one while the device makes the proof.
-  const risen = patient(700 + 400 * (shop.asks.length - 1) + 400)
+  const up = patient(risen(open(given, approval.choice).asks.length))
   await patient(300)
   approval.decide(true)
   await untilChat(() => chat().step === 'pay' || chat().paid.length > before || (!chat().approval && !chat().step && chat().lines.at(-1)?.who === 'app'))
-  if (flow.asked) { await risen; set({ phase: 'ring' }); await patient(1150) }
+  if (flow.asked) { await up; set({ phase: 'ring' }); await patient(joined) }
   await untilChat(() => chat().paid.length > before || (!chat().step && !chat().approval))
   const id = chat().paid.at(-1)
   if (chat().paid.length === before || id === undefined) {
     const why = [...chat().lines].reverse().find((l) => l.who === 'app')?.text ?? 'Nothing was paid.'
+    set({ phase: 'shut' }); await beat(850)
     // Nothing was paid, so nothing is delivered: her name and address go back to where she had them.
     const back = !share || await sealRules(net, shop, hers).then(() => true, () => false)
     set({ step: 'rules', phase: '', given: undefined, rules: hers, rulesSaved: back, done: flow.done.filter((s) => s !== 'buy') })

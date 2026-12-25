@@ -3,8 +3,9 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { Bed, Clubfront, Coin, Contract, Court, FactFish, Figure, Hills, Shirt, Shopfront } from './art.tsx'
 import { factLines, type Flow, type StepId } from './flow.ts'
+import { lean, Sealing } from './Sealing.tsx'
 import { fitWords } from './words.ts'
-import { coinsAt, depthOf, fishAt, fishName, isPhone, lineY, reach, school, spot, stage, touchAt, type Actor, type FishId, type Size } from './layout.ts'
+import { coinsAt, fishAt, fishName, isPhone, lineY, reach, school, spot, stage, type Actor, type FishId, type Size } from './layout.ts'
 import { facts } from '../facts.ts'
 
 const wave = (() => { let d = 'M0 8'; for (let x = 0; x < 2880; x += 144) d += ` q36 -7 72 0 t72 0`; return `${d} V20 H0 Z` })()
@@ -42,17 +43,19 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
   const mark = o?.choice.key ?? f.rules.choice
   const sells = club ? null : <g transform="translate(0 0)"><path d="M46 0 V9" stroke="var(--ink)" strokeWidth="3" /><g transform="translate(0 2) scale(.62)"><Shirt size={150} mark={mark} /></g></g>
   const front = club ? <Clubfront name={f.shop.name} /> : <Shopfront name={f.shop.name} sells={sells} />
+  const dusk = f.step === 'proof' && (f.phase === 'rising' || f.phase === 'ring'), near = lean(z)
   return (
-    <>
+    <div className="s-camera" style={{ transformOrigin: `50% ${line}px`, ...(dusk && { transform: `translateY(${near.down}px) scale(${near.by})` }) }}>
       <div className="s-sky" aria-hidden="true" style={{ height: line + 20 }}>
-        {f.step === 'proof' && f.phase === 'rising' && <span className="s-veil" />}
+        {f.step === 'proof' && <span className="s-veil" data-on={dusk || undefined} />}
         <span className="s-sun" style={{ transform: `translate(${z.w * (!phone ? sun[f.step][0] : f.step === 'court' ? .13 : .82)}px, ${line - (!phone ? sun[f.step][1] : f.step === 'end' ? .33 : .5) * line}px) scale(${phone ? 1 : Math.min(1, z.h / 900)})` }} />
       </div>
-      <div className="s-horizon" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}><Hills /></div>
+      <div className="s-horizon" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}><Hills />{f.step === 'proof' && <div className="s-duskhills" data-on={dusk || undefined}><Hills /></div>}</div>
       <div className="s-water" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}>
         <svg className="s-wave" viewBox="0 0 2880 20" preserveAspectRatio="none"><path d={wave} fill="var(--water)" /></svg>
         <span className="s-band" /><span className="s-band two" /><span className="s-band three" />
         <div className="s-hills-below"><Hills /></div>
+        {f.step === 'proof' && <span className="s-veil deep" data-on={dusk || undefined} />}
       </div>
 
       <Standing z={z} step={stage(f)} who="shop" w={360} h={300}>{front}</Standing>
@@ -100,18 +103,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
         <i key={who} className="s-landed" aria-hidden="true" style={{ left: spot(z, stage(f), who).x, top: line, '--w': `${(who === 'agent' ? 190 : 420) * spot(z, stage(f), who).s}px` } as CSSProperties} />
       ))}
 
-      {f.step === 'proof' && f.phase && <Rings f={f} z={z} line={line} />}
-    </>
-  )
-}
-/** Each proven fact opens one ring. The rings become one, and that one is the proof on its way to the contract. */
-function Rings({ f, z, line }: { f: Flow; z: Size; line: number }) {
-  const asked = f.shop.asks.filter((n) => depthOf(f, n) !== 'never').map((n) => f.shop.asks.indexOf(n)), n = f.shop.asks.length
-  const joined = touchAt(z, (n - 1) / 2, n), w = isPhone(z) ? 74 : 132
-  return (
-    <div className="s-rings" data-phase={f.phase} data-hurry={f.hurry || undefined} aria-hidden="true" style={{ transform: `translateY(${line}px)`, '--w': `${w}px` } as CSSProperties}>
-      {f.phase !== 'held' && asked.map((i) => <i key={i} style={{ left: touchAt(z, i, n), '--i': i, '--to': `${joined - touchAt(z, i, n)}px` } as CSSProperties} />)}
-      {f.phase !== 'rising' && <b style={{ left: joined, '--to': `${z.w / 2 - joined}px` } as CSSProperties} />}
+      {f.step === 'proof' && f.phase && <Sealing f={f} z={z} />}
     </div>
   )
 }

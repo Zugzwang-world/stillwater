@@ -136,6 +136,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (f.busy === 'testing') return ['The contract gets a proof that was misused.', 'contract']
     if (f.phase === 'rising') return ['Your device makes a proof.']
     if (f.phase === 'ring') return ['The contract checks the proof.', 'contract']
+    if (f.phase === 'shut') return ['It did not go through.']
     if (f.cheats.length) return ['Refused by the contract. Try another, or go on.', 'next']
     if (given(f).shared.length) return [isShirt(f) ? 'It got only the numbers you chose to share. Look inside.' : 'It got the birthday because you shared it. Look inside.', 'next']
     return [order?.order.state === 4 ? 'This proof is on the contract. Look inside.' : 'The contract keeps the money for now. Look inside.', 'next']

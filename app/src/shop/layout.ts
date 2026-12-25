@@ -95,9 +95,6 @@ export function spot(z: Size, step: Stage, who: Actor): Spot {
 
 /** How far her agent goes along the water towards the shop while the two talk. */
 export const reach = (z: Size) => (isPhone(z) ? 48 : 120)
-/** Where proven facts touch the surface, one after the other, and where their rings join. */
-export const touchAt = (z: Size, i: number, n: number) => z.w * (isPhone(z) ? .32 + (i - (n - 1) / 2) * .15 : .375 + (i - (n - 1) / 2) * .062)
-
 export interface Place { x: number; y: number; size: number; flip?: boolean; dim?: boolean; off?: boolean; after?: number }
 /** The part of the water that is free for the scene: above the dock with the guide and the buttons. */
 export const floor = (z: Size) => z.h - (isPhone(z) ? 142 : 116)
@@ -140,13 +137,6 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
     const c = column(z, f.shop, id)
     return { x: c.x, y: depths(z)[depthOf(f, id)], size: Math.min(c.w - 6, p ? 46 : 118) }
   }
-  const asked = f.shop.asks.indexOf(id as number)
-  const proven = asked >= 0 && depthOf(f, id) !== 'never' // what she shares is proven as well
-  if (f.step === 'proof' && proven && f.phase !== 'held') {
-    // The proven ones rise one by one and touch the surface from below, on the way to the contract.
-    const size = p ? 56 : Math.min(96, z.w * .062)
-    return { x: touchAt(z, asked, f.shop.asks.length), y: line + size * .27 + 8, size, after: f.phase === 'rising' ? asked : 0 }
-  }
   if (f.step === 'end') {
     if (depthOf(f, id) === 'share') { // she shared this one, so it is with the shop
       const shop = spot(z, 'end', 'shop')
@@ -158,9 +148,10 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
     const span = Math.min(z.w - 2 * side(z), n * (p ? 47 : 132))
     return { x: z.w / 2 + ((k + .5) / n - .5) * span, y: low - (p ? 28 : 40) + [6, -14, 10, -6, 12, -10, 4, -12][i] * (p ? .8 : 1.6), size: p ? 44 : 104, flip: k % 3 === 1 }
   }
-  // Everywhere else they rest near the bottom, out of the way.
-  const x = i % 2 ? .97 - .06 * (i >> 1) : .035 + .06 * (i >> 1)
-  return { x: z.w * x, y: low - (p ? 4 : 16) - [0, 34, 12, 44, 26, 6, 40, 18][i] * (p ? .6 : 1), size: p ? 34 : 64, dim: true, flip: i % 2 === 0, off: p && (z.h < 760 || f.step === 'buy' || f.step === 'parcel' || f.step === 'court') }
+  // Everywhere else they rest near the bottom, out of the way. What this shop asks about stays on her side.
+  const at = [...f.shop.asks, ...school.filter((x) => !f.shop.asks.includes(x as number))].indexOf(id), hers = at < 4, k = at % 4
+  const rising = f.step === 'proof' && (f.phase === 'rising' || f.phase === 'ring') && f.shop.asks.includes(id as number) && depthOf(f, id) !== 'never' // it is in Sealing.tsx now
+  return { x: z.w * (hers ? .035 + .06 * k : .97 - .06 * k), y: low - (p ? 4 : 16) - [0, 12, 26, 40, 34, 44, 6, 18][at] * (p ? .6 : 1), size: p ? 34 : 64, dim: true, flip: hers, off: rising || (p && (z.h < 760 || f.step === 'buy' || f.step === 'parcel' || f.step === 'court')) }
 }
 
 export interface CoinPlace { x: number; y: number; size: number; half?: boolean; on: boolean }
@@ -174,7 +165,7 @@ export function coinsAt(z: Size, f: Flow): [CoinPlace, CoinPlace] {
   const inside = { x: c.x, y: line - 79 * c.s, size: 50 * c.s }
   const sold = { x: s.x, y: line - 96 * s.s, size: p ? 46 : 72 }
   const o = f.order
-  if (!o || f.step === 'end') return [{ ...(f.step === 'end' ? inside : hers), on: false }, { ...inside, on: false }]
+  if (!o || f.step === 'end') return [{ ...(f.step === 'end' || f.step === 'proof' ? inside : hers), on: false }, { ...inside, on: false }]
   if (f.step === 'proof' || f.step === 'parcel' || f.step === 'court') {
     if (o.order.state !== 4 || !o.ending || f.paying === 'ready') return [{ ...inside, on: f.phase === 'held' && c.on }, { ...inside, on: false }]
     const { toBuyer, toShop } = o.ending
