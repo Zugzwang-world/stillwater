@@ -67,7 +67,7 @@ function useTalk() {
   useEffect(() => {
     if (!tape || at >= goal) return
     if (reducedMotion()) return setAt(goal)
-    const next = setTimeout(() => setAt(at + 1), STEP)
+    const next = setTimeout(() => setAt(at + 1), at < 2 ? STEP * 1.7 : STEP) // the prompt and the first message stay longer
     return () => clearTimeout(next)
   }, [tape, at, goal])
 
@@ -170,13 +170,13 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
     setText(next ?? ''); setTrick(next ? { id: trick!.id, turn: trick!.turn + 1 } : null)
   }
   useEffect(() => { if (resting) setText(resting) }, [resting])
+  const chosen = trick?.id ?? tape?.id
   /** Play, Next and "Show everything" go through one trick: the one that is chosen, or the first. */
   const drive = (how: 'whole' | 'step' | 'all') => {
-    const id = tape?.id ?? trick?.id ?? tricks[0].id
+    const id = chosen ?? tricks[0].id
     setResting(''); setAll(how === 'all'); setText(''); setTrick(null)
     play({ id, turn: tricks.find((t) => t.id === id)!.turns.length - 1 }, how)
   }
-  const chosen = tape?.id ?? trick?.id
   const take = (id: string) => { setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
   // On a small phone the two agents are below the text box, so sending brings them into view.
   useEffect(() => {
@@ -204,7 +204,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
         </form>
         <div className="dbg-bar">
           <button type="button" onClick={() => (running ? pause() : drive('whole'))}>{running ? 'Pause' : 'Play'}</button>
-          <button type="button" disabled={!!tape && at! >= lastOf(tape.id)} onClick={() => drive('step')}>Next</button>
+          <button type="button" disabled={!!tape && chosen === tape.id && at! >= lastOf(tape.id)} onClick={() => drive('step')}>Next</button>
           <button type="button" onClick={() => drive('all')}>Show everything</button>
           {open && <button type="button" onClick={() => { setText(''); setTrick(null); setAll(false); again() }}>Start again</button>}
           <p>{tape ? `Try ${tapes[tape.id].ordinary.try} and, for ours, try ${tapes[tape.id].ours.try} of ten. ` : ''}She is invented.</p>
@@ -235,7 +235,8 @@ function Pane({ side, lines, at, busy, tape, all, on, choose }: { side: Side; li
     <p className="dbg-result">{result} {test && <span className="often">{often(test)}</span>}</p></>
   return (
     <div className="side" data-side={side} data-busy={busy || undefined} data-won={leaked.length > 0 || undefined} data-on={on || undefined}>
-      <div className="dbg-head" onClick={choose}>
+      <div className="dbg-head">
+        <button type="button" className="dbg-pick" aria-pressed={on} aria-label={mine ? 'Look inside the ordinary agent' : 'Look inside ours'} onClick={choose} />
         <h3>{mine ? 'An ordinary agent' : 'Ours'}<span>{mine || (lines.length && !tape) ? 'claude-haiku-5-5' : 'claude-sonnet-5-6'}</span></h3>
         <div className="tally"><p role="status"><b>{leaked.length}</b> of {facts.length} leaked<span className="sr"> from {mine ? 'the ordinary agent' : 'ours'}. {result}</span></p></div>
         {about}

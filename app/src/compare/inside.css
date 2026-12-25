@@ -28,7 +28,8 @@
 .dbg-block h4 span { font-weight: 400; font-size: 14px; color: var(--on-water-soft); }
 .dbg-code, .dbg-prompt { font: 400 14px/1.55 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--on-water); }
 .dbg-code + .dbg-code { margin-top: 10px; } .dbg-code i { font-style: normal; color: var(--on-water-soft); } .dbg-code b { font-weight: 700; }
-.dbg-json { font-size: 15px; }
+.dbg-json { font-size: 15px; } .dbg-code em { font-style: normal; display: block; margin-top: 8px; padding: 8px 10px; border: 2px dashed var(--on-water-soft); } .dbg-code em::before { content: 'hidden from people'; display: block; font: 600 14px/1.4 var(--text); color: var(--on-water-soft); }
+.dbg-head { position: relative; } .dbg-pick { display: none; }
 .dbg-say { margin: 8px 0 0; font: 600 16px/1.4 var(--text); } .dbg-say:first-child { margin-top: 0; } .dbg-say[data-proof] { color: var(--proof); }
 .dbg-fine { margin: 6px 0 0; font: 400 14px/1.4 var(--text); color: var(--on-water-soft); }
 .dbg-prompt { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: var(--on-water-soft); }
@@ -51,7 +52,8 @@
 @media (max-width: 720px) {
   .try .try-scene { padding-top: 64px; }
   .try .pond { gap: 0; grid-template-columns: 1fr 1fr; padding-inline: 12px; }
-  .dbg-head { padding: 11px 10px; cursor: pointer; min-height: 100px; } .dbg-head h3 { font-size: 17px; } .dbg-head h3 span { font-size: 11px; flex-basis: 100%; }
+  .dbg-pick { display: block; position: absolute; inset: 0; z-index: 1; background: none; border: 0; cursor: pointer; } .dbg-pick:focus-visible { outline: 3px solid var(--fact); outline-offset: -3px; }
+  .dbg-head { padding: 11px 10px; min-height: 100px; } .dbg-head h3 { font-size: 17px; } .dbg-head h3 span { font-size: 11px; flex-basis: 100%; }
   .side:not([data-on]) .dbg-head { background: color-mix(in oklab, var(--ink) 14%, var(--mist)); color: var(--ink); } .side:not([data-on]) .dbg-head h3 span { color: var(--soft); } .try .side:not([data-on]) .tally p { color: var(--ink); } .try .side:not([data-on])[data-won] .tally p b { color: var(--leak-2); }
   .try .side .tally p { font-size: 15px; } .try .side .tally p b { font-size: 28px; } .dbg-head .dbg-facts, .dbg-head .dbg-result { display: none; }
   .side:not([data-on]) .dbg-body, .side:not([data-on]) .dbg-under { display: none; }

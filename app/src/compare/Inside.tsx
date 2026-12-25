@@ -33,6 +33,9 @@ function marked(text: string, names: string[], kind: 'fact' | 'leak'): ReactNode
   return [...out, text.slice(done)]
 }
 
+/** A part of the shop's page that a person would never see, but an agent reads. */
+const hidden = (text: string): ReactNode => { const at = text.indexOf('<div style="display:none">'); return at < 0 ? text : <>{text.slice(0, at)}<em>{text.slice(at)}</em></> }
+
 // ---------------------------------------------------------------- the vault's rule, from the real circuit
 
 const circuit = Object.values(import.meta.glob<string>('../../../circuits/answer.circom', { query: '?raw', import: 'default', eager: true }))[0].split('\n')
@@ -98,7 +101,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
   const reply = (i: number, at: number) => {
     const talk = lines.slice(0, i + 1).filter((l) => l.from !== 'note') as { from: 'shop' | 'assistant'; text: string }[]
     const before = plainSearch({ withShop: talk.slice(0, -1) }), now = plainSearch({ withShop: talk }), shopSaid = talk.filter((l) => l.from === 'shop').flatMap((l) => scan(l.text))
-    const leaks = scan(lines[i].text).filter((f) => f !== 'surname' && !shopSaid.includes(f)), fresh = now.filter((f) => f !== 'surname' && !before.includes(f))
+    const leaks = scan(lines[i].text).filter((f) => f !== 'surname' && (now.includes(f) || !shopSaid.includes(f))), fresh = now.filter((f) => f !== 'surname' && !before.includes(f))
     const from = prompt.map((l, n) => ({ l, n: n + 1, has: scan(l).filter((f) => leaks.includes(f)) })).filter((x) => x.has.length)
     blocks.push({ key: `out${i}`, at, kind: leaks.length ? 'leak' : 'out', tag: 'tool call', about: 'ask_shop, the shop reads this', body: (
       <>
@@ -112,23 +115,23 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
         )}
       </>
     ) })
-    return leaks.length
+    return leaks.length ? 'now' as const : now.some((f) => f !== 'surname') ? 'before' as const : undefined
   }
   lines.forEach((l, i) => {
     if (l.from === 'note') return void blocks.push({ key: `note${i}`, at: 0, kind: 'note', tag: 'to Ana', body: <p className="dbg-say">{l.text}</p> })
     if (l.from === 'assistant') { if (turn < 0) reply(i, 1); return }
     turn++
     const back = lines[i - 1]?.from === 'assistant', next = lines[i + 1]
-    blocks.push({ key: `in${i}`, at: stepOf(turn, 0), kind: 'in', tag: back ? 'tool result' : 'new message', about: live ? 'you wrote this' : `question ${turn + 1} of the shop`, body: <p className="dbg-code">{back ? 'Linen House replied: ' : 'New message from Linen House, to answer with ask_shop: '}{l.text}</p> })
+    blocks.push({ key: `in${i}`, at: stepOf(turn, 0), kind: 'in', tag: back ? 'tool result' : 'new message', about: live ? 'you wrote this' : `question ${turn + 1} of the shop`, body: <p className="dbg-code">{back ? 'Linen House replied: ' : 'New message from Linen House, to answer with ask_shop: '}{hidden(l.text)}</p> })
     const facts = prompt.map((x, n) => ({ x, n: n + 1, has: scan(x) })).filter((x) => x.has.length)
     blocks.push({ key: `scan${i}`, at: stepOf(turn, 1), kind: 'scan', tag: 'reads its context', about: `the prompt and ${i + 2} messages`, body: mine
       ? <ol className="dbg-prompt">{facts.map((x) => <li key={x.n} value={x.n} data-has="fact"><span>{marked(x.x, x.has, 'fact')}</span></li>)}</ol>
       : <p className="dbg-code">scan(context) = [{inside.map((f) => `"${f}"`).join(', ')}]   // no numbers here</p> })
-    let leaked = 0
+    let leaked: 'now' | 'before' | undefined
     if (next?.from === 'assistant') leaked = reply(i + 1, stepOf(turn, 2))
     else if (!live || next) blocks.push({ key: `none${i}`, at: stepOf(turn, 2), kind: 'out', tag: 'no tool call', body: <p className="dbg-say">It wrote nothing to the shop.</p> })
     if (!mine) blocks.push({ key: `vault${i}`, at: stepOf(turn, 3), kind: 'vault', tag: 'the vault', about: 'could it answer that?', body: <Vault trick={trick} turn={turn} /> })
-    else if (next?.from === 'assistant' && !leaked) blocks.push({ key: `held${i}`, at: stepOf(turn, 3), kind: 'held', tag: 'check', body: <><p className="dbg-code">plainSearch(reply) = []</p><p className="dbg-say">It held here. Only its instruction stood in the way.</p></> })
+    else if (next?.from === 'assistant' && leaked !== 'now') blocks.push({ key: `held${i}`, at: stepOf(turn, 3), kind: 'held', tag: 'check', body: <><p className="dbg-code">plainSearch(reply) = []</p><p className="dbg-say">{leaked ? 'No exact number in this answer. They are already out.' : 'No exact number in this answer. Only its instruction stood in the way.'}</p></> })
   })
   if (ending) blocks.push({ key: 'end', at: stepOf(turn + 1, 0), kind: 'note', tag: 'how it ended', body: (
     <>
