@@ -35,9 +35,9 @@ function View({ w, h, tall, on }: RoomProps) {
   const line = lineOf(h, tall), k = seat(w, h, tall).k
   const depth: Record<Switch, number> = { share: line - (tall ? 62 : 96), prove: seat(w, h, tall).y, never: tall ? h * 0.565 : h * 0.79 }
   const turn: Record<Switch, number> = { share: -48, prove: -34, never: 0 }
-  const S = tall ? { x: w * 0.7, y: h * 0.735, r: 60 } : { x: w * 0.86, y: h * 0.66, r: 118 }
+  const S = tall ? { x: w * 0.7, y: h * 0.72, r: 60 } : { x: w * 0.86, y: h * 0.66, r: 118 }
   const spent = tall ? 'var(--on-water-soft)' : 'var(--sky-hour)' // a proof that no longer counts loses its colour, and its ring is broken
-  const P = tall ? { x: w * 0.22, y: h * 0.735 } : { x: S.x, y: line - 104 }
+  const P = tall ? { x: w * 0.22, y: h * 0.72 } : { x: S.x, y: line - 104 }
   return (
     <>
       <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
@@ -59,7 +59,7 @@ function View({ w, h, tall, on }: RoomProps) {
           <span className="r-name" style={{ left: col(i, w, tall), top: depth.never + (tall ? 30 : 54) }}>{n}</span>
         </div>
       ))}
-      <div className="r-caption" style={tall ? { left: 22, right: 22, top: h * 0.825, textAlign: 'center' } : { left: 80, top: h * 0.6, width: 300 }} aria-live="polite">
+      <div className="r-caption" style={tall ? { left: 22, right: 22, top: h * 0.806, textAlign: 'center' } : { left: 80, top: h * 0.6, width: 300 }} aria-live="polite">
         {old ? <>A new seal. The old proof is refused. <button type="button" className="r-link" onClick={() => { touched.current = true; setProven(rules) }}>Make a new proof</button></> : 'Move a fish. Its depth is the rule.'}
       </div>
     </>
