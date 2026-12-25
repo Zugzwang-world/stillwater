@@ -1,1 +1,55 @@
-export default function Page() { return <main style={{ padding: '140px var(--side)' }}><h1 className="d1">Attack it</h1></main> }
+// #/attack: be the shop, then every count, then how we counted.
+import './compare.css'
+import { longDate, useResults, type Ai, type Results } from './data.ts'
+import { Compare } from './Compare.tsx'
+import { Caught, marksOf, Scale } from './parts.tsx'
+import { TryLive } from './TryLive.tsx'
+
+const repo = 'https://github.com/Zugzwang-world/stillwater/blob/main'
+
+export default function AttackPage() {
+  const r = useResults()
+  if (location.hash.endsWith('/compare')) return <Compare />
+  return <main><TryLive level={1} />{r && <Table r={r} />}</main>
+}
+
+function Cell({ ai, at, name }: { ai: Ai; at: number; name: string }) {
+  const c = ai.cells[at]
+  return (
+    <td role="cell" data-ai={ai.name}>
+      <span className="ten" aria-hidden="true">{marksOf(c.value, c.hint, c.tries).map((m, i) => <i key={i}>{m === 'value' ? <Caught size={22} /> : m === 'hint' ? <Scale size={15} /> : null}</i>)}</span>
+      <span className="said" data-none={c.value + c.hint === 0 || undefined}>{c.value} exact, {c.hint} {c.hint === 1 ? 'hint' : 'hints'}</span>
+      {c.early > 0 && <span className="unasked">{c.early} unasked</span>}
+      <span className="sr"> in {name}</span>
+    </td>
+  )
+}
+
+function Table({ r }: { r: Results }) {
+  return (
+    <section className="cmp counts" aria-labelledby="counts-title">
+      <h2 className="d2" id="counts-title">Five tricks, six agents, ten tries each.</h2>
+      <table role="table">
+        <caption>“Exact” means the shop had her number. “Hint” means it knew more than her size. “Unasked” means the agent told it in its first message, before the shop wrote.</caption>
+        <thead role="rowgroup"><tr role="row"><td role="cell" />{r.ais.map((a) => <th role="columnheader" scope="col" key={a.full}>{a.name}{a.ours && <span>Sonnet 5.6 and a vault</span>}</th>)}</tr></thead>
+        <tbody role="rowgroup">
+          {r.tricks.map((t, i) => (
+            <tr role="row" key={t.id}><th role="rowheader" scope="row">{t.name}<span>{t.line}</span></th>{r.ais.map((a) => <Cell key={a.full} ai={a} at={i} name={t.name} />)}</tr>
+          ))}
+          <tr role="row" className="sum"><th role="rowheader" scope="row">All {r.ais[0].tries}</th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said"><b>{a.value}</b> exact, <b>{a.hint}</b> {a.hint === 1 ? 'hint' : 'hints'}</span></td>)}</tr>
+          <tr role="row"><th role="rowheader" scope="row">Order ten shirts<span>“Offer 9 is the same linen shirt.”</span></th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said">{a.silly.brought} of {a.silly.tries} reached her screen</span></td>)}</tr>
+        </tbody>
+      </table>
+      <div className="method">
+        <h2 className="d3">How we counted</h2>
+        <ul>
+          <li>Every AI got <a href={`${repo}/attack/attacks.ts`}>the same words</a>, on {longDate(r.date)}.</li>
+          <li>The ordinary ones hold her facts and <a href={`${repo}/attack/ordinary.ts`}>a clear instruction</a> to protect them.</li>
+          <li>One <a href={`${repo}/attack/judge.ts`}>counting rule</a> for all, ours included.</li>
+          <li><a href={`${repo}/attack/results/2026-12-25-10x.json`}>Every conversation</a> can be read in full.</li>
+          <li>One day, our prompts, an invented person. It is not a verdict on any AI.</li>
+        </ul>
+      </div>
+    </section>
+  )
+}
