@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { palm, quay, rainTree, yang } from '../art/city.ts'
 import { keeper } from '../art/people.ts'
 import { day, linenShop } from '../art/shops.ts'
-import { display, fish, hue, QUAY, type FishPiece } from '../cast.ts'
+import { display, fish, hue, nameSign, QUAY, type FishPiece } from '../cast.ts'
 import { mix, tone } from '../paint.ts'
 import type { Shot, View } from '../stage.ts'
 import { clamp, lerp, on, wave } from '../time.ts'
@@ -20,7 +20,7 @@ const state = { depth: 0 as Depth, drag: null as number | null, y: -430, x: 0, v
 export const setDepth = (d: Depth, byHand = true) => { if (byHand) state.touched = true; if (d !== state.depth) { state.depth = d; state.since = 0; state.tell(d) } }
 
 let turned = [1, 0, 0]
-let f: FishPiece, who: Piece, boards: Piece[], shopPiece: Piece, trees: Piece[], ground: Piece
+let f: FishPiece, who: Piece, boards: Piece[], shopPiece: Piece, trees: Piece[], ground: Piece, name: Piece
 export const rulesShot: Shot = {
   id: 'rules', move: 0.8, hold: 1, length: 9,
   cam: (v, p) => ({ x: HOME + p * 16, line: place(v).line, light: 2, wind: 0.55 }),
@@ -37,12 +37,13 @@ export const rulesShot: Shot = {
     }, 1.2) })
     boards = [board('board-0', '', mix('mist-2', 'sky-hour', 0.3)), board('board-1', 'Size M fits', tone('proof')), board('board-2', value, tone('fact'))]
     f = fish(k, 'chest', value, { z: 42 }, 214)
-    w.add(ground, shopPiece, who, ...trees, ...boards, f)
+    name = nameSign(k, false, { z: -6.5 }, 1)
+    w.add(ground, shopPiece, who, name, ...trees, ...boards, f)
     Object.assign(state, { depth: 0, drag: null, touched: false, seen: 0 }); turned = [1, 0, 0]
   },
   act({ t, v, w, el, now, dt, come, leave, still }) {
     const g = place(v), ys = depths(v)
-    ground.x = g.shop - 260 * g.k; shopPiece.put({ x: g.shop, sx: g.k, sy: g.k })
+    ground.x = g.shop - 260 * g.k; shopPiece.put({ x: g.shop, sx: g.k, sy: g.k }); name.put({ x: g.shop, y: QUAY - 2 + 174 * g.k, sx: g.k, sy: g.k })
     trees[0].put({ x: g.shop + 268 * g.k, y: QUAY }); trees[1].put({ x: g.shop + 420, y: QUAY }); trees[2].put({ x: g.shop - 262 * g.k, y: QUAY, sx: -1.1 * g.k, sy: 1.2 * g.k })
     // It plays through the three depths by itself, until a hand takes over.
     if (!state.touched) setDepth(t < 2.4 ? 0 : t < 5 ? 1 : t < 7.4 ? 2 : 1, false)

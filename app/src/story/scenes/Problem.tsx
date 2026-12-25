@@ -71,6 +71,7 @@ export const walkShot: Shot = {
     tapes.forEach((p, i) => p.put({ x: cx + (i ? 1 : -1), y: ry, sx: size, sy: size, a: roll > 0.02 ? (i === 2 ? red : 1) : 0 }))
     tapes[0].put({ x: cx - 1 - 26 * fall * size, y: ry - 120 * fall * fall * size, r: 0.42 * fall * fall, a: roll > 0.02 ? 1 - fall ** 3 : 0 })
     const r = on(t, REPLY, 0.5); reply.put({ x: START + (v.tall ? 30 : -46), y: (v.tall ? 442 : 408) - (1 - r) * 14, sx: size * (v.tall ? 0.98 : 1), sy: size * (v.tall ? 0.98 : 1), a: r })
+    if (v.tall) for (const p of [card, thread, reply, ...tapes]) p.a *= 1 - on(leave, 0, 0.16) // on a phone she would walk through them
     glow.forEach((b, i) => (b.a = 0.72 + 0.28 * wave(now, 3.1, i * 0.5)))
     const gone = 1 - on(leave, 0, 0.3), say = el.querySelectorAll<HTMLElement>('.w-say')
     show(say[0], on(come, 0.6, 0.4) * gone * beat(t, { in: -2, out: v.tall ? 2.3 : 3.1 })); show(say[1], gone * beat(t, { in: SAY, out: 99 }))
@@ -124,8 +125,8 @@ export const bowlsShot: Shot = {
       const dip = on(t, last, 0.8), pull = go(t, last + 0.6, 1.7), y = lerp(lerp(1100, mouth, dip), base + (n - 1) * gap + hang, pull)
       r.thread.put({ x: x + 1 + sway, a: d.hint ? dip : 0, y, sx: k1, sy: k1, top: v.tall ? clamp(1 - (POLE - y) / (1400 * k1)) : 0 })
       r.hints.forEach((f, j) => { const hy = y - hang - (d.hint - 1 - j) * gap; f.put({ x: x + sway, y: hy, sx: size, sy: size, a: pull > 0 ? clamp((hy - mouth) / 18) : 0, r: 0.03 * wave(now, 3.4, j * 0.17) }) })
-      const tag = tags[i], px = `${Math.round((x - HALL) * v.U + v.W / 2)}px`
-      if (tag) { if (tag.style.left !== px) tag.style.left = px; show(tag, here * gone, 8) }
+      const tag = tags[i], q = here * gone // each label travels with its bowl
+      if (tag) { tag.style.opacity = q.toFixed(3); tag.style.visibility = q < 0.01 ? 'hidden' : 'visible'; tag.style.transform = `translate3d(${((x - w.cam.x) * v.U + v.W / 2).toFixed(1)}px, ${((1 - q) * 8).toFixed(1)}px, 0)` }
     })
     show(el.querySelector<HTMLElement>('.w-say'), here * gone); show(el.querySelector<HTMLElement>('.w-also'), on(t, 4.2, 0.8) * gone); show(el.querySelector<HTMLElement>('.w-fine'), here * gone, 0); show(el.querySelector<HTMLElement>('.w-allowed'), on(t, 4.2, 0.8) * gone, 0)
   },
