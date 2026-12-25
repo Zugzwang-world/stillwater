@@ -43,7 +43,7 @@ interface Swimmer { kind: string; shop: number; size: number; x: number; y: numb
 
 export class Lake {
   private g: CanvasRenderingContext2D; private s: Record<string, Sprite> = {}; private skies: HTMLCanvasElement[] = []; private list = shops(); private swimmers: Swimmer[] = []
-  private W = 0; private H = 0; private k = 1; private dpr = 1; private pad = 0; private room = 0; private tall = false
+  private W = 0; private H = 0; private k = 1; private dpr = 1; private pad = 0; private room = 0; private tall = false; private sharp = { px: 1, phone: -1 }
   private beat = -1; private since = 0; private now = 0; private last = 0; private frame = 0; private run = false; private life = 0
   private dawn = 0; private small = 0; private calm = 0; private lit: number[] = []; private rings: { x: number; y: number; at: number; c: string; r: number }[] = []
   private still = reducedMotion(); private el: HTMLCanvasElement
@@ -62,9 +62,17 @@ export class Lake {
       ['ana', figure('ana', 'phone'), phone ? 46 : 62], ['agent', figure('agent', 'phone'), phone ? 46 : 62],
       ['tree', rainTree(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 70 : 130], ['palm', palm(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 52 : 96], ['mountain', mountain(), phone ? 520 : 1000],
     ]
-    const made = await Promise.all(want.map(async ([n, a, w]) => [n, await sprite(a, w, px)] as const))
-    if (turn !== this.life) return
-    this.s = Object.fromEntries(made); this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr)
+    // The pictures are made one after another, so scrolling never waits for them, and kept while their size stays about right.
+    if (this.sharp.phone !== phone || Math.abs(px / this.sharp.px - 1) > 0.14) {
+      const made: Record<string, Sprite> = {}; let from = performance.now()
+      for (const [n, a, w] of want) {
+        made[n] = await sprite(a, w, px); if (turn !== this.life) return
+        if (performance.now() - from > 7) { await new Promise((r) => requestAnimationFrame(r)); from = performance.now() }
+      }
+      if (turn !== this.life) return
+      this.s = made; this.sharp = { px, phone }
+    }
+    this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr)
     this.skies = [0, 1].map((d) => this.paintSky(d === 1)); this.school(); this.draw(0)
   }
   /** The sky, the mountain and the land. They never change, so each hour is painted once. */

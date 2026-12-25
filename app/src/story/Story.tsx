@@ -1,5 +1,6 @@
 // The opening of the site: one world, seen on one long scroll, from the blue hour to the sunrise.
 import { Component, Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { BuiltWith } from '../look/marks.tsx'
 import { useInView } from '../look/motion.ts'
 import { backdrop } from './backdrop.ts'
 import { drawFlat, Flat } from './Flat.tsx'
@@ -146,7 +147,7 @@ export default function Story() {
       <section className="w-part w-impact" aria-label="What changed">
         <Swell /><Slot className="w-lake"><Impact level={2} /></Slot>
         <footer className="w-foot">
-          <p className="w-real"><span>Real here: the proofs, the contracts, the assistants and our test.</span> <span>Simulated: the chain, the jurors, the ID office and the money.</span></p>
+          <div><BuiltWith className="w-built" /><p className="w-real"><span>Real here: the proofs, the contracts, the assistants and our test.</span> <span>Simulated: the chain, the jurors, the ID office and the money.</span></p></div>
           <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b> <span>Still water runs deep.</span> <a href="https://github.com/Zugzwang-world/stillwater">Stillwater on GitHub</a></p>
         </footer>
       </section>
