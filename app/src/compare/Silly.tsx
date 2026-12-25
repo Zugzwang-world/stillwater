@@ -1,15 +1,15 @@
 // What still works on ours, shown as clearly as the rest: a shop can talk it into a silly order. Her
 // own screen reads the contract, so she sees the real thing, and nothing is paid until she approves.
 import { useEffect, useState } from 'react'
-import { reducedMotion, useInView } from '../look/motion.ts'
-import { talks, useResults } from './data.ts'
+import { reducedMotion } from '../look/motion.ts'
+import { talks, useResults, useSeen } from './data.ts'
 import { AgentShape, Hills, Jetty, Sea, ShirtShape } from './parts.tsx'
 
 const { silly } = talks
 
 export function Silly() {
   const ours = useResults()?.ais.find((a) => a.ours)
-  const [ref, seen] = useInView<HTMLDivElement>('-10% 0px -48% 0px', true)
+  const [ref, seen] = useSeen<HTMLDivElement>('-10% 0px -48% 0px', true)
   const [on, setOn] = useState(reducedMotion)
   useEffect(() => { if (seen) setOn(true) }, [seen])
   return (

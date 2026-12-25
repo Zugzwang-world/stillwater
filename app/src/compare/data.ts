@@ -1,6 +1,6 @@
 // The counts come from /attack.json, which the attack test writes. The quotes come from talks.json,
 // which pick.ts takes out of the full results. Nothing here is typed by hand twice.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import talks from './talks.json'
 
 export interface Cell { tries: number; value: number; hint: number; refused: number; brought: number }
@@ -61,4 +61,16 @@ export function useNarrow() {
   const [narrow, set] = useState(() => matchMedia('(max-width: 720px)').matches)
   useEffect(() => { const m = matchMedia('(max-width: 720px)'), on = () => set(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [])
   return narrow
+}
+
+/** True while the scene is on screen. A fast scroll can report "out" and "in" together, and the last one counts. */
+export function useSeen<T extends Element>(margin: string, once = false) {
+  const ref = useRef<T>(null), [seen, setSeen] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const watch = new IntersectionObserver((all) => { const now = once ? all.some((e) => e.isIntersecting) : all.at(-1)!.isIntersecting; setSeen(now); if (now && once) watch.disconnect() }, { rootMargin: margin })
+    watch.observe(ref.current)
+    return () => watch.disconnect()
+  }, [margin, once])
+  return [ref, seen] as const
 }

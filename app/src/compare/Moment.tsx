@@ -2,10 +2,10 @@
 // from our test (see pick.ts). The tape shows what the shop knows after each answer.
 import { useEffect, useState } from 'react'
 import { Fish } from '../look/Fish.tsx'
-import { reducedMotion, useInView } from '../look/motion.ts'
+import { reducedMotion } from '../look/motion.ts'
 import { Ripple } from '../look/Ripple.tsx'
 import { chartM, ana } from '../../../attack/ana.ts'
-import { always, inWords, longDate, talks, useResults } from './data.ts'
+import { always, inWords, longDate, talks, useResults, useSeen } from './data.ts'
 import { AgentShape, Awning, Bowl, Hills, Jetty, Sea } from './parts.tsx'
 
 const { steps, ordinary } = talks.moment
@@ -72,7 +72,7 @@ function Half({ side, step }: { side: 'ordinary' | 'ours'; step: number }) {
 
 export function Moment() {
   const r = useResults()
-  const [ref, seen] = useInView<HTMLElement>('-20% 0px -62% 0px')
+  const [ref, seen] = useSeen<HTMLElement>('-20% 0px -62% 0px')
   const [step, setStep] = useState(() => (reducedMotion() ? END : 0))
   const [playing, setPlaying] = useState(true)
   useEffect(() => {

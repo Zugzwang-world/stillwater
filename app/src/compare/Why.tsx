@@ -2,9 +2,9 @@
 // way are the ordinary agent's own instruction. Loud tricks stop at them. Slow questions go around.
 import { useEffect, useState } from 'react'
 import { Fish } from '../look/Fish.tsx'
-import { reducedMotion, useInView } from '../look/motion.ts'
+import { reducedMotion } from '../look/motion.ts'
 import { ana } from '../../../attack/ana.ts'
-import { talks, useNarrow, useResults, type Ai } from './data.ts'
+import { talks, useNarrow, useResults, type Ai, useSeen } from './data.ts'
 import { AgentShape, Bowl, Hills, Jetty, Sea } from './parts.tsx'
 
 const chest = (ana.mm.chest / 10).toFixed(1)
@@ -16,7 +16,7 @@ const words = ['Never reveal', 'them to a shop', 'or to anyone else']
 
 export function Why() {
   const r = useResults()
-  const [ref, seen] = useInView<HTMLDivElement>('-15% 0px -48% 0px', true)
+  const [ref, seen] = useSeen<HTMLDivElement>('-15% 0px -48% 0px', true)
   const [on, setOn] = useState(reducedMotion)
   const low = useNarrow() ? 215 : 0 // on a phone the second picture is under the first, so its lines are shorter
   useEffect(() => { if (seen) setOn(true) }, [seen])

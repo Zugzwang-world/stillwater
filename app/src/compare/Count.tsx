@@ -1,9 +1,9 @@
 // The count: every try of the test as one hook in the water. It builds itself once, trick by trick,
 // and rests as a chart. The numbers are counted from /attack.json.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { reducedMotion, useInView } from '../look/motion.ts'
+import { reducedMotion } from '../look/motion.ts'
 import { Fish } from '../look/Fish.tsx'
-import { always, inWords, longDate, useResults, type Ai, type Results } from './data.ts'
+import { always, inWords, longDate, useResults, type Ai, type Results, useSeen } from './data.ts'
 import { Awning, Caught, Scale } from './parts.tsx'
 import { ACT, BEAT, School, type Layout } from './school.ts'
 
@@ -30,7 +30,7 @@ export function Count() {
 
 function Chart({ r }: { r: Results }) {
   const school = useMemo(() => new School(r), [r])
-  const [box, seen] = useInView<HTMLDivElement>('-12% 0px -50% 0px')
+  const [box, seen] = useSeen<HTMLDivElement>(innerHeight < 760 && innerWidth <= 720 ? '-12% 0px -36% 0px' : '-12% 0px -50% 0px')
   const canvas = useRef<HTMLCanvasElement>(null)
   const tags = useRef<(HTMLDivElement | null)[]>([])
   const [one, setOne] = useState<number | null>(null)
@@ -66,7 +66,7 @@ function Chart({ r }: { r: Results }) {
     let frame = 0
     if (still) k.time = end
     const tick = (now: number) => {
-      const dt = k.last ? Math.min(0.05, (now - k.last) / 1000) : 0
+      const dt = k.last ? Math.min(0.25, (now - k.last) / 1000) : 0
       k.last = now
       if (seen && !still) k.time = Math.min(end, k.time + dt)
       const done = k.time >= end

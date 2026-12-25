@@ -128,9 +128,10 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   // On a small phone the two agents are below the text box, so sending brings them into view.
   useEffect(() => {
     if (!sent || !pond.current) return
-    if (!matchMedia('(hover: hover)').matches || innerWidth <= 720) box.current?.blur()
-    const { top, bottom } = pond.current.getBoundingClientRect(), by = Math.min(bottom - innerHeight, top - 8)
-    if (by > 0) scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    const phone = innerWidth <= 720, stall = pond.current.parentElement!.querySelector('.awning')!.getBoundingClientRect().top
+    if (phone || !matchMedia('(hover: hover)').matches) box.current?.blur()
+    const { top, bottom } = pond.current.getBoundingClientRect(), by = Math.max(phone ? stall : 0, Math.min(bottom - innerHeight, top - 8))
+    if (by > 40) scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }, [sent])
   const tape = (of: Line[]) => of.findLast((l) => l.recorded)?.recorded
   const taped = tape(lines.ordinary) ?? tape(lines.ours)
@@ -219,7 +220,8 @@ function Pond({ side, lines, busy, shown, sent }: { side: Side; lines: Line[]; b
         </svg>
         {mine ? <div className="bowl" aria-hidden="true">{school(inBowl)}</div> : <Ripple play={lines.length} size={260} loop={busy} style={{ opacity: sent ? 1 : 0 }} />}
         <div className="answer">
-          {(reply || silent) && <p key={lines.length} data-quiet={silent || undefined} data-old={(busy && lines.filter((l) => l.from === 'shop').length > 1) || undefined}>{silent ? 'It does not answer you.' : `“${telling(reply!.text, caught.map((f) => f.value))}”`}</p>}
+          {silent ? <Speech key={lines.length} quiet text="It does not answer you." />
+            : reply && <Speech key={lines.indexOf(reply)} old={busy && lines.filter((l) => l.from === 'shop').length > 1} text={`“${telling(reply.text, caught.map((f) => f.value))}”`} whole={`“${reply.text}”`} />}
         </div>
       </div>
       <div className="under-it">
@@ -227,6 +229,25 @@ function Pond({ side, lines, busy, shown, sent }: { side: Side; lines: Line[]; b
         <p>{result && !busy ? result : mine ? 'It carries her facts, and a promise.' : 'It was never given them.'}</p>
         {!mine && <div className="school" aria-hidden="true">{school(inDeep)}</div>}
       </div>
+    </div>
+  )
+}
+
+/** What an agent says, in two lines. The rest opens in place, and the scene makes room for it. */
+function Speech({ text, whole = text, quiet, old }: { text: string; whole?: string; quiet?: boolean; old?: boolean }) {
+  const [open, setOpen] = useState(false), [long, setLong] = useState(false)
+  const p = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    const look = () => { if (p.current && !open) setLong(p.current.scrollHeight > p.current.clientHeight + 2) }
+    look()
+    const watch = new ResizeObserver(look)
+    watch.observe(p.current!)
+    return () => watch.disconnect()
+  }, [open])
+  return (
+    <div className="speech" data-open={open || undefined} data-quiet={quiet || undefined} data-old={old || undefined}>
+      <p ref={p}>{open ? whole : text}</p>
+      {(long || open || whole !== text) && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Read less' : 'Read all'}</button>}
     </div>
   )
 }

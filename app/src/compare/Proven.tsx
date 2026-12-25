@@ -3,7 +3,8 @@
 // the contract checks the proof before it holds the money.
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { reducedMotion, useInView } from '../look/motion.ts'
+import { reducedMotion } from '../look/motion.ts'
+import { useSeen } from './data.ts'
 import { ana, chartM } from '../../../attack/ana.ts'
 import { AgentShape, Bowl, Hills, Jetty, Sea } from './parts.tsx'
 
@@ -14,7 +15,7 @@ const four = names.map((name) => { const [low, high] = chartM[name], mm = ana.mm
 if (four.some((f) => f.at < 0 || f.at > 1)) throw new Error('Size M does not fit her, so this picture would be wrong')
 
 export function Proven() {
-  const [ref, seen] = useInView<HTMLDivElement>('-10% 0px -48% 0px', true)
+  const [ref, seen] = useSeen<HTMLDivElement>('-10% 0px -48% 0px', true)
   const [on, setOn] = useState(reducedMotion)
   useEffect(() => { if (seen) setOn(true) }, [seen])
   return (
