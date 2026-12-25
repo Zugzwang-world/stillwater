@@ -17,11 +17,13 @@ const listeners = new Set<() => void>()
 const set = (change: Partial<Talk>) => { talk = { ...talk, ...change }; listeners.forEach((l) => l()) }
 export const getTalk = () => talk
 export const useTalk = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, getTalk)
-export function forgetTalk() { run++; hush(); talkAgain(); talk = { ...fresh(), sound: talk.sound }; set({}) }
+export function forgetTalk() { run++; saidLast = ''; hush(); talkAgain(); talk = { ...fresh(), sound: talk.sound }; set({}) }
 export function setSound(sound: boolean) { if (!sound) hush(); set({ sound }) }
 
-/** In the judges' guide the talk runs without a voice and four times as fast, and waits for its press. */
-const guided = () => document.documentElement.classList.contains('in-guide')
+/** In the judges' guide the talk waits for its press. It is silent there and four times as fast, unless somebody presents it (`aloud`). */
+const page = document.documentElement.classList
+const inFrame = () => page.contains('in-guide')
+const guided = () => inFrame() && !page.contains('aloud')
 const perWord = () => (guided() ? 70 : 300)
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reducedMotion() ? Math.min(ms, 400) : ms))
 /** Ends with the voice, and never before the words could be read. */
@@ -29,6 +31,9 @@ export async function speak(text: string, who: Who): Promise<void> {
   const loud = talk.sound && !guided() && getVoice().canSpeak
   await Promise.all([loud ? aloud(who, text) : undefined, wait(text.split(/\s+/).length * perWord() * (loud ? .5 : 1) + (guided() ? 250 : 500))])
 }
+let saidLast = ''
+/** One line aloud, without the talk on the screen. The same line is not said twice in a row. */
+export function sayOnce(text: string, who: Who) { if (text !== saidLast && talk.sound && !guided() && getVoice().canSpeak) { saidLast = text; void aloud(who, text) } }
 function add(who: Said['who'], text: string, more: Partial<Said> = {}) { const line: Said = { id: ++count, who, text, ms: perWord(), ...more }; set({ lines: [...talk.lines, line], coming: '' }); return line }
 const guarded = (text: string) => { const g = look(text); return { pieces: g.pieces, forAI: g.forAI, caught: g.caught } }
 
@@ -59,7 +64,7 @@ export async function hearAna(chosen: () => Promise<unknown>) {
   const mine = ++run
   hush(); talkAgain(); set({ ...fresh(), sound: talk.sound, mode: 'playing', example: true })
   if (!(await play(opening, mine))) return
-  if (guided()) return set({ mode: '' })
+  if (inFrame()) return set({ mode: '' })
   await wait(3200)
   if (mine === run) await chosen()
 }

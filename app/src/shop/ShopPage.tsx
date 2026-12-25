@@ -11,6 +11,8 @@ import { Scene } from './Scene.tsx'
 import { Sheets } from './Sheets.tsx'
 import { Title } from './steps.tsx'
 import { vendor } from '../vendor/vendor.ts'
+import { useVoice } from '../voice/voice.ts'
+import { useTalk } from './phones/talk.ts'
 import { guide, isShirt } from './words.ts'
 import './shop.css'
 import './phones/phones.css'
@@ -68,8 +70,10 @@ function Trouble({ f }: { f: Flow }) {
 /** One line on what to do next, and a dragonfly that hovers over it. */
 function Guide({ f }: { f: Flow }) {
   const [on, setOn] = useState(() => localStorage.getItem('stillwater.guide') !== 'off')
-  const [line, target] = guide(f)
+  const talk = useTalk(), voice = useVoice(), talks = f.step === 'ask' && (talk.lines.length > 0 || voice.state === 'listening')
+  const [line, target] = talks ? ['Choose the red linen shirt.', ''] : guide(f)
   const turn = (to: boolean) => { setOn(to); localStorage.setItem('stillwater.guide', to ? 'on' : 'off') }
+  if (talks && (talk.mode || talk.picked || voice.state === 'listening' || !talk.lines.some((l) => l.cards))) return null // the talk needs no hint
   if (!on) return <div className="s-guide" data-closed><button type="button" className="s-quiet" onClick={() => turn(true)}>Guide me</button></div>
   return (
     <div className="s-guide">

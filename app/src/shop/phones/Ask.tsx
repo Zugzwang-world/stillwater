@@ -9,7 +9,7 @@ import { shortName } from '../layout.ts'
 import { B } from '../steps.tsx'
 import { Garment } from './Garment.tsx'
 import { soundNote, stopListening, useVoice } from '../../voice/voice.ts'
-import { choose, fits, flight, forgetTalk, hearAna, letGo, listen, notHere, sayNumber, sayToAi, setSound, useTalk, type Said, type Thing } from './talk.ts'
+import { choose, fits, flight, forgetTalk, getTalk, hearAna, letGo, listen, notHere, sayNumber, sayToAi, setSound, useTalk, type Said, type Thing } from './talk.ts'
 
 /** She has chosen, so her vault opens with her facts in it. */
 async function take(f: Flow) {
@@ -18,7 +18,7 @@ async function take(f: Flow) {
   if (!f.sealed) void fillAna()
   await skipTalk()
 }
-const onCard = (f: Flow, o: Thing) => (o.contract ? take(f) : notHere(o))
+const onCard = (f: Flow, o: Thing) => { const t = getTalk(); return t.picked && t.mode ? undefined : o.contract ? take(f) : notHere(o) }
 
 function Mic({ f, big }: { f: Flow; big?: boolean }) {
   const { mode } = useTalk(), voice = useVoice(), on = voice.state === 'listening'

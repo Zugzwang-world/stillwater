@@ -6,7 +6,7 @@ import type { Net } from '../../net.ts'
 import { inbox, list, outcome, rangeText, TOO_NARROW, tooNarrow } from '../../orders.ts'
 import { examples } from '../../recorded/replay.ts'
 import type { Choice } from '../../shops.ts'
-import { choiceOf, fits, open, rulesFor, useVault } from '../../vaultStore.ts'
+import { choiceOf, fits, getVault, open, rulesFor, useVault } from '../../vaultStore.ts'
 import { Parcel, Shirt, Ticket } from '../art.tsx'
 import type { Guide } from '../drive.ts'
 import { sizeOnly, accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, givenIn, goTo, hitch, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules, seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, turnBack, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing } from '../flow.ts'
@@ -15,9 +15,9 @@ import { Scene } from '../Scene.tsx'
 import { B, Recorded } from '../steps.tsx'
 import { AI, ClaudeMark } from '../../look/marks.tsx'
 import { Ask, AskFoot } from './Ask.tsx'
-import { speak } from './talk.ts'
+import { sayOnce, speak } from './talk.ts'
 import { complaint, counted, ending, fitWords, given, goods, isShirt, measured, needsDelivery, rulingWords, shopKnows, why } from '../words.ts'
-import { hashOf, lastTx, useFeed } from './live.ts'
+import { hashOf, lastTx, PROOF_BYTES, useFeed } from './live.ts'
 import { vendor } from '../../vendor/vendor.ts'
 
 type P = { f: Flow }
@@ -101,7 +101,7 @@ function Rules({ f }: P) {
   return (
     <>
       <h2>What may {shop.name} know?</h2>
-      {isShirt(f) && !f.rulesSaved && <button type="button" className="p-one" data-guide="size-only" disabled={f.busy !== '' || !fits(vault, shop, choiceOf(shop, rules.choice))} onClick={() => void sizeOnly()}><b>Only that size {rules.choice} fits</b><span>Nothing else, no number</span></button>}
+      {isShirt(f) && !f.rulesSaved && <button type="button" className="p-one" data-guide="size-only" disabled={f.busy !== '' || !fits(vault, shop, choiceOf(shop, rules.choice))} onClick={() => void sizeOnly()}>{fits(vault, shop, choiceOf(shop, rules.choice)) ? <><b>Only that size {rules.choice} fits</b><span>Nothing else, no number</span></> : <><b>Size {rules.choice} does not fit you</b><span>Only you see this</span></>}</button>}
       <form className="p-say" data-guide="say-rules" onSubmit={(e) => { e.preventDefault(); if (says.trim()) void sayRules(says.trim()) }}>
         <textarea rows={2} value={says} aria-label="Your rule in your own words" maxLength={300} disabled={f.busy !== ''} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
@@ -140,6 +140,8 @@ function Chat({ f, net }: P & { net: Net }) {
   const talking = f.busy === 'talking' || (chat.working && !chat.approval)
   const approval = f.busy === 'talking' || f.order ? undefined : chat.approval
   useEndInView(`${f.lines.length}/${talking}/${Boolean(approval)}`)
+  const ready = approval && f.picked && !hitch(f.shop, rulesFor(getVault(), f.shop), approval.choice) ? `They have it in ${approval.choice.name}, ${money(approval.price)} with delivery. Have a look, and approve it if you're happy.` : ''
+  useEffect(() => { if (ready) sayOnce(ready, 'ai') }, [ready])
   return (
     <>
       <h2>Your AI</h2>
@@ -183,18 +185,19 @@ function Wallet({ f, choice, price, net, question, title, offer }: P & { choice:
   )
 }
 
-const world = { w: 390, h: 800 }
+const world = { w: 500, h: 800 }
 function Proof({ f }: P) {
   const [trying, setTrying] = useState(false), feed = useFeed()
   const held = f.phase === 'held', choice = f.order?.choice ?? f.asked?.choice ?? choiceOf(f.shop, givenIn(f).choice)
-  const tx = lastTx(feed, 'payWithProof')
+  const tx = lastTx(feed, 'payWithProof'), done = held && f.picked && f.order?.order.state === 1 ? `Done. It fits, and ${given(f).shared.length ? 'they got only what you chose to share' : 'they never saw a number'}. The contract holds your money for now.` : ''
+  useEffect(() => { if (done) sayOnce(done, 'ai') }, [done])
   const tries: [Cheat, Guide, string][] = [['old proof', 'old-proof', 'Change a rule, send the old proof'], ...(f.practice ? [['other shop', 'cheat-shop', 'Use it at another shop'] as [Cheat, Guide, string]] : []), ...(f.shop.choices.length > 1 ? [['other size', 'cheat-size', 'Use it for another size'] as [Cheat, Guide, string]] : [])]
   const testing = trying || f.cheats.length > 0 || f.busy === 'testing'
   return (
     <>
-      {!(held && testing) && <div className="p-scene" aria-hidden="true"><div style={{ width: world.w, height: world.h }}><Scene f={f} z={world} /></div></div>}
+      {!(held && testing) && <div className="p-scene" data-held={held || undefined} aria-hidden="true"><div style={{ width: world.w, height: world.h }}><Scene f={f} z={world} /></div></div>}
       {f.phase !== 'shut' && <ul className="p-checks" data-done={held || undefined}>{asked(choice, givenIn(f)).map((q, i) => <li key={q} style={{ animationDelay: `${1.1 + i * .4}s` }}><span>{q}</span>{(f.asked || held) && <b>yes</b>}</li>)}</ul>}
-      {f.asked && f.phase !== 'shut' && <p className="p-note" data-guide="proof-time">Proved in {(f.asked.ms / 1000).toFixed(1)} s, on this device. 256 bytes.</p>}
+      {f.asked && f.phase !== 'shut' && <p className="p-note" data-guide="proof-time">Proved in about {Math.max(1, Math.round(f.asked.ms / 1000))} s, on this device. {PROOF_BYTES} bytes.</p>}
       {!held && <Wait>{f.phase === 'rising' ? 'Making the proof' : f.phase === 'shut' ? 'It did not go through' : 'The contract checks it'}</Wait>}
       {held && f.order && !testing && <>
         <section className="p-receipt"><header><b>Paid into the contract</b><span>{money(f.order.order.amount)}</span></header>
@@ -289,17 +292,18 @@ function End({ f }: P) {
 // ---------------------------------------------------------------- the seller
 
 /** What the owner is told, as it comes in. The order waits here until she opens it. */
-export const news = (f: Flow): 'asking' | 'order' | undefined => (f.step === 'buy' && f.lines.length > 0 && !f.order ? 'asking' : f.step === 'proof' && f.phase === 'held' && f.order?.order.state === 1 ? 'order' : undefined)
+export const news = (f: Flow): 'asking' | 'order' | 'settled' | undefined => (f.order?.order.state === 4 && !f.busy ? 'settled' : f.step === 'buy' && f.lines.length > 0 && !f.order ? 'asking' : f.step === 'proof' && f.phase === 'held' && f.order?.order.state === 1 ? 'order' : undefined)
 const red = `${vendor.colour ?? ''} ${vendor.item}`.trim()
 function Notice({ f }: P) {
   const what = news(f), shirt = isShirt(f)
   if (!what) return null
+  if (what === 'settled') { const e = f.order!.ending; return <aside className="p-notice" data-guide="notice" key="settled" role="status"><b>{!e ? 'Settled' : e.toBuyer && e.toShop ? 'Split in half' : e.toShop ? 'Paid out' : 'Money went back'}</b><p>{(f.order!.order.disputeId > 0n ? 'The ruling: ' : '') + sold(f)}.</p></aside> }
   if (what === 'asking') return <aside className="p-notice" data-guide="notice" key="asking" role="status"><b>A buyer's AI is asking</b><p>About the {shirt ? red : goods()}. Your AI is answering.</p></aside>
-  const o = f.order!, open = () => { if (f.picked) void speak(`A new order! ${red}, ${o.choice.name}. The money is in the contract, and the fit is proven. I never had to ask for her measurements.`, 'shop'); return toParcel() }
+  const o = f.order!, open = () => { if (f.picked) void speak(`A new order! ${red}, ${o.choice.name}. The money is in the contract, and the fit is proven.${given(f).shared.length ? '' : ' I never had to ask for her measurements.'}`, 'shop'); return toParcel() }
   return (
     <aside className="p-notice" data-guide="notice" data-order key="order" role="status">
       <header>{shirt ? <Shirt size={66} mark={o.choice.key} /> : <Ticket size={90} />}<div><b>New order</b><p>{o.choice.offer.title}</p></div></header>
-      <dl><div><dt>{money(o.order.amount)}</dt><dd>held by the contract</dd></div><div><dt>{fitWords(f)}</dt><dd>proven</dd></div><div><dt>{shirt ? 'Her measurements' : 'The birthday'}</dt><dd>not shown</dd></div></dl>
+      <dl><div><dt>{money(o.order.amount)}</dt><dd>held by the contract</dd></div><div><dt>{fitWords(f)}</dt><dd>proven</dd></div><div><dt>{given(f).shared.length ? 'What she kept back' : shirt ? 'Her measurements' : 'The birthday'}</dt><dd>not shown</dd></div></dl>
       <B at="open-order" off={f.busy !== ''} go={open}>{shirt ? 'Pack it' : 'Answer it'}</B>
     </aside>
   )
