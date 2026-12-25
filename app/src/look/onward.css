@@ -26,7 +26,7 @@
 .ow-agent { fill: var(--agent); transform-origin: 100px 104px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .onward :is(.ow-drop, .ow-rings ellipse, .ow-within, .ow-glass, .ow-dart, .ow-fin, .ow-agent) { animation: 4.6s var(--ease) infinite paused; }
+  .onward :where(.ow-drop, .ow-rings ellipse, .ow-within, .ow-glass, .ow-dart, .ow-fin, .ow-agent) { animation: 4.6s var(--ease) infinite paused; }
   .onward[data-on] :is(.ow-drop, .ow-rings ellipse, .ow-within, .ow-glass, .ow-dart, .ow-fin, .ow-agent) { animation-play-state: running; }
   .onward .ow-drop { animation-name: ow-drop; animation-timing-function: linear; }
   .onward .ow-rings ellipse { animation-name: ow-ring; }
