@@ -54,7 +54,7 @@ export function App() {
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{name}</a>)}</nav>
       </header>
-      <Catch key={door}><Suspense fallback={null}><Page /></Suspense></Catch>
+      <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page /></Suspense></Catch>
     </>
   )
 }

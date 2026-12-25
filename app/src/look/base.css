@@ -34,3 +34,9 @@ body { margin: 0; font: 400 var(--body)/1.5 var(--text); color: var(--ink); over
 .top nav a:hover, .top nav a[aria-current] { border-color: var(--fact); }
 @media (max-width: 720px) { .top nav a.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* What stands while a page is on its way: the same sky and water, so that a slow line never shows an empty sheet. */
+.wait { --at: 52%; position: fixed; inset: 0; background: linear-gradient(var(--sky-hour) var(--at), var(--water) var(--at) 66%, var(--water-2) 66% 84%, var(--deep) 84%); }
+.wait[data-door=shop] { --at: 27%; background: linear-gradient(var(--mist) var(--at), var(--water) var(--at) 46%, var(--water-2) 46% 62%, var(--deep) 62%); }
+.wait[data-door=judge] { background: linear-gradient(var(--mist) 56%, var(--deep) 56%); }
+.wait[data-door=attack], .wait[data-door=old] { background: var(--mist); }
+@media (max-aspect-ratio: 9/10) { .wait { --at: 55.5%; } .wait[data-door=shop] { --at: 22%; } }
