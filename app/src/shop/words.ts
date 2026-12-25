@@ -1,9 +1,11 @@
 // Every line on the shop's screens that depends on where the visitor is. Twelve words at most.
 import { vendor } from '../vendor/vendor.ts'
 import type { Guide } from './drive.ts'
-import { mustAccept, money, wrongFacts, type Flow } from './flow.ts'
+import { givenIn, hitch, mustAccept, money, wrongFacts, type Flow } from './flow.ts'
 import { outcome, tooNarrow } from '../orders.ts'
 import { getChat } from '../chat.ts'
+import { facts } from '../facts.ts'
+import { getVault, rulesFor } from '../vaultStore.ts'
 
 export const counted = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n)
 export const isShirt = (f: Flow) => f.shop.delivers
@@ -28,6 +30,23 @@ export const rulingWords = (f: Flow) => {
   return isShirt(f) ? (r === 1 ? `The ${goods()} matches the chart.` : `The ${goods()} does not match the chart.`) : r === 1 ? 'The club kept its promise.' : 'The club broke its promise.'
 }
 
+/** What this order really proved and shared: the numbers the shop got, and the ranges the contract saw. */
+export function given(f: Flow) {
+  const { switches, words } = givenIn(f), at = (s: string) => f.shop.asks.filter((n) => (switches[n] ?? 'never') === s)
+  const shared = at('share'), asked = f.shop.asks.length - at('never').length // a shared fact is proven as well
+  return { shared, asked, whole: asked === f.shop.asks.length, words: (['name', 'address'] as const).filter((w) => f.shop.delivers && words[w] === 'share') }
+}
+/** "size M fits", on the roof and at the end. Less than that when she let it ask less. */
+export function fitWords(f: Flow) {
+  const { whole, asked } = given(f), learns = f.order?.choice.learns ?? ''
+  return whole ? learns : `${asked} of ${f.shop.asks.length} ${asked === 1 ? 'fits' : 'fit'}`
+}
+function heldTitle(f: Flow) {
+  const { shared, whole } = given(f), n = shared.length
+  if (!isShirt(f)) return n ? 'Old enough. The club saw your birthday.' : 'Old enough. The club saw no birthday.'
+  return `${whole ? 'It fits.' : 'What it asked fits.'} The shop saw ${counted(n).toLowerCase()} number${n > 1 ? 's' : ''}.`
+}
+
 export function title(f: Flow): string {
   const { shop, step } = f
   // Until the coin has landed and the votes have fallen, the headline waits.
@@ -37,7 +56,7 @@ export function title(f: Flow): string {
   if (step === 'buy') return f.order ? 'Your AI did the talking.' : 'Your AI does the talking.'
   if (step === 'proof') {
     if (f.phase !== 'held') return 'Your facts touch the surface from below.'
-    return isShirt(f) ? 'It fits. The shop saw no number.' : 'Old enough. The club saw no birthday.'
+    return heldTitle(f)
   }
   if (step === 'parcel') {
     if (state === 4) return ending(f)
@@ -54,8 +73,13 @@ export function title(f: Flow): string {
 
 /** "four ranges": what the shop asked, and what stands on the chain beside the payment. */
 export const askedWords = (f: Flow) => {
-  const n = f.shop.asks.filter((x) => f.rules.switches[x] === 'prove').length
+  const n = given(f).asked
   return isShirt(f) ? `${['no', 'one', 'two', 'three', 'four'][n]} range${n === 1 ? '' : 's'}` : 'one question'
+}
+/** What the shop knows at the end of this order. */
+export const shopKnows = (f: Flow) => {
+  const { shared, words } = given(f)
+  return [fitWords(f), ...words, ...(shared.length > 2 ? [`${counted(shared.length).toLowerCase()} exact numbers`] : shared.map((n) => `exact ${facts[n].name.toLowerCase()}`))].join(', ')
 }
 /** Who got the money. */
 export function ending(f: Flow): string {
@@ -102,6 +126,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (order) return ['This order is placed. Look at the proof.', 'next']
     if (f.busy === 'talking') return ['Your AI and the shop agree on an offer.']
     const offer = f.net && getChat(f.net, f.shop).approval
+    if (offer && hitch(f.shop, rulesFor(getVault(), f.shop), offer.choice)) return ['Only you see this. Go back, and nobody learns why.', 'decline']
     if (offer && tooNarrow(offer.choice)) return ['This question asks too much. Say no.', 'decline']
     if (offer) return ['The price comes from the contract. Do you approve?', 'approve']
     if (f.lines.length) return ['Tell your AI what you want instead.']
@@ -112,6 +137,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (f.phase === 'rising') return ['Your device makes a proof.']
     if (f.phase === 'ring') return ['The contract checks the proof.', 'contract']
     if (f.cheats.length) return ['Refused by the contract. Try another, or go on.', 'next']
+    if (given(f).shared.length) return [isShirt(f) ? 'It got only the numbers you chose to share. Look inside.' : 'It got the birthday because you shared it. Look inside.', 'next']
     return [order?.order.state === 4 ? 'This proof is on the contract. Look inside.' : 'The contract keeps the money for now. Look inside.', 'next']
   }
   if (f.paying) return ['The contract moves the money.']
@@ -132,5 +158,5 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (order?.order.state === 3) return f.practice ? ['Play the simulated jurors. How do they vote?', 'jurors'] : ['The jurors have the case. This takes days.', 'case-text']
     return ['Say what is wrong, then open a case.', 'open-case']
   }
-  return ['Your numbers never left. Try something else.']
+  return [!given(f).shared.length ? 'Your numbers never left. Try something else.' : 'Only what you shared has left. Try something else.']
 }

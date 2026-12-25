@@ -4,13 +4,13 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { facts } from '../facts.ts'
 import { Fish } from '../look/Fish.tsx'
 import { readable, searchLog } from '../logSearch.ts'
-import { inbox, rangeText } from '../orders.ts'
+import { inbox, list, outcome, rangeText } from '../orders.ts'
 import { useVault, vaultFor } from '../vaultStore.ts'
 import { photo, vendor, type PhotoKind } from '../vendor/vendor.ts'
 import { Ticket } from './art.tsx'
-import { closeSheet, type Flow } from './flow.ts'
+import { closeSheet, givenIn, type Flow } from './flow.ts'
 import { fishName, school, shortName, type FishId } from './layout.ts'
-import { goods, isShirt, measured } from './words.ts'
+import { given, goods, isShirt, measured } from './words.ts'
 
 const brief = (n: bigint) => { const t = n.toString(16); return t.length > 18 ? `${t.slice(0, 8)}…${t.slice(-6)}` : t }
 
@@ -55,12 +55,12 @@ function Received({ f }: { f: Flow }) {
         <h2 className="d3">{titles(f).received}</h2>
         <ul className="s-five">{five.map(([name, words, n]) => <li key={name}><b>{name}</b><span>{words}</span><code>{brief(n)}</code></li>)}</ul>
         <p className="s-sixteen"><b>And one proof</b><code>{[a.answer.proof.a, a.answer.proof.b, a.answer.proof.c].flat(3).map((n) => brief(BigInt(n as bigint))).join('  ')}</code></p>
-        {parcel && parcel.lines.length > 0 && <p>Your vault also sent, because you shared it: {parcel.lines.map(([, v]) => v).join(', ')}.</p>}
+        {parcel && parcel.lines.length > 0 && <p>Your vault also sent, because you shared it: {parcel.lines.map(([k, v]) => (k === 'Name' || k === 'Address' ? v : `${k.toLowerCase()} ${v}`)).join(', ')}.</p>}
       </div>
       <div className="s-part water">
         <h2 className="d3">It never saw these</h2>
         <ul className="s-shoal">
-          {a.shop.asks.map((n) => <li key={n}><Fish fact={fishName[n]} size={92} /><b>{mine.facts[n] === undefined ? 'empty' : facts[n].show(mine.facts[n])}</b><span>{shortName[n]}</span></li>)}
+          {a.shop.asks.filter((n) => !given(f).shared.includes(n)).map((n) => <li key={n}><Fish fact={fishName[n]} size={92} /><b>{mine.facts[n] === undefined ? 'empty' : facts[n].show(mine.facts[n])}</b><span>{shortName[n]}</span></li>)}
           <li><Fish fact="PIN" size={92} /><b>your rules</b><span>checked, not shown</span></li>
         </ul>
       </div>
@@ -90,12 +90,14 @@ function Told({ f }: { f: Flow }) {
 }
 
 const speaker = (f: Flow) => ({ ana: 'You', assistant: 'Your AI, to you', 'to-shop': 'Your AI, to the shop', shop: `${f.shop.name}'s AI`, app: 'Stillwater' })
+/** Our own line after the payment names one thing. It names all of it, when she let the shop have more. */
+const inFull = (f: Flow, l: Flow['lines'][number]) => (l.who === 'app' && f.order ? l.text.replace(/ learned one thing: .*$/, () => ` learned ${list(outcome(f.shop, givenIn(f)).learns)}.`) : l.text)
 function Talk({ f }: { f: Flow }) {
   return (
     <div className="s-part">
       <h2 className="d3">{titles(f).talk}</h2>
       {f.recorded && <p><span className="s-mark">Recorded</span> Claude could not be asked, so this is an earlier talk.</p>}
-      <ol className="s-lines">{f.lines.map((l, i) => <li key={i} data-who={l.who}><b>{speaker(f)[l.who]}</b><p>{l.text}</p></li>)}</ol>
+      <ol className="s-lines">{f.lines.map((l, i) => <li key={i} data-who={l.who}><b>{speaker(f)[l.who]}</b><p>{inFull(f, l)}</p></li>)}</ol>
     </div>
   )
 }
@@ -115,7 +117,7 @@ function Case({ f }: { f: Flow }) {
         {f.statement && <p className="s-read"><b>What the buyer says.</b> {f.statement}</p>}
         {c?.answers && <ul className="s-answers">{c.answers.map((a: { id: string; title: string; description: string }) => <li key={a.id}><b>{a.title}</b> {a.description}</li>)}</ul>}
         {o?.record && <p className="s-read"><b>What the contract adds.</b> {plainRecord(o.record)}</p>}
-        <p>{isShirt(f) ? 'Those ranges are what the shop asked about your body. Your exact measurements never reach the court.' : 'Your birthday never reaches the court.'}</p>
+        <p>{isShirt(f) ? `Those ranges are what the shop asked about your body. ${given(f).shared.length ? 'No exact number is in this file.' : 'Your exact measurements never reach the court.'}` : given(f).shared.length ? 'Your birthday is not in this file.' : 'Your birthday never reaches the court.'}</p>
         {isShirt(f) && <p><a href="/shirt-size-policy.pdf" target="_blank" rel="noreferrer">The rules the jurors follow</a></p>}
         {!f.practice && o && o.order.disputeId > 0n && <p><a href={`https://v2.kleros.builders/#/cases/${o.order.disputeId}/overview`} target="_blank" rel="noreferrer">See case {String(o.order.disputeId)} at Kleros</a></p>}
       </div>

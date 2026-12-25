@@ -5,7 +5,7 @@ import { BIRTHDAY, CHEST, PIN, SHOULDERS, SLEEVE, WAIST } from '../facts.ts'
 import type { FactName } from '../look/Fish.tsx'
 import type { Shop } from '../shops.ts'
 import type { Word } from '../vaultStore.ts'
-import type { Flow, StepId } from './flow.ts'
+import { givenIn, type Flow, type StepId } from './flow.ts'
 
 export type FishId = number | Word
 export const fishName: Record<string, FactName> = { [CHEST]: 'chest', [WAIST]: 'waist', [SHOULDERS]: 'shoulders', [SLEEVE]: 'sleeve', [BIRTHDAY]: 'birthday', [PIN]: 'PIN', name: 'name', address: 'address' }
@@ -13,8 +13,11 @@ export const shortName: Record<string, string> = { [CHEST]: 'Chest', [WAIST]: 'W
 export const school: FishId[] = [CHEST, WAIST, SHOULDERS, SLEEVE, BIRTHDAY, PIN, 'name', 'address']
 /** The fish she can move for this shop, then the ones it never asks about. */
 export const movable = (shop: Shop): FishId[] => [...shop.asks, ...(shop.delivers ? ['name', 'address'] as Word[] : [])]
-export const depthOf = (f: Flow, id: FishId): 'never' | 'prove' | 'share' =>
-  (typeof id === 'number' ? f.rules.switches[id] : f.rules.words[id]) ?? 'never'
+/** Where she keeps a fact. After the purchase: where she kept it for this order. */
+export const depthOf = (f: Flow, id: FishId): 'never' | 'prove' | 'share' => {
+  const rules = f.step === 'facts' || f.step === 'rules' || f.step === 'buy' ? f.rules : givenIn(f)
+  return (typeof id === 'number' ? rules.switches[id] : rules.words[id]) ?? 'never'
+}
 
 export interface Size { w: number; h: number }
 export function useSize<T extends HTMLElement>(): [RefObject<T | null>, Size] {
@@ -138,7 +141,7 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
     return { x: c.x, y: depths(z)[depthOf(f, id)], size: Math.min(c.w - 6, p ? 46 : 118) }
   }
   const asked = f.shop.asks.indexOf(id as number)
-  const proven = asked >= 0 && depthOf(f, id) === 'prove'
+  const proven = asked >= 0 && depthOf(f, id) !== 'never' // what she shares is proven as well
   if (f.step === 'proof' && proven && f.phase !== 'held') {
     // The proven ones rise one by one and touch the surface from below, on the way to the contract.
     const size = p ? 56 : Math.min(96, z.w * .062)
@@ -146,8 +149,10 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
   }
   if (f.step === 'end') {
     if (depthOf(f, id) === 'share') { // she shared this one, so it is with the shop
-      const shop = spot(z, 'end', 'shop'), left = id === 'name'
-      return { x: shop.x + (left ? -1 : 1) * (p ? 34 : 210 * shop.s), y: line - (p ? 14 : 34), size: p ? 34 : 70, flip: !left }
+      const shop = spot(z, 'end', 'shop')
+      const there = (['name', 'address', ...f.shop.asks] as FishId[]).filter((x) => depthOf(f, x) === 'share').indexOf(id)
+      const k = depthOf(f, 'name') === 'share' ? there : there + 1, left = k % 2 === 0
+      return { x: shop.x + (left ? -1 : 1) * (p ? 34 : 210 * shop.s), y: line - (p ? 14 : 34) - (k >> 1) * (p ? 21 : 44), size: p ? 34 : 70, flip: !left }
     }
     const home = school.filter((x) => depthOf(f, x) !== 'share'), n = home.length, k = home.indexOf(id)
     const span = Math.min(z.w - 2 * side(z), n * (p ? 47 : 132))

@@ -3,7 +3,8 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { Bed, Clubfront, Coin, Contract, Court, FactFish, Figure, Hills, Shirt, Shopfront } from './art.tsx'
 import { factLines, type Flow, type StepId } from './flow.ts'
-import { coinsAt, fishAt, fishName, isPhone, lineY, reach, school, spot, stage, touchAt, type Actor, type FishId, type Size } from './layout.ts'
+import { fitWords } from './words.ts'
+import { coinsAt, depthOf, fishAt, fishName, isPhone, lineY, reach, school, spot, stage, touchAt, type Actor, type FishId, type Size } from './layout.ts'
 import { facts } from '../facts.ts'
 
 const wave = (() => { let d = 'M0 8'; for (let x = 0; x < 2880; x += 144) d += ` q36 -7 72 0 t72 0`; return `${d} V20 H0 Z` })()
@@ -62,7 +63,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
       <Standing z={z} step={stage(f)} who="contract" w={300} h={260} name={f.step === 'end' || (phone && f.step !== 'proof') || (f.step === 'proof' && f.phase !== 'held') ? undefined : 'The contract'}
         front={<>
           <span className="s-guide-spot" data-guide="contract" />
-          {lit && f.step === 'proof' && o && <span className="s-fits">{o.choice.learns.replace(/^you are /, '')}</span>}
+          {lit && f.step === 'proof' && o && <span className="s-fits">{fitWords(f).replace(/^you are /, '')}</span>}
         </>}>
         <Contract lit={lit || (f.step === 'end' && Boolean(o))} bad={f.step === 'proof' && f.busy === 'testing' && f.cheats.at(-1)?.stage === 'refused'} />
       </Standing>
@@ -105,7 +106,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
 }
 /** Each proven fact opens one ring. The rings become one, and that one is the proof on its way to the contract. */
 function Rings({ f, z, line }: { f: Flow; z: Size; line: number }) {
-  const asked = f.shop.asks.filter((n) => f.rules.switches[n] === 'prove').map((n) => f.shop.asks.indexOf(n)), n = f.shop.asks.length
+  const asked = f.shop.asks.filter((n) => depthOf(f, n) !== 'never').map((n) => f.shop.asks.indexOf(n)), n = f.shop.asks.length
   const joined = touchAt(z, (n - 1) / 2, n), w = isPhone(z) ? 74 : 132
   return (
     <div className="s-rings" data-phase={f.phase} data-hurry={f.hurry || undefined} aria-hidden="true" style={{ transform: `translateY(${line}px)`, '--w': `${w}px` } as CSSProperties}>

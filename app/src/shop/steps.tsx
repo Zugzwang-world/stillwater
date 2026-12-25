@@ -6,15 +6,15 @@ import type { Net } from '../net.ts'
 import { list, outcome, rangeText, TOO_NARROW, tooNarrow } from '../orders.ts'
 import { examples } from '../recorded/replay.ts'
 import { shops, type Choice } from '../shops.ts'
-import { fits, useVault } from '../vaultStore.ts'
+import { choiceOf, fits, open, rulesFor, useVault } from '../vaultStore.ts'
 import { Parcel, Shirt, Ticket } from './art.tsx'
 import type { Guide } from './drive.ts'
 import {
-  accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, goTo, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules,
-  seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing,
+  accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, goTo, hitch, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules,
+  seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, turnBack, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing,
 } from './flow.ts'
 import { column, depthOf, depths, factCell, fishName, floor, isPhone, lineY, movable, reach, school, shortName, side, spot, tall, type FishId, type Size } from './layout.ts'
-import { askedWords, complaint, counted, ending, goods, isShirt, measured, needsDelivery, title, why } from './words.ts'
+import { askedWords, complaint, counted, ending, goods, isShirt, measured, needsDelivery, shopKnows, title, why } from './words.ts'
 
 export function B({ go, at, kind = '', off, children }: { go: () => unknown; at?: Guide; kind?: string; off?: boolean; children: ReactNode }) {
   return <button type="button" className={kind === 'quiet' ? 's-quiet' : `btn ${kind}`} data-guide={at} disabled={off} onClick={() => void go()}>{children}</button>
@@ -86,6 +86,7 @@ function Rules({ f, z }: P) {
   const kept = needsDelivery(f) ? outcome(shop, { ...rules, words: { name: 'share', address: 'share' } }).not : not
   const later = (['name', 'address'] as const).filter((w) => rules.words[w] !== 'share').map((w) => `your ${w}`)
   const gap = phone ? tall(z, 68, 74) : 96
+  const no = learns.length ? hitch(shop, rules, choiceOf(shop, rules.choice)) : undefined // only she sees it
   const line = lineY(z, 'rules')
   return (
     <>
@@ -128,8 +129,8 @@ function Rules({ f, z }: P) {
       </div>
 
       <div className="s-learns" data-guide="learns" aria-live="polite" style={phone ? { top: floor(z) - tall(z, 60, 74) } : { left: z.w * .67, width: z.w * .3, top: line + 164 }}>
-        <p><b>{shop.name} will learn</b> {learns.length ? list(learns) : 'nothing yet'}</p>
-        {needsDelivery(f) && <p><b>Only if you approve</b> {list(later)}</p>}
+        <p><b>{shop.name} will learn</b> {no ? `nothing, ${no.brief}` : learns.length ? list(learns) : 'nothing yet'}</p>
+        {needsDelivery(f) && !no && <p><b>Only if you approve</b> {list(later)}</p>}
         <p><b>It will not learn</b> {kept}</p>
         {f.place === 'club' && f.practice && <p className="s-small">A simulated ID office vouches for the birthday.</p>}
       </div>
@@ -154,8 +155,8 @@ const RulesDock = ({ f }: { f: Flow }) => {
 // ---------------------------------------------------------------- 3 buy
 
 /** "chest 94 to 102, waist 78 to 86 cm": what the proof will answer with yes. */
-const asksWords = (choice: Choice, f: Flow) => {
-  const asks = choice.offer.asks.filter((q) => f.rules.switches[q.fact] === 'prove').map((q) => rangeText(q.fact, q.low, q.high))
+const asksWords = (choice: Choice, rules: Flow['rules']) => {
+  const asks = open(rules, choice).asks.map((q) => rangeText(q.fact, q.low, q.high))
   return asks.map((words, i) => (i < asks.length - 1 ? words.replace(/ cm$/, '') : words)).join(', ')
 }
 /** The first sentence, short enough to read at a glance. */
@@ -178,8 +179,10 @@ function Buy({ f, z, net }: P & { net: Net }) {
   const theirs = [...lines].reverse().find((l) => l.who === 'shop')
   const shopNext = talking && last?.who === 'to-shop'
   const approval = f.busy === 'talking' ? undefined : chat.approval // the talk is read before the price
-  const undelivered = needsDelivery(f)
-  const learns = outcome(f.shop, f.rules).learns
+  const rules = rulesFor(useVault(), f.shop) // the saved ones, which her vault goes by
+  const undelivered = needsDelivery({ ...f, rules })
+  const learns = outcome(f.shop, rules).learns
+  const no = approval && hitch(f.shop, rules, approval.choice)
   const will = undelivered ? [...learns.filter((l) => l !== 'your name' && l !== 'your address'), 'your name', 'your address'] : learns
   return (
     <>
@@ -192,13 +195,19 @@ function Buy({ f, z, net }: P & { net: Net }) {
       {approval && (
         <section className="s-approve" data-guide="approval" aria-label="Your approval">
           <div className="s-what">{isShirt(f) ? <Shirt size={92} mark={approval.choice.key} /> : <Ticket size={104} />}<div><h2 className="d3">{approval.title}</h2><p className="s-price" data-guide="price">{money(approval.price)}</p></div></div>
+          {no ? <>
+            <p className="s-hitch"><b>{no.why}</b></p>
+            <p>Only you see this. {f.shop.name} learns nothing from it.</p>
+            <div className="s-row"><B kind="fact" at="decline" go={() => turnBack(no.to)}>{no.way}</B></div>
+          </> : <>
           <p>{f.shop.name} will learn <b>{list(will)}</b>.</p>
-          <p className="s-if s-asks">It asks {isShirt(f) ? 'about your body' : 'one thing'}: {asksWords(approval.choice, f)}.</p>
+          <p className="s-if s-asks">It asks {isShirt(f) ? 'about your body' : 'one thing'}: {asksWords(approval.choice, rules)}.</p>
           <p className="s-if" data-guide="question">If it goes wrong, jurors are asked: <b>{approval.question}</b></p>
           <div className="s-row">
             {tooNarrow(approval.choice) ? <p className="s-narrow"><b>{TOO_NARROW}</b></p> : <B kind="fact" at="approve" go={() => approve({ share: undelivered })}>{undelivered ? 'Share my address and pay' : 'Approve and pay'}</B>}
             <B kind="plain" at="decline" go={decline}>No</B>
           </div>
+          </>}
           <p className="s-small">Read from the contract. {f.practice ? 'Practice money.' : 'Real money.'} <button type="button" className="s-link" onClick={() => openSheet('talk')}>Read every word</button> <Recorded f={f} /></p>
         </section>
       )}
@@ -396,11 +405,10 @@ function CourtDock({ f }: { f: Flow }) {
 function End({ f, z }: P) {
   const line = lineY(z, 'end'), phone = isPhone(z)
   const o = f.order!
-  const shared = isShirt(f) && f.rules.words.address === 'share'
   const heard = o.order.disputeId > 0n
   const knows: ['agent' | 'shop' | 'court' | 'contract', string, string][] = [
     ['agent', 'Your AI', isShirt(f) ? `${o.choice.name}, no number` : '20 or over, no date'],
-    ['shop', f.shop.name, `${o.choice.learns}${shared ? ', name, address' : ''}`],
+    ['shop', f.shop.name, shopKnows(f)],
     ['court', 'The court', heard ? (isShirt(f) ? `${goods()}, chart, tape and ${askedWords(f)}` : `the promise, the door and ${askedWords(f)}`) : 'was not needed'],
     ['contract', 'The chain', `a payment, a proof and ${askedWords(f)}`],
   ]

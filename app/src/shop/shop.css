@@ -160,6 +160,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .shop[data-step=rules] .s-title { max-width: 60vw; font-size: clamp(32px, 3.6vw, 54px); }
 .s-goes { flex: 1 0 100%; font: 500 16px/1.3 var(--text); padding-top: 7px; } .s-fee { flex: 0 1 auto; order: -1; padding: 0; max-width: 21em; text-align: right; text-wrap: balance; }
 .s-narrow { margin: 0 !important; color: var(--leak-2); }
+.s-approve .s-hitch { font: 700 24px/1.2 var(--display); text-wrap: balance; }
 .s-reply { position: static; width: min(520px, 80vw); } .s-reply input { border-color: transparent; }
 .s-level { position: absolute; left: 0; top: 0; margin: 0; font-size: 17px; line-height: 1.2; color: var(--on-water); white-space: nowrap; }
 .s-level b { font: 700 20px/1.2 var(--display); } .s-level[data-level=share] { color: var(--above); }
