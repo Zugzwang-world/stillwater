@@ -323,7 +323,7 @@ export const sayRules = (says: string) => run('reading', async () => {
     set({ rules: { ...flow.rules, switches: s.switches, words: s.words }, rulesSaved: false, heard: s.note, recorded: Boolean(s.recorded) })
   } catch (e) {
     const why = sentence(e)
-    set({ recorded: false, unheard: why === LOST ? 'Claude did not answer. Set the fish by hand, or use an example.' : why })
+    set({ recorded: false, unheard: why === LOST ? 'Claude did not answer. Set the rows by hand, or use an example.' : why })
   }
   await beat(900)
 }, () => sayRules(says))

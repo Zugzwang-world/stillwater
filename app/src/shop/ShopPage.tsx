@@ -1,16 +1,19 @@
-// The working shop: one stage that changes from step to step. What happens is in flow.ts, where
-// things stand is in layout.ts, and this file puts the scene, the steps and the guide together.
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+// The working shop: one stage that changes from step to step. What happens is in flow.ts, what
+// both sides see is in phones/, and this file puts the water, the two phones and the guide together.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRoute } from '../App.tsx'
 import { Dragonfly } from './art.tsx'
-import { again, canOpen, enter, goTo, retry, setSwitch, setWord, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
-import { depthOf, depths, useSize, type FishId, type Size } from './layout.ts'
-import { Scene, type Grab } from './Scene.tsx'
+import { again, canOpen, enter, goTo, retry, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
+import { useSize } from './layout.ts'
+import { Feed } from './phones/Feed.tsx'
+import { Phones } from './phones/Phones.tsx'
+import { Scene } from './Scene.tsx'
 import { Sheets } from './Sheets.tsx'
-import { Dock, Step, Title } from './steps.tsx'
+import { Title } from './steps.tsx'
 import { vendor } from '../vendor/vendor.ts'
 import { guide, isShirt } from './words.ts'
 import './shop.css'
+import './phones/phones.css'
 
 const names = (f: Flow): Record<StepId, string> => ({ facts: 'Facts', rules: 'Rules', buy: 'Buy', proof: 'Proof', parcel: isShirt(f) ? 'Parcel' : 'Ticket', court: 'Court', end: 'End' })
 
@@ -23,16 +26,12 @@ export default function ShopPage() {
   }, [route])
   const f = useFlow()
   const [ref, z] = useSize<HTMLDivElement>()
-  const [grab, pick] = useDrag(f, z)
   return (
     <main className="shop" data-place={f.place} data-step={f.step} data-phase={f.phase || undefined} data-busy={f.busy || undefined} data-paying={f.paying || undefined} data-order={f.order && `${f.order.id}/${f.order.order.state}`}>
       <div className="s-stage" ref={ref} onClick={(e) => { if (!(e.target as Element).closest('button, a')) skipProof() }}>
-        <Scene f={f} z={z} grab={grab} onGrab={pick} />
+        <Scene f={f} z={z} bare />
         <Rail f={f} />
-        <Title f={f} z={z} />
-        <div className="s-step" key={`${f.place}/${f.step}`}><Step f={f} z={z} /></div>
-        {f.error && <Trouble f={f} />}
-        <div className="s-dock"><Guide f={f} /><div className="s-actions"><Dock f={f} /></div></div>
+        <Phones f={f} middle={<div className="p-mid"><div className="p-lead"><Title f={f} z={z} /><Guide f={f} /></div>{f.error && <Trouble f={f} />}<Feed f={f} /></div>} />
       </div>
       <Sheets f={f} />
     </main>
@@ -99,29 +98,4 @@ function Pointer({ target }: { target?: string }) {
     return () => { clearInterval(timer); removeEventListener('resize', place) }
   }, [target])
   return <span ref={ref} className="s-fly" data-at={target ? 'target' : 'home'}><Dragonfly /></span>
-}
-
-/** Drag a fish to another depth. A tap moves it one depth up, and from the top back to the bottom. */
-function useDrag(f: Flow, z: Size): [Grab | undefined, (e: PointerEvent<HTMLElement>, id: FishId) => void] {
-  const [grab, setGrab] = useState<Grab>()
-  const now = useRef({ f, z })
-  now.current = { f, z }
-  return [grab, (e, id) => {
-    if (f.busy || id === 9 || grab) return
-    const me = e.currentTarget, from = e.clientY
-    const levels = (typeof id === 'number' ? ['never', 'prove', 'share'] : ['never', 'share']) as ('never' | 'prove' | 'share')[]
-    const put = (to: 'never' | 'prove' | 'share') => { if (typeof id === 'number') setSwitch(id, to); else if (to !== 'prove') setWord(id, to) }
-    me.setPointerCapture(e.pointerId)
-    let dy = 0
-    const move = (m: globalThis.PointerEvent) => { dy = m.clientY - from; setGrab({ id, dy }) }
-    const end = () => {
-      me.removeEventListener('pointermove', move); me.removeEventListener('pointerup', end); me.removeEventListener('pointercancel', end)
-      const { f, z } = now.current, d = depths(z), was = depthOf(f, id)
-      if (Math.abs(dy) < 6) put(levels[(levels.indexOf(was) + 1) % levels.length])
-      else { const y = d[was] + dy; put(levels.reduce((best, l) => (Math.abs(d[l] - y) < Math.abs(d[best] - y) ? l : best))) }
-      setGrab(undefined)
-    }
-    setGrab({ id, dy: 0 })
-    me.addEventListener('pointermove', move); me.addEventListener('pointerup', end); me.addEventListener('pointercancel', end)
-  }]
 }

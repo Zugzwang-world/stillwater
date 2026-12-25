@@ -115,12 +115,12 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     return f.sealed ? ['Saved and sealed on this device.', 'seal'] : ['Now seal them on this device.', 'seal']
   }
   if (step === 'rules') {
-    if (f.busy === 'reading') return ['Claude turns your sentence into depths.']
+    if (f.busy === 'reading') return ['Claude turns your sentence into rules.']
     if (f.busy === 'saving') return ['Your rules are being sealed.']
-    if (f.unheard) return ['Move the fish by hand, or use an example.', 'depths']
+    if (f.unheard) return ['Set the rows by hand, or use an example.', 'depths']
     if (!anyRule(f)) return ['A new shop knows nothing. Say what it may check.', 'say-rules']
     if (f.rulesSaved) return ['These rules are saved. Go shopping.', 'save-rules']
-    return ['Move any fish you like, then save.', 'save-rules']
+    return ['Change any row you like, then save.', 'save-rules']
   }
   if (step === 'buy') {
     if (order) return ['This order is placed. Look at the proof.', 'next']

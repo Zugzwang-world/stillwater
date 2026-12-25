@@ -1,0 +1,62 @@
+/* Two phones, with the chain between them. Colours come from look/tokens.css. */
+.p-main { position: absolute; z-index: 4; inset: 112px var(--side) 22px; display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr) minmax(300px, 380px); gap: clamp(18px, 2.6vw, 44px); justify-content: center; }
+.p-switch { display: none; }
+.p-phone { display: flex; flex-direction: column; min-height: 0; max-height: 800px; border: 9px solid var(--ink); border-radius: 40px; background: var(--paper); color: var(--ink); overflow: hidden; animation: s-in .6s var(--ease) both; }
+.p-phone > header { display: flex; align-items: center; gap: 10px; padding: 14px 20px 10px; font: 600 16px/1.2 var(--text); border-bottom: 2px solid var(--mist-2); }
+.p-phone > header i { width: 14px; height: 14px; rotate: 45deg; background: var(--agent); } .p-phone[data-who=shop] > header i { background: var(--water); rotate: none; }
+.p-phone > header b { font: 700 18px/1.2 var(--display); } .p-phone > header span { margin-left: auto; color: var(--soft); font-weight: 500; font-size: 15px; }
+.p-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; font: 500 16px/1.4 var(--text); } .p-body > * { flex: none; }
+.p-body p { margin: 0; } .p-body h2 { margin: 0; font: 700 24px/1.15 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.p-phone footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 12px 18px 18px; border-top: 2px solid var(--mist-2); } .p-phone footer:empty { display: none; }
+.p-main .btn { padding: 12px 18px; font-size: 16px; min-height: 46px; } .p-phone footer > .btn { flex: 1 1 auto; }
+.p-body > .btn { align-self: flex-start; } .p-main .s-quiet { font-size: 16px; padding: 8px 2px; } .p-body code, .p-feed code { font-size: 14px; }
+.p-note { color: var(--soft); font-size: 15px; } .p-note b { color: var(--ink); }
+.p-row { display: flex; gap: 10px; flex-wrap: wrap; } .p-row > .btn { flex: 1 1 auto; }
+.p-wait { display: flex; align-items: center; gap: 5px; color: var(--soft); } .p-wait i { width: 7px; height: 7px; border-radius: 50%; background: var(--agent); animation: p-wait 1s ease-in-out infinite alternate; } .p-wait i:nth-child(2) { animation-delay: .2s; } .p-wait i:nth-child(3) { animation-delay: .4s; } .p-wait span { margin-left: 6px; } .p-phone[data-who=shop] .p-wait i { background: var(--water); }
+@keyframes p-wait { from { opacity: .25; } }
+
+.p-facts { display: grid; gap: 7px; } .p-facts label { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--mist); min-height: 44px; } .p-facts label[data-bad] { outline: 2px solid var(--leak); }
+.p-facts span { width: 86px; color: var(--soft); } .p-facts input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: 600 16px/1 var(--text); padding: 12px 0; } .p-facts i { font-style: normal; color: var(--soft); }
+.p-say { display: flex; flex-wrap: wrap; gap: 8px; } .p-say textarea, .p-say input, .p-case textarea { flex: 1 1 180px; min-width: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: 500 16px/1.35 var(--text); padding: 9px 11px; resize: none; } .p-say small { flex-basis: 100%; font-size: 14px; color: var(--soft); }
+.p-sizes { display: flex; gap: 8px; } .p-sizes button { flex: 1; min-height: 48px; border: 2px solid var(--line); background: none; color: var(--ink); font: 700 18px/1.1 var(--display); cursor: pointer; } .p-sizes [aria-checked=true] { border-color: var(--ink); background: var(--mist); } .p-sizes span { display: block; font: 500 13px/1.2 var(--text); }
+.p-depths { display: grid; gap: 5px; } .p-depths > div { display: flex; align-items: center; gap: 4px; } .p-depths b { flex: 1; font-weight: 600; } .p-depths button { width: 66px; min-height: 36px; border: 0; background: var(--mist); color: var(--ink); font: 500 15px/1 var(--text); cursor: pointer; } .p-depths [aria-checked=true] { background: var(--ink); color: var(--paper); } .p-depths [aria-checked=true][data-level=prove] { background: var(--proof); color: var(--ink); } .p-depths [aria-checked=true][data-level=share] { background: var(--fact); color: var(--ink); }
+.p-learns { display: grid; gap: 5px; font-size: 15px; }
+
+.p-chat { display: grid; gap: 10px; } .p-line { max-width: 88%; justify-self: start; padding: 9px 13px; background: var(--mist); animation: s-in .4s var(--ease) both; } .p-line b { display: block; font-size: 14px; color: var(--soft); } .p-line[data-mine] { justify-self: end; align-self: flex-end; background: var(--ink); color: var(--paper); } .p-line[data-mine] b { color: var(--on-water-soft); } .p-line[data-who=assistant] { background: color-mix(in oklab, var(--agent) 22%, var(--paper)); } .p-line[data-who=app] { background: none; padding-left: 0; color: var(--soft); }
+.p-tool { justify-self: start; border-left: 4px solid var(--agent); padding: 3px 0 3px 10px; font-size: 15px; animation: s-in .4s var(--ease) both; } .p-tool summary { cursor: pointer; font-weight: 600; } .p-tool p { margin-top: 4px; color: var(--soft); }
+
+.p-wallet, .p-receipt { border: 3px solid var(--ink); padding: 13px 15px; display: grid; gap: 9px; animation: p-up .5s var(--ease) both; } @keyframes p-up { from { transform: translateY(60px); opacity: 0; } }
+.p-wallet > header, .p-receipt > header { display: flex; justify-content: space-between; gap: 10px; } .p-wallet > header b, .p-receipt > header b { font: 700 17px/1.2 var(--display); } .p-wallet > header span { color: var(--soft); font-size: 14px; }
+.p-receipt > header { background: var(--proof); margin: -13px -15px 0; padding: 11px 15px; }
+.p-sum { font: 700 34px/1 var(--display); letter-spacing: -.02em; }
+.p-body dl { margin: 0; display: grid; gap: 5px; } .p-wallet dl > div, .p-receipt dl > div, .p-knows > div { display: flex; gap: 10px; font-size: 15px; } .p-body dt { flex: 0 0 96px; color: var(--soft); } .p-body dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; } .p-knows { gap: 10px !important; }
+
+.p-scene { position: relative; height: 300px; margin: -16px -18px 0; overflow: hidden; } .p-scene > div { position: absolute; left: 50%; top: -96px; translate: -50% 0; } .p-scene .s-bed, .p-scene .s-fish[data-dim] { display: none; }
+.p-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .p-checks li { display: flex; justify-content: space-between; animation: s-fade .4s both; } .p-checks b { background: var(--proof); padding: 0 9px; } .p-checks[data-done] li { animation: none; }
+.p-tries { display: grid; gap: 9px; } .p-tries > button:not(.s-quiet) { border: 2px solid var(--ink); background: none; color: var(--ink); text-align: left; padding: 11px 13px; font: 500 16px/1.35 var(--text); cursor: pointer; display: grid; } .p-tries > button[data-stage=refused] { background: var(--mist); }
+.p-open { display: flex; align-items: center; gap: 14px; } .p-open dl > div { display: grid; } .p-open dd { font: 700 21px/1.2 var(--display); } .p-open [data-bad] dd { color: var(--leak-2); }
+.p-body > [data-guide=end] { display: grid; gap: 10px; }
+.p-case { display: grid; gap: 5px; font-weight: 600; } .p-jury { display: grid; gap: 9px; } .p-votes { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; } .p-votes li { flex: 1; text-align: center; padding: 11px 0; background: var(--mist); font-weight: 600; } .p-votes li[data-vote] { background: var(--ink); color: var(--paper); animation: s-drop .44s linear both; }
+.p-offers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .p-offers li { display: flex; align-items: center; gap: 12px; background: var(--mist); padding: 8px 12px; } .p-offers b { flex: 1; font-weight: 600; } .p-offers span { white-space: nowrap; font-size: 15px; }
+.p-pack { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; } .p-pack button { border: 2px solid var(--ink); background: none; color: var(--ink); padding: 10px 6px; font: 600 14px/1.25 var(--text); cursor: pointer; display: grid; justify-items: center; align-content: space-between; gap: 6px; } .p-pack button:hover:not(:disabled) { background: var(--mist); }
+
+.p-mid { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; } .p-lead { position: relative; z-index: 6; } .p-mid .s-title { position: static; max-width: none; margin: 0; font-size: clamp(28px, 2.9vw, 46px); }
+.p-mid .s-guide, .shop[data-step=buy] .p-mid .s-guide { margin-top: 8px; max-width: none; } .p-mid .s-guide p { font-size: 18px; } .p-mid .s-trouble { position: static; translate: none; transform: none; width: auto; max-width: none; }
+.p-feed { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--deep); color: var(--on-water); }
+.p-chain { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: inherit; padding: 13px 16px; font: 500 15px/1.2 var(--text); text-align: left; cursor: default; } .p-chain i { width: 10px; height: 10px; border-radius: 50%; background: var(--on-water-soft); animation: p-wait 1.4s ease-in-out infinite alternate; } .p-chain b { font-weight: 700; } .p-chain span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.p-feed ol { list-style: none; margin: 0; padding: 0 0 10px; overflow: hidden auto; flex: 1; min-height: 0; scrollbar-width: thin; } .p-none { padding: 6px 16px; color: var(--on-water-soft); } .p-none code { display: block; margin-top: 6px; }
+.p-feed li > button { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; width: 100%; border: 0; border-left: 5px solid var(--on-water-soft); background: none; color: inherit; text-align: left; padding: 9px 14px 9px 12px; font: 500 15px/1.35 var(--text); cursor: pointer; } .p-feed li > button:hover { background: var(--water-2); } .p-feed li > button b { font-weight: 600; } .p-feed li > button span { grid-column: 1; color: var(--on-water-soft); font-size: 14px; } .p-feed li > button code { grid-column: 2; grid-row: 1; }
+.p-feed li { animation: s-in .45s var(--ease) both; } .p-feed li[data-kind=proof] > button { border-color: var(--proof); }
+.p-feed dl { margin: 0; padding: 4px 16px 12px; display: grid; gap: 4px; font-size: 14px; } .p-feed dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 8px; } .p-feed dt { color: var(--on-water-soft); } .p-feed dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+@media (min-width: 900px) and (max-width: 1180px) { .p-main { left: 16px; right: 16px; grid-template-columns: 300px minmax(0, 1fr) 300px; gap: 14px; } }
+
+/* a real phone: one screen fills the page, and the chain is a strip below it */
+@media (max-width: 899px) {
+  .p-main { inset: 96px 0 0; display: flex; flex-direction: column; gap: 0; } .p-mid { display: contents; }
+  .p-switch { display: flex; order: 1; margin: 0 14px 8px; border: 2px solid var(--above); } .p-switch button { flex: 1; min-height: 40px; border: 0; background: none; color: inherit; font: 600 16px/1 var(--text); } .p-switch [aria-selected=true] { background: var(--above); color: var(--paper); } .shop[data-place=club] .p-switch [aria-selected=true] { color: var(--ink); }
+  .p-phone { order: 3; flex: 1; display: none; border: 0; border-radius: 0; max-height: none; } .p-phone[data-on] { display: flex; } .p-phone > header span { display: none; }
+  .p-lead { order: 2; margin: 0 14px 8px; } .p-mid .s-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .p-mid .s-guide, .shop[data-step=buy] .p-mid .s-guide { position: relative; inset: auto; width: auto; margin: 0; padding: 0 0 0 46px; min-height: 40px; background: none; color: var(--above); } .p-mid .s-guide p { font-size: 16px; }
+  .p-mid .s-trouble { order: 2; margin: 0 14px 8px; }
+  .p-feed { order: 4; flex: none; max-height: 96px; } .p-feed[data-wide] { max-height: 60vh; } .p-chain { padding: 8px 14px 4px; } .p-feed:not([data-wide]) li:not(:first-child) { display: none; } .p-feed:not([data-wide]) ol { overflow: hidden; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .p-phone, .p-line, .p-tool, .p-wallet, .p-receipt, .p-feed li, .p-checks li, .p-votes li[data-vote], .p-wait i, .p-chain i { animation: none; } }
