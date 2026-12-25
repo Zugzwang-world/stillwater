@@ -27,7 +27,8 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 
 export const start = {
   title: 'See it all work in three minutes.',
-  go: 'Show me', quick: 'I have 60 seconds', drive: 'I will drive',
+  go: 'Show me', quick: 'I have 60 seconds', film: 'Watch the film',
+  drive: 'I will drive',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }
 /** When a step fails twice. The picture stays. */

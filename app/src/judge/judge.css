@@ -120,14 +120,14 @@
   .j-lens { top: 39px; } .j-swim { top: 10px; }
   .j-desk { inset: 65px var(--side) auto; height: 80px; } .j-say { font-size: 30px; }
 }
-@media (max-width: 720px) and (max-height: 760px) { .j-shoal span:nth-child(3) { display: none; } }
+@media (max-height: 800px) { .j-shoal span:nth-child(6) { display: none; } }
 @media (max-width: 720px) {
   .judge { --line: calc(100dvh - 174px); --side: 16px; }
   .judge[data-phase='start'] { --line: 46dvh; }
   .j-stage { inset: 50px 8px auto; height: calc(var(--line) - 50px - 12px); } .j-rim { height: 30px; }
   .j-start .d1 { max-width: 9ch; font-size: 52px; }
   .j-go { left: var(--side); right: auto; top: 158px; transform: none; }
-  .j-shoal span:nth-child(n + 4) { display: none; } .j-shoal span:nth-child(1) { left: 78% !important; top: 47% !important; } .j-shoal span:nth-child(2) { left: 74% !important; top: 92% !important; } .j-shoal span:nth-child(3) { left: 26% !important; top: 94% !important; }
+  .j-shoal span:nth-child(n + 4) { display: none; } .j-shoal span:nth-child(1) { left: 78% !important; top: 47% !important; } .j-shoal span:nth-child(2) { left: 74% !important; top: 74% !important; } .j-shoal span:nth-child(3) { display: none; }
   .j-shoal { inset: 0 0 calc(100% - 54dvh); }
   .j-map button { width: 36px; margin-left: -18px; }
   .j-lens { top: 36px; } .j-swim { top: 9px; }
@@ -157,3 +157,5 @@
   .j-end { height: 62dvh; padding: 16px 0 18px; } .j-end-above, .j-end .d1 { font-size: 34px; max-width: none; } .j-end svg { display: none; }
   .j-end nav { flex-direction: row; gap: 0 24px; } .j-end nav a { font-size: 16px; }
 }
+/* A short phone: the buttons come up to the waterline, so that all of them can be seen. */
+@media (max-width: 720px) and (max-height: 720px) and (orientation: portrait) { .j-go { top: 84px; } .j-start .j-mirror, .j-keys { display: none; } }
