@@ -44,6 +44,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
   return (
     <>
       <div className="s-sky" aria-hidden="true" style={{ height: line + 20 }}>
+        {f.step === 'proof' && f.phase === 'rising' && <span className="s-veil" />}
         <span className="s-sun" style={{ transform: `translate(${z.w * (!phone ? sun[f.step][0] : f.step === 'court' ? .13 : .82)}px, ${line - (!phone ? sun[f.step][1] : f.step === 'end' ? .33 : .5) * line}px) scale(${phone ? 1 : Math.min(1, z.h / 900)})` }} />
       </div>
       <div className="s-horizon" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}><Hills /></div>
@@ -69,7 +70,6 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
         <Court tilt={heavy} vote={o?.ruling} voting={f.busy === 'voting'} jurors={o?.jurors} r={(phone ? 13 : 20) / spot(z, 'court', 'court').s} left={club ? <g transform="translate(-34 -52) scale(.78)"><TicketOnPan /></g> : <g transform="translate(-39 -75)"><Shirt size={78} mark={mark} cut={wrong ? .86 : 1} wrong={wrong} /></g>}
           right={<g transform="translate(-26 -70) scale(.77)"><Paper club={club} /></g>} />
       </Standing>
-      {f.step === 'proof' && f.phase === 'rising' && <span className="s-veil" aria-hidden="true" style={{ height: line + 6 }} />}
       <Bed />
 
       {school.map((id) => {

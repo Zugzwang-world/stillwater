@@ -1,9 +1,9 @@
 // The drawings of the shop scene. Flat paper shapes in the colours of look/tokens.css.
 import { useEffect, useState, type ReactNode } from 'react'
-import { Juror as Robe, Person, Sala, Scales as Beam } from '../layers/art.tsx'
+import { Ballot, Coin as Money, Juror as Robe, Person, Sala, Scales as Beam } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
 
-const c = { paper: 'var(--paper)', mist: 'var(--mist)', mist2: 'var(--mist-2)', line: 'var(--line)', ink: 'var(--ink)', water: 'var(--water)', water2: 'var(--water-2)', deep: 'var(--deep)', sun: 'var(--sky-sun)', proof: 'var(--proof)', proof2: 'var(--proof-2)', leak: 'var(--leak)', agent: 'var(--agent)', agent2: 'var(--agent-2)', soft: 'var(--soft)' }
+const c = { paper: 'var(--paper)', mist: 'var(--mist)', mist2: 'var(--mist-2)', line: 'var(--line)', ink: 'var(--ink)', water: 'var(--water)', water2: 'var(--water-2)', deep: 'var(--deep)', sun: 'var(--sky-sun)', proof: 'var(--proof)', proof2: 'var(--proof-2)', leak: 'var(--leak)', agent: 'var(--agent)', agent2: 'var(--agent-2)', soft: 'var(--soft)', lilac: 'var(--on-water-soft)' }
 
 /** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow, and one
  *  that is known to be `wrong` is red wherever it hangs. */
@@ -119,7 +119,7 @@ export function Contract({ lit, bad }: { lit: boolean; bad?: boolean }) {
     <svg viewBox="-150 -256 300 260" width="300" height="260" aria-hidden="true" style={{ overflow: 'visible' }} className="s-contract" data-lit={lit || undefined} data-bad={bad || undefined}>
       <rect className="s-glow" x="-96" y="-126" width="192" height="94" fill={c.proof} />
       <Sala />
-      <path className="s-eave" d="M-146 -124 L-88 -168 H88 L146 -124 L126 -122 H-126 Z" fill={bad ? c.leak : c.proof} />
+      <path className="s-eave" d="M-146 -124 L-88 -168 H88 L146 -124 L126 -122 H-126 Z" fill={bad ? c.lilac : c.proof} />
       <g className="s-swing">
         <path d="M0 -124 V-116 M0 -42 V-37" stroke={c.ink} strokeWidth="2.500" />
         <g strokeLinejoin="round" stroke={c.ink} strokeWidth="2.200">
@@ -146,22 +146,14 @@ export function Court({ tilt = 0, left, right, vote, voting, r = 14, jurors = 3 
       <Beam tilt={tilt * Math.min(1, cast / jurors)} left={left} right={right} jurors={false} />
       {seats.map((x, i) => (
         <g key={x} transform={`translate(${x} -24)`}><g className="s-robe" style={{ animationDelay: `${i * .22}s` }}>
-          <Robe tone={['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head="var(--l-celadon)" />
-          {vote !== undefined && i < cast && <g className="s-vote" transform="translate(0 -8)"><g><Vote vote={vote} r={r} /></g></g>}
+          <Robe tone={['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head={c.lilac} />
+          {vote !== undefined && i < cast && <g className="s-vote" transform="translate(0 -8)"><g><g transform={`scale(${r / 21})`}><Ballot vote={vote as 0 | 1 | 2} /></g></g></g>}
         </g></g>
       ))}
     </svg>
   )
 }
 export const VOTE_MS = 450
-/** One vote: a white diamond with a red cross, a jade tick, or a line for a juror who will not say. */
-const Vote = ({ vote, r }: { vote: number; r: number }) => (
-  <g transform={`scale(${r / 20})`} strokeLinecap="square" fill="none">
-    <path d="M0 -20 L20 0 L0 20 L-20 0 Z" fill={c.paper} stroke={c.ink} strokeWidth="2.500" strokeLinejoin="round" />
-    {vote === 1 ? <path d="M-6.500 0.500 L-1.500 5.500 L7 -4.500" stroke={c.proof2} strokeWidth="4.500" /> : vote === 2 ? <path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke={c.leak} strokeWidth="4.500" /> : <path d="M-6 0 H6" stroke={c.ink} strokeWidth="4" />}
-  </g>
-)
-
 /** A fact that is not there yet: the outline of a fish. When it is typed in, the fish lights up. */
 export function FactFish({ fact, size, flip, label, empty }: { fact: FactName; size: number; flip?: boolean; label?: string; empty: boolean }) {
   return (
@@ -188,15 +180,7 @@ export function Parcel({ size = 90 }: { size?: number }) {
   )
 }
 
-export function Coin({ text, size = 74 }: { text: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 80 80" aria-hidden="true">
-      <circle cx="40" cy="40" r="37" fill={c.water} stroke={c.paper} strokeWidth="4" /><circle cx="40" cy="40" r="30" fill="none" stroke={c.paper} strokeWidth="1.500" opacity=".6" />
-      <text x="40" y="43" textAnchor="middle" fill={c.paper} style={{ font: '700 20px var(--display)', letterSpacing: '-.03em' }}>{text}</text>
-      <text x="40" y="57" textAnchor="middle" fill={c.paper} style={{ font: '500 11px var(--display)' }}>USDC</text>
-    </svg>
-  )
-}
+export const Coin = ({ text, size = 74, half }: { text: string; size?: number; half?: boolean }) => <svg width={size} height={size} viewBox="-34 -34 68 68" aria-hidden="true"><Money text={text} half={half} /></svg>
 
 /** The guide: a dragonfly. It hovers over what comes next. */
 export function Dragonfly({ size = 46 }: { size?: number }) {
@@ -206,8 +190,8 @@ export function Dragonfly({ size = 46 }: { size?: number }) {
         <path d="M32 24 C20 4 6 2 4 8 C2 15 18 24 32 27 Z" /><path d="M32 24 C44 4 56 2 58 8 C60 15 46 24 32 27 Z" />
         <path d="M31 29 C18 26 6 30 7 36 C9 42 24 36 32 31 Z" /><path d="M33 29 C46 26 57 30 56 36 C54 42 40 36 32 31 Z" />
       </g>
-      <path d="M32 20 V54" stroke={c.proof2} strokeWidth="5" strokeLinecap="round" /><path d="M32 30 V52" stroke={c.proof} strokeWidth="2" strokeDasharray="3 4" />
-      <circle cx="32" cy="17" r="6.500" fill={c.proof2} />
+      <path d="M32 20 V54" stroke={c.ink} strokeWidth="7" strokeLinecap="round" /><path d="M32 22 V54" stroke={c.lilac} strokeWidth="3.500" strokeLinecap="round" />
+      <circle cx="32" cy="17" r="6" fill={c.lilac} stroke={c.ink} strokeWidth="2" />
     </svg>
   )
 }

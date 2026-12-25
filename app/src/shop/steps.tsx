@@ -268,7 +268,7 @@ function Cheats({ f, top, back }: { f: Flow; top: { top?: number; bottom?: numbe
     </div>
   )
 }
-const ProofDock = ({ f }: { f: Flow }) => f.phase !== 'held' ? <p className="s-wait">{f.phase === 'rising' ? 'Making the proof' : 'The contract checks it'}</p>
+const ProofDock = ({ f }: { f: Flow }) => f.phase !== 'held' ? <p className="s-wait" data-proof={f.phase === 'rising' || undefined}>{f.phase === 'rising' ? 'Making the proof' : 'The contract checks it'}</p>
   : <>
     {f.cheats.length > 0 && <><B kind="quiet" at="received" go={() => openSheet('received')}>What the {isShirt(f) ? 'shop' : 'club'} received</B><B kind="quiet" at="told" go={() => openSheet('told')}>What the AI was told</B></>}
     <B kind="light" at="next" off={f.busy !== ''} go={toParcel}>{isShirt(f) ? 'On to the parcel' : 'On to the ticket'}</B>

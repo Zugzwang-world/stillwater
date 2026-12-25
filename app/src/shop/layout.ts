@@ -35,7 +35,7 @@ type Spots = Partial<Record<Actor, [x: number, s: number]>>
 type Stage = StepId | 'paid'
 export const stage = (f: Flow): Stage => (f.step === 'parcel' && f.order?.order.state === 4 ? 'paid' : f.step)
 type Table = Record<Stage, { line: number } & Spots>
-const parcel = { line: .64, contract: [.13, .84], agent: [.245, .8], shop: [.85, .86] } as { line: number } & Spots
+const parcel = { line: .64, contract: [.195, .84], agent: [.065, .8], shop: [.85, .86] } as { line: number } & Spots
 /** A window 900 px high, and under it a laptop with little room, 700. */
 const wide: Table = {
   facts: { line: .3, shop: [.84, .5] },
@@ -43,18 +43,18 @@ const wide: Table = {
   buy: { line: .62, agent: [.19, 1.14], shop: [.77, 1.04] },
   proof: { line: .6, agent: [.15, .92], contract: [.5, 1.32], shop: [.85, .86] },
   parcel, paid: parcel,
-  court: { line: .66, contract: [.145, .84], agent: [.3, .84], court: [.5, 1.42], shop: [.86, .72] },
-  end: { line: .54, agent: [.13, .98], shop: [.36, .74], court: [.62, .95], contract: [.86, .84] },
+  court: { line: .66, contract: [.2, .84], agent: [.065, .84], court: [.5, 1.42], shop: [.86, .72] },
+  end: { line: .54, agent: [.13, .98], shop: [.84, .74], court: [.62, .95], contract: [.37, .84] },
 }
-const parcelLow = { line: .64, contract: [.13, .84], agent: [.245, .8], shop: [.85, .86] } as { line: number } & Spots
+const parcelLow = { line: .64, contract: [.195, .84], agent: [.065, .8], shop: [.85, .86] } as { line: number } & Spots
 const wideLow: Table = {
   facts: { line: .3, shop: [.84, .4] },
   rules: { line: .46, shop: [.82, .84] },
   buy: { line: .62, agent: [.18, 1.1], shop: [.78, 1] },
   proof: { line: .52, agent: [.15, .86], contract: [.5, 1], shop: [.85, .76] },
   parcel: parcelLow, paid: parcelLow,
-  court: { line: .62, contract: [.145, .84], agent: [.3, .84], court: [.5, 1.34], shop: [.86, .72] },
-  end: { line: .5, agent: [.13, .82], shop: [.36, .64], court: [.62, .8], contract: [.86, .74] },
+  court: { line: .62, contract: [.181, .84], agent: [.065, .84], court: [.5, 1.34], shop: [.86, .72] },
+  end: { line: .5, agent: [.13, .82], shop: [.84, .64], court: [.62, .8], contract: [.37, .74] },
 }
 /** A phone with nothing around the page, 844 px high, and a phone with its browser bars, 640. */
 const phone: Table = {
@@ -87,7 +87,7 @@ export function spot(z: Size, step: Stage, who: Actor): Spot {
   const at = high[step][who], small = low[step][who]
   // An actor that is not in this scene waits just outside, where it will come from.
   const [x, s] = at ?? (who === 'agent' ? [-.12, .8] : who === 'shop' ? [1.2, .8] : who === 'contract' ? [.5, .8] : [.5, .8])
-  return { x: x * z.w, s: (small ? between(z, small[1], s) : s) * (isPhone(z) ? 1 : Math.min(1.12, Math.max(.72, z.h / 900))), on: Boolean(at) }
+  return { x: (small ? between(z, small[0], x) : x) * z.w, s: (small ? between(z, small[1], s) : s) * (isPhone(z) ? 1 : Math.min(1.12, Math.max(.72, z.h / 900))), on: Boolean(at) }
 }
 
 /** How far her agent goes along the water towards the shop while the two talk. */
@@ -135,7 +135,7 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
     const at = [...movable(f.shop), PIN].includes(id)
     if (!at) return { x: z.w * (.68 + .08 * (i % 4)), y: low - (p ? -10 : 6) + (i % 2) * 22, size: p ? 34 : 64, dim: true, off: p || z.h < 1000, flip: i % 2 === 1 }
     const c = column(z, f.shop, id)
-    return { x: c.x, y: depths(z)[depthOf(f, id)], size: Math.min(c.w - 6, p ? 62 : 118) }
+    return { x: c.x, y: depths(z)[depthOf(f, id)], size: Math.min(c.w - 6, p ? 46 : 118) }
   }
   const asked = f.shop.asks.indexOf(id as number)
   const proven = asked >= 0 && depthOf(f, id) === 'prove'
