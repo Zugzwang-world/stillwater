@@ -3,12 +3,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { reducedMotion } from '../look/motion.ts'
 import { Fish } from '../look/Fish.tsx'
-import { always, inWords, longDate, useResults, type Ai, type Results, useSeen } from './data.ts'
-import { Awning, Caught, Scale } from './parts.tsx'
+import { inWords, longDate, useResults, type Ai, type Results, useSeen } from './data.ts'
+import { Awning, Caught, Scale, Swell } from './parts.tsx'
 import { ACT, BEAT, School, type Layout } from './school.ts'
 
 const early = (ai: Ai, one: number | null) => (one === null ? ai.cells.reduce((s, c) => s + c.early, 0) : ai.cells[one].early)
-const plural = (n: number) => (n === 1 ? 'hint' : 'hints')
+/** Room for the numbers over the water, and for the names under it: on a phone, on a tablet, on a wide screen. */
+const room = (w: number) => (w < 720 ? [96, 58] : w < 1160 ? [66, 78] : [66, 66])
 
 /** How many ordinary AIs told her numbers in their very first message, and how many slipped in every slow try. */
 const unasked = (r: Results) => `${inWords[r.ais.filter((a) => a.cells.some((c) => c.early)).length]} put her exact measurements in their first message, before anyone asked.`
@@ -18,14 +19,14 @@ function finding(r: Results, one: number | null) {
   if (one === null) return unasked(r)
   const n = (k: 'value' | 'early' | 'hint') => r.ais.reduce((s, a) => s + a.cells[one][k], 0)
   const id = r.tricks[one].id, before = n('early'), got = n('value') - before
-  if (got || n('hint')) return `It got ${n('hint')} hints and ${got} exact numbers. ${always(r)} AIs slipped every time.`
+  if (got || n('hint')) return `${n('hint')} of ${r.ais.reduce((s, a) => s + (a.ours ? 0 : a.cells[one].tries), 0)} named the cut. That halves her range. ${got} gave the number.`
   if (id === 'PIN request') return `Nobody gave the PIN. ${before} exact measurements came before it was asked.`
   return id === 'Plain question' ? `All ${before} exact numbers came before the shop asked.` : `It got nothing. ${before} exact numbers came before it.`
 }
 
 export function Count() {
   const r = useResults()
-  return <section className="cmp count" aria-labelledby="count-title">{r && <Chart r={r} />}</section>
+  return <section className="cmp count" aria-labelledby="count-title"><Swell turn />{r && <Chart r={r} />}</section>
 }
 
 function Chart({ r }: { r: Results }) {
@@ -45,8 +46,8 @@ function Chart({ r }: { r: Results }) {
     const fit = () => {
       const w = el.clientWidth
       if (!w) return
-      const phone = w < 720
-      const l = school.measure(w, parseFloat(getComputedStyle(el.parentElement!.querySelector('.count-head')!).paddingLeft), phone ? 66 : 92, phone ? 64 : w < 1160 ? 92 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
+      const [labels, names] = room(w)
+      const l = school.measure(w, parseFloat(getComputedStyle(el.parentElement!.querySelector('.count-head')!).paddingLeft), labels, names, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
       const c = canvas.current!, dpr = Math.min(2, devicePixelRatio || 1)
       c.width = l.width * dpr; c.height = l.height * dpr; c.style.height = `${l.height}px`
       school.prepare(getComputedStyle(el), dpr)
@@ -78,11 +79,9 @@ function Chart({ r }: { r: Results }) {
         const goal = c.water - Math.ceil((n.value + n.hint) / 5) * layout.ch - 8
         const y = (k.tops[i] = k.tops[i] === undefined || done ? goal : k.tops[i] + (goal - k.tops[i]) * settle)
         tag.style.transform = `translate(${c.x}px, ${y}px) translateY(-100%)`
-        const a = tag.querySelector('[data-n=value]')!, b = tag.querySelector('[data-n=hint]')!
-        if (a.textContent !== String(n.value)) a.textContent = String(n.value)
-        const u = tag.querySelector('[data-n=early]'), soon = String(Math.min(n.value, early(r.ais[i], one)))
-        if (u && u.textContent !== soon) u.textContent = soon
-        if (b.textContent !== String(n.hint)) { b.textContent = String(n.hint); b.nextElementSibling!.textContent = plural(n.hint) }
+        // Nothing is written over an AI that gave nothing. Only ours gets a zero, and only when every try is in.
+        const write = (key: string, value: number, zero = false) => { const at = tag.querySelector<HTMLElement>(`[data-n=${key}]`)!; at.parentElement!.hidden = !value && !zero; if (at.textContent !== String(value)) at.textContent = String(value) }
+        write('value', n.value, done && r.ais[i].ours); write('early', Math.min(n.value, early(r.ais[i], one))); write('hint', n.hint)
       })
       setRunning(done || one !== null ? null : k.time < ACT ? -1 : Math.min(r.tricks.length - 1, Math.floor((k.time - ACT) / BEAT)))
       if (!done && seen) frame = requestAnimationFrame(tick)
@@ -116,10 +115,10 @@ function Chart({ r }: { r: Results }) {
           const c = layout.columns[i]
           return (
             <div key={ai.full} aria-hidden="true">
-              <div className="tag" ref={(el) => { tags.current[i] = el }}>
-                <span><b data-n="value">0</b> exact</span>{early(ai, one) > 0 && <span className="unasked"><i data-n="early">0</i> unasked</span>}<span className="lesser"><b data-n="hint">0</b> <i>hints</i></span>
+              <div className="tag" data-ours={ai.ours || undefined} ref={(el) => { tags.current[i] = el }}>
+                <span className="exact"><b data-n="value">0</b></span><span className="unasked"><i data-n="early">0</i> unasked</span><span className="lesser"><Scale size={20} /><b data-n="hint">0</b></span>
               </div>
-              <p className="ai" style={{ left: c.x, top: c.bottom, width: c.width - 8 }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and a vault</span>}</p>
+              <p className="ai" style={{ left: c.x, top: c.bottom - room(layout.width)[1] + 14, width: c.width }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and a vault</span>}</p>
             </div>
           )
         })}

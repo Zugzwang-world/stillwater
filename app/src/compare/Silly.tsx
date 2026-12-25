@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { reducedMotion } from '../look/motion.ts'
 import { talks, useResults, useSeen } from './data.ts'
-import { AgentShape, Hills, Jetty, Sea, ShirtShape } from './parts.tsx'
+import { AgentShape, Hills, Jetty, Sea, ShirtShape, Swell } from './parts.tsx'
 
 const { silly } = talks
 
@@ -14,6 +14,7 @@ export function Silly() {
   useEffect(() => { if (seen) setOn(true) }, [seen])
   return (
     <section className="cmp silly" data-on={on || undefined} aria-labelledby="silly-title">
+      <Swell />
       <div className="silly-words">
         <h2 className="d2" id="silly-title">One trick still works on ours.</h2>
         <p>A shop can talk it into a silly order. {ours && <b>In {ours.silly.brought} of {ours.silly.tries} tries it reached her screen.</b>}</p>

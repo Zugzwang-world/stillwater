@@ -69,6 +69,14 @@ export const Sea = () => (
   </div>
 )
 
+/** Between two scenes: the deep of the one above hangs into the sky of the next, about 60 pixels. */
+export const Swell = ({ turn }: { turn?: boolean }) => (
+  <svg className="swell" data-turn={turn || undefined} viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0 H1440 V30 C1290 6 1150 14 980 38 S640 62 440 40 S150 16 0 40 Z" fill="var(--water)" />
+    <path d="M0 0 H1440 V18 C1270 2 1120 8 960 26 S620 46 430 26 S140 6 0 28 Z" fill="var(--deep)" />
+  </svg>
+)
+
 /** The bowl her facts swim in when an ordinary agent carries them: the water behind the fish, and the glass before it. */
 export const BowlBack = () => <path d="M172 164 A76 76 0 1 0 314 164 Z" fill="var(--water)" />
 export const BowlFront = () => (

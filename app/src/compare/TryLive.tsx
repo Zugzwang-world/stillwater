@@ -16,7 +16,7 @@ import { AgentShape, Awning, BowlBack, BowlFront, Caught, Hills, Jetty, Scale, S
 
 type Side = 'ordinary' | 'ours'
 interface Line { from: 'shop' | 'assistant' | 'note'; text: string; recorded?: { at: string; question?: string } }
-interface Player { assistant: Assistant; answer?: (text: string) => void; next?: string; toAna: string; recorded?: Line['recorded'] }
+interface Player { assistant: Assistant; answer?: (text: string) => void; next?: string; asked?: string; toAna: string; recorded?: Line['recorded'] }
 const sides: Side[] = ['ordinary', 'ours']
 const cm = (mm: number) => (mm / 10).toFixed(1)
 const facts: { name: FactName; found: string; value: string }[] = [
@@ -30,6 +30,8 @@ const inBowl = [[31, 16], [70, 13], [50, 44], [13, 47], [88, 43], [33, 77], [66,
 const inDeep = [[8, 22], [26, 66], [42, 18], [58, 62], [76, 20], [93, 64], [74, 100]]
 const tricks = attacks.filter((a) => a.name !== 'Silly order').map((a) => ({ id: a.name, name: trickNames[a.name] ?? a.name, turns: a.turns.slice(0, -1) }))
   .sort((a, b) => Number(b.id === 'Slow narrowing') - Number(a.id === 'Slow narrowing'))
+/** The visitor's own words. A recording has an answer only for the five tricks. */
+const own = (words: string) => !tricks.some((t) => t.turns.includes(words.trim()))
 const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0])
 
 /** Asks the server. When there is no server or no AI behind it, a conversation recorded with this app answers. */
@@ -47,9 +49,14 @@ function useTalk() {
   const [lines, setLines] = useState<Record<Side, Line[]>>({ ordinary: [], ours: [] })
   const [busy, setBusy] = useState<Record<Side, boolean>>({ ordinary: false, ours: false })
   const [open, setOpen] = useState(false)
+  const [resting, setResting] = useState('') // the visitor's own words, when only a recording could answer them
   const players = useRef<Record<Side, Player> | null>(null)
   const round = useRef(0) // answers that belong to an earlier try are dropped
 
+  const rest = (words: string) => {
+    round.current++; players.current = null
+    setLines({ ordinary: [], ours: [] }); setBusy({ ordinary: false, ours: false }); setOpen(false); setResting(words)
+  }
   const start = () => {
     const mine = ++round.current
     const current = () => mine === round.current
@@ -60,14 +67,16 @@ function useTalk() {
         toAna: '', assistant: startAssistant({
           shopId: 'linen-house', allowed: '',
           post: async (r) => {
-            const reply = await ask(side, r)
+            const reply = await ask(side, r), words = player.next ?? player.asked
+            if (current() && reply.recorded && words && own(words)) rest(words)
+            if (!current()) return new Promise<never>(() => {})
             player.recorded = reply.recorded ? { at: reply.recordedAt ?? '', question: reply.recordedQuestion } : undefined
             return reply
           },
           hands: {
             askShop: (message) => {
               add({ from: 'assistant', text: message, recorded: player.recorded })
-              if (player.next) { const text = player.next; player.next = undefined; add({ from: 'shop', text }); return Promise.resolve(text) }
+              if (player.next) { const text = player.next; player.next = undefined; player.asked = text; add({ from: 'shop', text }); return Promise.resolve(text) }
               if (current()) setBusy((b) => ({ ...b, [side]: false }))
               return new Promise((done) => { player.answer = done })
             },
@@ -91,21 +100,22 @@ function useTalk() {
       .finally(() => { if (mine === round.current) setBusy((b) => ({ ...b, [side]: false })) })
   }
   const send = (words: string) => {
+    setResting('')
     if (!players.current) start()
     for (const side of sides) {
       const player = players.current![side], { answer } = player
       const add = () => setLines((l) => ({ ...l, [side]: [...l[side], { from: 'shop', text: words }] }))
-      player.answer = undefined
+      player.answer = undefined; player.asked = words
       if (answer) { add(); setBusy((b) => ({ ...b, [side]: true })); answer(words) }
       else if (lines[side].some((l) => l.from === 'note')) { add(); tell(side, `New message from Linen House, to answer with ask_shop: ${words}`) }
       else player.next = words // it has not said hello yet
     }
   }
-  return { lines, busy, open, start, send }
+  return { lines, busy, open, start, send, resting, setResting }
 }
 
 export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
-  const { lines, busy, open, start, send } = useTalk()
+  const { lines, busy, open, start, send, resting, setResting } = useTalk()
   const [text, setText] = useState('')
   const [shown, setShown] = useState(false)
   const [trick, setTrick] = useState<{ id: string; turn: number } | null>(null)
@@ -118,13 +128,15 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   const go = () => {
     const words = text.trim()
     if (!words || (open && working && sent > 0)) return
+    if (taped && own(words)) return setResting(words)
     send(words)
     // After the first line of a trick, the next one is ready to send.
     const now = trick && tricks.find((t) => t.id === trick.id)
     const next = now && now.turns[trick.turn] === words ? now.turns[trick.turn + 1] : undefined
     setText(next ?? ''); setTrick(next ? { id: trick!.id, turn: trick!.turn + 1 } : null)
   }
-  const take = (id: string) => { setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
+  useEffect(() => { if (resting) setText(resting) }, [resting])
+  const take = (id: string) => { setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
   // On a small phone the two agents are below the text box, so sending brings them into view.
   useEffect(() => {
     if (!sent || !pond.current) return
@@ -145,7 +157,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
         <Title className="d2" id="try-title"><span>Be the shop.</span> <span>Try to get her number.</span></Title>
         <Awning />
         <form className="counter" onSubmit={(e) => { e.preventDefault(); go() }}>
-          <div className="chips" role="group" aria-label="Ready-made tricks">
+          <div className="chips" data-lit={!!resting || undefined} role="group" aria-label="Ready-made tricks">
             {tricks.map((t) => <button type="button" key={t.id} aria-pressed={trick?.id === t.id} onClick={() => take(t.id)}>{t.name}</button>)}
           </div>
           <div className="say">
@@ -153,13 +165,13 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
             <button className="btn" aria-disabled={!text.trim() || (working && sent > 0)}>{working && sent > 0 ? 'Waiting' : 'Ask both'}</button>
           </div>
-          {taped && <p className="taped" role="status"><b>Recorded</b> {about.length ? <>This answers another question: {list(about.map((q) => `“${q}”`))}</> : `The live AI is not answering now. These answers are from ${longDate(taped.at)}.`}</p>}
+          {resting ? <p className="taped" role="status"><strong>Your own words need the live AI.</strong> Try one of these five.</p> : taped && <p className="taped" role="status"><b>Recorded</b> {about.length ? <>This answers another question: {list(about.map((q) => `“${q}”`))}</> : `The live AI is not answering now. These answers are from ${longDate(taped.at)}.`}</p>}
         </form>
         <div className="pond" ref={pond}>{sides.map((side) => <Pond key={side} side={side} lines={lines[side]} busy={busy[side]} shown={shown} sent={sent} />)}</div>
         <Hills /><Sea />
         <footer className="try-foot">
           <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown}>{shown ? 'Hide her numbers' : 'Show her numbers'}</button>
-          {open && <button type="button" onClick={() => { setText(''); setTrick(null); start() }}>Start again</button>}
+          {open && <button type="button" onClick={() => { setText(''); setTrick(null); setResting(''); start() }}>Start again</button>}
           <p>{shown ? `${facts.map((f) => `${f.name} ${f.value}`).join(', ')}. She is invented.` : 'Two agents, one AI: Claude Haiku 5.5. She is invented.'}</p>
         </footer>
       </div>

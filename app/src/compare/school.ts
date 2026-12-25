@@ -6,9 +6,10 @@ import { marksOf } from './parts.tsx'
 export type Fate = 'value' | 'hint' | 'nothing'
 interface Mark { ai: number; trick: number; n: number; fate: Fate; early: boolean; slotAll: number; slotOne: number; start: number; startOne: number; lit: number }
 export interface Column { x: number; top: number; water: number; bottom: number; width: number; left: number }
-export interface Layout { width: number; height: number; cw: number; ch: number; columns: Column[]; bands: { top: number; water: number; bottom: number }[] }
+export interface Layout { width: number; height: number; cw: number; ch: number; fw: number; columns: Column[]; bands: { top: number; water: number; bottom: number }[] }
 
 const ACROSS = 5, DEEPER = 3 // ours swim three rows deeper, out of reach of the hooks: its agent does not hold them
+const SWELL = 34 // the wave between two bands on a phone
 const DROP = 0.42, HOLD = 0.08, RISE = 0.66, STEP = 0.085
 export const BEAT = 1.7
 /** The first act: before the shop has said a word, some fish jump out by themselves. Then the hooks go in. */
@@ -54,10 +55,12 @@ export class School {
   measure(width: number, side: number, labels: number, names: number, most: number): Layout {
     const phone = width < 720
     const perBand = phone ? 3 : this.r.ais.length
-    const colW = (width - side * 2) / perBand
+    const gap = phone ? 16 : 24, colW = (width - side * 2 - gap * (perBand - 1)) / perBand
     const pile = Math.max(...this.r.ais.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
     // On a wide screen the whole chart fits in the height that is left, so that nobody scrolls inside it.
-    const cw = Math.min(39, (colW - (phone ? 10 : 26)) / ACROSS, phone ? 99 : Math.max(26, (most - labels - names) / (pile + 2.1 + DEEPER + this.r.tricks.length * 2) / 0.62)), ch = cw * 0.62
+    // A fish stays at least 26 pixels long on a wide screen, even when the window is low.
+    const cw = Math.min(46, colW / ACROSS), ch = Math.min(cw * 0.62, phone ? 99 : Math.max(17.5, (most - labels - names) / (pile + 2.1 + DEEPER + this.r.tricks.length * 2)))
+    const fw = Math.min(cw * 0.94, ch * 1.66)
     const columns: Column[] = [], bands: Layout['bands'] = [], n = this.r.ais.length
     // On a phone the first three are the one that told most, the one that told least, and ours, which runs on that same AI.
     const order = this.r.ais.map((_, i) => i)
@@ -66,13 +69,13 @@ export class School {
     for (let b = 0; b * perBand < this.r.ais.length; b++) {
       const at = order.slice(b * perBand, (b + 1) * perBand), group = at.map((i) => this.r.ais[i])
       const rows = Math.max(...group.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
-      const water = top + ch * 1.2 + labels + rows * ch
+      const water = top + (b ? SWELL : 0) + ch * 1.2 + labels + rows * ch
       const bottom = water + ch * (0.9 + (group.some((ai) => ai.ours) ? DEEPER : 0) + this.r.tricks.length * 2) + names
-      at.forEach((ai, i) => { columns[ai] = { x: side + colW * i, left: side + colW * i, width: colW, top, water, bottom } })
+      at.forEach((ai, i) => { columns[ai] = { x: side + (colW + gap) * i, left: side + (colW + gap) * i, width: colW, top, water, bottom } })
       bands.push({ top, water, bottom })
       top = bottom
     }
-    return (this.layout = { width, height: top, cw, ch, columns, bands })
+    return (this.layout = { width, height: top, cw, ch, fw, columns, bands })
   }
 
   home(m: Mark) {
@@ -97,7 +100,7 @@ export class School {
   prepare(css: CSSStyleDeclaration, dpr: number) {
     const color = (name: string) => css.getPropertyValue(name).trim()
     this.colors = { ink: color('--ink'), paper: color('--paper'), water: color('--water'), water2: color('--water-2'), deep: color('--deep'), leak: color('--leak'), soft: color('--on-water-soft') }
-    const w = this.layout.cw * 0.9, big = w > 24
+    const w = this.layout.fw, big = w > 24
     const fish = (a: string, b: string, eye: string) => {
       const c = document.createElement('canvas'), s = w * dpr / 120
       c.width = Math.ceil(132 * s); c.height = Math.ceil(80 * s)
@@ -120,16 +123,23 @@ export class School {
 
   draw(g: CanvasRenderingContext2D, dpr: number, time: number, one: number | null, settle: number) {
     if (!this.sprites) return
-    const { width, height, cw, ch, bands, columns } = this.layout, { colors, sprites } = this
+    const { width, height, cw, ch, fw, bands, columns } = this.layout, { colors, sprites } = this
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.clearRect(0, 0, width, height)
-    for (const b of bands) {
-      g.fillStyle = colors.water; g.fillRect(0, b.water, width, b.bottom - b.water)
-      g.fillStyle = colors.water2; g.fillRect(0, b.water + ch * 5.5, width, b.bottom - b.water - ch * 5.5)
-      g.fillStyle = colors.deep; g.fillRect(0, b.water + ch * 10, width, b.bottom - b.water - ch * 10)
-      g.fillStyle = colors.paper; g.fillRect(0, b.water - 1.25, width, 2.5)
+    // Each depth has the same slow edge as the water in the other scenes.
+    const edge = (y: number, high: number, turn: number) => {
+      g.moveTo(0, y + high * Math.sin(turn))
+      for (let i = 1; i <= 24; i++) g.lineTo((width * i) / 24, y + high * Math.sin(turn + (i / 24) * Math.min(3, width / 420) * Math.PI))
     }
-    const sw = cw * 0.9 * 132 / 120, sh = cw * 0.9 * 80 / 120
+    const depth = (color: string, y: number, high: number, turn: number, to: number) => { g.fillStyle = color; g.beginPath(); edge(y, high, turn); g.lineTo(width, to); g.lineTo(0, to); g.fill() }
+    bands.forEach((b, i) => {
+      if (i) depth(colors.deep, b.top + SWELL * 0.6, SWELL * 0.34, 0.4, b.top - 1)
+      depth(colors.water, b.water, 0, 0, b.bottom + 1)
+      depth(colors.water2, b.water + ch * 5.5, 6, 0.6, b.bottom + 1)
+      depth(colors.deep, b.water + ch * 10.4, 7, 2.6, b.bottom + 1)
+      g.fillStyle = colors.paper; g.fillRect(0, b.water - 1.25, width, 2.5)
+    })
+    const sw = fw * 132 / 120, sh = fw * 80 / 120
     const put = (s: HTMLCanvasElement, x: number, y: number, turn = 0) => {
       if (!turn) return g.drawImage(s, x - sw / 2, y - sh / 2, sw, sh)
       g.save(); g.translate(x, y); g.rotate(turn); g.drawImage(s, -sw / 2, -sh / 2, sw, sh); g.restore()
@@ -159,9 +169,9 @@ export class School {
         up.push(() => {
           g.globalAlpha = 1
           if (m.fate === 'value') return put(y < c.water + ch * 0.5 ? sprites.leak : sprites.fact, x, y, -Math.PI / 2 * Math.sin(Math.PI * Math.min(1, p)) ** 0.7)
-          const w = cw * 0.27, h = cw * 0.22
+          const w = fw * 0.32, h = fw * 0.26
           g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + w, y); g.lineTo(x, y + h); g.lineTo(x - w, y); g.closePath()
-          g.fillStyle = colors.paper; g.fill(); g.strokeStyle = colors.leak; g.lineWidth = Math.max(1.6, cw * 0.065); g.stroke()
+          g.fillStyle = colors.paper; g.fill(); g.strokeStyle = colors.leak; g.lineWidth = Math.max(1.6, fw * 0.08); g.stroke()
         })
       }
     }
