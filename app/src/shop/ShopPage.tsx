@@ -47,7 +47,7 @@ function Rail({ f }: { f: Flow }) {
       <ol>
         {STEPS.map((s, i) => (
           <li key={s} data-done={f.done.includes(s) || undefined}>
-            <button type="button" aria-current={s === f.step ? 'step' : undefined} disabled={!canOpen(s) || (f.busy !== '' && f.busy !== 'talking')} onClick={() => goTo(s)}><i aria-hidden="true" /><span>{label[s]}</span></button>
+            <button type="button" aria-label={`${label[s]}, step ${i + 1} of ${STEPS.length}`} aria-current={s === f.step ? 'step' : undefined} disabled={!canOpen(s) || (f.busy !== '' && f.busy !== 'talking')} onClick={() => goTo(s)}><i aria-hidden="true" /><span>{label[s]}</span></button>
             {i < STEPS.length - 1 && <b aria-hidden="true" data-on={i < at || f.done.includes(STEPS[i + 1]) || undefined} />}
           </li>
         ))}
