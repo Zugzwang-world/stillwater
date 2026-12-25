@@ -181,7 +181,7 @@ function Source() {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); return () => was?.focus?.() }, [])
+  useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus({ preventScroll: true }); return () => was?.focus?.({ preventScroll: true }) }, [])
   return (
     <>
       <div className="j-veil" onClick={() => set({ open: undefined })} />

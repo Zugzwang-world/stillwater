@@ -35,7 +35,7 @@ export const start = {
 export const stuck = { say: 'This step did not finish.', once: 'Trying this step again.', again: 'Try again', skip: 'Skip' }
 export const real = {
   title: 'Real or simulated',
-  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One', 'Claude, live'],
+  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One', 'Claude, live. A recorded answer says so'],
   simulated: ['The network: a practice copy, on this device', 'The jurors, the ID office and the money', 'Ana, and all her facts'],
 }
 /** Who gave the answer that is on screen. */

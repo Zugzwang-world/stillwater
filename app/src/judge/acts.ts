@@ -91,7 +91,7 @@ export const acts: Record<string, Act> = {
     async play(t, quick) {
       if (quick && t.flow().step === 'buy') await buyAndApprove(t)
       await held(t)
-      await t.look(['contract', 'proof-time'], 1.4, 1500).catch(() => {})
+      await t.look('contract', 1.4, 1500, 170).catch(() => {})
     },
   },
   cheat: {
@@ -157,7 +157,7 @@ export const acts: Record<string, Act> = {
       await buyAndApprove(t)
       await held(t)
       t.evidence(show.club(t.stage))
-      await t.look(['contract', 'proof-time'], 1.4, 1500).catch(() => {})
+      await t.look('contract', 1.4, 1500, 170).catch(() => {})
     },
   },
   attack: {

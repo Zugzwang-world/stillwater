@@ -1,5 +1,5 @@
 /* The app stands above the water. The guide speaks from the water. */
-.judge { --line: calc(100dvh - 190px); position: fixed; inset: 0; overflow: hidden; background: var(--mist); touch-action: manipulation; }
+.judge { --line: calc(100dvh - 190px); position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--mist); touch-action: manipulation; }
 .judge[data-phase='start'] { --line: 56dvh; }
 .judge[data-phase='end'] { --line: 50dvh; }
 .top[data-door='judge'] { z-index: 60; }
@@ -25,9 +25,9 @@
 .j-keys span:last-child { display: none; }
 @media (hover: none) { .j-keys span:first-child { display: none; } .j-keys span:last-child { display: inline; } }
 .j-keys { margin: 14px 0 0; color: var(--on-water-soft); font-size: 16px; }
-.j-shoal span { position: absolute; animation: rest 9s ease-in-out infinite alternate; }
+.j-shoal span { position: absolute; translate: -50% -50%; animation: rest 9s ease-in-out infinite alternate; }
 .j-shoal { position: absolute; inset: 0 0 calc(100% - 44dvh); overflow: hidden; pointer-events: none; }
-@keyframes rest { from { transform: translate(-50%, -50%) translateX(-10px); } to { transform: translate(-50%, -50%) translate(14px, -6px); } }
+@keyframes rest { from { transform: translateX(-10px); } to { transform: translate(14px, -6px); } }
 
 /* ---- the app in its frame */
 .j-stage { position: absolute; inset: 62px var(--side) auto; height: calc(var(--line) - 62px - 14px); display: flex; flex-direction: column; transition: transform .9s var(--ease), opacity .5s var(--ease); }
@@ -121,6 +121,7 @@
   .j-proves { top: 38px; } .j-swim { top: 12px; }
   .j-desk { inset: 62px var(--side) auto; height: 82px; } .j-say { font-size: 30px; }
 }
+@media (max-width: 720px) and (max-height: 760px) { .j-shoal span:nth-child(3) { display: none; } }
 @media (max-width: 720px) {
   .judge { --line: calc(100dvh - 174px); --side: 16px; }
   .judge[data-phase='start'] { --line: 46dvh; }
