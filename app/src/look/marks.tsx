@@ -68,7 +68,7 @@ const speaks = { ana: "Ana's AI", shop: "The shop's AI" }
 export function AI({ of, size = 40, label, className = '', style }: Omit<Props, 'own'> & { of: 'ana' | 'shop' }) {
   const words = label === true ? speaks[of] : label || undefined
   return (
-    <span className={`mark ai ${className}`} data-of={of} style={style}>
+    <span className={`mark ai-mark ${className}`} data-of={of} style={style}>
       <svg width={size} height={size} viewBox="0 -1 48 49" role={words ? undefined : 'img'} aria-label={words ? undefined : `${speaks[of]}, Claude`} aria-hidden={words ? true : undefined}>
         <circle cx="24" cy="11.5" r="8.5" className="ai-fill" />
         {of === 'ana' ? <circle cx="31.5" cy="4.6" r="4.6" className="ai-fill" /> : <path d="M24 -1 C28 3 35 7.5 42 9.2 C42.5 11 5.5 11 6 9.2 C13 7.5 20 3 24 -1 Z" className="ai-hat" />}
@@ -79,6 +79,10 @@ export function AI({ of, size = 40, label, className = '', style }: Omit<Props, 
     </span>
   )
 }
+/** What it is built with, as one line for the foot of a page. */
+export const BuiltWith = ({ size = 22, className = '', words = 'Built with' }: { size?: number; className?: string; words?: string }) => (
+  <p className={`built-with ${className}`}><span>{words}</span>{(['claude', 'arbitrum', 'kleros', 'circom'] as const).map((of) => <Mark key={of} of={of} size={size} label />)}</p>
+)
 type Small = Omit<Props, 'label'>
 export const ClaudeMark = (p: Small) => <Mark of="claude" {...p} />
 export const KlerosMark = (p: Small) => <Mark of="kleros" {...p} />

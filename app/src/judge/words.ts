@@ -40,7 +40,7 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 export const start = {
   title: 'See it all work in three minutes.',
   go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
-  present: 'Present it, step by step', built: 'Built with',
+  present: 'Present it, step by step',
   proto: 'A working prototype, on a practice chain.', use: 'Use it yourself',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }
@@ -60,6 +60,6 @@ export const sources = {
 export type Source = keyof typeof sources
 export const end = {
   above: 'Web2 asks your AI to keep your secret.', below: 'We never gave it the secret.',
-  links: [['#/layers', 'Open the architecture'], [REPO, 'Read the code'], ['#/attack', 'See how we attacked it']] as [string, string][],
+  links: [['#/layers', 'Open the architecture'], [REPO, 'Read the code'], ['#/attack', 'See how we attacked it'], ['#/impact', 'What changed']] as [string, string][],
   again: 'Watch again', drive: 'Drive it yourself',
 }

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { Mark } from '../look/marks.tsx'
+import { BuiltWith } from '../look/marks.tsx'
 import { Ripple, Waterline } from '../look/Ripple.tsx'
 import { countLine } from './evidence.ts'
 import { attach, fit } from './hand.ts'
@@ -117,7 +117,6 @@ function Start({ hidden }: { hidden: boolean }) {
     </div>
   )
 }
-const Built = () => <p className="j-built"><span>{start.built}</span>{(['claude', 'arbitrum', 'kleros', 'circom'] as const).map((of) => <Mark key={of} of={of} size={22} label />)}</p>
 type Rest = [FactName, x: number, y: number, size: number, flip?: boolean]
 const Shoal = ({ of, name = '' }: { of: Rest[]; name?: string }) => (
   <div className={`j-shoal ${name}`} aria-hidden="true">
@@ -162,7 +161,7 @@ function StartWater() {
         <button className="j-link j-wide" onClick={present} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
-        <Built />
+        <BuiltWith className="j-built" />
       </div>
       <Shoal of={resting} />
     </>
@@ -291,7 +290,7 @@ function End() {
       <nav aria-label="Look further">
         {end.links.map(([to, name]) => <a key={to} href={to} {...(to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{name}</a>)}
       </nav>
-      <Built />
+      <BuiltWith className="j-built" />
       <div className="j-last">
         <button className="btn fact" onClick={() => void play('ask', { quick: false, present: false, anew: true })} aria-busy={busy}>{busy ? start.opening : end.again}</button>
         <a className="btn plain" href="#/shop">{end.drive}</a>

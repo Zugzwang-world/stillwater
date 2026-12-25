@@ -2,7 +2,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Logo } from './look/Logo.tsx'
-import { Mark } from './look/marks.tsx'
+import { BuiltWith, Mark } from './look/marks.tsx'
 import { tide } from './look/tide.ts'
 
 const load = {
@@ -112,7 +112,7 @@ export function App() {
         <span className="made" title="Built with Claude, Arbitrum and Kleros">{(['claude', 'arbitrum', 'kleros'] as const).map((of) => <Mark key={of} of={of} size={19} />)}</span>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}</nav>
       </header>
-      <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page /></Suspense></Catch>
+      <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page />{(door === 'layers' || door === 'attack') && !inGuide && <footer className="built-foot"><BuiltWith /></footer>}</Suspense></Catch>
     </>
   )
 }

@@ -2,5 +2,8 @@
 .mark svg { flex: none; overflow: visible; }
 .mark code { font: 600 1em/1 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; letter-spacing: -.02em; }
 /* The two AIs: pink for hers, a light blue for the shop's, so that both read on ink, on paper and on mist. */
-.ai { --body: var(--agent); --on: var(--ink); } .ai[data-of=shop] { --body: #5468ea; --on: var(--paper); }
+.ai-mark { --body: var(--agent); --on: var(--ink); } .ai-mark[data-of=shop] { --body: #5468ea; --on: var(--paper); }
 .ai-fill { fill: var(--body); } .ai-hat { fill: var(--sky-sun); stroke: var(--body); stroke-width: 1.2; } .ai-claude { fill: var(--on); }
+.built-with { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 0; font-size: 17px; font-weight: 500; }
+.built-with > span:first-child { opacity: .75; }
+.built-foot { background: var(--deep); color: var(--on-water); padding: 30px var(--side) 34px; }
