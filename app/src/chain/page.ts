@@ -38,7 +38,8 @@ async function thisTab() {
 
 let started: Promise<any> | undefined
 /** Starts the chain once, and says where the contracts are, in the words of /network.json. */
-export const pageChain = () => (started ??= thisTab().then((name) => request({ method: 'page_start', params: [name] })))
+export const pageChain = () => (started ??= thisTab().then((name) => request({ method: 'page_start', params: [name] }))
+  .catch((error) => { started = undefined; throw error })) // a lost connection can be tried again
 /** Back to the first moment, with a new run. */
 export async function freshPageChain() { await pageChain(); return (started = request({ method: 'page_reset' })) }
 /** What was asked for and is not in the recording. Empty, unless a new flow needs a new recording. */

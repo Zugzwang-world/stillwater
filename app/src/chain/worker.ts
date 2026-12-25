@@ -10,7 +10,7 @@ let snapshot: Snapshot
 let name = ''
 const newRun = () => `page-${Date.now()}`
 const about = () => ({ ...snapshot.deployment, run: engine.run() })
-const store = () => keep(name, { made: snapshot.time, saved: engine.save() })
+const store = async () => keep(name, { made: snapshot.time, saved: await engine.inLine(engine.save) })
 
 const own: Record<string, (...params: any[]) => unknown> = {
   async page_start(tab: string) {
@@ -21,10 +21,11 @@ const own: Record<string, (...params: any[]) => unknown> = {
     engine = startEngine({ base: recording, block: snapshot.block, time: snapshot.time, run: newRun() })
     fresh = engine.save()
     if (before?.made === snapshot.time) engine.restore(before.saved) // the same tab, loaded again
+    else void store()
     return about()
   },
   async page_reset() {
-    engine.restore({ ...fresh, run: newRun() })
+    await engine.inLine(() => engine.restore({ ...fresh, run: newRun() }))
     await store()
     return about()
   },

@@ -7,7 +7,7 @@ import { readJson, serveApp } from '../app/serve.ts'
 import { shops } from '../app/src/shops.ts'
 
 console.log('Copying Arbitrum One. The first time takes about a minute and a half.')
-const chain = await startPracticeChain(8545)
+const chain = await startPracticeChain(Number(process.env.CHAIN_PORT ?? 8545))
 const { ana, shop, issuer } = people
 const { s, deployment } = await seed(chain, people)
 const steps = practiceSteps(chain, s, issuer)

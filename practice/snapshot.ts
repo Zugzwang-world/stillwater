@@ -1,6 +1,6 @@
 // Records the practice chain that runs inside the web page, so that the site needs no server:
 //   npm run snapshot
-// It starts a copy of Arbitrum One, puts our contracts on it with the page's own EVM, and then plays
+// It takes a few minutes. It starts a copy of Arbitrum One, puts our contracts on it with the page's own EVM, and then plays
 // everything a visitor can do. Whatever was read on the way goes into app/public/chain.json.
 // Run it again after a change to a contract or to a shop's offers.
 import { writeFileSync } from 'node:fs'
@@ -14,6 +14,7 @@ import { seed } from './seed.ts'
 import { startEngine } from '../app/src/chain/engine.ts'
 import { trimmed, type Base, type Recorded, type Snapshot } from '../app/src/chain/state.ts'
 
+console.error = () => {} // the prover names the line that fails when a vault gives no proof, which is wanted here
 const started = Date.now()
 const say = (words: string) => console.log(`${words}  [${((Date.now() - started) / 1000).toFixed(0)} s]`)
 const PORT = 8641
@@ -96,6 +97,7 @@ const seeded = engine.save()
 say(`Our contracts are on it, and ${Object.values(deployment.offers).flatMap((o) => Object.values(o)).length} offers are posted.`)
 const played = async (what: string, play: () => Promise<unknown>) => { await quickly(play); say(`Played: ${what}`) }
 
+await played('three cases', () => manyCases(chain, s, 3)) // first, because it takes no proofs and so is quick to repeat
 await played('a whole visit', () => visit(chain, s, deployment.offers))
 await played('the ten endings', () => playEndings(chain, people, s, BigInt(deployment.offers['linen-house'].M), BigInt(deployment.offers['linen-house'].L), () => {}))
 await played('24 cases in a row', () => manyCases(chain, s, 24))

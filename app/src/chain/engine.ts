@@ -44,9 +44,10 @@ class RememberingBLS extends NobleBLS {
 export interface Engine {
   run(): string
   request(call: { method: string; params?: any }): Promise<any>
-  save(): Saved
+  /** Waits for everything asked before, and holds back everything asked after. */
+  inLine<T>(work: () => T | Promise<T>): Promise<T>
+  save(): Saved // these two only inside inLine, or when nothing else is asked
   restore(saved: Saved): void
-  state: ChainState
 }
 
 export function startEngine({ base, block, time, run, now = () => Date.now() / 1000 }: {
@@ -230,12 +231,15 @@ export function startEngine({ base, block, time, run, now = () => Date.now() / 1
 
   // One at a time: a call that waits in the middle must not see another one's changes.
   let line: Promise<unknown> = Promise.resolve()
-  const request: Engine['request'] = ({ method, params = [] }) => {
-    const act = methods[method]
-    if (!act) return Promise.reject(new RpcError(-32601, `The practice chain does not know ${method}`))
-    const reply = line.then(() => act(...params))
+  const inLine: Engine['inLine'] = (work) => {
+    const reply = line.then(work)
     line = reply.catch(() => {})
     return reply
   }
-  return { run: () => run, request, save, restore, state }
+  const request: Engine['request'] = async ({ method, params = [] }) => {
+    const act = methods[method]
+    if (!act) throw new RpcError(-32601, `The practice chain does not know ${method}`)
+    return inLine(() => act(...params))
+  }
+  return { run: () => run, request, inLine, save, restore }
 }
