@@ -44,7 +44,8 @@ template Unpack(parts, size) {
 // It proves all of this at once, and shows only the five public numbers:
 //   1. The facts and the rules are the ones sealed in an entry on the shared list. It does not say which entry.
 //   2. The owner's rules page for THIS shop allows a proof about every fact the shop asks for.
-//   3. The shop does not ask more narrowly than the owner allows, so it cannot zoom in on a number.
+//   3. The shop asks exactly the question the owner allowed. Asking again with other limits gets nothing,
+//      so nobody can close in on a number with many small questions.
 //   4. Every fact asked for lies inside the shop's range, ends included.
 //   5. The one-time tag belongs to this owner and this order, so the answer cannot be used again.
 template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
@@ -59,26 +60,36 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
     signal input secret;
     signal input facts;    // FACTS values of 20 bits, packed. 0 means "not filled in"
     signal input switches; // FACTS switches of 2 bits, packed: 0 never, 1 prove, 2 share
-    signal input narrowest; // FACTS widths of 20 bits, packed: the narrowest range the shop may ask about
+    signal input lows;     // FACTS values of 20 bits, packed: the question allowed for each fact
+    signal input highs;
     signal input page;     // where this shop's rules page is
     signal input pageSiblings[PAGES_DEPTH];
     signal input entry;    // where the vault's entry is on the shared list
     signal input entrySiblings[LIST_DEPTH];
 
-    // 1. From this shop's rules page up to the shared list.
-    component pageHash = Poseidon(3);
+    // 1. From this shop's rules page up to the shared list. Facts and rules are sealed separately,
+    //    so an issuer can vouch for the facts and the owner can still change her rules alone.
+    component pageHash = Poseidon(4);
     pageHash.in[0] <== shop;
     pageHash.in[1] <== switches;
-    pageHash.in[2] <== narrowest;
+    pageHash.in[2] <== lows;
+    pageHash.in[3] <== highs;
     component rules = Climb(PAGES_DEPTH);
     rules.leaf <== pageHash.out;
     rules.position <== page;
     rules.siblings <== pageSiblings;
 
-    component entryHash = Poseidon(3);
-    entryHash.in[0] <== secret;
-    entryHash.in[1] <== facts;
-    entryHash.in[2] <== rules.root;
+    component factsSeal = Poseidon(3);
+    factsSeal.in[0] <== 1;
+    factsSeal.in[1] <== secret;
+    factsSeal.in[2] <== facts;
+    component rulesSeal = Poseidon(3);
+    rulesSeal.in[0] <== 2;
+    rulesSeal.in[1] <== secret;
+    rulesSeal.in[2] <== rules.root;
+    component entryHash = Poseidon(2);
+    entryHash.in[0] <== factsSeal.out;
+    entryHash.in[1] <== rulesSeal.out;
     component members = Climb(LIST_DEPTH);
     members.leaf <== entryHash.out;
     members.position <== entry;
@@ -89,8 +100,10 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
     factValues.in <== facts;
     component switchBits = Num2Bits(FACTS * 2);
     switchBits.in <== switches;
-    component widths = Unpack(FACTS, 20);
-    widths.in <== narrowest;
+    component ruleLows = Unpack(FACTS, 20);
+    ruleLows.in <== lows;
+    component ruleHighs = Unpack(FACTS, 20);
+    ruleHighs.in <== highs;
 
     component asks = Num2Bits(ASKS * 44);
     asks.in <== question;
@@ -104,11 +117,11 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
     signal value[ASKS][FACTS + 1];
     signal proves[ASKS][FACTS + 1];
     signal shares[ASKS][FACTS + 1];
-    signal width[ASKS][FACTS + 1];
+    signal ruleLow[ASKS][FACTS + 1];
+    signal ruleHigh[ASKS][FACTS + 1];
     component empty[ASKS];
     component aboveLow[ASKS];
     component belowHigh[ASKS];
-    component wideEnough[ASKS];
 
     for (var a = 0; a < ASKS; a++) {
         var n = 0; var l = 0; var h = 0;
@@ -122,11 +135,12 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
         none[a].in <== number[a];
         used[a] <== 1 - none[a].out;
 
-        // Pick the fact, its switch and its narrowest width. Fact numbers start at 1.
+        // Pick the fact, its switch and its allowed question. Fact numbers start at 1.
         value[a][0] <== 0;
         proves[a][0] <== 0;
         shares[a][0] <== 0;
-        width[a][0] <== 0;
+        ruleLow[a][0] <== 0;
+        ruleHigh[a][0] <== 0;
         for (var f = 0; f < FACTS; f++) {
             is[a][f] = IsEqual();
             is[a][f].in[0] <== number[a];
@@ -134,7 +148,8 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
             value[a][f + 1] <== value[a][f] + is[a][f].out * factValues.out[f];
             proves[a][f + 1] <== proves[a][f] + is[a][f].out * switchBits.out[2 * f];
             shares[a][f + 1] <== shares[a][f] + is[a][f].out * switchBits.out[2 * f + 1];
-            width[a][f + 1] <== width[a][f] + is[a][f].out * widths.out[f];
+            ruleLow[a][f + 1] <== ruleLow[a][f] + is[a][f].out * ruleLows.out[f];
+            ruleHigh[a][f + 1] <== ruleHigh[a][f] + is[a][f].out * ruleHighs.out[f];
         }
 
         // 2. Exactly one of "prove" and "share" is on. With "never", or no rule, this fails.
@@ -145,11 +160,9 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
         empty[a].in <== value[a][FACTS];
         used[a] * empty[a].out === 0;
 
-        // 3. high - low is at least the owner's width. Only "share" allows a narrower question.
-        wideEnough[a] = LessEqThan(21);
-        wideEnough[a].in[0] <== low[a] + width[a][FACTS];
-        wideEnough[a].in[1] <== high[a];
-        proves[a][FACTS] * (1 - wideEnough[a].out) === 0;
+        // 3. On "prove", the shop's limits are the ones in the rule, to the millimetre.
+        proves[a][FACTS] * (low[a] - ruleLow[a][FACTS]) === 0;
+        proves[a][FACTS] * (high[a] - ruleHigh[a][FACTS]) === 0;
 
         // 4. low <= value <= high.
         aboveLow[a] = LessEqThan(20);
@@ -160,17 +173,6 @@ template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
         belowHigh[a].in[0] <== value[a][FACTS];
         belowHigh[a].in[1] <== high[a];
         used[a] * (1 - belowHigh[a].out) === 0;
-    }
-
-    // Two asks about the same fact could overlap in a sliver narrower than the owner allows.
-    component same[ASKS][ASKS];
-    for (var a = 0; a < ASKS; a++) {
-        for (var b = a + 1; b < ASKS; b++) {
-            same[a][b] = IsEqual();
-            same[a][b].in[0] <== number[a];
-            same[a][b].in[1] <== number[b];
-            used[a] * same[a][b].out === 0;
-        }
     }
 
     // 5. The tag.

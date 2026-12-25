@@ -1,17 +1,17 @@
 {
   "circuit": {
-    "constraints": 5670,
+    "constraints": 6387,
     "publicNumbers": 5,
-    "privateNumbers": 21,
+    "privateNumbers": 22,
     "facts": 12,
     "questionsPerProof": 4,
     "curve": "BLS12-381",
     "system": "Groth16"
   },
-  "proofOnThisMacInNodeMs": 437,
+  "proofOnThisMacInNodeMs": 464,
   "gas": {
-    "payWithProof": 427532,
-    "joinList": 581784,
-    "changeASwitch": 565345
+    "payWithProof": 433000,
+    "joinList": 648461,
+    "changeASwitch": 635184
   }
 }

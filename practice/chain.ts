@@ -18,6 +18,7 @@ export const people = {
   ana: mnemonicToAccount(phrase, { addressIndex: 1 }),
   shop: mnemonicToAccount(phrase, { addressIndex: 2 }),
   stranger: mnemonicToAccount(phrase, { addressIndex: 3 }),
+  issuer: mnemonicToAccount(phrase, { addressIndex: 4 }),
 }
 
 export async function startPracticeChain(port = 8545) {

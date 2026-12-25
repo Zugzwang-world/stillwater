@@ -6,6 +6,7 @@ export interface Answer {
   tag: bigint
   proof: { a: bigint[]; b: bigint[]; c: bigint[] }
   shown: bigint[] // the five public numbers: tag, list, shop, question, order
+  raw: unknown // the same proof the way snarkjs writes it, for checking without a chain
 }
 
 /** The vault never says why there is no proof: which fact failed would itself be an answer. */
@@ -23,5 +24,5 @@ export async function prove(input: ProverInput, files: { wasm: string; zkey: str
   }
   const text: string = await snarkjs.groth16.exportSolidityCallData(result.proof, result.publicSignals)
   const [a, b, c, shown] = (JSON.parse(`[${text}]`) as string[][]).map((list) => list.map(BigInt))
-  return { tag: shown[0], proof: { a, b, c }, shown }
+  return { tag: shown[0], proof: { a, b, c }, shown, raw: result.proof }
 }
