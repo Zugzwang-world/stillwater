@@ -28,6 +28,8 @@ shop: ${v.shop}
 what: ${v.what}
 item: ${v.item}
 colour: ${v.colour ?? ''}
+# The same colour as a number for the drawings, for example #9b1b3c for a deep red.
+tint: ${v.tint ?? ''}
 material: ${v.material ?? ''}
 origin: ${v.origin ?? ''}
 delivery: ${v.delivery ?? ''}
@@ -43,7 +45,7 @@ ${Object.entries(v.sizes).map(([size, row]) => `size ${size}\nbody: ${rangeWords
 
 const bodyNames: Record<string, string> = { bust: 'chest', shoulder: 'shoulders', sleeves: 'sleeve' }
 const garmentNames: Record<string, string> = { bust: 'chest', shoulder: 'shoulders', sleeve: 'sleeves' }
-const topLines = ['shop', 'what', 'item', 'colour', 'material', 'origin', 'delivery', 'price', 'real price', 'units', 'this shirt']
+const topLines = ['shop', 'what', 'item', 'colour', 'tint', 'material', 'origin', 'delivery', 'price', 'real price', 'units', 'this shirt']
 
 /** Reads the form. Every mistake is collected, so that one look is enough. */
 export function readChart(text: string): { given: Vendor; realPrice?: number; wrong: string[] } {
@@ -79,7 +81,7 @@ export function readChart(text: string): { given: Vendor; realPrice?: number; wr
   const words = (key: string) => (top[key] ? { [key]: top[key] } : {})
   const given: Vendor = {
     placeholder: false, shop: top.shop ?? '', what: top.what || 'A shop in Chiang Mai', item: (top.item ?? '').toLowerCase(),
-    ...words('colour'), ...words('material'), ...words('origin'), price: number('price'), ...words('delivery'),
+    ...words('colour'), ...words('tint'), ...words('material'), ...words('origin'), price: number('price'), ...words('delivery'),
     thisShirt: top['this shirt'] ?? '', sizes, photos: {},
   }
   return { given, realPrice: top['real price'] ? number('real price') : undefined, wrong }
@@ -93,6 +95,7 @@ export function mistakes(v: Vendor, realPrice?: number): string[] {
   const wrong = new Set<string>()
   if (!Object.keys(v.sizes).length) wrong.add('There is no size yet. Write "size M", then a line "body:" and a line "shirt:".')
   if (!(v.price >= 0.01 && v.price < 1000)) wrong.add('"price" has to be a number in USDC, for example 12.50.')
+  if (v.tint ? !/^#[0-9a-f]{6}$/i.test(v.tint) : v.colour) wrong.add('"tint" has to be the colour as a number, for example #9b1b3c. The drawings of the shirt use it.')
   if (!v.thisShirt) wrong.add('"this shirt" is missing: the size on the label of the shirt in the photos.')
   else if (!v.sizes[v.thisShirt]) wrong.add(`"this shirt" is ${v.thisShirt}, but the chart has ${Object.keys(v.sizes).join(', ') || 'no size'}.`)
   if (realPrice === undefined && v.price > MOST_REAL) wrong.add(`The real order may cost ${MOST_REAL} USDC at most, and the price is ${v.price}. Add a line "real price: 3".`)
