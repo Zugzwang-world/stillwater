@@ -8,7 +8,7 @@ export const Sign = ({ of, x, y, size }: { of: MarkName; x: number; y: number; s
 type Entry = [BoxId, (typeof boxes)[BoxId]]
 export interface Busy { edge: EdgeId; back?: boolean }
 /** Goes inside an svg of W by H. */
-export function Diagram({ busy = [], on, bad, pick, turn, marks, tip = 'h-tip' }: { busy?: Busy[]; on?: BoxId | null; bad?: boolean; pick?: (id: BoxId) => void; turn?: number; marks?: Partial<Record<BoxId, number[]>>; tip?: string }) {
+export function Diagram({ busy = [], on, bad, pick, turn, marks, plain, tip = 'h-tip' }: { busy?: Busy[]; on?: BoxId | null; bad?: boolean; pick?: (id: BoxId) => void; turn?: number; marks?: Partial<Record<BoxId, number[]>>; plain?: Partial<Record<BoxId, string>>; tip?: string }) {
   return <>
     <defs><marker id={tip} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" fill="var(--on-water-soft)" /></marker></defs>
     {lanes.map((l) => <g key={l.name} className="lane"><rect x={l.x - 9} y="1" width={BOX.w + 18} height={H - 2} rx="4" /><g className="lane-name" style={{ transformOrigin: `${l.x}px 24px` }}><Sign of={whose[l.name]} x={l.x + 1} y={7} size={15} /><text x={l.x + 22} y="19">{l.name}</text></g></g>)}
@@ -20,7 +20,7 @@ export function Diagram({ busy = [], on, bad, pick, turn, marks, tip = 'h-tip' }
       </g>) })}
     {(Object.entries(boxes) as Entry[]).map(([id, b]) => <g key={id} className="box" data-on={on === id ? '' : undefined} data-bad={(on === id && bad) || undefined} data-mark={Boolean(marks?.[id]) || undefined} style={marks ? { transformOrigin: `${b.x + BOX.w / 2}px ${b.y + BOX.h / 2}px` } : undefined}
       {...(pick && { role: 'button', tabIndex: 0, 'aria-label': `${b.name}: ${b.what}`, onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id) } } })}>
-      <rect x={b.x} y={b.y} width={BOX.w} height={BOX.h} rx="3" /><text x={b.x + 12} y={b.y + 21} className="name">{b.name}</text><text x={b.x + 12} y={b.y + 39}>{b.sub}</text>
+      <rect x={b.x} y={b.y} width={BOX.w} height={BOX.h} rx="3" /><text x={b.x + 12} y={b.y + 21} className="name">{b.name}</text><text x={b.x + 12} y={b.y + 39} className={plain?.[id] && 'plain'}>{plain?.[id] ?? b.sub}</text>
       {marks?.[id]?.map((n, i) => <g key={n} className="hw-n" transform={`translate(${b.x + BOX.w - 16 - i * 28} ${b.y})`} style={{ '--d': `${0.5 + n * 0.22}s` } as CSSProperties}><circle r="13" /><text y="5">{n}</text></g>)}
     </g>)}
   </>

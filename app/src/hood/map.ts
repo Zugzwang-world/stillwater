@@ -33,13 +33,13 @@ const C = {
   evidence: { file: 'Deal.sol', from: 'evidence.submitEvidence(o.localId, contractRecord', lines: 2, hot: ['contractRecord'], say: 'First what the contract recorded, then what the side that opens the case says.' },
   court: { file: 'Deal.sol', from: 'courtData = abi.encode', lines: 1, hot: ['courtId'], say: 'Which court, how many jurors, which way of voting. Fixed when the contract was made.' },
   ruling: { file: 'Deal.sol', from: 'if (period != APPEAL_PERIOD)', lines: 2, hot: ['core.currentRuling'], say: 'The contract asks Kleros directly. Nobody types the ruling in.' },
-  refund: { file: 'Deal.sol', from: 'if (ruling == SHOP_KEPT_PROMISE) _payOut', lines: 3, hot: ['SHOP_BROKE_PROMISE'], say: 'Promise kept: the shop is paid. Promise broken: Ana is. No answer: half each.' },
+  refund: { file: 'Deal.sol', from: 'if (ruling == SHOP_KEPT_PROMISE) _payOut', lines: 3, hot: ['SHOP_BROKE_PROMISE'], say: 'Promise kept: the shop is paid. Promise broken: Ana is. If the jurors refuse to rule: half each.' },
   ana: { file: 'ana.ts', from: 'Her private details are in her vault', lines: 1, hot: ['vault'], say: 'What her AI is told about her facts. There is nothing in it to steal.' },
   limit: { file: 'limit.ts', from: 'export const DAY_USD', lines: 2, hot: ['USD'], say: 'The most that everybody together, and one visitor, may use of the AI in a day.' },
 } satisfies Record<string, Passage>
 
 export const boxes: Record<BoxId, ReturnType<typeof box>> = {
-  shop: box(0, 0, "Shop's agent", 'Claude, sells', 'Sells the shirt and posts its questions. It never sees a measurement.', [C.exact]),
+  shop: box(0, 0, "Shop's agent", 'Claude, sells', 'Sells the shirt for the shop. The shop posts the questions itself.', [C.exact]),
   agent: box(0, 1, "Ana's agent", 'Claude, buys', 'Deals for Ana. It holds no reference to her vault.', [C.ana]),
   claude: box(0, 2, 'Claude API', 'one function, spending limit', 'Both agents call Claude through one server function with a spending limit.', [C.limit]),
   vault: box(1, 0, 'Vault', 'Poseidon commitments', 'Her facts, her rules and her secret. Two Poseidon seals leave it.', [C.seals]),

@@ -1,5 +1,6 @@
 // Under the hood: the diagram, one real order going through it, and one inspector with the real thing
 // of every step. It opens calm: the few lines that matter and a sentence, the rest one press away.
+import { Onward } from '../look/Onward.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Item, Proof, Tx, Call } from '../chain/feed.ts'
 import { numbers, REPO } from '../layers/data.ts'
@@ -66,7 +67,7 @@ function Transaction({ run, busy }: { run?: RunStage; busy: boolean }) {
   return <div className="h-cols">{items.slice(0, 4).map((t) => <section key={t.id}>
     <h3>{t.contract}.{t.fn}(){!t.ok && <b> refused: {t.error}</b>}</h3>
     <dl>{t.kind === 'tx' && <><Row k="hash" v={t.hash} /><Row k="block" v={t.block.toLocaleString('en')} /><Row k="gas" v={t.gas.toLocaleString('en')} />{t.events.slice(-1).map((e) => <Row key={e.name} k={`event ${e.name}`} v={e.args.map((a) => `${a.name} ${short(a.value, 6)}`).join(', ')} mark="good" />)}</>}
-      {t.kind === 'call' && <><Row k="sent by" v={t.fromName} /><Row k="result" v="nothing written, no money moved" /></>}</dl>
+      {t.kind === 'call' && <><Row k="sent by" v="us, playing the cheat" /><Row k="result" v="nothing written, no money moved" /></>}</dl>
     <details><summary>Arguments and call data</summary><dl><Row k="from" v={`${t.fromName} ${t.from ?? ''}`} /><Row k="to" v={`${t.toName} ${t.to ?? ''}`} />{t.args.map((a, i) => <Row key={i} k={`${a.type} ${a.name}`} v={a.value} />)}<Row k="call data" v={t.data} /></dl></details>
   </section>)}</div>
 }
@@ -107,6 +108,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
           {tab === 'Code' ? <Code list={plain ? box.code : stage.code} /> : tab === 'Data' ? <Data run={run} busy={waits} /> : tab === 'Proof' ? <ProofView proof={proof} accepted={Boolean(runs.pay)} /> : <Transaction run={run} busy={waits} />}
         </div>
       </div>
+      <Onward from="layers" />
     </section>
   )
 }
