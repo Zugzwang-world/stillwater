@@ -10,6 +10,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Some people block storage. Then the facts live in this page's memory, and the judges' frame shares it.
+      for (const name of ['localStorage', 'sessionStorage']) {
+        try { window[name].length } catch {
+          let mine
+          try { mine = parent !== window && parent[name] } catch { /* framed by a stranger */ }
+          if (!mine) {
+            const kept = new Map()
+            mine = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)) }, removeItem: (key) => { kept.delete(key) }, clear: () => kept.clear() }
+          }
+          Object.defineProperty(window, name, { value: mine, configurable: true })
+        }
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
