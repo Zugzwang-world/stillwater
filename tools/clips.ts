@@ -117,8 +117,9 @@ export const clips: Record<string, Clip> = {
   comparison: {
     shows: 'An ordinary agent beside ours: the moment a number gets out, the count over five tricks and six agents, why, what the proof adds, and the one trick that still works on ours.',
     play: async (s, base) => {
-      await s.page.goto(`${base}/#/attack/compare`); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.6); await s.action(); await s.hold(12)
-      for (const part of ['.count', '.why', '.proven', '.silly']) { await s.glide(part, 1.6); await s.hold(9) }
+      await s.page.goto(`${base}/#/attack/compare`); await s.page.evaluate(() => document.fonts.ready); await s.hold(1.5)
+      await s.page.evaluate(() => document.querySelector<HTMLElement>('.moment .again')?.click()); await s.action(); await s.hold(11) // from its first question
+      for (const [part, seconds] of [['.count', 14], ['.why', 5], ['.proven', 5], ['.silly', 4]] as const) { await s.glide(part, 1.6); await s.hold(seconds) }
     },
   },
   others: {
