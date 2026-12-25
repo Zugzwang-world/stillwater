@@ -180,10 +180,10 @@ function main(arg?: string) {
     if (!fits.length) console.log(`\nCAREFUL: Ana, the invented customer, fits no size of this chart, so her order on the site would end without a proof. She has ${parts.map((p) => `${p} ${facts[p] / 10}`).join(', ')} cm.`)
     else console.log(`\nAna, the invented customer, fits size ${fits.join(' and ')}.${fits.includes(next.thisShirt) ? '' : ` CAREFUL: the shirt in the photos is size ${next.thisShirt}, so the site and the real order show different sizes.`}`)
   }
-  if (done.length) console.log(`\nLook at each photo now: no faces, no street address, no parcel label. The site shows them to everyone.\n\nNext:
-  1. npm run snapshot        so that the practice chain in the page has the new offers
-  2. npm run practice        start it anew, and leave it running for the next step
-  3. npm run record-talks    so that the recorded conversations are about the new shirt
+  if (done.length) console.log(`\nLook at each photo now: no faces, no street address, no parcel label. The site shows them to everyone.\n\nThe site shows the new shirt from now on. Next:
+  1. npm run practice        start the app here anew, and leave it running
+  2. npm run record-talks    so that the recorded conversations are about the new shirt, about 40 small calls to Claude
+  3. npm run snapshot        a new start for the practice chain in the page. It takes several minutes, and the site works without it
   4. node real/offer.ts      shows the real offer. It sends nothing without the word go`)
 }
 
