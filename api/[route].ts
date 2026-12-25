@@ -3,7 +3,7 @@
 // is one cache for each region, so the function runs in one region only (vercel.json).
 import { getCache, ipAddress } from '@vercel/functions'
 import { openPurse, visitorOf } from '../app/server/limit.ts'
-import { handle } from '../app/server/routes.ts'
+import { TALKING_PACE, handle } from '../app/server/routes.ts'
 
 const DAY = 24 * 3600
 // The cache is asked for inside a request, because outside of one it is only this copy's own memory.
@@ -25,7 +25,7 @@ export default {
     const url = new URL(request.url)
     const path = `/api/${url.searchParams.get('route') ?? url.pathname.split('/').at(-1)}`
     const visitor = visitorOf(ipAddress(request))
-    const reply = await handle(path, body, { visitor, purse })
+    const reply = await handle(path, body, { visitor, purse, pace: TALKING_PACE })
     console.log(JSON.stringify({ path, status: reply.status, recorded: 'recorded' in reply.body, visitorUsd: +purse.used(visitor).toFixed(4), dayUsd: +purse.used().toFixed(4) }))
     return answer(reply.status, reply.body)
   },

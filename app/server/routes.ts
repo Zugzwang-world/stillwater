@@ -23,7 +23,9 @@ const limits = {
 
 export interface Answer { status: number; body: AnaReply | ShopReply | (Suggestion & Recorded) | { error: string } }
 /** Who asks, and the purse that pays. Without them nobody is counted, as in our own runs. */
-export interface Caller { visitor?: string; purse?: Purse; recorded?: boolean }
+export interface Caller { visitor?: string; purse?: Purse; recorded?: boolean; pace?: number }
+/** A recorded reply comes after a moment, so that the talk can be followed. The page says that it is recorded. */
+export const TALKING_PACE = 900
 type Pay = Pick<Ask, 'pay' | 'maxTokens'>
 
 class Refused extends Error {
@@ -33,9 +35,10 @@ class Refused extends Error {
 const need = (fine: unknown, message: string, status = 400) => { if (!fine) throw new Refused(status, message) }
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const routes = { '/api/ana': ana, '/api/shop': shop, '/api/suggest': suggest, '/api/attack': attack }
 
-export async function handle(path: string, body: unknown, { visitor = 'unknown', purse, recorded = true }: Caller = {}): Promise<Answer> {
+export async function handle(path: string, body: unknown, { visitor = 'unknown', purse, recorded = true, pace = 0 }: Caller = {}): Promise<Answer> {
   let replay: () => Answer['body'] | null = () => null
   try {
     if (!Object.hasOwn(routes, path)) throw new Refused(404, 'There is nothing here.')
@@ -46,14 +49,14 @@ export async function handle(path: string, body: unknown, { visitor = 'unknown',
     if (!at) throw new Refused(400, 'There is no such shop.')
     const { claude, tape } = routes[route](at, body) // everything in the request is checked here, before it costs anything
     if (recorded) replay = tape
-    if (recorded && isRecorded(body.messages)) { const reply = replay(); if (reply) return { status: 200, body: reply } }
+    if (recorded && isRecorded(body.messages)) { const reply = replay(); if (reply) { await wait(pace); return { status: 200, body: reply } } }
     return { status: 200, body: await claude({ maxTokens: limits[route].maxTokens, pay: purse && ((most) => purse.take(visitor, most)) }) }
   } catch (error) {
     if (error instanceof Refused) return { status: error.status, body: { error: error.message } }
     const left = error instanceof NothingLeft
     if (!left || error.cause) console.error(path, String((error as Error).message ?? error).slice(0, 200))
     const reply = replay()
-    if (reply) return { status: 200, body: reply }
+    if (reply) { await wait(pace); return { status: 200, body: reply } }
     if (left) return { status: 503, body: { error: path === '/api/suggest' ? 'Claude is resting for today. Please set the switches by hand, or use one of the examples.' : 'Claude is resting for today. Please come back tomorrow.' } }
     const { status, error: words } = plainError(error)
     return { status, body: { error: words } }

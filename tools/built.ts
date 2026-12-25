@@ -6,7 +6,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 import { openPurse, visitorOf } from '../app/server/limit.ts'
-import { handle } from '../app/server/routes.ts'
+import { TALKING_PACE, handle } from '../app/server/routes.ts'
 
 const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' }
 
@@ -22,7 +22,7 @@ export async function serveBuilt(port: number, folder: string, api = process.env
         const reply = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })
         return response.writeHead(reply.status, { 'content-type': 'application/json' }).end(await reply.text())
       }
-      const { status, body } = await handle(path, JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse })
+      const { status, body } = await handle(path, JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse, pace: Number(process.env.PACE ?? TALKING_PACE) })
       return response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
     }
     const file = join(folder, normalize(path === '/' ? '/index.html' : path))
