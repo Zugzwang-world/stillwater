@@ -1,10 +1,12 @@
 // The drawings of the shop scene. Flat paper shapes in the colours of look/tokens.css.
 import type { ReactNode } from 'react'
+import { Juror as Robe, Person, Sala, Scales as Beam } from '../layers/art.tsx'
+import { Fish, type FactName } from '../look/Fish.tsx'
 
 const c = { paper: 'var(--paper)', mist: 'var(--mist)', mist2: 'var(--mist-2)', line: 'var(--line)', ink: 'var(--ink)', water: 'var(--water)', water2: 'var(--water-2)', deep: 'var(--deep)', sun: 'var(--sky-sun)', proof: 'var(--proof)', proof2: 'var(--proof-2)', leak: 'var(--leak)', agent: 'var(--agent)', agent2: 'var(--agent-2)', soft: 'var(--soft)' }
 
 /** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow. */
-export function Shirt({ mark, cut = 1, tape, size = 120, stroke = c.ink }: { mark?: string; cut?: number; tape?: string; size?: number; stroke?: string }) {
+export function Shirt({ mark, cut = 1, tape, bad, size = 120, stroke = c.ink }: { mark?: string; cut?: number; tape?: string; bad?: boolean; size?: number; stroke?: string }) {
   return (
     <svg width={size} height={size * .96} viewBox="0 0 150 144" aria-hidden="true" style={{ overflow: 'visible' }}>
       <g transform={`translate(75 0) scale(${cut} 1) translate(-75 0)`}>
@@ -15,17 +17,17 @@ export function Shirt({ mark, cut = 1, tape, size = 120, stroke = c.ink }: { mar
         {[34, 48, 62].map((y) => <circle key={y} cx="75" cy={y} r="2.600" fill={stroke} />)}
       </g>
       {mark && <g><rect x="84" y="92" width={mark.length > 1 ? 32 : 24} height="24" fill={c.water} /><text x={mark.length > 1 ? 100 : 96} y="110" textAnchor="middle" fill={c.paper} style={{ font: '700 17px var(--display)' }}>{mark}</text></g>}
-      {tape && <Tape text={tape} />}
+      {tape && <Tape text={tape} bad={bad} />}
     </svg>
   )
 }
 /** A tape measure across the chest. */
-function Tape({ text }: { text: string }) {
+function Tape({ text, bad }: { text: string; bad?: boolean }) {
   return (
     <g>
       <rect x="26" y="62" width="98" height="20" fill={c.sun} stroke={c.ink} strokeWidth="2" />
       {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${32 + i * 7.2} 62 V${i % 3 ? 67 : 71}`} stroke={c.ink} strokeWidth="1.500" />)}
-      <rect x="52" y="54" width="46" height="26" fill={c.ink} />
+      <rect x="52" y="54" width="46" height="27" fill={bad ? c.leak : c.ink} />
       <text x="75" y="73" textAnchor="middle" fill={c.paper} style={{ font: '700 17px var(--display)' }}>{text}</text>
     </g>
   )
@@ -96,61 +98,63 @@ export function Clubfront({ name }: { name: string }) {
   )
 }
 
-/** Her agent: a paper figure in bougainvillea pink. Under it, in the water, is Ana. */
+/** Her agent, and in the water under it Ana herself. The same two people as everywhere on this site. */
 export function Figure({ below, busy }: { below?: boolean; busy?: boolean }) {
-  const [a, b, d] = below ? ['var(--sky-hour)', 'var(--water-2)', 'var(--on-water-soft)'] : [c.agent, c.agent2, c.paper]
   return (
-    <svg viewBox="0 0 140 220" width="140" height="220" aria-hidden="true" style={{ overflow: 'visible' }} className={busy ? 's-figure busy' : 's-figure'}>
-      <path d="M46 128 L94 128 L112 220 L28 220 Z" fill={b} /><path d="M33 194 L107 194 L109.500 206 L30.500 206 Z" fill={a} />
-      <path d="M70 66 C44 66 36 82 37 104 L42 132 H98 L103 104 C104 82 96 66 70 66 Z" fill={a} />
-      <path d="M40 86 C28 100 24 116 36 128 L62 122 L60 112 L42 114 C40 106 46 100 50 94 Z" fill={a} /><path d="M100 86 C112 100 116 116 104 128 L78 122 L80 112 L98 114 C100 106 94 100 90 94 Z" fill={a} />
-      <path d="M62 56 H78 V72 Q70 78 62 72 Z" fill={a} />
-      <ellipse cx="70" cy="42" rx="19" ry="22" fill={a} />
-      <path d="M50 44 C46 18 62 12 72 13 C88 14 95 28 90 46 C86 34 78 29 68 29 C58 30 53 36 50 44 Z" fill={b} />
-      <circle cx="80" cy="10" r="11" fill={b} />
-      <g fill={d}>{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="93" cy="17" rx="3.200" ry="5" transform={`rotate(${r} 93 22)`} />)}</g><circle cx="93" cy="22" r="2.500" fill={b} />
+    <svg viewBox="-60 -172 120 172" width="140" height="200" aria-hidden="true" style={{ overflow: 'visible' }}>
+      <g className={busy ? 's-figure busy' : 's-figure'}><Person ai={!below} /></g>
     </svg>
   )
 }
 
-/** The contract: a paper lantern on a bamboo pole, cut like a diamond. It is lit while it holds money. */
-export function Lantern({ lit, bad }: { lit: boolean; bad?: boolean }) {
-  const [p, q, r, s] = bad ? ['var(--leak)', 'var(--leak-2)', 'var(--leak-2)', 'var(--leak)']
-    : lit ? [c.proof, 'color-mix(in oklab, var(--proof) 72%, var(--paper))', c.proof2, c.proof] : [c.mist2, c.paper, c.line, c.mist2]
+/** The contract: an open pavilion on the water. Everybody can see in. The lantern in it is lit while it
+ *  holds money, and what was proven stands on the eave. */
+export function Contract({ lit, bad }: { lit: boolean; bad?: boolean }) {
+  const [p, q, r, t] = lit ? [c.proof, 'color-mix(in oklab, var(--proof) 66%, var(--paper))', c.proof2, 'color-mix(in oklab, var(--proof) 78%, var(--proof-2))'] : [c.mist2, c.paper, c.line, c.mist2]
   return (
-    <svg viewBox="0 0 150 280" width="150" height="280" aria-hidden="true" style={{ overflow: 'visible' }} className="s-lantern">
-      <path d="M18 284 V58 C18 26 44 14 75 18" fill="none" stroke={c.ink} strokeWidth="7" strokeLinecap="round" />
-      {[96, 150, 204].map((y) => <path key={y} d={`M13 ${y} H23`} stroke={c.mist2} strokeWidth="2.500" />)}
+    <svg viewBox="-150 -256 300 260" width="300" height="260" aria-hidden="true" style={{ overflow: 'visible' }} className="s-contract" data-lit={lit || undefined} data-bad={bad || undefined}>
+      <rect className="s-glow" x="-96" y="-126" width="192" height="94" fill={c.proof} />
+      <Sala />
+      <path className="s-eave" d="M-146 -124 L-88 -168 H88 L146 -124 L126 -122 H-126 Z" fill={bad ? c.leak : c.proof} />
       <g className="s-swing">
-        <path d="M75 18 V42" stroke={c.ink} strokeWidth="3" />
-        <g strokeLinejoin="round" stroke={c.ink} strokeWidth="3">
-          <path d="M75 42 L18 132 L75 160 Z" fill={p} /><path d="M75 42 L132 132 L75 160 Z" fill={q} />
-          <path d="M18 132 L75 160 V222 Z" fill={r} /><path d="M132 132 L75 160 V222 Z" fill={s} />
+        <path d="M0 -124 V-116 M0 -42 V-37" stroke={c.ink} strokeWidth="2.500" />
+        <g strokeLinejoin="round" stroke={c.ink} strokeWidth="2.200">
+          <path d="M0 -117 L-31 -80 L0 -69 Z" fill={p} /><path d="M0 -117 L31 -80 L0 -69 Z" fill={q} />
+          <path d="M-31 -80 L0 -69 V-41 Z" fill={r} /><path d="M31 -80 L0 -69 V-41 Z" fill={t} />
         </g>
-        <path d="M75 222 V240 M69 240 V256 M75 240 V262 M81 240 V256" stroke={c.ink} strokeWidth="3" strokeLinecap="round" />
       </g>
     </svg>
   )
 }
 
-/** Kleros: scales that stand on the water. `tilt` from -1 (left is heavier) to 1. */
-export function Scales({ tilt = 0, left, right }: { tilt?: number; left?: ReactNode; right?: ReactNode }) {
-  const deg = tilt * 9
-  const pan = (x: number, kids: ReactNode) => (
-    <g style={{ transform: `rotate(${-deg}deg)`, transformOrigin: `${x}px 62px` }} className="s-tilt">
-      <path d={`M${x} 62 L${x - 52} 176 M${x} 62 L${x + 52} 176`} stroke={c.ink} strokeWidth="2.500" />
-      <g transform={`translate(${x} 174)`}>{kids}</g>
-      <path d={`M${x - 62} 174 H${x + 62} C${x + 50} 200 ${x - 50} 200 ${x - 62} 174 Z`} fill={c.ink} />
-    </g>
-  )
+/** Kleros: scales that stand on the water, with three jurors at the foot. A pebble says how each voted. */
+export function Court({ tilt = 0, left, right, vote, voting }: { tilt?: number; left?: ReactNode; right?: ReactNode; vote?: number; voting?: boolean }) {
   return (
-    <svg viewBox="0 0 360 300" width="360" height="300" aria-hidden="true" style={{ overflow: 'visible' }}>
-      <path d="M126 300 L150 280 H210 L234 300 Z" fill={c.ink} /><rect x="174" y="52" width="12" height="232" fill={c.ink} />
-      <g style={{ transform: `rotate(${deg}deg)`, transformOrigin: '180px 62px' }} className="s-tilt">
-        <path d="M66 58 H294 V66 H66 Z" fill={c.ink} />{pan(72, left)}{pan(288, right)}
-      </g>
-      <path d="M180 34 L196 58 L180 82 L164 58 Z" fill={c.water} stroke={c.ink} strokeWidth="3" />
+    <svg viewBox="-140 -240 280 244" width="280" height="244" aria-hidden="true" style={{ overflow: 'visible' }} className="s-court" data-voting={voting || undefined}>
+      <Beam tilt={tilt} left={left} right={right} jurors={false} />
+      {[-46, 0, 46].map((x, i) => (
+        <g key={x} transform={`translate(${x} -24)`}><g className="s-robe" style={{ animationDelay: `${i * .22}s` }}>
+          <Robe tone={['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head="var(--l-celadon)" />
+          {vote !== undefined && <circle key={vote} className="s-pebble" style={{ animationDelay: `${i * .28}s` }} cy="-9" r="8.500" fill={vote === 1 ? c.proof : vote === 2 ? c.leak : c.paper} stroke={c.ink} strokeWidth="2" />}
+        </g></g>
+      ))}
     </svg>
+  )
+}
+
+/** A fact that is not there yet: the outline of a fish. When it is typed in, the fish lights up. */
+export function FactFish({ fact, size, flip, label, empty }: { fact: FactName; size: number; flip?: boolean; label?: string; empty: boolean }) {
+  return (
+    <span className="s-fact" data-empty={empty || undefined} style={{ width: size, height: size * 64 / 120 }}>
+      <svg width={size} height={size * 64 / 120} viewBox="0 0 120 64" aria-hidden="true" style={{ transform: flip ? 'scaleX(-1)' : undefined }}>
+        <g fill="none" stroke="var(--on-water-soft)" strokeWidth="2" strokeLinejoin="round">
+          <path d="M27 32 L70 1.500 L113 32 L70 62.500 Z M32 32 L8 12 L16 32 L8 52 Z" fill="color-mix(in oklab, var(--water) 60%, var(--on-water-soft))" />
+          <path d="M48.500 17 L91.500 47 M59 9.500 L102 39.500 M38 24.500 L81 54.500 M48.500 47 L91.500 17 M59 54.500 L102 24.500 M38 39.500 L81 9.500" opacity=".45" />
+        </g>
+        <circle cx="99" cy="30" r="3" fill="var(--on-water)" />
+      </svg>
+      <Fish fact={fact} size={size} flip={flip} label={label} />
+    </span>
   )
 }
 
@@ -174,16 +178,6 @@ export function Coin({ text, size = 74 }: { text: string; size?: number }) {
   )
 }
 
-/** One simulated juror. The pebble in front says how they voted. */
-export function Juror({ vote, late = 0 }: { vote?: number; late?: number }) {
-  return (
-    <svg width="64" height="78" viewBox="0 0 64 78" aria-hidden="true" style={{ overflow: 'visible' }}>
-      <path d="M4 74 C4 46 14 36 32 36 C50 36 60 46 60 74 Z" fill={c.soft} /><circle cx="32" cy="20" r="14" fill={c.soft} />
-      <circle key={vote ?? 'none'} className={vote === undefined ? undefined : 's-pebble'} style={{ animationDelay: `${late}s` }} cx="32" cy="58" r="10" fill={vote === undefined ? c.mist2 : vote === 1 ? c.proof : vote === 2 ? c.leak : c.paper} stroke={c.ink} strokeWidth="2.500" />
-    </svg>
-  )
-}
-
 /** The guide: a dragonfly. It hovers over what comes next. */
 export function Dragonfly({ size = 46 }: { size?: number }) {
   return (
@@ -202,8 +196,19 @@ export function Dragonfly({ size = 46 }: { size?: number }) {
 export function Hills() {
   return (
     <svg className="s-hills" viewBox="0 0 1200 180" aria-hidden="true">
-      <path d="M0 180 V128 L120 96 L210 112 L330 60 L382 72 L470 24 L520 40 L560 18 L640 66 L700 58 L820 110 L930 92 L1060 128 L1200 104 V180 Z" fill="var(--hill)" />
-      <path d="M0 180 V156 L180 136 L320 150 L520 118 L700 146 L900 130 L1040 154 L1200 140 V180 Z" fill="var(--hill-2)" />
+      <path d="M0 180 V130 L110 98 L190 112 L292 48 L338 58 L398 20 L446 34 L520 86 L596 102 L690 130 L800 128 L890 94 L968 108 L1066 82 L1200 118 V180 Z" fill="var(--hill)" />
+      <path d="M0 180 V150 L170 138 L330 152 L520 128 L700 152 L880 142 L1040 156 L1200 140 V180 Z" fill="var(--hill-2)" />
+    </svg>
+  )
+}
+
+/** The river bed: reeds and stones, so that the deep is a place. */
+export function Bed() {
+  const reed = (x: number, h: number, lean: number, i: number) => <path key={x} className="s-reed" style={{ '--i': i } as object} d={`M${x - 7} 140 C${x - 5} ${140 - h * .5} ${x + lean * .4} ${140 - h * .8} ${x + lean} ${140 - h} C${x + lean * .7} ${140 - h * .6} ${x + 7} ${140 - h * .4} ${x + 7} 140 Z`} />
+  return (
+    <svg className="s-bed" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {[[40, 104, 18], [66, 74, -14], [98, 52, 12], [548, 58, -12], [574, 88, 16], [604, 46, 10], [926, 64, -16], [950, 98, 12], [1336, 60, -12], [1362, 112, 14], [1396, 78, 20]].map(([x, h, l], i) => reed(x, h, l, i))}
+      <path d="M0 140 V118 L90 104 L210 122 L330 128 L420 112 L500 126 L700 132 L820 116 L900 128 L1100 134 L1230 114 L1330 124 L1440 108 V140 Z" className="s-stones" />
     </svg>
   )
 }

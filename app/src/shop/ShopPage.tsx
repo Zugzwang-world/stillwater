@@ -8,6 +8,7 @@ import { depthOf, depths, useSize, type FishId, type Size } from './layout.ts'
 import { Scene, type Grab } from './Scene.tsx'
 import { Sheets } from './Sheets.tsx'
 import { Dock, Step, Title } from './steps.tsx'
+import { vendor } from '../vendor/vendor.ts'
 import { guide, isShirt } from './words.ts'
 import './shop.css'
 
@@ -26,7 +27,7 @@ export default function ShopPage() {
       <div className="s-stage" ref={ref}>
         <Scene f={f} z={z} grab={grab} onGrab={pick} />
         <Rail f={f} />
-        <Title f={f} />
+        <Title f={f} z={z} />
         <div className="s-step" key={`${f.place}/${f.step}`}><Step f={f} z={z} /></div>
         {f.error && <Trouble f={f} />}
         <div className="s-dock"><Guide f={f} /><div className="s-actions"><Dock f={f} /></div></div>
@@ -49,7 +50,7 @@ function Rail({ f }: { f: Flow }) {
           </li>
         ))}
       </ol>
-      {f.practice && <p>Practice money</p>}
+      {f.practice && <p>Practice money{vendor.placeholder && !f.place.startsWith('club') ? ', made-up shop' : ''}</p>}
     </nav>
   )
 }
@@ -87,7 +88,7 @@ function Pointer({ target }: { target?: string }) {
       if (!me) return
       const home = me.parentElement!.getBoundingClientRect()
       const to = target && [...document.querySelectorAll<HTMLElement>(`.shop [data-guide="${target}"]`)].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0)
-      const next = to ? `translate(${Math.round(to.left - home.left + Math.min(to.width * .14, 26) - 23)}px, ${Math.round(to.top - home.top - 34)}px)` : 'translate(-6px, -4px)'
+      const next = to ? `translate(${Math.round(to.right - home.left - 40)}px, ${Math.round(to.top - home.top - 32)}px)` : 'translate(-6px, -4px)'
       if (next !== was) { was = next; me.style.transform = next }
     }
     place()
