@@ -1,0 +1,25 @@
+/* It takes the colours of whatever it stands on, so it works above and below the water. */
+.feed { --quiet: color-mix(in srgb, currentColor 68%, transparent); --rule: color-mix(in srgb, currentColor 18%, transparent); list-style: none; margin: 0; padding: 0; font: 13px/1.45 ui-monospace, Menlo, monospace; min-width: 0; }
+.feed li { border-top: 1px solid var(--rule); animation: feed-in .35s var(--ease, ease-out); }
+.feed summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 9px 8px; cursor: pointer; list-style: none; }
+.feed summary::-webkit-details-marker { display: none; }
+.feed summary:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.feed summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.feed code { font: inherit; color: var(--quiet); }
+.feed b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed span { text-align: right; font-variant-numeric: tabular-nums; }
+.feed i { display: block; font-style: normal; font-size: 12px; color: var(--quiet); }
+.feed [data-kind='proof'] summary { box-shadow: inset 3px 0 var(--proof, #35d0a5); }
+.feed [data-refused] summary { background: #cdbcff; color: #24124f; }
+.feed [data-refused] code { color: inherit; }
+.feed section { padding: 4px 8px 10px; }
+.feed h4 { margin: 0 0 2px; font: inherit; font-weight: 600; }
+.feed p { margin: 0; overflow-wrap: anywhere; }
+.feed dl { margin: 0; }
+.feed dl > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 2px 0; }
+.feed dt { color: var(--quiet); }
+.feed dd { margin: 0; overflow-wrap: anywhere; }
+.feed-none { margin: 0; opacity: .7; }
+@container (max-width: 420px) { .feed summary { grid-template-columns: minmax(0, 1fr) auto; } .feed summary code { grid-column: 1 / -1; } .feed dl > div { grid-template-columns: 1fr; gap: 0; } }
+@keyframes feed-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .feed li { animation: none; } }
