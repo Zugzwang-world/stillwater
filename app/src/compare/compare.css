@@ -288,3 +288,4 @@
   .counts table, .counts tbody, .counts caption { display: block; } .counts thead { display: none; } .counts tr { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--line); padding: 16px 0; gap: 14px 10px; } .counts tbody th { grid-column: 1 / -1; width: auto; } .counts th, .counts td { border: 0; padding: 0; } .counts .sum { border-top-color: var(--ink); }
   .counts td::before { content: attr(data-ai); display: block; font: 600 16px/1.2 var(--display); margin-bottom: 7px; } .ten { grid-template-columns: repeat(5, 19px); gap: 4px 1px; } .ten svg { width: 18px; } .said { font-size: 14px; } .counts .unasked { font-size: 14px; }
 }
+@media (max-width: 1360px) and (min-width: 1161px) { .count-key { gap: 6px 14px; font-size: 16px; } .count-key svg { max-width: 28px; } .tricks .replay { padding-inline: 6px; } .tricks button { padding-inline: 13px; } }
