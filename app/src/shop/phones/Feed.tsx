@@ -16,15 +16,15 @@ const rows = (i: Item): [string, unknown][] => isProof(i)
 
 /** A mark, one line, and a little more for the step that is open. */
 function told(f: Flow): Record<StepId, [MarkName, string, ReactNode]> {
-  const shirt = isShirt(f)
+  const shirt = isShirt(f), moved = f.order?.order.state === 4
   return {
-    ask: ['ana', 'A guard reads her words first', <>Numbers stay on this device. Her AI gets the rest.</>],
+    ask: ['ana', 'A guard reads her words first', <>It cuts out the numbers, names and addresses it recognizes.</>],
     facts: ['browser', 'Her facts are locked in a seal', <>Only the <Term id="seal">seal</Term> goes on the chain, under one <Term id="root">root</Term>.</>],
     rules: ['stillwater', 'Her rule is sealed too', <>Every <Term id="proof">proof</Term> has to obey it.</>],
     buy: ['claude', 'Two AIs talk, both are Claude', <span className="p-two"><span><AI of="ana" size={44} />hers</span><i aria-hidden="true" /><span><AI of="shop" size={44} />{f.shop.name}'s</span><em>Neither one has her {shirt ? 'numbers' : 'birthday'}.</em></span>],
     proof: ['arbitrum', 'Proof and payment, in one transaction', <><Term id="pay">payWithProof()</Term> checks the proof and takes the <Term id="usdc">USDC</Term>.</>],
-    parcel: ['arbitrum', 'The contract holds the money', <>It is an <Term id="escrow">escrow</Term>: it waits for her answer, or three days.</>],
-    court: ['kleros', 'Kleros rules, the contract obeys', <>Her {shirt ? 'exact measurements never reach' : 'birthday never reaches'} the <Term id="juror">jurors</Term>. The <Term id="ruling">ruling</Term> moves the money.</>],
+    parcel: ['arbitrum', moved ? 'The contract held the money, then paid' : 'The contract holds the money', <>It is an <Term id="escrow">escrow</Term>: {moved ? 'it kept the money until the order was settled.' : 'it waits for her answer, or three days.'}</>],
+    court: ['kleros', moved ? 'Kleros ruled, the contract paid' : 'Kleros rules, the contract obeys', <>Her {shirt ? 'exact measurements never reach' : 'birthday never reaches'} the <Term id="juror">jurors</Term>. The <Term id="ruling">ruling</Term> moves the money.</>],
     end: ['arbitrum', 'The money has moved', <>Every step can be checked below.</>],
   }
 }
@@ -70,7 +70,7 @@ function Way() {
       <section><h3><Mark of="ana" size={26} />Ana says</h3>
         <p>{said ? (live ? said : last!.pieces!.map((p, i) => (p.kind === 'fact' ? <mark key={i}>{p.said}</mark> : p.text))) : 'Whatever she likes, in her own words.'}</p></section>
       <section><h3><Mark of="stillwater" size={26} />The guard on her phone</h3>
-        {cut ? <div className="p-kept">{caught.map((c, i) => c.kind === 'fact' && <em key={i} style={{ animationDelay: `${.2 + i * .12}s` }}>{c.name}</em>)}<b>{caught.length > 1 ? 'stay' : 'stays'} on her phone</b></div> : <p>{said && !live && !caught.length ? 'No number in it. It may pass.' : 'It cuts out every number, name and address.'}</p>}</section>
+        {cut ? <div className="p-kept">{caught.map((c, i) => c.kind === 'fact' && <em key={i} style={{ animationDelay: `${.2 + i * .12}s` }}>{c.name}</em>)}<b>{caught.length > 1 ? 'stay' : 'stays'} on her phone</b></div> : <p>{said && !live && !caught.length ? 'Nothing to cut out here. It may pass.' : 'It cuts out the numbers, names and addresses it recognizes.'}</p>}</section>
       <section data-wait={!through || undefined}><h3><ClaudeMark size={26} />Her AI hears</h3>
         <p>{through ? last!.forAI!.split(/(\[[a-z ]*kept back\])/).map((t, i) => (i % 2 ? <i key={i}>{t.slice(1, -1)}</i> : t)) : 'Only what is left.'}</p></section>
     </div>
