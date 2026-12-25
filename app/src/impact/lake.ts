@@ -43,7 +43,7 @@ interface Swimmer { kind: string; shop: number; size: number; x: number; y: numb
 
 export class Lake {
   private g: CanvasRenderingContext2D; private s: Record<string, Sprite> = {}; private skies: HTMLCanvasElement[] = []; private list = shops(); private swimmers: Swimmer[] = []
-  private W = 0; private H = 0; private k = 1; private dpr = 1; private tall = false
+  private W = 0; private H = 0; private k = 1; private dpr = 1; private pad = 0; private tall = false
   private beat = -1; private since = 0; private now = 0; private last = 0; private frame = 0; private run = false; private life = 0
   private dawn = 0; private small = 0; private calm = 0; private lit: number[] = []; private rings: { x: number; y: number; at: number; c: string; r: number }[] = []
   private still = reducedMotion(); private el: HTMLCanvasElement
@@ -53,10 +53,10 @@ export class Lake {
     const box = this.el.parentElement!.getBoundingClientRect(), turn = ++this.life
     this.W = box.width; this.H = box.height; if (!this.W || !this.H) return
     this.dpr = Math.min(2, devicePixelRatio || 1); this.tall = this.W / this.H < 1.05
-    this.k = this.tall ? Math.min(this.W / 390, this.H / 560) : Math.min(this.H / 660, this.W / 1420)
+    this.pad = this.tall ? 46 : 58; this.k = this.tall ? Math.min(this.W / 390, (this.H - this.pad) / 500) : Math.min((this.H - this.pad) / 600, this.W / 1420) // the bar of the page lies over the top
     const px = this.k * this.dpr, phone = this.tall ? 1 : 0
     const want: [string, Art, number][] = [
-      ...this.list.map((p, i): [string, Art, number] => [`shop${i}`, p.make(), p.w[phone]]), ...this.list.map((p, i): [string, Art, number] => [`fin${i}`, fin(...p.colours), phone ? 30 : 52]),
+      ...this.list.map((p, i): [string, Art, number] => [`shop${i}`, p.make(), p.w[phone]]), ...this.list.map((p, i): [string, Art, number] => [`fin${i}`, fin(...p.colours), phone ? 32 : 66]),
       ...facts.map((f): [string, Art, number] => [f, fishArt(f), phone ? 26 : 40]), ['shark', shark(), phone ? 96 : 250], ['ray', ray(), phone ? 46 : 104], ['whale', whale(), phone ? 170 : 520], ['coin', coin(), phone ? 11 : 18],
       ['ana', figure('ana', 'phone'), phone ? 46 : 62], ['agent', figure('agent', 'phone'), phone ? 46 : 62],
       ['tree', rainTree(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 70 : 130], ['palm', palm(mix('proof-2', 'water', 0.5), mix('proof-2', 'sky-first', 0.35)), phone ? 52 : 96], ['mountain', mountain(), phone ? 520 : 1500],
@@ -68,7 +68,7 @@ export class Lake {
   }
   /** The sky, the mountain and the land. They never change, so each hour is painted once. */
   private paintSky(dawn: boolean) {
-    const el = document.createElement('canvas'), g = el.getContext('2d')!, { W, H, k } = this, m = W / 2, line = (this.tall ? 128 : 152) * k; el.width = this.el.width; el.height = this.el.height; g.scale(this.dpr, this.dpr)
+    const el = document.createElement('canvas'), g = el.getContext('2d')!, { W, H, k } = this, m = W / 2, line = (this.tall ? 128 : 152) * k + this.pad; el.width = this.el.width; el.height = this.el.height; g.scale(this.dpr, this.dpr)
     const bands = dawn ? [mix('sky-first', 'sky-hour', 0.42), mix(mix('agent', 'paper', 0.45), 'sky-hour', 0.28), mix('agent', 'sky-sun', 0.62), mix('sky-sun', 'agent', 0.16), tone('sky-sun')] : [mix('sky-night', 'water-2', 0.35), mix('water-2', 'sky-hour', 0.35), mix('sky-hour', 'agent-2', 0.24), mix('sky-hour', 'agent-2', 0.44), mix('sky-hour', 'agent', 0.5)]
     g.fillStyle = bands[0]; g.fillRect(0, 0, W, H)
     bands.slice(1).forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.ellipse(m, line + 40 * k, (980 - i * 225) * k * (this.tall ? 0.42 : 1), (330 - i * 74) * k * (this.tall ? 0.7 : 1), 0, 0, 7); g.fill() })
@@ -76,14 +76,14 @@ export class Lake {
     const land = dawn ? [mix('proof-2', 'sky-first', 0.52), mix('sky-first', 'sky-sun', 0.36), mix('mist', 'sky-sun', 0.34)] : [mix('water-2', 'deep', 0.35), mix('water-2', 'deep', 0.12), mix('water-2', 'sky-hour', 0.24)]
     land.forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.moveTo(0, line + (i * 34 + 6) * k); g.bezierCurveTo(W * 0.3, line + (i * 34 - 16) * k, W * 0.66, line + (i * 36 + 18) * k, W, line + (i * 30 - 4) * k); g.lineTo(W, H); g.lineTo(0, H); g.fill() })
     const trees: Four[] = [[-118, 214, -62, 176], [122, 214, 66, 176], [-368, 268, -188, 250], [372, 268, 190, 250], [-690, 330, -190, 420], [704, 330, 192, 420]]
-    trees.forEach((t, i) => { const q = this.s[i % 2 ? 'palm' : 'tree'], [x, y] = this.tall ? [t[2], t[3]] : [t[0], t[1]]; g.globalAlpha = dawn ? 1 : 0.5; g.drawImage(dawn ? q.c : q.deep, m + (x - q.w / 2) * k, (y - q.h) * k, q.w * k, q.h * k) })
+    trees.slice(0, this.tall ? 4 : 6).forEach((t, i) => { const q = this.s[i % 2 ? 'palm' : 'tree'], [x, y] = this.tall ? [t[2], t[3]] : [t[0], t[1]]; g.globalAlpha = dawn ? 1 : 0.5; g.drawImage(dawn ? q.c : q.deep, m + (x - q.w / 2) * k, (y - q.h) * k + this.pad, q.w * k, q.h * k) })
     return el
   }
   /** Everything about her: for every shop a whole set, because the AI carries all of it to each. */
   private school() {
     const l = lakes[this.tall ? 1 : 0], old = this.swimmers; let n = 5
     const next = () => { n = (n * 16807 + 11) % 2147483647; return (n & 0xffff) / 0x10000 }
-    this.swimmers = this.list.flatMap((_, shop) => ['shark', 'ray', 'coin', 'coin', 'coin', ...facts, ...(this.tall ? [] : facts)].map((kind, i) => { const a = next() * 6.283, r = Math.sqrt(next()) * 0.86; return { kind, shop, size: kind === 'shark' ? 0.42 : kind === 'ray' ? 0.6 : 0.62 + next() * 0.4, x: l.x + Math.cos(a) * r * l.rx, y: l.y + Math.sin(a) * r * l.ry, wait: next() * 2.7 + (i % 5) * 0.12, high: 90 + next() * 130, u: 0, seed: next() * 9 } }))
+    this.swimmers = this.list.flatMap((_, shop) => ['shark', 'ray', 'coin', 'coin', 'coin', ...facts, ...(this.tall ? [] : facts)].map((kind, i) => { const a = next() * 6.283, r = Math.sqrt(next()) * 0.86; return { kind, shop, size: kind === 'shark' ? 0.56 : kind === 'ray' ? 0.8 : 0.8 + next() * 0.5, x: l.x + Math.cos(a) * r * l.rx, y: l.y + Math.sin(a) * r * l.ry, wait: next() * 2.5 + (i % 5) * 0.1, high: 100 + next() * 170, u: 0, seed: next() * 9 } }))
     old.forEach((o, i) => { if (this.swimmers[i]) this.swimmers[i].u = o.u })
     if (!this.lit.length) this.lit = this.list.map(() => 0)
   }
@@ -101,7 +101,7 @@ export class Lake {
   private draw(dt: number) {
     const { g, W, H, k, now, s } = this, phone = this.tall ? 1 : 0, l = lakes[phone], t = this.still ? 99 : now - this.since; if (!this.skies.length || !s.whale) return
     const near = (v: number, to: number, speed: number) => (this.still ? to : v + (to - v) * (1 - Math.exp(-dt * speed)))
-    this.dawn = near(this.dawn, this.beat > 0 ? 1 : 0, 1.1); this.small = near(this.small, phone && this.beat === 2 ? 1 : 0, 3.4)
+    this.dawn = near(this.dawn, this.beat > 0 ? 1 : 0, 1.1); this.small = near(this.small, this.beat === 2 ? 1 : 0, 3.4)
     const out = this.beat === 0 ? 1 : 0; let sum = 0
     for (const f of this.swimmers) { // each goes its own way in and out of the shops
       const go = clamp((t - 0.7 - f.wait) / 1.5), was = f.u
@@ -111,7 +111,7 @@ export class Lake {
     const gone = sum / Math.max(1, this.swimmers.length), level = 1 - 0.66 * ease(gone * 1.08); this.calm = near(this.calm, out || gone > 0.02 ? 0 : 1, 1.6)
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalAlpha = 1; g.drawImage(this.skies[this.dawn > 0.996 ? 1 : 0], 0, 0, W, H)
     if (this.dawn > 0.004 && this.dawn <= 0.996) { g.globalAlpha = this.dawn; g.drawImage(this.skies[1], 0, 0, W, H); g.globalAlpha = 1 }
-    const z = k * lerp(1, 0.62, this.small); g.translate(W / 2, 0); g.scale(z, z)
+    const z = k * lerp(1, phone ? 0.62 : 0.8, this.small); g.translate(W / 2, this.pad); g.scale(z, z)
     const oval = (q: number, dy = 0) => { g.beginPath(); g.ellipse(l.x, l.y + dy, l.rx * q, l.ry * q, 0, 0, 7) }
     const pic = (q: HTMLCanvasElement, x: number, y: number, w: number, h: number) => g.drawImage(q, x, y, w, h)
     // The bed of the lake, and the water in it.
@@ -124,7 +124,7 @@ export class Lake {
     const below = 1 - ease(gone * 1.4), swim = (n: string, x: number, y: number, a: number, flip = 1) => { const q = s[n]; g.save(); g.translate(x, y); g.scale(flip, 1); g.globalAlpha = a * below; pic(q.deep, -q.w / 2, -q.h / 2, q.w, q.h); g.restore() }
     const u = phone ? 0.24 : 1, w1 = Math.sin(now * 0.24), w2 = Math.sin(now * 0.31 + 1)
     swim('whale', l.x + (60 + 30 * w1) * u, l.y + (phone ? 74 : 72), 0.5); swim('shark', l.x + (-230 + 40 * w2) * u, l.y + (phone ? 34 : 46), 0.9, -1); swim('ray', l.x + (270 - 26 * w1) * u, l.y + (phone ? 52 : 58) + 5 * w2, 0.85)
-    for (const f of this.swimmers) if (f.u <= 0 && f.kind !== 'shark' && f.kind !== 'ray') { const q = s[f.kind], z1 = f.size * 0.72, dir = f.seed > 4.5 ? 1 : -1; g.save(); g.translate(f.x + 9 * Math.sin(now * 0.4 + f.seed) * (phone ? 0.4 : 1), f.y + 3 * Math.sin(now * 0.6 + f.seed * 2)); g.scale(dir * z1, z1); g.globalAlpha = 0.52; pic(q.deep, -q.w / 2, -q.h / 2, q.w, q.h); g.restore() }
+    for (const f of this.swimmers) if (f.u <= 0 && f.kind !== 'shark' && f.kind !== 'ray') { const q = s[f.kind], z1 = f.size * 0.56, dir = f.seed > 4.5 ? 1 : -1; g.save(); g.translate(f.x + 9 * Math.sin(now * 0.4 + f.seed) * (phone ? 0.4 : 1), f.y + 3 * Math.sin(now * 0.6 + f.seed * 2)); g.scale(dir * z1, z1); g.globalAlpha = 0.52; pic(q.deep, -q.w / 2, -q.h / 2, q.w, q.h); g.restore() }
     g.globalAlpha = 1; g.strokeStyle = css(tone('on-water'), 0.16 + 0.14 * this.calm); g.lineWidth = phone ? 1 : 1.6; g.lineCap = 'round'
     for (let i = 0; i < 9; i++) { const y = l.y - l.ry * 0.78 + i * l.ry * 0.2, half = l.rx * (0.05 + ((i * 37) % 10) / 90), x = l.x + l.rx * 0.62 * Math.sin(i * 2.4 + now * 0.05); g.beginPath(); g.moveTo(x - half, y); g.lineTo(x + half, y); g.stroke() }
     this.rings = this.rings.filter((r) => now - r.at < 2.6)
@@ -135,10 +135,10 @@ export class Lake {
     // Every shop that asked sees one fin.
     this.list.forEach((p, i) => {
       const on = this.beat >= p.from && t > (this.beat === p.from ? 1.9 + (i % 4) * 0.55 : 0) ? 1 : 0, was = this.lit[i]
-      this.lit[i] = near(was, on, 3.6); if (on && was < 0.03 && this.lit[i] >= 0.03 && !this.still) this.ring(p.fin[phone * 2], p.fin[phone * 2 + 1] + 2, tone('proof'), phone ? 34 : 74)
+      this.lit[i] = near(was, on, 3.6); if (on && was < 0.03 && this.lit[i] >= 0.03 && !this.still) this.ring(p.fin[phone * 2], p.fin[phone * 2 + 1] + 2, tone(p.from === 1 ? 'proof' : 'on-water'), phone ? 38 : 92)
       if (this.lit[i] < 0.01) return
       const q = s[`fin${i}`], x = p.fin[phone * 2] + (phone ? 3 : 8) * Math.sin(now * 0.5 + i), y = p.fin[phone * 2 + 1], up = away(this.lit[i]), show = q.h * up, dir = p.at[0] < 0 ? -1 : 1
-      g.save(); g.translate(x, y); g.fillStyle = css(tone('bottom'), 0.34 * up); g.beginPath(); g.ellipse(0, 5, q.w * 1.25, q.w * 0.2, 0, 0, 7); g.fill(); g.strokeStyle = css(tone('proof'), 0.9 * up); g.lineWidth = phone ? 1.2 : 2; g.beginPath(); g.ellipse(0, 1, q.w * 0.78, q.w * 0.17, 0, 0, 7); g.stroke(); g.scale(dir, 1); g.drawImage(q.c, 0, 0, q.c.width, Math.max(1, q.c.height * up), -q.w / 2, -show, q.w, show); g.restore()
+      g.save(); g.translate(x, y); g.fillStyle = css(tone('bottom'), 0.34 * up); g.beginPath(); g.ellipse(0, 5, q.w * 1.25, q.w * 0.2, 0, 0, 7); g.fill(); g.strokeStyle = css(tone(p.from === 1 ? 'proof' : 'on-water-soft'), 0.9 * up); g.lineWidth = phone ? 1.2 : 2.2; g.beginPath(); g.ellipse(0, 1, q.w * 0.78, q.w * 0.17, 0, 0, 7); g.stroke(); g.scale(dir, 1); g.drawImage(q.c, 0, 0, q.c.width, Math.max(1, q.c.height * up), -q.w / 2, -show, q.w, show); g.restore()
     })
     pic(a.c, l.x - a.w / 2, foot - a.h, a.w, a.h)
     // The shops. The ones that are not asked yet wait in the dusk.
@@ -155,9 +155,10 @@ export class Lake {
     const type = phone ? 14.5 : 23; g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
     this.list.forEach((p, i) => {
       const q = s[`shop${i}`], full = got[i] / Math.max(1, all[i]), much = clamp(full * 2.2 - 0.3) * (out ? 1 : clamp(1 - t * 1.4)), one = this.lit[i], word = one > 0.02 ? p.word : 'everything', pop = one > 0.02 ? away(one) : much; if (pop < 0.02) return
-      const next = p.from === 3 && one > 0.02, wide = g.measureText(word).width + type * 1.3, h = type * 1.75, edge = W / 2 / z - wide / 2 - 5, x = clamp(p.at[phone * 2], -edge, edge), y = p.at[phone * 2 + 1] - q.h - h * 0.62 - (next ? type * 0.9 : 0), b = phone ? 2 : 3.5
-      g.save(); g.translate(x, y); g.scale(1, pop); g.fillStyle = one > 0.02 ? tone('proof') : tone('leak'); g.fillRect(-wide / 2, -h / 2, wide, h); g.fillStyle = mix('paper', 'mist', 0.15); g.fillRect(-wide / 2 + b, -h / 2 + b, wide - 2 * b, h - 2 * b); g.fillStyle = tone('ink'); g.fillText(word, 0, type * 0.07)
-      if (next) { g.font = `600 ${type * 0.76}px 'Anuphan Variable', sans-serif`; g.fillText('next', 0, h / 2 + type * 0.62); g.font = `700 ${type}px 'Bai Jamjuree', sans-serif` }
+      const next = p.from === 3 && one > 0.02, b = phone ? 2 : 3.5, h = type * 1.75, more = next ? type * 2.35 : 0, own = g.measureText(word).width + type * 1.2, wide = own + more, edge = W / 2 / z - wide / 2 - 5, x = clamp(p.at[phone * 2], -edge, edge), y = p.at[phone * 2 + 1] - q.h - h * 0.62
+      // Jade is only for a proof that works today. What is planned has a plain edge and says so.
+      g.save(); g.translate(x - wide / 2, y); g.scale(1, pop); g.fillStyle = one > 0.02 ? (next ? mix('water', 'sky-hour', 0.3) : tone('proof')) : tone('leak'); g.fillRect(0, -h / 2, wide, h); g.fillStyle = mix('paper', 'mist', 0.15); g.fillRect(b, -h / 2 + b, own - (next ? b : 2 * b), h - 2 * b); g.fillStyle = tone('ink'); g.fillText(word, own / 2, type * 0.07)
+      if (next) { g.font = `600 ${type * 0.8}px 'Anuphan Variable', sans-serif`; g.fillStyle = tone('on-water'); g.fillText('next', own + more / 2 - b / 2, type * 0.05); g.font = `700 ${type}px 'Bai Jamjuree', sans-serif` }
       g.restore()
     })
   }
