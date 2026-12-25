@@ -45,7 +45,7 @@ export function during(step: Step, time: number) {
   const y = u * u * leg.from[1] + 2 * u * t * mid[1] + t * t * leg.to[1]
   const change = leg.then ? 1 - 0.4 * Math.exp(-(((t - 0.5) / 0.09) ** 2)) : 1 // it closes for a moment while it becomes something else
   return {
-    x, y, t, leg: i, size: Math.min(1, Math.max(0, leg.then ? (since + 620) / 420 : (since + 340) / 340)) * change, token: leg.then && t > 0.5 ? leg.then : leg.token, lit: leg.lit,
+    x, y, t, leg: i, size: Math.min(1, Math.max(0, leg.then ? (since + 620) / 420 : (since + 340) / 340)) * change, token: leg.then && t > 0.5 ? leg.then : leg.token, lit: since < 0 && i ? step.legs[i - 1].lit : leg.lit,
     since, waits: since < 0, landed: raw >= 1 && i === step.legs.length - 1, after: ms - goes(step), curve: curveOf(leg),
   }
 }
@@ -63,15 +63,17 @@ export function lookAt(steps: Step[], i: number, ms: number): Look | null {
   return { x: d.x, y: d.y, k: Math.min(2.1, Math.max(1.5, 1500 / (far * 0.6 + 500))) }
 }
 
+type Gate = '' | 'open' | 'shut'
 /** What stands where at this moment: the money in the pavilion, the shirt on the scales, the votes. */
-export function standing(step: number, steps: Step[], ms: number) {
-  if (step < 0) return { coin: true, shirt: 'wrong' as const, votes: 0, checks: 0, fold: false, walked: 0, glow: false } // at rest the picture tells the whole story
+export function standing(step: number, steps: Step[], ms: number): { coin: boolean; shirt: 'wrong' | null; votes: number; checks: number; gate: Gate; fold: boolean; walked: number; glow: boolean } {
+  if (step < 0) return { coin: true, shirt: 'wrong' as const, votes: 0, checks: 0, gate: '' as Gate, fold: false, walked: 0, glow: false } // at rest the picture tells the whole story
   const d = during(steps[step], ms)
   return {
     coin: (step === 3 && d.landed) || step === 4 || step === 5 || (step === 6 && (d.leg === 0 || d.waits)),
     shirt: (step === 5 && d.landed) || step === 6 ? ('wrong' as const) : null,
     votes: step === 5 ? Math.min(3, Math.max(0, Math.floor((d.after - 250) / 330))) : step === 6 ? 3 : 0,
     checks: step > 3 ? 3 : step < 3 || d.leg === 0 ? 0 : Math.min(3, Math.max(0, Math.floor((d.since + 1750) / 240))), // the contract's three checks, one after another
+    gate: (step === 1 && d.landed) || (step === 2 && d.leg === 0 && d.t < 0.12) ? 'shut' : (step === 1 && d.t > 0.45) || (step === 2 && d.leg === 0 && d.t < 0.3) ? 'open' : '', // her rule closes around the question it allows
     fold: step === 2 && ((d.leg === 0 && d.t > 0.85) || (d.leg === 1 && d.t < 0.6)), // her facts close into the seal
     walked: steps.slice(0, step).reduce((n, s) => n + s.legs.length, 0) + d.leg + (d.landed ? 1 : 0),
     glow: step === steps.length - 1 && d.after > BACK,

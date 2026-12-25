@@ -154,7 +154,8 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     const d = during(steps[i], ms)
     const stays = i === steps.length - 1 // the money stays with Ana at the end
     const next = during(steps[i], ms + 40), lean = Math.max(-16, Math.min(16, (next.leg === d.leg ? next.x - d.x : 0) * 0.42)), near = Math.pow(rest.current.k, -0.4)
-    g.style.opacity = (d.landed && !stays) || !d.size ? '0' : '1'
+    const on = steps[i + 1]?.legs[0], goesOn = on && !on.wait && on.token === d.token // the next step takes it from here
+    g.style.opacity = (d.landed && !stays && !goesOn) || !d.size ? '0' : '1'
     g.style.transform = `translate(${d.x.toFixed(2)}px, ${d.y.toFixed(2)}px) rotate(${lean.toFixed(2)}deg) scale(${((0.5 + 0.5 * d.size) * (tall ? 1.3 : 1.12) * near).toFixed(3)})`
     const over = d.y < plan.line
     if (above.current !== null && over !== above.current && d.t > 0.02 && !d.waits && !reducedMotion() && splash.current) { // it breaks the surface

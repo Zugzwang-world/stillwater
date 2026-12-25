@@ -39,7 +39,7 @@ const trailOf = { word: 'var(--agent)', ask: 'var(--paper)', sealed: 'var(--proo
 const slices = [[0, 58], [66, 52], [126, 46], [180, 40], [228, 34], [270, 28], [306, 23], [337, 18], [362, 14]]
 
 /** `data-far` is how much of the camera's way a thing goes along: the further off it is, the slower it passes. */
-export const World = memo(function World({ plan, view, steps, traveller, trail, splash, coin, shirt, votes, checks, fold, walked, glow }: { plan: Plan; view: View; steps: Step[]; traveller: Ref<SVGGElement>; trail: Ref<SVGPathElement>; splash: Ref<SVGGElement> } & Standing) {
+export const World = memo(function World({ plan, view, steps, traveller, trail, splash, coin, shirt, votes, checks, gate, fold, walked, glow }: { plan: Plan; view: View; steps: Step[]; traveller: Ref<SVGGElement>; trail: Ref<SVGPathElement>; splash: Ref<SVGGElement> } & Standing) {
   const { line, peak } = plan
   const isWide = plan === wide
   const X = (x: number) => (x - 24) * peak.k + peak.x
@@ -109,6 +109,7 @@ export const World = memo(function World({ plan, view, steps, traveller, trail, 
       </g>
       <path d={wave(line, 3, 90).replace(/ V3000.*$/, '')} fill="none" stroke="var(--on-water)" strokeWidth="2.5" opacity=".85" className="topline" />
       <g className="route" data-glow={glow || undefined}>{steps.flatMap((s) => s.legs).map((l, i) => <g key={i} data-on={i < walked || undefined} style={{ '--i': i, stroke: trailOf[l.token] } as never}><path d={curveOf(l)} pathLength={1} /><path d={curveOf(l)} pathLength={1} /></g>)}</g>
+      <g className="world-gate" data-now={gate || undefined} transform={`translate(${plan.touch.x} ${line - 4})`}><circle r="54" pathLength={100} /></g>
       <g ref={splash} className="splash"><ellipse rx="60" ry="9" /><ellipse rx="34" ry="5" /></g>
       <path ref={trail} className="trail" fill="none" stroke="var(--paper)" strokeWidth="3.5" strokeLinecap="round" pathLength={1} />
       <g ref={traveller} className="traveller" style={{ opacity: 0 }}>
