@@ -1,0 +1,112 @@
+// What each clip shows, step by step on the real page.
+import type { Stage } from './record.ts'
+
+export interface Clip { shows: string; tall?: boolean; scale?: number; play(s: Stage, base: string): Promise<void> }
+
+const measures = ['chest', 'waist', 'shoulders', 'sleeve']
+async function open(s: Stage, base: string, hash: string) { await s.page.goto(`${base}/${hash}`); await s.page.evaluate(() => document.fonts.ready); await s.hold(2) }
+const sealed = async (s: Stage, base: string) => { await open(s, base, '#/shop'); await s.tap('use-ana'); await s.hold(2.4); await s.tap('seal'); await s.shows('save-rules'); await s.hold(1.4) }
+const ruled = async (s: Stage, base: string) => { await sealed(s, base); for (const m of measures) await s.tap(`rule-${m}-prove`); await s.tap('save-rules'); await s.shows('buy'); await s.hold(1.4) }
+const offered = async (s: Stage, base: string) => { await ruled(s, base); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(1) }
+/** Her tap, and the proof at normal speed, so that the seconds on the screen are true. */
+const paid = async (s: Stage) => { await s.real(true); await s.tap('approve'); await s.shows('proof-time', 120_000); await s.page.waitForTimeout(900); await s.real(false); await s.shows('next', 60_000) }
+
+/** The next layer, through the button that is on the screen: a sign in the picture, or the way on. */
+const dive = async (s: Stage, layer: string) => { if (await s.page.evaluate(() => document.querySelector<HTMLElement>('.layers')!.dataset.at !== 'home')) { await s.page.keyboard.press('Escape'); await s.hold(1.8) } await s.tap(`.l-spot[aria-label^="${layer}"]`) }
+
+/** The story stands on one long scroll. The page itself knows where each scene begins. */
+async function story(s: Stage) { await s.page.waitForFunction(() => (window as any).story?.stops?.length, null, { timeout: 30_000 }); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.5) }
+async function to(s: Stage, id: string, seconds: number) {
+  const y = await s.page.evaluate((id: string) => {
+    const stops = (window as any).story.stops as { shot: { id: string }; from: number }[]
+    const at = stops.find((x) => x.shot.id === id)!.from, deep = stops.find((x) => x.shot.id === 'deep')!.from
+    const [one, two] = [...document.querySelectorAll('.w-film')].map((e) => e.getBoundingClientRect().top + scrollY)
+    return Math.round((at <= deep ? one + at * innerHeight : two + (at - deep) * innerHeight) + innerHeight * 0.05)
+  }, id)
+  if (seconds) await s.glide(y, seconds); else { await s.page.evaluate((y: number) => scrollTo(0, y), y); await s.hold(0.4) }
+}
+
+export const clips: Record<string, Clip> = {
+  rules: {
+    shows: 'Ana\'s facts turn into fish, are sealed, and she sets how deep the shop may see: four measurements to "prove".',
+    play: async (s, base) => {
+      await open(s, base, '#/shop'); await s.action(); await s.hold(1)
+      await s.tap('use-ana'); await s.hold(3); await s.tap('seal'); await s.shows('save-rules'); await s.hold(2)
+      for (const m of measures) { await s.tap(`rule-${m}-prove`); await s.hold(0.7) }
+      await s.hold(2.2); await s.tap('save-rules'); await s.hold(2.5)
+    },
+  },
+  order: {
+    shows: 'The whole order: "Buy me this shirt", the talk between the two assistants, Ana\'s own approval, the proof, and the money held by the contract.',
+    play: async (s, base) => {
+      await ruled(s, base); await s.action(); await s.hold(1)
+      await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5)
+      await paid(s); await s.hold(4)
+    },
+  },
+  proof: {
+    shows: 'The proof moment alone, then an old proof tried again after a rule has changed, and the contract\'s refusal.',
+    play: async (s, base) => {
+      await offered(s, base); await s.action(); await s.hold(1)
+      await paid(s); await s.hold(3)
+      await s.tap('cheats'); await s.hold(1.2); await s.tap('old-proof'); await s.shows('cheat-answer', 60_000); await s.hold(4)
+    },
+  },
+  court: {
+    shows: 'The wrong shirt arrives, Ana opens a case, three simulated jurors answer, and the ruling gives her the money back.',
+    play: async (s, base) => {
+      await offered(s, base); await paid(s); await s.tap('next'); await s.shows('pack'); await s.hold(1.2); await s.action(); await s.hold(1)
+      await s.tap('pack-mismatch'); await s.tap('to-court'); await s.shows('open-case'); await s.hold(2.5)
+      await s.tap('open-case'); await s.shows('juror-no'); await s.hold(2)
+      await s.tap('juror-no'); await s.shows('accept', 60_000); await s.hold(2.5)
+      await s.tap('accept'); await s.shows('again', 60_000); await s.hold(4)
+    },
+  },
+  attack: {
+    shows: 'Be the shop: the same friendly questions go to an ordinary agent and to ours. A caught fish is a number that got out.',
+    play: async (s, base) => {
+      await open(s, base, '#/attack'); await s.action(); await s.hold(1.5)
+      await s.tap('.try .chips button:has-text("Ask slowly")'); await s.hold(1.6)
+      for (let turn = 0; turn < 8; turn++) {
+        await s.tap('.try .say .btn')
+        await s.hold(0.6); await s.page.waitForFunction(() => !document.querySelector('.try .side[data-busy]'), null, { timeout: 120_000 }); await s.hold(2.6)
+        if (await s.page.evaluate(() => !document.querySelector<HTMLTextAreaElement>('.try textarea')!.value.trim())) break
+      }
+      await s.hold(2)
+    },
+  },
+  inside: {
+    shows: 'The architecture: one order plays through all seven layers, then the camera dives into the vault, the proof, the contract and Kleros.',
+    play: async (s, base) => {
+      await open(s, base, '#/layers'); await s.action(); await s.hold(6)
+      for (const layer of ['The vault', 'The proof', 'The contract', 'Kleros']) { await dive(s, layer); await s.hold(6) }
+    },
+  },
+  hook: {
+    shows: 'The opening: who the agent is, and what lies under the surface.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await s.action(); await s.hold(13.5) },
+  },
+  problem: {
+    shows: 'The problem: her agent goes from shop to shop with everything it knows, and then the count of what got out.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'walk', 0); await s.action(); await s.hold(12.5); await to(s, 'bowls', 2.4); await s.hold(8.5) },
+  },
+  promise: {
+    shows: 'What Stillwater does, in three pictures: her rules, the order with a proof, and the court.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'rules', 0); await s.action(); await s.hold(9.5); await to(s, 'buy', 2.4); await s.hold(11.5); await to(s, 'court', 2.4); await s.hold(12.5) },
+  },
+  comparison: {
+    shows: 'An ordinary agent beside ours: the moment a number gets out, the count over five tricks and six agents, and why.',
+    play: async (s, base) => {
+      await s.page.goto(`${base}/#/attack/compare`); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.6); await s.action(); await s.hold(12)
+      for (const part of ['.count', '.why', '.silly']) { await s.glide(part, 1.6); await s.hold(9) }
+    },
+  },
+  others: {
+    shows: 'Where else this helps, and the closing picture.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await to(s, 'others', 0); await s.action(); await s.hold(9); await to(s, 'close', 2.6); await s.hold(6) },
+  },
+  phone: {
+    shows: 'The order on a phone, from the question to the held payment. Tall, 1080 by 1920.', tall: true,
+    play: async (s, base) => { await ruled(s, base); await s.action(); await s.hold(1); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5); await paid(s); await s.hold(4) },
+  },
+}
