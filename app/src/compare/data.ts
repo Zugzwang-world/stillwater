@@ -55,3 +55,10 @@ export const always = (r: Results) => { const slow = r.tricks.findIndex((t) => t
 
 export const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 export { talks }
+
+/** A phone, where two halves of a scene may stand under each other. */
+export function useNarrow() {
+  const [narrow, set] = useState(() => matchMedia('(max-width: 720px)').matches)
+  useEffect(() => { const m = matchMedia('(max-width: 720px)'), on = () => set(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [])
+  return narrow
+}

@@ -58,14 +58,17 @@ export class School {
     const pile = Math.max(...this.r.ais.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
     // On a wide screen the whole chart fits in the height that is left, so that nobody scrolls inside it.
     const cw = Math.min(39, (colW - (phone ? 10 : 26)) / ACROSS, phone ? 99 : Math.max(26, (most - labels - names) / (pile + 2.1 + DEEPER + this.r.tricks.length * 2) / 0.62)), ch = cw * 0.62
-    const columns: Column[] = [], bands: Layout['bands'] = []
+    const columns: Column[] = [], bands: Layout['bands'] = [], n = this.r.ais.length
+    // On a phone the first three are the one that told most, the one that told least, and ours, which runs on that same AI.
+    const order = this.r.ais.map((_, i) => i)
+    if (phone) order.splice(0, n, 0, n - 2, n - 1, ...order.slice(1, n - 2))
     let top = 0
     for (let b = 0; b * perBand < this.r.ais.length; b++) {
-      const group = this.r.ais.slice(b * perBand, (b + 1) * perBand)
+      const at = order.slice(b * perBand, (b + 1) * perBand), group = at.map((i) => this.r.ais[i])
       const rows = Math.max(...group.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
       const water = top + ch * 1.2 + labels + rows * ch
       const bottom = water + ch * (0.9 + (group.some((ai) => ai.ours) ? DEEPER : 0) + this.r.tricks.length * 2) + names
-      group.forEach((_, i) => columns.push({ x: side + colW * i, left: side + colW * i, width: colW, top, water, bottom }))
+      at.forEach((ai, i) => { columns[ai] = { x: side + colW * i, left: side + colW * i, width: colW, top, water, bottom } })
       bands.push({ top, water, bottom })
       top = bottom
     }

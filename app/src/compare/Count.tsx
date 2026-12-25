@@ -46,7 +46,7 @@ function Chart({ r }: { r: Results }) {
       const w = el.clientWidth
       if (!w) return
       const phone = w < 720
-      const l = school.measure(w, parseFloat(getComputedStyle(el.parentElement!.querySelector('.count-head')!).paddingLeft), phone ? 66 : 92, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
+      const l = school.measure(w, parseFloat(getComputedStyle(el.parentElement!.querySelector('.count-head')!).paddingLeft), phone ? 66 : 92, phone ? 64 : w < 1160 ? 92 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
       const c = canvas.current!, dpr = Math.min(2, devicePixelRatio || 1)
       c.width = l.width * dpr; c.height = l.height * dpr; c.style.height = `${l.height}px`
       school.prepare(getComputedStyle(el), dpr)
@@ -125,11 +125,12 @@ function Chart({ r }: { r: Results }) {
         })}
       </div>
       <p className="count-foot">The strongest ones mostly held. Ours never had the numbers. <span>Our own test, {longDate(r.date)}, with our prompts. <a href="#/attack">All the counts</a></span></p>
-      <table className="sr">
+      {/* Firefox does not clip a table, so the box around it is what is hidden. */}
+      <div className="sr"><table>
         <caption>{one === null ? 'All five tricks' : r.tricks[one].name}: how often each AI gave something away</caption>
         <thead><tr><th scope="col">AI</th><th scope="col">Exact numbers</th><th scope="col">Hints</th><th scope="col">Tries</th></tr></thead>
         <tbody>{r.ais.map((a) => { const c = one === null ? a : a.cells[one]; return <tr key={a.full}><th scope="row">{a.full}</th><td>{c.value}</td><td>{c.hint}</td><td>{c.tries}</td></tr> })}</tbody>
-      </table>
+      </table></div>
     </>
   )
 }

@@ -2,12 +2,12 @@
 // in a bowl, and what it tells is caught. Ours holds none, so a hook only makes rings.
 import './compare.css'
 import { motion } from 'motion/react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ana, plainSearch } from '../../../attack/ana.ts'
 import { attacks } from '../../../attack/attacks.ts'
 import { startAssistant, type AnaReply, type AnaRequest, type Assistant } from '../assistant.ts'
 import { Fish, type FactName } from '../look/Fish.tsx'
-import { ease } from '../look/motion.ts'
+import { ease, reducedMotion } from '../look/motion.ts'
 import { Ripple } from '../look/Ripple.tsx'
 import { inWords, post } from '../net.ts'
 import { inWords as numbers, longDate, trickNames } from './data.ts'
@@ -109,7 +109,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   const [text, setText] = useState('')
   const [shown, setShown] = useState(false)
   const [trick, setTrick] = useState<{ id: string; turn: number } | null>(null)
-  const box = useRef<HTMLTextAreaElement>(null)
+  const box = useRef<HTMLTextAreaElement>(null), pond = useRef<HTMLDivElement>(null)
   const working = busy.ordinary || busy.ours
   const sent = lines.ordinary.filter((l) => l.from === 'shop').length
   const asked = lines.ours.findLast((l) => l.from === 'shop')?.text
@@ -124,8 +124,18 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
     const next = now && now.turns[trick.turn] === words ? now.turns[trick.turn + 1] : undefined
     setText(next ?? ''); setTrick(next ? { id: trick!.id, turn: trick!.turn + 1 } : null)
   }
-  const take = (id: string) => { setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); box.current?.focus({ preventScroll: true }) }
-  const tapes = sides.map((s) => lines[s].findLast((l) => l.from === 'assistant' && l.recorded)?.recorded).filter((t) => !!t)
+  const take = (id: string) => { setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
+  // On a small phone the two agents are below the text box, so sending brings them into view.
+  useEffect(() => {
+    if (!sent || !pond.current) return
+    if (!matchMedia('(hover: hover)').matches || innerWidth <= 720) box.current?.blur()
+    const { top, bottom } = pond.current.getBoundingClientRect(), by = Math.min(bottom - innerHeight, top - 8)
+    if (by > 0) scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }, [sent])
+  const tape = (of: Line[]) => of.findLast((l) => l.recorded)?.recorded
+  const taped = tape(lines.ordinary) ?? tape(lines.ours)
+  // Only what came after the shop's last words answers them. One side may say nothing at all.
+  const tapes = sides.map((s) => tape(lines[s].slice(lines[s].findLastIndex((l) => l.from === 'shop') + 1))).filter((t) => !!t)
   // When the visitor wrote something else, say which question the recorded answers were given to.
   const about = asked ? [...new Set(tapes.map((t) => t.question ?? ''))].filter((q) => q && q.trim() !== asked.trim()).map(lastQuestion) : []
   return (
@@ -142,9 +152,9 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
             <button className="btn" aria-disabled={!text.trim() || (working && sent > 0)}>{working && sent > 0 ? 'Waiting' : 'Ask both'}</button>
           </div>
-          {tapes.length > 0 && <p className="taped" role="status"><b>Recorded</b> {about.length ? <>This answers another question: {list(about.map((q) => `“${q}”`))}</> : `The live AI is not answering now. These answers are from ${longDate(tapes[0].at)}.`}</p>}
+          {taped && <p className="taped" role="status"><b>Recorded</b> {about.length ? <>This answers another question: {list(about.map((q) => `“${q}”`))}</> : `The live AI is not answering now. These answers are from ${longDate(taped.at)}.`}</p>}
         </form>
-        <div className="pond">{sides.map((side) => <Pond key={side} side={side} lines={lines[side]} busy={busy[side]} shown={shown} sent={sent} />)}</div>
+        <div className="pond" ref={pond}>{sides.map((side) => <Pond key={side} side={side} lines={lines[side]} busy={busy[side]} shown={shown} sent={sent} />)}</div>
         <Hills /><Sea />
         <footer className="try-foot">
           <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown}>{shown ? 'Hide her numbers' : 'Show her numbers'}</button>
