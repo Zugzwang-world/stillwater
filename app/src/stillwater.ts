@@ -3,7 +3,7 @@ import { privateKeyToAccount } from 'viem/accounts'
 import { parseAbi, parseEventLogs, type Account, type Address, type Hex, type PublicClient, type TransactionReceipt, type WalletClient } from 'viem'
 import abis from './abi.json' with { type: 'json' }
 import { factsSeal, proverInput, rulesSeal, vaultKey, type Ask, type Vault } from '../../zk/vault.ts'
-import { prove, type Answer } from '../../zk/prove.ts'
+import { NoProof, prove, type Answer } from '../../zk/prove.ts'
 
 export const erc20 = parseAbi(['function approve(address, uint256) returns (bool)', 'function balanceOf(address) view returns (uint256)'])
 const courtAbi = parseAbi([
@@ -21,10 +21,12 @@ export interface Order {
   termsId: bigint; proven: bigint; disputeId: bigint; localId: bigint
 }
 export const STATES = ['none', 'paid', 'packed', 'in court', 'settled'] as const
+/** One run of the prover, for whoever wants to show it. Without an answer the vault refused. */
+export interface Made { ms: number; answer?: Answer; asked: { list: bigint; shop: bigint; question: bigint; order: bigint } }
 /** Whoever signs: an account held here, or an address whose keys are held behind the connection. */
 type Signer = Account | Address
 
-export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresses: Addresses, files: { wasm: string; zkey: string }) {
+export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresses: Addresses, files: { wasm: string; zkey: string }, onProof?: (made: Made) => void) {
   const { pub, wallet } = net
   const done = async (request: Promise<Hex>): Promise<TransactionReceipt> => {
     const receipt = await pub.waitForTransactionReceipt({ hash: await request })
@@ -100,7 +102,12 @@ export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresse
     answer: async function (vault: Vault, entry: number, termsId: bigint, buyer: Address, keep = 15, number = 0n, on = list) {
       const [question, order, terms] = await Promise.all([deal.read('questionFor', [termsId, keep]),
         deal.read('orderRef', [termsId, keep, buyer, number]), deal.read('terms', [termsId])])
-      return prove(proverInput(vault, { shop: terms.shop, question, order }, await this.place(entry, on)), files)
+      const place = await this.place(entry, on)
+      const asked = { list: place.root, shop: BigInt(terms.shop), question: BigInt(question), order: BigInt(order) }
+      const input = proverInput(vault, { shop: terms.shop, question, order }, place)
+      const started = performance.now()
+      const made = (answer?: Answer) => onProof?.({ ms: performance.now() - started, answer, asked })
+      return prove(input, files).then((answer) => { made(answer); return answer }, (error) => { if (error instanceof NoProof) made(); throw error })
     },
   }
 }

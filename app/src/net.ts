@@ -2,6 +2,8 @@
 // connection to send, and whoever runs the connection signs (the practice chain, or the Mac's signer).
 import { createPublicClient, createWalletClient, custom, defineChain, http, type Address, type Transport } from 'viem'
 import type { PracticeSteps, StepInputs, StepName } from '../../practice/steps.ts'
+import { feed } from './chain/feed.ts'
+import { heardProof, watched } from './chain/watch.ts'
 import { replayAna, replayShop, replaySuggest } from './recorded/replay.ts'
 import { takeFromChain } from './shops.ts'
 import { calls, type Addresses, type Stillwater } from './stillwater.ts'
@@ -31,7 +33,9 @@ export async function connect(): Promise<Net> {
   const response = wanted ? null : await fetch('/network.json', { cache: 'no-store' }).catch(() => null)
   const deployment: Deployment | null = response?.ok && response.headers.get('content-type')?.includes('json') ? await response.json() : null
   if (!deployment?.addresses) return (own ??= inThisPage().catch((error) => { own = undefined; throw error })) // the file a website serves there says so too
-  const { s } = lineTo(deployment, http(`${location.origin}/rpc`, { timeout: 60_000 }), deployment.network === 'practice' ? 100 : 1500)
+  const { transport, start } = watched(http(`${location.origin}/rpc`, { timeout: 60_000 }), deployment, false)
+  const { s } = lineTo(deployment, transport, deployment.network === 'practice' ? 100 : 1500)
+  await start(s).catch(() => {}) // the feed only shows, so the shop goes on without it
   if (deployment.network === 'arbitrum') takeFromChain(await postedOffers(deployment, s))
   return { deployment, s, inPage: false }
 }
@@ -43,7 +47,7 @@ function lineTo(deployment: Deployment, transport: Transport, pollingInterval: n
   })
   const pub = createPublicClient({ chain, transport, pollingInterval })
   const wallet = createWalletClient({ chain, transport })
-  return { s: calls({ pub, wallet }, deployment.addresses, { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' }) }
+  return { s: calls({ pub, wallet }, deployment.addresses, { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' }, heardProof) }
 }
 
 let own: Promise<Net> | undefined // everybody on this page shares it
@@ -51,8 +55,9 @@ async function inThisPage(): Promise<Net> {
   const [{ pageChain, request }, { offersNow }, { practiceSteps }, { clients }] = await Promise.all([
     import('./chain/page.ts'), import('./chain/offers.ts'), import('../../practice/steps.ts'), import('../../practice/clients.ts')])
   const recorded: Deployment = await pageChain()
-  const transport = custom({ request }, { retryCount: 0 })
+  const { transport, start } = watched(custom({ request }, { retryCount: 0 }), recorded, true)
   const { s } = lineTo(recorded, transport, 20)
+  await start(s).catch(() => {}) // the feed only shows, so the shop goes on without it
   // The prover's files are the largest part of the site, so they come now and not at the first proof.
   for (const file of ['answer.wasm', 'answer.zkey']) void fetch(`/zk/${file}`, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {})
   return { deployment: await offersNow(recorded, s), s, inPage: true, steps: practiceSteps(clients(transport), s) }
@@ -67,6 +72,7 @@ export const practiceStep = <N extends StepName>(net: Net, name: N, input: StepI
 export async function resetChain(net: Net): Promise<Net> {
   if (!net.inPage) return net
   await (await import('./chain/page.ts')).freshPageChain()
+  feed.clear()
   return (own = inThisPage())
 }
 
