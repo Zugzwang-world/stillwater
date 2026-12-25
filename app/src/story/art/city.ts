@@ -114,7 +114,8 @@ export const oldTown = (): Art => {
 
 /** A songthaew, the red truck that is the bus of this town. It drives to the left. Box 200 by 104. */
 export const songthaew = (): Art => {
-  const red = 'leak', r = mix(red, 'agent-2', 0.12), d = mix('leak-2', 'deep', 0.3), glass = mix('sky-sun', 'paper', 0.2), dark = mix('ink', 'deep', 0.4), pale = mix('mist', 'sky-hour', 0.12)
+  const r = mix('sky-hour', 'mist', 0.36), d = mix('sky-hour', 'water-2', 0.45), // the pale one of the outer lines: red is kept for a leak
+    glass = mix('sky-sun', 'paper', 0.2), dark = mix('ink', 'deep', 0.4), pale = mix('mist', 'sky-hour', 0.12)
   return art(200, 104, `
     ${path('M14 84 V58 C14 52 18 50 24 49 L36 47 L52 24 C54 21 57 20 60 20 H84 V84 Z', r)}${path('M43 46 L56 27 H76 V46 Z', glass)}${path('M62 46 L68 27 H72 L66 46 Z', r)}
     ${path('M84 12 C84 8 87 6 91 6 H184 C189 6 191 9 191 13 V84 H84 Z', r)}${path('M96 22 H182 V48 H96 Z', glass)}${rect(122, 22, 4, 26, r)}${rect(152, 22, 4, 26, r)}

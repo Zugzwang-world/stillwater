@@ -2,7 +2,7 @@
 import type { FactName } from '../look/Fish.tsx'
 import { vendor } from '../vendor/vendor.ts'
 import { fishArt, outlineFish } from './art/fish.tsx'
-import { armDown, armPhone, armReach, armsOut, dress, foot, scarf, skirt, upper } from './art/people.ts'
+import { armDown, armPhone, armReach, armsOut, armWave, dress, foot, scarf, skirt, upper } from './art/people.ts'
 import { bowlBack, bowlFront, bowlTop, bowlWater, hook } from './art/things.ts'
 import { mix, rgb } from './paint.ts'
 import type { Kit } from './stage.ts'
@@ -14,9 +14,9 @@ export const QUAY = 26
 export const display = (px: number, weight = 700) => `${weight} ${px}px 'Bai Jamjuree', 'Anuphan Variable', sans-serif`
 export const plain = (px: number, weight = 500) => `${weight} ${px}px 'Anuphan Variable', sans-serif`
 
-export interface Person extends Piece { step(phase: number, much: number): void; breathe(now: number): void; body: Piece; arm: Piece }
+export interface Person extends Piece { step(phase: number, much: number): void; breathe(now: number): void; body: Piece; arm: Piece; head?: Piece; far?: Piece }
 /** A standing or walking figure, 552 high before scaling, her feet at the origin, facing left. */
-export function person(k: Kit, who: keyof typeof dress, arms: 'phone' | 'empty' | 'out' | 'reach', p: Partial<Piece> = {}): Person {
+export function person(k: Kit, who: keyof typeof dress, arms: 'phone' | 'empty' | 'out' | 'reach', p: Partial<Piece> = {}, alive = false): Person {
   const d = dress[who](), n = (s: string) => `${who}-${s}`
   const root = new Piece({ sx: 0.74, sy: 0.74, ...p }) as Person
   const back = k.piece(n('foot-back'), () => foot(d, true), { x: -16, y: 0, ax: 0, ay: 0 })
@@ -29,7 +29,13 @@ export function person(k: Kit, who: keyof typeof dress, arms: 'phone' | 'empty' 
     : arms === 'reach' ? k.piece(n('arm-reach'), () => armReach(d), { x: 8, y: 430, ax: 128 / 150, ay: 1 - 96 / 120 })
       : arms === 'phone' ? k.piece(n('arm-phone'), () => armPhone(d), { x: 8, y: 432, ax: 78 / 110, ay: 1 - 16 / 130 })
         : k.piece(n('arm-empty'), () => armDown(d, true), { x: 8, y: 432, ax: 38 / 70, ay: 1 - 14 / 230 })
-  const top = new Piece({ x: 0, y: 0 }).add(cloth, up, arm)
+  const top = new Piece({ x: 0, y: 0 })
+  if (alive) { // the head turns on its own, and the other arm can wave
+    const torso = k.piece(n('torso'), () => upper(d, { part: 'body' }), { x: 0, y: 312, ax: 0.52, ay: 10 / 280 })
+    root.head = k.piece(n('head'), () => upper(d, { part: 'head' }), { x: 0, y: 464, ax: 0.52, ay: 162 / 280 })
+    root.far = k.piece(n('arm-wave'), () => armWave(d), { x: 16, y: 430, ax: 38 / 70, ay: 1 - 14 / 230 })
+    top.add(cloth, root.far, torso, root.head, arm)
+  } else top.add(cloth, up, arm)
   body.add(sk, top); root.add(back, front, body)
   root.body = top; root.arm = arm
   root.step = (phase, much) => {

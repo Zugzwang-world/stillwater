@@ -4,7 +4,7 @@ import { bulbs, chedi, palm, quay, rainTree, viharn } from './art/city.ts'
 import { fishArt } from './art/fish.tsx'
 import { armDown, armPhone, armsOut, dress, foot, scarf, skirt, upper } from './art/people.ts'
 import { cafe, club, day, linenShop, night, rental } from './art/shops.ts'
-import { beam, bowlBack, bowlFront, bowlWater, chartBoard, coin, jurors, pan, parcel, post, raft, shirt, vote } from './art/things.ts'
+import { beam, bowlBack, bowlFront, bowlWater, chartBoard, coin, jurors, lantern, pan, parcel, post, raft, shirt, vote } from './art/things.ts'
 import { mix, path, rect, tone, type Art } from './paint.ts'
 import { vendor } from '../vendor/vendor.ts'
 
@@ -26,7 +26,7 @@ const sign = (x: number, y: number, s: number, dark = false) => { const w = (34 
 const mirror = (inner: string, a = 0.42) => `<g transform="scale(1 -1)" opacity="${a}">${inner}</g>`
 
 const pictures: Record<string, () => string> = {
-  hook: () => { const s = quay(1400, mix('water-2', 'sky-hour', 0.52), mix('water-2', 'deep', 0.15), mix('water-2', 'deep', 0.35)), back = put(chedi(), { x: -170, y: 6 }) + put(viharn(), { x: 235, y: 6 }) + put(bulbs(560, 4, 2), { x: 300, y: 214, ay: 1 }) + put(s, { ax: 0.5 }); return back + group(person('ana', 'phone'), 0, 24, 0.74) + mirror(back) + mirror(group(person('agent', 'phone'), 0, 24, 0.74), 0.95) },
+  hook: () => { const lamps = [[-330, 250, 0.7], [-262, 330, 0.46], [-120, 372, 0.4], [118, 236, 0.86], [172, 344, 0.5], [262, 286, 0.72], [330, 352, 0.44], [372, 214, 0.9], [-386, 372, 0.36]].map(([x, y, s], i) => `<g class="w-lamp" style="animation-delay:${-i * 1.7}s">${put(lantern(), { x, y, s })}</g>`).join(''), s = quay(1400, mix('water-2', 'sky-hour', 0.52), mix('water-2', 'deep', 0.15), mix('water-2', 'deep', 0.35)), back = put(chedi(), { x: -170, y: 6 }) + put(viharn(), { x: 235, y: 6 }) + put(bulbs(560, 4, 2), { x: 300, y: 214, ay: 1 }) + put(s, { ax: 0.5 }) + lamps; return back + group(person('ana', 'phone'), 0, 24, 0.74) + mirror(back) + mirror(group(person('agent', 'phone'), 0, 24, 0.74), 0.95) },
   walk: () => { const n = night(), s = quay(1400, mix('water-2', 'sky-hour', 0.4), mix('water-2', 'deep', 0.45), mix('deep', 'bottom', 0.3)), bowl = put(bowlBack()) + put(bowlWater()) + put(fishArt('chest'), { x: 12, y: 86, ay: 0.5, s: 0.62 }) + put(fishArt('birthday'), { x: -18, y: 46, ay: 0.5, s: 0.56, flip: true }) + put(bowlFront()), all = put(rainTree(), { x: -380, y: 24, s: 1.3 }) + put(linenShop(n), { x: 170, y: 24 }) + sign(170, 200, 1, true) + put(s), ink = mix('ink', 'water', 0.08)
     const ask = rect(76, -566, 300, 104, mix('paper', 'mist', 0.25)) + type('Slim cut or', 226, 538, 42, ink) + type('regular cut?', 226, 492, 42, ink), say = rect(-394, -506, 270, 62, mix('agent', 'paper', 0.1)) + path('M-146 -446 L-134 -424 L-168 -446 Z', mix('agent', 'paper', 0.1)) + type('Regular, please.', -259, 475, 31, ink)
     let marks = ''; for (let i = 0; i < 12; i++) marks += rect(236 + i * 14, -446, 2, i % 5 === 2 ? 16 : 9, mix('paper', 'mist', 0.1))

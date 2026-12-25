@@ -1,14 +1,26 @@
 // One picture for the whole story: the sky, the water, and everything that stands at the water's edge.
 // What stands above is drawn twice, once as it is and once into a mirror that the water then bends.
-import { rgb, type Art, type RGB } from './paint.ts'
+import { blend, rgb, type Art, type RGB } from './paint.ts'
 import { clamp } from './time.ts'
 
 const quadVert = `#version 300 es
 in vec2 uv; out vec2 v; void main() { v = uv; gl_Position = vec4(uv * 2. - 1., 0., 1.); }`
 
+/** The opening. The page is dark until the ring of one drop has run over the water; then the light climbs from the waterline, in flat steps. */
+const dawn = `
+uniform vec2 uDawn;            // 1 while the page wakes up, and how high the light has climbed
+uniform vec3 uDark;
+float lit(vec2 p) {
+  float s = (uDawn.y - p.y - 18. * sin(p.x * .0061 + 1.3) - 9. * sin(p.x * .0173)) / 84., e = max(fwidth(s), .0005);
+  return .22 * smoothstep(-e, e, s) + .33 * smoothstep(1. - e, 1. + e, s) + .45 * smoothstep(2. - e, 2. + e, s);
+}`
+
 const seaFrag = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
+${dawn}
+uniform vec3 uWake;            // where the drop fell, and how far its ring has run
+uniform vec3 uWakeA, uWakeB;   // the colours of that ring
 uniform vec4 uView;            // width, height and waterline in css pixels, then pixels per unit
 uniform float uT, uWind, uStars, uCam;
 uniform vec3 uSky[7], uSea[6], uLine;
@@ -42,8 +54,8 @@ void main() {
   float U = uView.w;
   vec2 px = vec2(v.x * uView.x, (1. - v.y) * uView.y);
   float x = (px.x - uView.x * .5) / U, y = (uView.z - px.y) / U;
-  float wob = (sin(x * .021 + uT * .9) + .6 * sin(x * .047 - uT * 1.3)) * 1.1 * (.25 + .75 * uWind);
-  if (y > wob) { o = vec4(sky(vec2(x, y)), 1.); return; }
+  float wob = (sin(x * .021 + uT * .9) + .6 * sin(x * .047 - uT * 1.3)) * 1.1 * (.25 + .75 * uWind) * smoothstep(0., .1, uWind);
+  if (y > wob) { vec3 c = sky(vec2(x, y)); if (uDawn.x > .5) c = mix(uDark, c, lit(vec2(x, y))); o = vec4(c, 1.); return; }
 
   float d = max(0., wob - y);
   // Gentle waves: small and tight near the line, wide and slow close to the viewer.
@@ -55,6 +67,17 @@ void main() {
   float amp = (d + 20.) * .030 * mix(.05, 1., uWind);
   vec2 off = vec2(w, w * .42) * amp;
   float ring = 0.; vec3 ringC = vec3(0.);
+  float seen = 1., front = 0.; vec3 frontC = uWakeA;
+  if (uDawn.x > .5) {
+    vec2 q = vec2(x - uWake.x, (d - uWake.y) / .30);
+    float r = length(q), back = uWake.z - r, e = max(fwidth(r), .001);
+    seen = .5 * smoothstep(-e, e, back) + .5 * smoothstep(120. - e, 120. + e, back);
+    off += (q / max(r, 1.)) * sin(back * .046) * smoothstep(-10., 40., back) * smoothstep(520., 90., back) * vec2(30., 11.);
+    float tired = 1. - .55 * smoothstep(300., 1500., uWake.z);
+    float a = smoothstep(-e, e, back) * (1. - smoothstep(20. - e, 20. + e, back)), b = smoothstep(62. - e, 62. + e, back) * (1. - smoothstep(76. - e, 76. + e, back)), c2 = smoothstep(120. - e, 120. + e, back) * (1. - smoothstep(127. - e, 127. + e, back));
+    float foot = uView.y / U - uView.z / U; // where small words stand, the ring is only a breath
+    front = max(a, max(b, c2 * .8)) * tired * (1. - .78 * smoothstep(foot - 170., foot - 130., d)); if (b > max(a, c2)) frontC = uWakeB;
+  }
   for (int i = 0; i < uRings; i++) {
     vec4 R = uRing[i];
     vec2 q = vec2(x - R.x, (d - R.y) / .30);
@@ -80,8 +103,9 @@ void main() {
   vec3 c = mix(sea, refl, mirror);
   float crest = smoothstep(.80, .80 + fwidth(w) * 1.2 + .002, w) * smoothstep(4., 40., d) * uWind;
   c = mix(c, uLine, crest * uRef.w * (1. - smoothstep(200., 900., d) * .6));
+  c = mix(uDark, c, seen); c = mix(c, frontC, front);
   c = mix(c, ringC, ring);
-  c = mix(c, uLine, (1. - smoothstep(1.3, 2.4, d * U)) * .85);
+  c = mix(c, uLine, (1. - smoothstep(1.3, 2.4, d * U)) * .85 * mix(.3, 1., seen));
   o = vec4(c, 1.);
 }`
 
@@ -99,8 +123,10 @@ void main() {
   gl_Position = vec4(c, 0., 1.);
 }`
 const pieceFrag = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 v; in vec2 px; out vec4 o;
+uniform vec4 uView;
+${dawn}
 uniform sampler2D uTex; uniform float uAlpha; uniform vec4 uTint; uniform vec4 uCut; uniform vec3 uWet;
 void main() {
   if (uCut.y > .5 && uCut.y < 1.5 && px.y > uCut.x) discard;
@@ -110,6 +136,7 @@ void main() {
   if (uWet.x > 0.) q.x += sin(px.y * .045 + uWet.y) * uWet.x;
   vec4 c = texture(uTex, q);
   c.rgb = mix(c.rgb, uTint.rgb * c.a, uTint.a);
+  if (uDawn.x > .5) c.rgb = mix(uDark * c.a, c.rgb, lit(vec2(px.x - uView.x * .5, uView.z - px.y) / uView.w));
   o = c * uAlpha;
 }`
 
@@ -133,6 +160,7 @@ export class Piece {
   tint: [number, number, number, number] = none
   bend = 0; beat = 0; bendKind: 0 | 1 | 2 = 0 // 0 swims, 1 hangs from its top, 2 stands on its foot
   kids: Piece[] = []
+  bright = false // can be seen before the light comes
   owner = ''
   constructor(p: Partial<Piece> = {}) {
     Object.assign(this, p)
@@ -162,6 +190,8 @@ const build = (gl: WebGL2RenderingContext, vert: string, frag: string) => {
 }
 
 export class World {
+  /** The black of the opening. The page has the same one in story.css. */
+  static readonly dark: RGB = blend(rgb('bottom'), [0, 0, 0], 0.5)
   gl: WebGL2RenderingContext
   W = 1; H = 1; U = 1; dpr = 1; sharp = 2
   cam = { x: 0, line: 0.52, zoom: 1 }
@@ -170,6 +200,13 @@ export class World {
   light!: Light
   pieces: Piece[] = []
   rings: Ring[] = []
+  /** The opening: where the drop fell, how far its ring has run, how high the light has climbed. Nothing once everything is lit. */
+  dawn: { x: number; d: number; run: number; rise: number } | null = null
+  /** Where a hand or a pointer is over the water, for whoever lives in it. */
+  finger = { x: 0, d: 0, at: -99 }
+  private busy = 0
+  /** True when no drawing is on its way to the graphics card. */
+  get ready() { return !this.busy }
   private sea; private piece; private strip: WebGLBuffer; private quad: WebGLBuffer
   private mirror: WebGLFramebuffer; private mirrorTex: WebGLTexture
   private mw = 1; private mh = 1; private all = new Set<Tex>(); private made = 0
@@ -217,7 +254,8 @@ export class World {
   }
   forget(t: Tex) { this.all.delete(t); if (t.id) this.gl.deleteTexture(t.id); t.id = null }
 
-  private async raster(t: Tex) {
+  private async raster(t: Tex) { this.busy++; try { await this.redraw(t) } finally { this.busy-- } }
+  private async redraw(t: Tex) {
     const k = this.made * t.zoom, most = Math.min(4096, this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE))
     const s = Math.min(k, most / t.art.w, most / t.art.h)
     const w = Math.max(2, Math.ceil(t.art.w * s)), h = Math.max(2, Math.ceil(t.art.h * s))
@@ -277,6 +315,7 @@ export class World {
         gl.uniform1f(u('uAlpha'), alpha); gl.uniform4f(u('uTint'), ...p.tint)
         gl.uniform4f(u('uCut'), this.cam.line * this.H, mirror ? 1 : cc, p.top, p.bottom)
         gl.uniform3f(u('uWet'), wet ? 0.006 : 0, this.time * 1.6, 0)
+        if (this.dawn) gl.uniform2f(u('uDawn'), mirror || p.bright ? 0 : 1, this.dawn.rise)
         gl.bindTexture(gl.TEXTURE_2D, p.tex.id)
         gl.drawArrays(gl.TRIANGLE_STRIP, p.bend ? 4 : 0, p.bend ? this.stripN - 4 : 4)
       }
@@ -287,6 +326,7 @@ export class World {
     const gl = this.gl, u = this.piece.u
     gl.useProgram(this.piece.p); gl.bindBuffer(gl.ARRAY_BUFFER, this.strip); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
     gl.uniform4f(u('uView'), this.W, this.H, this.cam.line * this.H, this.U)
+    gl.uniform2f(u('uDawn'), 0, 0); gl.uniform3f(u('uDark'), ...World.dark)
     gl.uniform2f(u('uMirror'), mirror ? 1 : 0, mirrorH); gl.uniform1i(u('uTex'), 0); gl.activeTexture(gl.TEXTURE0)
     for (const p of this.pieces) if (!p.owner || this.stage.has(p.owner)) this.draw(p, this.root(p.par), 1, mirror, false, 0)
   }
@@ -309,6 +349,8 @@ export class World {
     gl.uniform4f(u('uSun'), l.sun[0], l.sun[1], l.sun[2], l.sun[3]); gl.uniform4f(u('uRef'), l.ref[0], l.ref[1], l.ref[2], l.ref[3])
     gl.uniform1f(u('uStars'), l.stars); gl.uniform4f(u('uDisc'), l.disc[0], l.disc[1], l.disc[2], l.disc[3]); gl.uniform3f(u('uDiscC'), ...l.discC)
     gl.uniform1f(u('uMirrorH'), mirrorH); gl.uniform1i(u('uMirror'), 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mirrorTex)
+    const { dawn } = this; gl.uniform2f(u('uDawn'), dawn ? 1 : 0, dawn?.rise ?? 0); gl.uniform3f(u('uDark'), ...World.dark)
+    if (dawn) { gl.uniform3f(u('uWake'), dawn.x - cam.x, dawn.d, dawn.run); gl.uniform3f(u('uWakeA'), ...rgb('on-water')); gl.uniform3f(u('uWakeB'), ...rgb('agent')) }
     const a: number[] = [], b: number[] = []
     for (const r of this.rings) {
       const q = r.age / r.life

@@ -20,6 +20,7 @@ export interface Shot {
   move: number // screens of scroll to get here
   hold: number // screens of scroll while it plays
   length: number // seconds until it rests
+  opening?: number // seconds at the start that play once in a visit. The first scroll jumps over them
   carry?: boolean // the scroll carries it too: whoever has passed its stretch has seen it play, however fast they went
   rest?: number // seconds of rest before it plays again; without it, it plays once
   stills?: number[] // with reduced motion: the moments that scrolling shows, one finished picture after the other
@@ -42,7 +43,8 @@ export class Kit {
   piece(name: string, make: () => Art, p: Partial<Piece> = {}, zoom = 1) { return new Piece({ tex: this.tex(name, make, zoom), ...p }) }
 }
 
-interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; built: boolean; owed: number }
+interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; built: boolean; owed: number; start: number; wait: number }
+let opened = false
 
 export class Stage {
   world: World; kit: Kit; stops: Stop[] = []; total = 0
@@ -55,7 +57,7 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { y: number; on: boolean }) {
     this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights(false)
     let at = 0
-    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), built: false, owed: 0 }); at += shot.hold }
+    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), built: false, owed: 0, start: 0, wait: 0 }); at += shot.hold }
     this.total = at
     this.world.onReady = () => { if (this.still || !this.on) this.ask() }
   }
@@ -97,13 +99,13 @@ export class Stage {
     this.seenY = y
     this.play(this.y, this.still ? 0 : dt, Math.max(0, Math.min(0.5, this.y - before)))
     // A slow phone gets fewer pixels before it gets fewer frames.
-    if (!this.still && ++this.count % 5 === 0) { const next = this.stops.find((s) => !s.built); if (next) this.make(next) }
+    if (!this.still && ++this.count % 5 === 0 && !this.stops.some((s) => s.t < (s.shot.opening ?? 0) && s.el.hasAttribute('data-live'))) { const next = this.stops.find((s) => !s.built); if (next) this.make(next) }
     if (!this.still && this.count > 60) { this.slow = this.slow * 0.95 + Math.min(raw, 50) * 0.05; const least = this.view.W * this.view.H > 1.2e6 ? 1 : 1.5; if (this.slow > 25 && this.world.sharp > least) { this.world.sharp = Math.max(least, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
     if (!this.still) this.ask()
   }
   private play(y: number, dt: number, moved = 0) {
     const { stops, view: v, world: w } = this
-    let i = 0
+    let i = 0; w.dawn = null
     while (i < stops.length - 1 && y > (stops[i + 1].shot.cut ? stops[i].to + 0.001 : (stops[i].to + stops[i + 1].from) / 2)) i++
     // Between two stops the camera is on its way from `a` to `b`.
     const cut = stops[i].shot.cut && y < stops[i].from, seen = cut ? clamp(1 - (stops[i].from - y) / stops[i].shot.move) : 1
@@ -113,7 +115,7 @@ export class Stage {
       const live = this.hold ? this.hold.id === s.shot.id : n === i && seen > 0.5
       const near = n === i || (j >= 0 && (n === j || n === j + 1))
       const p = clamp((y - s.from) / Math.max(0.001, s.shot.hold))
-      const end = s.shot.length
+      const end = s.shot.length, first = s.shot.opening ?? 0
       let was = s.t
       if (this.hold && live) { was = s.last; s.t = this.hold.t }
       else if (this.still) s.t = s.shot.stills ? s.shot.stills[Math.min(s.shot.stills.length - 1, Math.floor(p * s.shot.stills.length))] : end
@@ -121,9 +123,15 @@ export class Stage {
         // Scrolling on inside a scene hurries it a little. The scroll that led here does not count.
         s.owed = Math.min(end, s.owed + (clamp(y - s.from, 0, moved) / Math.max(0.3, s.shot.hold)) * end)
         const push = Math.min(s.owed, dt * 0.6); s.owed -= push
+        if (first && s.t < 0.01 && !w.ready && (s.wait += dt) < 1.4) dt = 0 // the opening begins when its drawings are there
         s.t = Math.min(end, Math.max(s.t + dt + (s.t < end ? push : 0), s.shot.carry ? Math.min(p * 1.15 * end, s.t + dt * 3) : 0))
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
-      } else if (!near) { s.t = 0; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
+      } else if (!near) { s.start = first; s.t = s.start; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
+      if (first && !this.hold) {
+        if (opened) s.start = first
+        if (s.t < first && (s.start || !live || y > s.from + 0.002)) s.t = s.start || Math.min(first, s.t + dt * 16) // nobody has to wait for it
+        if (s.t >= first) { s.start = first; opened = true }
+      }
       s.el.toggleAttribute('data-live', live); s.el.toggleAttribute('data-near', near || live)
       if (near || live) { this.make(s); w.stage.add(s.shot.id) } else { w.stage.delete(s.shot.id); return }
       w.owner = s.shot.id

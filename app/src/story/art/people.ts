@@ -21,7 +21,7 @@ const sliced = (inner: string, w: number, h: number, cuts: [number, number][]) =
 }
 
 /** Head and shoulders to the waist, without the near arm. Box 200 by 250; the waist ends at y = 236. */
-export const upper = (d: Dress, opts: { bow?: number; far?: string } = {}): Art => {
+export const upper = (d: Dress, opts: { bow?: number; far?: string; part?: 'head' | 'body' } = {}): Art => {
   const head = `<g transform="rotate(${opts.bow ?? -17} 104 88)">
     ${path('M75 27 C69 34 67 40 67 45 C66 49 61 55 58.5 59 C58 61 62 62 63.5 63 C62.5 65 61.8 66.5 63 68 C62.5 69.5 62.6 71 64 72.5 C63 76 64 82 69 85 C76 88 86 88 93 83 L104 74 L104 30 Z', d.skin)}
     ${path('M88 86 C98 80 104 70 104 58 L108 92 L88 104 Z', d.skinDark)}
@@ -34,7 +34,7 @@ export const upper = (d: Dress, opts: { bow?: number; far?: string } = {}): Art 
     ${path('M86 78 L112 76 C112 90 116 100 124 108 L104 128 L80 112 C86 104 88 92 86 78 Z', d.skinDark)}${path('M86 80 L98 84 C99 96 97 108 92 118 L80 112 C86 104 88 92 86 80 Z', d.skin)}
     ${path('M82 108 C74 120 67 134 67 148 C67 172 76 190 78 208 C78 220 74 230 71 238 L136 240 C134 226 128 214 130 200 C137 176 141 150 134 128 C131 117 127 110 122 105 C112 116 94 118 82 108 Z', d.top)}
     ${path('M122 105 C127 110 131 117 134 128 C141 150 137 176 130 200 C128 214 134 226 136 240 L98 239 C104 214 112 196 110 172 C108 150 112 128 122 105 Z', d.topDark)}`
-  const inner = `<g transform="translate(0 30)">${body + head}</g>`
+  const inner = `<g transform="translate(0 30)">${opts.part === 'head' ? '' : body}${opts.part === 'body' ? '' : head}</g>`
   return art(200, 280, d.slices ? sliced(inner, 200, 280, [[60, 2.5], [126, 3], [170, 3], [206, 4], [244, 4]]) : inner)
 }
 
@@ -61,6 +61,12 @@ export const armDown = (d: Dress, empty = false): Art => art(70, 230, `
   ${empty ? '' : `${line('M30 172 C22 182 18 190 16 198', d.strap, 2)}${line('M31 174 C33 184 35 192 36 200', d.strap, 2)}
   ${path('M8 196 C14 190 21 191 23 196 C24 206 22 216 17 224 C12 226 7 222 6 214 C5 206 6 200 8 196 Z', d.strap)}${path('M29 198 C34 193 41 194 43 199 C44 209 42 218 37 226 C32 228 27 224 26 216 C26 208 27 202 29 198 Z', d.strap)}`}
   ${path('M20 14 C18 36 19 54 21 68 C31 72 44 71 53 66 C54 46 52 24 44 6 C36 2 26 4 20 14 Z', d.top)}${path('M44 6 C52 24 54 46 53 66 C49 68.5 45 69.5 40 70 C44 48 42 26 36 4 C39 4 42 4.5 44 6 Z', d.topDark)}`)
+
+/** The far arm with an open hand, to wave with. It hangs down from its shoulder like the near one. Box 70 by 230, the shoulder at (38, 14). */
+export const armWave = (d: Dress): Art => art(70, 230, `
+  ${path('M24 30 C24 58 30 80 31 98 C29 120 26 138 24 156 C21 164 20 172 22 180 C26 188 36 188 40 180 C42 172 40 164 38 156 C42 138 48 120 50 98 C51 72 51 50 48 28 Z', d.skin)}
+  ${line('M24 178 L19 201 M29 183 L27 209 M34 183 L36 208 M39 178 L45 199', d.skin, 6.4)}${line('M24 164 L12 178', d.skin, 6.4)}
+  ${path('M20 14 C18 36 19 54 21 68 C31 72 44 71 53 66 C54 46 52 24 44 6 C36 2 26 4 20 14 Z', d.topDark)}`)
 
 /** The near arm bent, a phone in her hand. Box 110 by 130, the shoulder at (78, 16). */
 export const armPhone = (d: Dress): Art => art(110, 130, `

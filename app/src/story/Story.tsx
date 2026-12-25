@@ -86,10 +86,11 @@ export default function Story() {
     const touch = (e: PointerEvent) => {
       const w = stage?.world
       if (!w || lost || stage?.still) return
-      const far = Math.hypot(e.clientX - last.x, e.clientY - last.y), down = e.type === 'pointerdown', d = (e.clientY - w.cam.line * w.H) / w.U
+      const far = Math.hypot(e.clientX - last.x, e.clientY - last.y), down = e.type === 'pointerdown', d = (e.clientY - w.cam.line * w.H) / w.U, x = w.cam.x + (e.clientX - w.W / 2) / w.U / w.cam.zoom
+      w.finger = { x, d: d / w.cam.zoom, at: w.time }
       if (d < 4 || (!down && (far < 54 || e.timeStamp - last.at < 90))) return
       last = { x: e.clientX, y: e.clientY, at: e.timeStamp }
-      w.ring(w.cam.x + (e.clientX - w.W / 2) / w.U / w.cam.zoom, d / w.cam.zoom, (down ? 230 : 84) * (0.55 + d / 600), hue('on-water'), down ? 1.1 : 0.55, down ? 3.6 : 2.2)
+      w.ring(x, d / w.cam.zoom, (down ? 230 : 84) * (0.55 + d / 600), hue('on-water'), down ? 1.1 : 0.55, down ? 3.6 : 2.2)
     }
     // With the keyboard, the page goes to the scene that holds the focus.
     const seek = (e: FocusEvent) => {

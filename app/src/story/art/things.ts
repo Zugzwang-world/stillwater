@@ -62,3 +62,12 @@ export const jurors = (): Art => {
   const skin = mix('sky-sun', 'fact-2', 0.5), white = mix('paper', 'mist', 0.12), one = (x: number, robe: string) => `${path(`M${x - 24} 72 C${x - 24} 42 ${x - 14} 27 ${x} 27 C${x + 14} 27 ${x + 24} 42 ${x + 24} 72 Z`, robe)}${path(`M${x - 8} 28 L${x} 50 L${x + 8} 28 Z`, white)}${dot(x, 14, 13, skin)}`
   return art(240, 86, one(52, mix('water', 'sky-hour', 0.5)) + one(120, mix('water', 'water-2', 0.2)) + one(188, mix('water', 'sky-hour', 0.5)) + rect(0, 70, 240, 16, mix('water-2', 'deep', 0.4)))
 }
+
+/** A paper lantern of Yi Peng, open at its foot. Box 56 by 74. */
+export const lantern = (): Art => {
+  const a = mix('sky-sun', 'paper', 0.34), b = mix('sky-sun', 'agent', 0.3), c = mix('fact', 'sky-sun', 0.3), d = mix('fact-2', 'agent-2', 0.3)
+  return art(56, 74, `${path('M5 17 C7 3 49 3 51 17 L45 62 H11 Z', a)}${path('M31 6.6 C42 7 50 10 51 17 L45 62 H33 Z', b)}${path('M9.200 48 H46.800 L45 62 H11 Z', c)}${path('M32.600 48 H46.800 L45 62 H33 Z', mix('fact', 'agent', 0.24))}
+    ${line('M19 7.500 L21 62 M43 9.500 L39 62', mix('sky-sun', 'fact-2', 0.34), 1.2)}${path('M11 62 H45 L43 67 H13 Z', d)}${path('M28 51 C32.500 57 33.500 61 31.500 65 H24.500 C22.500 61 23.500 57 28 51 Z', mix('paper', 'sky-sun', 0.2))}`)
+}
+/** One drop of water. Box 24 by 38. */
+export const drop = (c: string): Art => art(24, 38, path('M12 1 C15 13 23 19 23 27 C23 33.500 18 37 12 37 C6 37 1 33.500 1 27 C1 19 9 13 12 1 Z', c))
