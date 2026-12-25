@@ -110,14 +110,15 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .l-stage button { font-family: inherit; }
 .r-ring { transform-box: fill-box; transform-origin: center; animation: r-ring 2.6s var(--ease) both; }
 @keyframes r-ring { 0% { opacity: 0; transform: scale(.08); } 14% { opacity: 1; } 100% { opacity: .22; transform: scale(1); } }
-.r-t { font: 600 18px/1 var(--display); fill: var(--ink); } .r-t2 { font: 500 15px/1 var(--text); fill: var(--soft); font-variant-numeric: tabular-nums; }
+.r-t { font: 600 18px/1 var(--display); fill: var(--ink); } .r-t2 { font: 500 max(15px, 13px * var(--u))/1 var(--text); fill: var(--soft); font-variant-numeric: tabular-nums; }
 .r-t.on { fill: var(--on-water); } .r-t2.on { fill: var(--on-water-soft); }
 .r-big { margin: 0; font: 600 30px/1.15 var(--display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; } .r-big.on { color: var(--on-water); }
 .r-caption { position: absolute; margin: 0; font: 600 25px/1.25 var(--display); letter-spacing: -.02em; color: var(--on-water); text-wrap: balance; animation: l-say .45s var(--ease) both; }
 .r-link { display: inline-flex; min-height: 44px; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: 600 18px/1.2 var(--text); letter-spacing: 0; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-color: var(--fact); cursor: pointer; }
-.r-note { margin: 0; font-size: 17px; line-height: 1.4; color: var(--on-water-soft); }
+.r-note { margin: 0; font-size: max(17px, 13.5px * var(--u)); line-height: 1.4; color: var(--on-water-soft); }
 .r-pick { display: flex; gap: 8px; }
-.r-pick button, .r-ballot button, .r-acts button { min-height: 44px; border: 0; border-radius: var(--edge); padding: 0 14px; font: 600 17px/1.1 var(--text); color: var(--on-water); background: color-mix(in oklab, var(--water) 70%, var(--on-water) 12%); cursor: pointer; transition: transform .16s var(--ease), background .25s var(--ease), color .25s var(--ease); }
+.r-pick button, .r-ballot button, .r-acts button { min-height: 44px; border: 0; border-radius: var(--edge); padding: 0 14px; font: 600 max(17px, 14px * var(--u))/1.1 var(--text); color: var(--on-water); background: color-mix(in oklab, var(--water) 70%, var(--on-water) 12%); cursor: pointer; transition: transform .16s var(--ease), background .25s var(--ease), color .25s var(--ease); }
+.r-pick button { padding: 0 8px; white-space: nowrap; }
 .r-pick button[aria-checked='true'], .r-ballot button[aria-checked='true'] { background: var(--paper); color: var(--ink); }
 .r-pick button:active, .r-ballot button:active, .r-acts button:active, .r-stepper button:active { transform: scale(.97); }
 
@@ -162,7 +163,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .r-stepper p { margin: 0; font-size: 18px; min-width: 176px; text-align: center; color: var(--on-water-soft); } .r-stepper b { display: block; font: 700 44px/1 var(--display); letter-spacing: -.03em; color: var(--on-water); font-variant-numeric: tabular-nums; margin-top: 4px; }
 .r-hex { margin: 0; display: grid; gap: 6px; font: 600 21px/1 var(--display); color: var(--on-water-soft); } .r-hex span { display: flex; } .r-hex i { font-style: normal; width: 1.05em; text-align: center; } .r-hex i[data-new] { color: var(--on-water); animation: r-digit .5s var(--ease) both; }
 @keyframes r-digit { from { opacity: 0; transform: translateY(-9px); } }
-[data-tall] .r-vault { gap: 10px; justify-items: center; } [data-tall] .r-hex { font-size: 17px; gap: 4px; } [data-tall] .r-stepper b { font-size: 34px; } [data-tall] .r-note { font-size: 15px; }
+[data-tall] .r-vault { gap: 10px; justify-items: center; } [data-tall] .r-hex { font-size: 17px; gap: 4px; } [data-tall] .r-stepper b { font-size: 34px; } [data-tall] .r-note { font-size: max(15px, 13px * var(--u)); }
 
 /* proof */
 .r-panel { position: absolute; display: grid; gap: 16px; color: var(--on-water); }
@@ -178,7 +179,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .r-private { animation: r-private 1.7s cubic-bezier(.4, 0, .3, 1) calc(.15s + var(--i) * 38ms) both; }
 @keyframes r-private { 0% { opacity: 0; transform: translate(var(--x0), var(--y0)); } 15% { opacity: 1; } 45% { transform: translate(var(--x1), var(--y1)); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x2), var(--y2)); } }
 .r-public { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.4); transition: opacity .2s linear, transform .25s var(--ease); } .r-public[data-on] { opacity: 1; transform: none; transition: opacity .3s linear, transform .9s var(--ease); transition-delay: calc(1.5s + var(--i) * 70ms); }
-[data-tall] .r-panel { gap: 9px; } [data-tall] .r-slide b { font-size: 24px; } [data-tall] .r-slide { font-size: 16px; gap: 0; } [data-tall] .r-pick button { flex: 1; padding: 0 6px; font-size: 15px; min-height: 42px; } [data-tall] .r-state { font-size: 18px; } [data-tall] .r-use { gap: 6px; } [data-tall] .r-verdict { font-size: 15px; }
+[data-tall] .r-panel { gap: 9px; } [data-tall] .r-slide b { font-size: 24px; } [data-tall] .r-slide { font-size: 16px; gap: 0; } [data-tall] .r-pick button { flex: 1; padding: 0 6px; font-size: 15px; min-height: 42px; } [data-tall] .r-state { font-size: 18px; } [data-tall] .r-use { gap: 6px; } [data-tall] .r-verdict { font-size: max(15px, 13px * var(--u)); }
 
 /* contract */
 .r-hand { animation: r-hand 1s var(--ease) both; transition: opacity .35s linear .3s; } .r-hand[data-done] { opacity: 0; }
@@ -196,5 +197,5 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .r-ballot { position: absolute; transform: translateX(-50%); display: grid; gap: 6px; opacity: 0; transition: opacity .5s var(--ease) .6s; } .r-ballot[data-on] { opacity: 1; }
 .r-court { position: absolute; display: grid; gap: 16px; align-content: start; } .r-court .r-big { min-height: 2.3em; animation: l-say .45s var(--ease) both; }
 .r-below { position: absolute; transform: translateY(-50%); }
-[data-tall] .r-ballot button { font-size: 15px; padding: 0 6px; min-height: 42px; } [data-tall] .r-court { gap: 8px; } [data-tall] .r-court .r-big { font-size: 20px; } [data-tall] .r-court .r-note { font-size: 15px; }
+[data-tall] .r-ballot button { font-size: 15px; padding: 0 6px; min-height: 42px; } [data-tall] .r-court { gap: 8px; } [data-tall] .r-court .r-big { font-size: 20px; } [data-tall] .r-court .r-note { font-size: max(15px, 13px * var(--u)); }
 @media (hover: hover) and (pointer: fine) { .r-dot:hover i { scale: 1.3; } }

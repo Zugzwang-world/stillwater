@@ -6,7 +6,7 @@ import type { Room, RoomProps } from '../Layers.tsx'
 import { OneFish } from '../World.tsx'
 import { Back, Line, Rings, useArrival } from './parts.tsx'
 
-const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w * 0.6, y: h * 0.33, k: 1 } : { x: w * 0.5, y: h * 0.41, k: 1.92 })
+const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w * 0.6, y: h * 0.33, k: 1 } : { x: w * 0.5, y: h * 0.41, k: 1.8 })
 type Act = { key: string; can: boolean; words: string; then: string }
 const said: Record<string, [string, string]> = {
   ask_shop: ['Ask the shop', 'Words go to the shop, and words come back.'],

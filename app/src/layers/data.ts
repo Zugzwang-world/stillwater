@@ -77,7 +77,7 @@ export const layers: Layer[] = [
     ],
   },
   {
-    id: 'kleros', short: 'Kleros', name: 'Kleros', line: 'The shirt gets measured, not the person.',
+    id: 'kleros', short: 'Kleros', name: 'Kleros', line: "Jurors compare the shirt with the shop's own chart.",
     built: [
       { text: "The shop posts the jurors' question before the order, and she sees it before she pays. The contract writes the rest.", file: 'contracts/src/Deal.sol' },
       { text: 'Her exact measurements never reach the court. The ranges she fits are on the public record.', file: 'practice/endings.ts' },

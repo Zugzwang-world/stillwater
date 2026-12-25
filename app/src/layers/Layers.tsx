@@ -17,12 +17,10 @@ export interface Room { View: ComponentType<RoomProps>; /** where the shared dra
 const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true"><path d={d} /></svg>
 
 /** `open` and `onOpen` let a page keep the open layer in its address. Without them it remembers by itself. */
-let turning: ReturnType<typeof setTimeout> | undefined
 const tone = (mist: boolean, wait: number) => {
-  clearTimeout(turning)
-  const root = document.documentElement
-  if (mist && root.dataset.layersTone) return
-  turning = setTimeout(() => { if (mist) root.dataset.layersTone = 'mist'; else delete root.dataset.layersTone }, wait)
+  const root = document.documentElement as HTMLElement & { turning?: ReturnType<typeof setTimeout> } // one timer for the whole page
+  clearTimeout(root.turning)
+  root.turning = setTimeout(() => { if (mist) root.dataset.layersTone = 'mist'; else delete root.dataset.layersTone }, wait)
 }
 
 export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: LayerId | null; onOpen?: (id: LayerId | null) => void }) {
@@ -218,7 +216,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
         const { View } = rooms[id]
         return (
           <div key={id} ref={(el) => { roomEls.current[id] = el }} className="l-room" data-room={id} inert={id !== now} style={{ opacity: id === now && arrived ? 1 : 0 }}>
-            <div className="l-stage" style={{ width: w, height: h, transform: s === 1 ? undefined : `scale(${s})` }}>
+            <div className="l-stage" style={{ width: w, height: h, transform: s === 1 ? undefined : `scale(${s})`, '--u': 1 / s } as CSSProperties}>
               <View w={w} h={h} tall={tall} on={id === now && arrived && seen} deep={full} />
               <div className="l-title"><h3 className="d2">{layerOf(id).name}</h3><p>{layerOf(id).line}</p></div>
             </div>
