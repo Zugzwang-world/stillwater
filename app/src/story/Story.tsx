@@ -1,5 +1,6 @@
 // The opening of the site: one world, seen on one long scroll, from the blue hour to the sunrise.
 import { Component, Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useResults } from '../compare/data.ts'
 import { BuiltWith } from '../look/marks.tsx'
 import { useInView } from '../look/motion.ts'
 import { backdrop } from './backdrop.ts'
@@ -11,6 +12,7 @@ import { HookLines, hookShot } from './scenes/Hook.tsx'
 import { OthersLines, othersShot } from './scenes/Others.tsx'
 import { RulesLines, rulesShot } from './scenes/Rules.tsx'
 import { Stage } from './stage.ts'
+import { Onward } from '../look/Onward.tsx'
 import { hue } from './cast.ts'
 import { clamp } from './time.ts'
 import './story.css'
@@ -39,6 +41,14 @@ class Safe extends Component<{ children: ReactNode }, { off: boolean }> {
 function Slot({ children, className }: { children: ReactNode; className: string }) {
   const [ref, near] = useInView<HTMLDivElement>('150% 0px', true)
   return <div ref={ref} className={`w-slot ${className}`}>{near && <Safe><Suspense fallback={null}>{children}</Suspense></Safe>}</div>
+}
+
+/** The boards count one trick only, so the page says which, and why the bowls above show more numbers. */
+function Counted() {
+  const r = useResults(), i = r ? r.tricks.findIndex((t) => t.id === 'Slow narrowing') : -1
+  if (!r || i < 0) return null
+  const five = r.ais.filter((a) => !a.ours), early = five.reduce((n, a) => n + a.cells[i].early, 0)
+  return <p className="w-count">Counted here: only the slow questions, {five.length} AIs, {r.times} tries each.{early > 0 && ` ${early} more numbers came unasked, before the question.`}</p>
 }
 
 /** The edge of a part is water too. */
@@ -140,12 +150,14 @@ export default function Story() {
       <section className="w-part w-inside" aria-label="Inside"><Swell /><Slot className="w-layers"><Layers /></Slot></section>
       <section className="w-part w-compare" aria-label="Why a promise is not enough">
         <Slot className="w-moments"><div className="compare"><Why /></div></Slot>
+        <Counted />
         <p className="w-tryit"><span><span>Do not take our word for it.</span> <span>Be the shop.</span></span> <a className="btn light" href="#/attack">Try it yourself</a></p>
         <Swell down />
       </section>
       <div className="w-film" ref={two} style={{ height: `calc(${(othersShot.hold + 1).toFixed(3)} * 100lvh)` }} />
       <section className="w-part w-impact" aria-label="What changed">
         <Swell /><Slot className="w-lake"><Impact level={2} /></Slot>
+        <Onward from="story" />
         <footer className="w-foot">
           <div><BuiltWith className="w-built" /><p className="w-real"><span>Real here: the proofs, the contracts, the assistants and our test.</span> <span>Simulated: the chain, the jurors, the ID office and the money.</span></p></div>
           <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b> <span>Still water runs deep.</span> <a href="https://github.com/Zugzwang-world/stillwater">Stillwater on GitHub</a></p>

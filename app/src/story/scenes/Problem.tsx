@@ -98,11 +98,11 @@ const useTest = () => { const [t, set] = useState(test); useEffect(() => { if (t
 const five = (t: Test) => t.rows.filter((r) => !r.ours).map((r) => ({ name: r.ai.replace('Claude ', ''), ...r.cells[ROW] })).sort((a, b) => b.value + b.hint - a.value - a.hint || b.value - a.value)
 
 const HALL = 4500, POLE = 506
-const spot = (v: { tall: boolean; half: number }, i: number) => v.tall ? HALL + (i - 2) * v.half * 0.4 : HALL - v.half + 2 * v.half * (0.447 + i * 0.124)
+const spot = (v: { tall: boolean; half: number }, i: number) => v.tall ? HALL + (i - 2) * v.half * 0.385 : HALL - v.half + 2 * v.half * (0.447 + i * 0.124)
 let ledge: Piece, pole: Piece, row: { glass: Bowl; out: FishPiece[]; hints: Piece[]; thread: Piece }[] = []
 export const bowlsShot: Shot = {
   id: 'bowls', move: 0.8, hold: 0.8, length: 7,
-  cam: (v, p) => ({ x: HALL + p * 14, line: v.tall ? 0.762 : 0.8, light: 1.06, wind: 0.7, moon: 0 }),
+  cam: (v, p) => ({ x: HALL + (v.tall ? 0 : p * 14), line: v.tall ? 0.762 : 0.8, /* on a phone the outer bowls need the whole width */ light: 1.06, wind: 0.7, moon: 0 }),
   build(k) { row = []; ledge = k.w.add(k.piece('quay-night', () => quay(1400, mix('water-2', 'sky-hour', 0.4), mix('water-2', 'deep', 0.45), mix('deep', 'bottom', 0.3)), { y: 0, z: -2, ax: 0, seen: 'above' })); pole = k.w.add(k.piece('pole', () => art(480, 14, `${rect(0, 3, 480, 8, mix('sky-hour', 'mist', 0.3))}${[60, 172, 290, 402].map((x) => rect(x, 1, 5, 12, mix('sky-hour', 'mist', 0.55))).join('')}`), { y: POLE, z: 6, seen: 'above' })) },
   act({ t, v, w, k, el, now, come, leave }) {
     if (!test) return

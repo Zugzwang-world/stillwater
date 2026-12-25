@@ -14,7 +14,6 @@
 .im-marks { display: flex; gap: 8px; height: 26px; }
 .im-versus { display: flex; align-items: center; gap: 6px; } .im-versus strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .im-ruling { position: absolute; left: 50%; top: 12px; translate: -50% 0; margin: 0; padding: 10px 16px; background: var(--paper); color: var(--ink); display: flex; gap: 10px; align-items: center; opacity: 0; transition: opacity .6s var(--ease); } .im-ruling[data-on] { opacity: 1; }
-.im-ways { display: inline-flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 720px), (max-aspect-ratio: 105/100) {
   .im-numbers { grid-template-columns: 1fr 1fr; gap: 12px 16px; bottom: 8px; }
   .im-numbers b { font-size: clamp(25px, 7.4vw, 36px); } .im-numbers p { font-size: 14.5px; line-height: 1.26; } .im-marks { height: 20px; } .im-marks svg { width: 20px; height: 20px; }
