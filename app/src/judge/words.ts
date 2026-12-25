@@ -14,7 +14,7 @@ export const steps: StepWords[] = [
   { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'The practice chain checks the proof and holds the money.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'hood', say: 'The same steps under the hood: circuit, proof, contract, court.', lens: 'both', proof: 'The code that runs' },
-  { id: 'cheat', say: 'Now we cheat. The contract refuses both tries.', lens: 'privacy', proof: 'The refusals, as they came back' },
+  { id: 'cheat', say: 'Now we cheat. The contract refuses both tries.', lens: 'privacy', proof: 'The two refusals' },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
   { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
   { id: 'attack', say: 'Same questions, two AIs. One was never given the secret.', lens: 'privacy', proof: 'The counted test' },

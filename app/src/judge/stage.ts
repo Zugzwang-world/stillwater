@@ -35,5 +35,7 @@ quiet.textContent += `\n.in-guide .tally p[data-hint]::after { content: ', 1 hin
 /* the count, without its small print: that is one press away, in the evidence */
 .in-guide:not(.driving) .counts :is(caption, tbody th span, .unasked) { display: none }
 .in-guide:not(.driving) .try textarea::placeholder { color: var(--ink) }`
-quiet.textContent += `\n/* the guide has its own keys */\n.in-guide:not(.driving) .walk-keys { display: none }`
+quiet.textContent += `\n/* the guide has its own keys */\n.in-guide:not(.driving) .walk-keys { display: none }
+/* no menu stands above the phones here, so they take its room */
+.in-guide .p-main { top: 24px !important } @media (max-width: 899px) { .in-guide .p-main { top: 8px !important } }`
 document.head.append(quiet)
