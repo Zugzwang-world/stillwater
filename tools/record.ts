@@ -22,10 +22,11 @@ function clock() {
   if (w.__speed) return
   const realNow = performance.now.bind(performance), realDate = Date.now.bind(Date), RealDate = Date
   const later = window.setTimeout.bind(window), every = window.setInterval.bind(window), frame = window.requestAnimationFrame.bind(window)
-  let speed = 1, from = realNow(), at = from
+  let speed = parent === window ? 1 : (parent as any).__rate ?? 1, from = realNow(), at = from // a page inside the page keeps the pace of the one around it
+  w.__rate = speed
   const dates = realDate() - from
   const now = () => at + (realNow() - from) * speed
-  w.__speed = (to: number) => { at = now(); from = realNow(); speed = to }
+  w.__speed = (to: number) => { at = now(); from = realNow(); speed = w.__rate = to }
   performance.now = now
   w.Date = class extends RealDate { constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(dates + now()) } static now() { return dates + now() } }
   w.setTimeout = (f: any, ms = 0, ...a: any[]) => later(f, ms / speed, ...a)

@@ -131,8 +131,16 @@ export const clips: Record<string, Clip> = {
     play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'others'); await played(s, 'others', 1.5); await to(s, 'close', 2.6); await played(s, 'close', 3) },
   },
   guide: {
-    shows: 'The guided mode for judges: a hand plays the real app. The first steps, from the start button to the saved rules.',
-    play: async (s, base) => { await open(s, base, '#/judge'); await s.action(); await s.hold(2); await s.tap('.j-show'); await s.hold(26) },
+    shows: 'The guided mode for judges: a hand plays the real app. From the start button over the facts and the rules to the offer.',
+    talks: true,
+    play: async (s, base) => {
+      await open(s, base, '#/judge'); await s.action(); await s.hold(2); await s.tap('.j-show')
+      await s.page.waitForFunction(() => { // the third step has its evidence
+        const all = [...document.querySelectorAll('button[data-lens]')], open = document.querySelector<HTMLButtonElement>('.j-open')
+        return all.findIndex((b) => b.getAttribute('aria-current') === 'step') === 2 && open && !open.disabled
+      }, null, { timeout: 180_000 })
+      await s.hold(3)
+    },
   },
   'order-tall': {
     shows: 'The order on a phone, from the question to the held payment. Tall, 1080 by 1920.', tall: true,
