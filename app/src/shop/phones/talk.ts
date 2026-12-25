@@ -79,7 +79,7 @@ export async function choose(): Promise<boolean> {
 export async function notHere(t: Thing) {
   const mine = ++run
   hush(); set({ mode: 'playing' })
-  if (await play([['ai', `The ${t.title.toLowerCase()} is only an example. In this demo, only Linen House has a contract.`]], mine)) set({ mode: '' })
+  if (await play([['ai', `The ${t.title.toLowerCase()} is only an example. Of these, only the linen shirt from Linen House has an offer on the contract.`]], mine)) set({ mode: '' })
 }
 /** "What if she says a number?" All four measurements, said aloud. */
 export async function sayNumber() {
