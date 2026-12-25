@@ -1,4 +1,4 @@
-// The shell: one page, five doors. Each door is a folder of its own, loaded when it is opened.
+// The shell: one page, a few doors. Each door is a folder of its own, loaded when it is opened.
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Logo } from './look/Logo.tsx'
 
@@ -8,12 +8,13 @@ const doors = {
   judge: lazy(() => import('./judge/JudgePage.tsx')),
   layers: lazy(() => import('./layers/LayersPage.tsx')),
   attack: lazy(() => import('./compare/AttackPage.tsx')),
+  film: lazy(() => import('./film/FilmPage.tsx')),
 }
 type Door = keyof typeof doors
-const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', false], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', false], ['attack', 'Attack it', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
-  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater',
+  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater', film: 'The film, Stillwater',
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */
@@ -54,13 +55,13 @@ const useBar = () => {
 
 export function App() {
   const bar = useBar()
-  const [first = 'story'] = useRoute()
+  const [first = 'story', second] = useRoute()
   const door: Door = first in doors ? (first as Door) : 'story'
   const Page = doors[door]
   useEffect(() => { document.title = titles[door] }, [door])
   return (
     <>
-      <header className={`top ${door === 'story' || door === 'layers' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
+      <header className={`top ${door === 'story' || door === 'layers' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{name}</a>)}</nav>
       </header>

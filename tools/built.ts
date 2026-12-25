@@ -8,7 +8,7 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { openPurse, visitorOf } from '../app/server/limit.ts'
 import { TALKING_PACE, handle } from '../app/server/routes.ts'
 
-const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' }
+const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4' }
 
 export async function serveBuilt(port: number, folder: string, api = process.env.API): Promise<Server> {
   const notes = new Map<string, unknown>()
@@ -27,7 +27,15 @@ export async function serveBuilt(port: number, folder: string, api = process.env
     }
     const file = join(folder, normalize(path === '/' ? '/index.html' : path))
     if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) return response.writeHead(404, { 'content-type': 'text/plain' }).end('Not here')
-    response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-length': statSync(file).size })
+    const { size } = statSync(file), type = types[extname(file)] ?? 'application/octet-stream'
+    // Safari plays a film only when it can ask for a part of it.
+    const part = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '')
+    if (part && Number(part[1]) < size) {
+      const start = Number(part[1]), end = Math.min(part[2] ? Number(part[2]) : size - 1, size - 1)
+      response.writeHead(206, { 'content-type': type, 'content-length': end - start + 1, 'content-range': `bytes ${start}-${end}/${size}`, 'accept-ranges': 'bytes' })
+      return void createReadStream(file, { start, end }).pipe(response)
+    }
+    response.writeHead(200, { 'content-type': type, 'content-length': size, 'accept-ranges': 'bytes' })
     createReadStream(file).pipe(response)
   })
   await new Promise<void>((done) => server.listen(port, process.env.HOST ?? 'localhost', done))
