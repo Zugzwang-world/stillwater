@@ -3,7 +3,7 @@
 // The check of the chain inside the web page (page-check.ts) plays the same ten endings there.
 import { createRequire } from 'node:module'
 import { formatEther, parseAbiItem, parseEventLogs, type Account, type TransactionReceipt } from 'viem'
-import { DISPUTE_RESOLVER, EVIDENCE_MODULE, giveUsdc, passTime, people, startPracticeChain, type Chain } from './chain.ts'
+import { DISPUTE_RESOLVER, EVIDENCE_MODULE, JURORS, giveUsdc, passTime, people, startPracticeChain, type Chain } from './chain.ts'
 import { court } from './jurors.ts'
 import { anasFacts, madeUpVault, shirtOffer, stillwater } from './stillwater.ts'
 import type { Stillwater } from '../app/src/stillwater.ts'
@@ -30,7 +30,7 @@ export async function playEndings(chain: Chain, { deployer, ana, shop, stranger 
 
   const fee: bigint = await deal.read('caseFee')
   const judges = await court(chain, await deal.read('core'))
-  say(`Kleros' Agentic Commerce Court asks ${formatEther(fee)} ETH per juror. Rulings below are simulated.\n`)
+  say(`Kleros' Agentic Commerce Court asks ${formatEther(fee)} ETH for a case with ${JURORS} jurors. Rulings below are simulated.\n`)
 
   async function refuses(what: string, attempt: Promise<unknown>, by: string) {
     const error = await attempt.then(() => null, (e) => e)
@@ -72,8 +72,9 @@ export async function playEndings(chain: Chain, { deployer, ana, shop, stranger 
       say(`   What jurors read:\n     ${c.text}\n${c.evidence.map((e) => `     ${e}`).join('\n')}`)
       await refuses('settling before the jurors vote', deal.send(ana, 'settleByRuling', [id]), 'NoRulingYet')
     }
-    const { appealSeconds } = await judges.vote(c.disputeId, answer, 'Simulated vote on a practice chain')
-    say(`   Kleros case ${c.disputeId}, simulated ruling: ${['the jurors refuse to rule', 'yes, it matches the chart', 'no, it does not match the chart'][Number(answer)]}`)
+    const { jurors, appealSeconds } = await judges.vote(c.disputeId, answer, 'Simulated vote on a practice chain')
+    if (BigInt(jurors.length) !== JURORS) throw new Error(`${jurors.length} jurors voted, not ${JURORS}`)
+    say(`   Kleros case ${c.disputeId}, ${jurors.length} votes from ${new Set(jurors).size} people, simulated ruling: ${['the jurors refuse to rule', 'yes, it matches the chart', 'no, it does not match the chart'][Number(answer)]}`)
     return appealSeconds
   }
 

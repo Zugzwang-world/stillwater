@@ -17,7 +17,7 @@ console.error = () => {} // the prover names the line that fails when a vault gi
 const started = Date.now()
 const say = (words: string) => console.log(`${words}  [${((Date.now() - started) / 1000).toFixed(0)} s]`)
 const PORT = 8641
-const ROUNDS = 200
+const ROUNDS = 80
 const copy = await startPracticeChain(PORT)
 const ask = (method: string, params: unknown[]): Promise<any> => copy.pub.request({ method, params } as never)
 

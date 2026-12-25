@@ -3,7 +3,7 @@
 import { custom, keccak256, toHex, type Address, type EIP1193RequestFn } from 'viem'
 import { toAccount } from 'viem/accounts'
 import { people as wallets } from './chain.ts'
-import { clients, type Chain } from './clients.ts'
+import { clients, passTime, type Chain } from './clients.ts'
 import { playEndings } from './endings.ts'
 import { court } from './jurors.ts'
 import type { People } from './seed.ts'
@@ -135,7 +135,7 @@ export async function manyCases(chain: Chain, s: Stillwater, howMany: number, ra
     const { jurors: drawn, appealSeconds } = await judges.vote((await s.order(id)).disputeId, BigInt(answer), 'Simulated vote on a practice chain')
     jurors.push(...drawn)
     if (!finish) continue
-    if (i % 2) { await chain.test.increaseTime({ seconds: appealSeconds / 2 + 1 }); await s.deal.send(ana, 'settleByRuling', [id]); continue }
+    if (i % 2) { await passTime(chain, appealSeconds / 2 + 1); await s.deal.send(ana, 'settleByRuling', [id]); continue }
     if (answer !== 2) await s.deal.send(ana, 'acceptRuling', [id])
     if (answer !== 1) await s.deal.send(shop, 'acceptRuling', [id])
   }

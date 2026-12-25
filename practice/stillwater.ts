@@ -1,6 +1,6 @@
 // Puts our contracts on a chain, with the example every practice run uses.
 import type { Account, Address, Hex } from 'viem'
-import { AGENTIC_COMMERCE_COURT, DISPUTE_RESOLVER, EVIDENCE_MODULE, USDC, artifact, type Chain } from './chain.ts'
+import { AGENTIC_COMMERCE_COURT, DISPUTE_RESOLVER, EVIDENCE_MODULE, JURORS, USDC, artifact, type Chain } from './chain.ts'
 import { NOBODY, calls } from '../app/src/stillwater.ts'
 import { madeUp, offerOf } from '../app/src/vendor/vendor.ts'
 import { newSecret, type Vault } from '../zk/vault.ts'
@@ -23,7 +23,7 @@ export async function stillwater(chain: Chain, deployer: Account, issuer: Addres
   const checkedList = await deploy('SharedList', [issuer], linked) // an issuer vouches here
   const verifier = await deploy('Verifier')
   const deal = await deploy('Deal', [USDC, DISPUTE_RESOLVER, EVIDENCE_MODULE, verifier,
-    AGENTIC_COMMERCE_COURT, 1n, '/ipfs/practice-only', 3n * DAY, 3n * DAY])
+    AGENTIC_COMMERCE_COURT, JURORS, '/ipfs/practice-only', 3n * DAY, 3n * DAY])
   return calls(chain, { usdc: USDC, deal, list, checkedList }, proverFiles)
 }
 

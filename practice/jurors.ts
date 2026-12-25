@@ -35,8 +35,9 @@ const kitAbi = parseAbi([
 ])
 
 /** Chainlink's part. The same number for the same case every time, so practice stays quick, and so
- *  that the recording for the web page holds every juror who can be drawn. */
-const numberFor = (caseId: bigint) => BigInt(keccak256(toHex(caseId)))
+ *  that the recording for the web page holds every juror who can be drawn. The 7 is chosen: with it the
+ *  first dozen cases get three different people. Kleros can also draw one person for two of the votes. */
+const numberFor = (caseId: bigint) => BigInt(keccak256(toHex(`practice draw 7, case ${caseId}`)))
 
 export async function court(chain: Chain, core: Address, random = numberFor) {
   const { pub, wallet, test } = chain
@@ -75,10 +76,14 @@ export async function court(chain: Chain, core: Address, random = numberFor) {
     await as(coordinator, rng, rngAbi, 'rawFulfillRandomWords', [request, [random(caseId)]])
     await as(anyone, sortition, sortitionAbi, 'passPhase')
 
-    await as(anyone, core, coreAbi, 'draw', [caseId, votes * 4n])
-    const jurors: Address[] = []
-    for (let v = 0n; v < votes; v++) jurors.push((await read(kit, kitAbi, 'getVoteInfo', [caseId, 0n, v]))[0])
-    return jurors
+    // A try can land on somebody whose stake is taken by other cases, so Kleros is asked until every seat is filled.
+    const seats = Array.from({ length: Number(votes) }, (_, v) => v)
+    for (let tries = 0; tries < 6; tries++) {
+      await as(anyone, core, coreAbi, 'draw', [caseId, votes * 4n])
+      const jurors: (Address | null)[] = await Promise.all(seats.map((v) => read(kit, kitAbi, 'getVoteInfo', [caseId, 0n, BigInt(v)]).then((info) => info[0], () => null)))
+      if (jurors.every((j) => j)) return jurors as Address[]
+    }
+    throw new Error(`Kleros could not draw ${votes} jurors for case ${caseId}`)
   }
 
   /** Every drawn juror votes for the same answer. Ends with the ruling known and open to appeal. */
@@ -93,6 +98,8 @@ export async function court(chain: Chain, core: Address, random = numberFor) {
     for (const [juror, ids] of ballots) await as(juror, kit, kitAbi, 'castCommit', [caseId, ids, hash])
     await as(anyone, core, coreAbi, 'passPeriod', [caseId]) // all sealed, now they are opened
     for (const [juror, ids] of ballots) await as(juror, kit, kitAbi, 'castVote', [caseId, ids, answer, 7n, reason])
+    const cast = await Promise.all(jurors.map((_, v) => read(kit, kitAbi, 'getVoteInfo', [caseId, 0n, BigInt(v)])))
+    if (!cast.every(([, , choice, voted]) => voted && choice === answer)) throw new Error(`Not every vote in case ${caseId} was cast`)
     await as(anyone, core, coreAbi, 'passPeriod', [caseId]) // the ruling is known, appeals are open
     return { jurors, appealSeconds: Number(times[3]) }
   }

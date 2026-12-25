@@ -2,6 +2,8 @@
 // It loads app/public/chain.json the way the page does, with no other chain anywhere, and plays a
 // whole visit, the ten endings and many cases in a row: today, and as if the visitor came in a month.
 import { readFileSync } from 'node:fs'
+import { decodeAbiParameters, formatEther } from 'viem'
+import { JURORS } from './clients.ts'
 import { draw, lineTo, manyCases, tenEndings, visit } from './flows.ts'
 import { proverFiles } from './stillwater.ts'
 import { startEngine } from '../app/src/chain/engine.ts'
@@ -24,6 +26,11 @@ async function play(what: string, later: number, flow: (chain: ReturnType<typeof
   if (base.holes.size) bad++
   console.log(`${base.holes.size ? 'HOLES' : 'fine '} ${what}, ${((performance.now() - at) / 1000).toFixed(1)} s, ${Number(await chain.pub.getBlockNumber()) - snapshot.block} transactions${base.holes.size ? `, ${base.holes.size} reads are not in the recording` : ''}`)
 }
+await play('three jurors, and what Kleros asks for them', 0, async (_, s) => {
+  const [, jurors] = decodeAbiParameters([{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }], await s.deal.read('courtData'))
+  if (jurors !== JURORS) throw new Error(`The recorded contract asks for ${jurors} jurors, not ${JURORS}`)
+  console.log(`      One case costs ${formatEther(await s.deal.read('caseFee'))} ETH.`)
+})
 const MONTH = 30 * 86_400
 await play('a whole visit', 0, (chain, s) => visit(chain, s, offers))
 await play('a whole visit, a month from now', MONTH, (chain, s) => visit(chain, s, offers))
