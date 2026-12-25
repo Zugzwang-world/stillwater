@@ -1,7 +1,8 @@
 // One order, followed through every layer. Each step is a path in the picture, what travels on it,
 // and the places that light up. The whole trip is a function of time, so it can play, stop and step.
 import type { LayerId } from './data.ts'
-import { price } from './data.ts'
+import { M, price } from './data.ts'
+import { vendor } from '../vendor/vendor.ts'
 import type { Plan } from './places.ts'
 
 export type Token = 'word' | 'ask' | 'proof' | 'coin' | 'shirt' | 'wrong' | 'ruling'
@@ -15,8 +16,8 @@ export function trip(p: Plan): Step[] {
   const top: P = [p.rise.x, p.rise.y - 4], hall: P = [p.sala.x, p.sala.y - 90 * p.sala.k], court: P = [p.scales.x - 88 * p.scales.k, p.scales.y - 158 * p.scales.k]
   const leg = (from: P, to: P, bend: number, token: Token, ...lit: LayerId[]): Leg => ({ from, to, bend, token, lit })
   return [
-    { key: 'Ask', words: 'Her AI asks the shop for a linen shirt.', legs: [leg(agent, shop, 70, 'word', 'agent'), leg(shop, agent, -60, 'ask', 'shop')] },
-    { key: 'Rule', words: 'Her rules let this shop ask one thing: does size M fit?', legs: [leg(agent, rules, 40, 'ask', 'rules')] },
+    { key: 'Ask', words: `Her AI asks the shop for ${/^[aeiou]/i.test(vendor.item) ? 'an' : 'a'} ${vendor.item}.`, legs: [leg(agent, shop, 70, 'word', 'agent'), leg(shop, agent, -60, 'ask', 'shop')] },
+    { key: 'Rule', words: `Her rules let this shop ask one thing: does size ${M.key} fit?`, legs: [leg(agent, rules, 40, 'ask', 'rules')] },
     { key: 'Proof', words: 'Her vault answers with a proof, and no number.', legs: [leg(rules, deep, 0, 'ask', 'vault'), leg(deep, top, -30, 'proof', 'proof')] },
     { key: 'Payment', words: `The contract checks the proof and holds ${price} USDC.`, legs: [leg(top, hall, 60, 'proof', 'contract'), leg(ana, hall, 150, 'coin', 'contract')] },
     { key: 'Parcel', words: 'The shop sends a shirt. It is the wrong size.', legs: [leg(shop, ana, 90, 'wrong', 'shop')] },

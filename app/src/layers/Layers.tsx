@@ -161,11 +161,11 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing, seen, now, step, steps, draw])
-  const jump = (i: number, play = true) => { clock.current = 0; setStep(i); draw(i, reducedMotion() ? lengthOf(steps[i]) : 0); setPlaying(play && !reducedMotion()) }
+  const jump = (i: number, play = true) => { once.current = true; clock.current = 0; setStep(i); draw(i, reducedMotion() ? lengthOf(steps[i]) : 0); setPlaying(play && !reducedMotion()) }
   useEffect(() => { // plays by itself once, the first time somebody sees it
     if (!seen || once.current || now || reducedMotion() || !W) return
     if (fresh) return
-    const t = setTimeout(() => { once.current = true; draw(0, 0); setStep(0); setPlaying(true) }, 1400)
+    const t = setTimeout(() => { if (once.current) return; once.current = true; draw(0, 0); setStep(0); setPlaying(true) }, 1400)
     return () => clearTimeout(t)
   }, [seen, now, W, fresh, draw])
 

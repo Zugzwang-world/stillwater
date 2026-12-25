@@ -3,7 +3,7 @@
 import numbers from '../../../zk/numbers.json' with { type: 'json' }
 import { PAGES_DEPTH } from '../../../zk/vault.ts'
 import { EFFORT, MODEL, anaTools } from '../../server/ana.ts'
-import { linenHouse } from '../shops.ts'
+import { M, asks } from './ana.ts'
 
 export { numbers }
 export const REPO = 'https://github.com/Zugzwang-world/stillwater/blob/main/'
@@ -13,9 +13,8 @@ export const isLayer = (x: string | undefined): x is LayerId => ids.includes(x a
 
 const n = (x: number) => x.toLocaleString('en-US')
 const model = MODEL.replace('claude-', 'Claude ').replace(/ (\w)/, (_, c: string) => ` ${c.toUpperCase()}`).replace(/-(\d+)-(\d+)$/, ' $1.$2')
-const medium = linenHouse.choices.find((c) => c.key === 'M')!
-export const price = (Number(medium.offer.price) / 1e6).toFixed(2)
-export const M = medium
+export const price = (Number(M.offer.price) / 1e6).toFixed(2)
+export { M }
 
 export interface Fact { text: string; file: string; link?: [string, string] }
 export interface Layer { id: LayerId; short: string; name: string; line: string; dark?: boolean; built: Fact[] }
@@ -62,7 +61,7 @@ export const layers: Layer[] = [
     ],
   },
   {
-    id: 'proof', short: 'The proof', name: 'The proof', line: 'Four questions, one answer, and no number comes out.',
+    id: 'proof', short: 'The proof', name: 'The proof', line: `${['One question', 'Two questions', 'Three questions', 'Four questions'][asks.length - 1]}, one answer, and no number comes out.`,
     built: [
       { text: `${circuit.system} on ${circuit.curve}, ${n(circuit.constraints)} constraints, made in the browser.`, file: 'circuits/answer.circom' },
       { text: `${circuit.privateNumbers} private numbers go in. ${circuit.publicNumbers} public ones come out: tag, list, shop, question and order.`, file: 'zk/vault.ts' },

@@ -4,22 +4,27 @@ import { ana } from '../../../attack/ana.ts'
 import { FACTS, factsSeal, newSecret, packQuestion, rulesSeal, type Ask, type ListPlace, type RulesPage, type Switch, type Vault } from '../../../zk/vault.ts'
 import { poseidon } from '../../../zk/poseidon.ts'
 import { BIRTHDAY, CHEST, PIN, SHOULDERS, SLEEVE, WAIST, facts } from '../facts.ts'
-import { linenHouse, riverClub } from '../shops.ts'
+import { linenHouse, riverClub, type Choice } from '../shops.ts'
+import { vendor } from '../vendor/vendor.ts'
 
 export const LINEN = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC' as const // the two shops of the practice copy
 export const RIVER = '0x90F79bf6EB2c4f870365E785982E1f101E93b906' as const
-export const asks: Ask[] = linenHouse.choices.find((c) => c.key === 'M')!.offer.asks
-export const askNames = asks.map((q) => facts[q.fact].name)
 
 export const anasFacts: Record<number, number> = {
   [CHEST]: ana.mm.chest, [WAIST]: ana.mm.waist, [SHOULDERS]: ana.mm.shoulders, [SLEEVE]: ana.mm.sleeve,
   [BIRTHDAY]: facts[BIRTHDAY].read(ana.birthday)!, [PIN]: facts[PIN].read(ana.pin)!,
 }
+export const inside = (q: Ask, value = anasFacts[q.fact]) => value >= q.low && value <= q.high
+export const fitsAna = (c: Choice) => c.offer.asks.every((q) => inside(q))
+/** The size in every example here: the one Ana fits, else the one in the photos, else the first. */
+export const M = linenHouse.choices.find(fitsAna) ?? linenHouse.choices.find((c) => c.key === vendor.thisShirt) ?? linenHouse.choices[0]
+export const asks: Ask[] = M.offer.asks
+export const askNames = asks.map((q) => facts[q.fact].name)
 export const secret = newSecret()
 export const linenPage = (switches: Record<number, Switch>): RulesPage => ({ shop: LINEN, switches, questions: asks.filter((q) => (switches[q.fact] ?? 'never') !== 'never') })
 export const clubPage: RulesPage = { shop: RIVER, switches: { [BIRTHDAY]: 'prove' }, questions: riverClub.choices[0].offer.asks }
-export const vaultWith = (chest = anasFacts[CHEST], switches: Record<number, Switch> = { 1: 'prove', 2: 'prove', 3: 'prove', 4: 'prove' }): Vault =>
-  ({ secret, facts: { ...anasFacts, [CHEST]: chest }, pages: [linenPage(switches), clubPage] })
+export const vaultWith = (value?: number, switches: Record<number, Switch> = { 1: 'prove', 2: 'prove', 3: 'prove', 4: 'prove' }, fact = CHEST): Vault =>
+  ({ secret, facts: { ...anasFacts, [fact]: value ?? anasFacts[fact] }, pages: [linenPage(switches), clubPage] })
 /** One line on the shared list: the seal over her facts and the seal over her rules, hashed together. */
 export const entryOf = (v: Vault) => poseidon([factsSeal(v), rulesSeal(v)])
 

@@ -2,23 +2,23 @@
 import { useState } from 'react'
 import { Mirror, Shirt } from '../art.tsx'
 import { House, HouseShade, RAIL } from '../House.tsx'
-import { anasFacts } from '../ana.ts'
+import { M, fitsAna } from '../ana.ts'
 import { linenHouse, type Choice } from '../../shops.ts'
 import { facts } from '../../facts.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { Back, Line, Rings, between, useArrival } from './parts.tsx'
 
 const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: h * 0.58, k: 1.36 } : { x: w * 0.7, y: h * 0.765, k: 2.34 })
-/** Her rules allow this shop the question for size M and no other. */
-const answers = (c: Choice) => c.key === 'M' && c.offer.asks.every((q) => anasFacts[q.fact] >= q.low && anasFacts[q.fact] <= q.high)
+/** Her rules allow this shop the question for one size and no other. */
+const answers = (c: Choice) => c.key === M.key && fitsAna(c)
 
 function View({ w, h, tall, on }: RoomProps) {
   const [size, setSize] = useState<string | null>(null)
   const [round, setRound] = useState(0)
   const ask = (key: string) => { setSize(key); setRound((r) => r + 1) }
-  useArrival(on, () => { const t = setTimeout(() => ask('M'), 500); return () => clearTimeout(t) })
+  useArrival(on, () => { const t = setTimeout(() => ask(M.key), 500); return () => clearTimeout(t) })
   const at = seat(w, h, tall), choice = linenHouse.choices.find((c) => c.key === size), yes = choice && answers(choice)
-  const hang = (RAIL.to - RAIL.from) / 3 // one shirt's share of the rail
+  const hang = (RAIL.to - RAIL.from) / Math.max(3, linenHouse.choices.length) // one shirt's share of the rail
   const ring = tall ? { x: w / 2, y: at.y + 6 } : { x: 300, y: at.y + 4 }
   return (
     <>

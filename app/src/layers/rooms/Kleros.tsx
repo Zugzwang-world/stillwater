@@ -14,8 +14,11 @@ const says: Record<Vote, string> = { 2: 'it does not match', 1: 'it matches', 0:
 const after: Record<Vote, Vote> = { 2: 1, 1: 0, 0: 2 } // a press turns a vote: no, yes, refuse
 const rulings: Record<Vote, [string, string]> = { 1: ['The shirt matches.', `The shop gets ${price} USDC.`], 2: ['The shirt does not match.', `Ana gets ${price} USDC back.`], 0: ['No clear ruling.', 'Each side gets half.'] }
 /** The shop's chart, and the two shirts the shop page can pack: a right one and one cut too small. */
-const [low, high] = Object.values(vendor.sizes[M.key].garment)[0]
-const measures = { short: low - 5, fine: Math.round((low + high) / 2) }
+const chart = (vendor.sizes[M.key] ?? vendor.sizes[vendor.thisShirt] ?? Object.values(vendor.sizes)[0]).garment
+const [low, high] = chart.chest ?? Object.values(chart)[0]
+const tenth = (cm: number) => Math.round(cm * 10) / 10
+const middle = Math.round((low + high) / 2)
+const measures = { short: tenth(low - 5), fine: middle >= low && middle <= high ? middle : tenth((low + high) / 2) }
 type Cut = keyof typeof measures
 const count = (votes: Vote[]): Vote => {
   const many = ([0, 1, 2] as Vote[]).map((v) => votes.filter((x) => x === v).length), most = Math.max(...many)
@@ -81,7 +84,7 @@ function View({ w, h, tall, on }: RoomProps) {
       <div className="r-court" style={tall ? { left: 22, right: 22, top: at.y + 34 } : { left: 80, top: at.y + 40, width: 470 }}>
         {tall && <><p className="r-note">Tap a juror to turn the vote.</p>{cuts}</>}
         <div key={String(ruling)} className="r-ruled" aria-live="polite"><p className="r-said">{ruling === null ? 'Three jurors look at the shirt.' : rulings[ruling][0]}</p><p className="r-big on">{ruling === null ? '' : rulings[ruling][1]}</p></div>
-        <p className="r-note">The chart says {low} to {high} cm. {tall ? 'Simulated jurors.' : 'On the practice copy the jurors are simulated.'}</p>
+        <p className="r-note">The chart says {low === high ? low : `${low} to ${high}`} cm. {tall ? 'Simulated jurors.' : 'On the practice copy the jurors are simulated.'}</p>
       </div>
       {!tall && <div className="r-bench" style={{ left: at.x, top: jy + 34 }}><p className="r-note">Press a juror to turn the vote.</p>{cuts}</div>}
       {!tall && <p className="r-note r-below" style={{ left: at.x - 138, top: below - 13 }}>Her exact measurements stay below.</p>}

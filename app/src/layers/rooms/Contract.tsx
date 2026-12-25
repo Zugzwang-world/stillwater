@@ -5,21 +5,24 @@ import { reducedMotion } from '../../look/motion.ts'
 import { Coin, Mirror, Person, Sala } from '../art.tsx'
 import { House } from '../House.tsx'
 import { M, price } from '../data.ts'
+import { linenHouse } from '../../shops.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
 import { sealTones } from '../World.tsx'
 import { Back, Line, useArrival } from './parts.tsx'
 
 type To = 'ana' | 'shop' | 'split'
+const sizes = linenHouse.choices.map((c) => c.key), here = sizes.indexOf(M.key)
+const other = sizes[here + 1] ?? sizes[here - 1] // the size a careless shop packs
 const endings: [string, To][] = [
   ['The shop never packs anything.', 'ana'],
-  ["The shop's own packing record says size L.", 'ana'],
+  [`The shop's own packing record says ${other ? `size ${other}` : 'another size'}.`, 'ana'],
   ['The jurors say it does not match, and the shop accepts.', 'ana'],
   ['The same ruling, and nobody accepts or appeals.', 'ana'],
   ['The shop refunds before any ruling.', 'ana'],
   ['The jurors refuse to rule, and both sides accept.', 'split'],
   ['The shirt matches, and Ana says it arrived.', 'shop'],
   ['The shirt matches, and Ana forgets to say so.', 'shop'],
-  ['The shirt is a true M, and Ana dislikes the fit.', 'shop'],
+  [`The shirt is a true ${M.key}, and Ana dislikes the fit.`, 'shop'],
   ['Ana sealed a wrong number, and the shirt is right.', 'shop'],
 ]
 const groups: [To, string][] = [['ana', 'Back to Ana'], ['split', 'Half each'], ['shop', 'To the shop']]
