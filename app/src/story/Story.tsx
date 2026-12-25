@@ -95,9 +95,8 @@ export default function Story() {
     const seek = (e: FocusEvent) => {
       const shot = (e.target as HTMLElement).closest<HTMLElement>('.w-shot'), stop = stage?.stops.find((s) => s.el === shot)
       if (!shot || !stop || !(e.target as HTMLElement).matches(':focus-visible')) return
-      const live = shot.hasAttribute('data-live')
-      if (!live || stop.shot.id === 'hook') stage!.finish(stop)
-      if (live) return
+      if (shot.hasAttribute('data-live')) return
+      stage!.finish(stop)
       const at = stop.from + stop.shot.hold * 0.1, [film, off] = at <= ONE ? [one.current!, at] : [two.current!, at - TWO]
       scrollTo({ top: film.getBoundingClientRect().top + scrollY + off * paper.current!.clientHeight, behavior: 'instant' })
     }
@@ -106,6 +105,27 @@ export default function Story() {
     el.addEventListener('pointermove', touch); el.addEventListener('pointerdown', touch)
     return () => { gone = true; stage?.end(); canvas.remove(); setReady(false); delete html.dataset.sky; removeEventListener('scroll', wake); removeEventListener('resize', size); document.removeEventListener('visibilitychange', wake); el.removeEventListener('focusin', seek); el.removeEventListener('pointermove', touch); el.removeEventListener('pointerdown', touch) }
   }, [life])
+
+  // Back from the shop, the page opens where it was left. Each entry of the browser's history knows its own place.
+  useEffect(() => {
+    let wait = 0, frame = 0
+    const parts = () => [...root.current!.children].slice(1), high = () => paper.current!.clientHeight || innerHeight
+    const keep = () => {
+      if (location.hash.replace(/^#\/?/, '')) return
+      const tops = parts().map((e) => e.getBoundingClientRect().top), i = Math.max(0, tops.filter((y) => y <= 1).length - 1)
+      history.replaceState({ ...history.state, story: [i, -tops[i] / high()] }, '')
+    }
+    const soon = () => { clearTimeout(wait); wait = window.setTimeout(keep, 260) }, rest = () => cancelAnimationFrame(frame)
+    const at = (history.state as { story?: [number, number] } | null)?.story, until = performance.now() + 1500
+    const back = () => { // the parts above may still be loading, so it looks again for a moment
+      const part = parts()[at![0]]; if (part) scrollTo({ top: part.getBoundingClientRect().top + scrollY + at![1] * high(), behavior: 'instant' })
+      if (performance.now() < until) frame = requestAnimationFrame(back)
+    }
+    if (at && at[0] + at[1] > 0.02) back()
+    addEventListener('scroll', soon, { passive: true }); addEventListener('click', keep, true)
+    const hands = ['wheel', 'touchstart', 'keydown', 'pointerdown']; hands.forEach((e) => addEventListener(e, rest, { passive: true }))
+    return () => { clearTimeout(wait); rest(); removeEventListener('scroll', soon); removeEventListener('click', keep, true); hands.forEach((e) => removeEventListener(e, rest)) }
+  }, [])
 
   // Every scene's words, on their own or, without a graphics card, each with a finished picture.
   const lines: Record<string, ReactNode> = { hook: <HookLines tall={tall} />, walk: <WalkLines tall={tall} />, bowls: <BowlsLines tall={tall} />, rules: <RulesLines tall={tall} />, buy: <BuyLines tall={tall} />, court: <CourtLines tall={tall} />, others: <OthersLines tall={tall} />, close: <CloseLines tall={tall} /> }

@@ -13,7 +13,7 @@ const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
 //           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
   ['chest', '98.3 cm', 150, -112, 214, -92], ['waist', '81.2 cm', 508, -108, 354, -106], ['shoulders', '45.1 cm', 640, -186, 352, -172], ['sleeve', '61.2 cm', 74, -240, 0, 0], // a phone has room for seven
-  ['birthday', '17 April 2003', 520, -276, 62, -244], ['PIN', '4827', 214, -336, 212, -166], ['name', 'Ana Velasco', 652, -344, 208, -242], ['address', '14 Ratchaphruek Lane 3', 470, -392, 350, -236],
+  ['birthday', '17 April 2003', 520, -276, 70, -244], ['PIN', '4827', 214, -336, 212, -166], ['name', 'Ana Velasco', 652, -344, 208, -242], ['address', '14 Ratchaphruek Lane 3', 470, -392, 350, -236],
 ]
 const rest: [number, number, number, number][] = [ // where each one sleeps
   [120, -296, 40, -196], [470, -322, 226, -164], [716, -352, 320, -206], [2, -322, 0, 0], [590, -378, 268, -262], [236, -372, 98, -258], [676, -424, 392, -168], [352, -418, 178, -216],
