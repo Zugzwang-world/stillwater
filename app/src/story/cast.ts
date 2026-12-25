@@ -23,7 +23,7 @@ export function person(k: Kit, who: keyof typeof dress, arms: 'phone' | 'empty' 
   const body = new Piece({ x: 0, y: 0 })
   const cloth = k.piece(n('scarf'), () => scarf(d), { x: 16, y: 444, ax: 0.18, ay: 1, bendKind: 1, bend: 5 })
   const sk = k.piece(n('skirt'), () => skirt(d), { x: 0, y: 332, ax: 0.52, ay: 1, bendKind: 1, bend: 1.5 })
-  const up = k.piece(n('upper'), () => upper(d), { x: 0, y: 312, ax: 0.52, ay: 0.04 })
+  const up = k.piece(n('upper'), () => upper(d), { x: 0, y: 312, ax: 0.52, ay: 10 / 280 })
   const arm = arms === 'out' ? k.piece(n('arms-out'), () => armsOut(d), { x: 8, y: 430, ax: 128 / 150, ay: 1 - 16 / 110 })
     : arms === 'reach' ? k.piece(n('arm-reach'), () => armReach(d), { x: 8, y: 430, ax: 128 / 150, ay: 1 - 96 / 120 })
       : arms === 'phone' ? k.piece(n('arm-phone'), () => armPhone(d), { x: 8, y: 432, ax: 78 / 110, ay: 1 - 16 / 130 })
@@ -68,7 +68,7 @@ export function fish(k: Kit, fact: FactName, value: string | null, p: Partial<Pi
 export const hint = (k: Kit, p: Partial<Piece> = {}, size = 132) => k.piece('fish-outline', () => outlineFish(), { w: size, h: size * 80 / 124, ax: 68 / 124, ay: 0.5, ...p })
 
 /** A hook that hangs from above. Its origin is the bend of the hook. */
-export const hookPiece = (k: Kit, p: Partial<Piece> = {}) => k.piece('hook', () => hook(), { ax: 0.5, ay: 0.03, ...p })
+export const hookPiece = (k: Kit, p: Partial<Piece> = {}) => k.piece('hook', () => hook(), { ax: 0.5, ay: 18.6 / 1400, ...p })
 
 export interface Bowl extends Piece { level(v: number): void; inside: Piece }
 /** The glass bowl. `level` 1 is full, 0 is empty. */

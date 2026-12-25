@@ -1,44 +1,34 @@
 // 1. The hook. She stands at the water at the blue hour. What the water shows is her agent.
 import type { FactName } from '../../look/Fish.tsx'
-import { bulbs, chedi, landing, oldTown, oldWall, palm, quay, rainTree, songthaew, viharn, wires, yang } from '../art/city.ts'
 import { fish, hookPiece, hue, person, type FishPiece, type Person } from '../cast.ts'
 import { mix } from '../paint.ts'
 import type { Shot } from '../stage.ts'
 import { go, lerp, on, wave } from '../time.ts'
+import { SHE, town } from '../town.ts'
 import { beat, lift, mirrorWords, Say, show, type Beat } from '../words.tsx'
 import type { Piece } from '../world.ts'
 
-export const SHE = 340
 const beats: Beat[] = [{ in: -2, out: 2.5 }, { in: 2.7, out: 5.1 }, { in: 5.3, out: 7.5 }, { in: 7.7, out: 10.3 }, { in: 10.5, out: 99 }]
 const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
-//           fact, value, place on a wide screen, place on a phone
+//           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
-  ['chest', '98.3 cm', 168, -118, 96, -92], ['waist', '81.2 cm', 520, -104, 226, -176], ['shoulders', '45.1 cm', 672, -196, 64, -206], ['sleeve', '61.2 cm', 92, -262, 196, -276],
-  ['birthday', '17 April 2003', 552, -300, 74, -330], ['PIN', '4827', 208, -372, 398, -246], ['name', 'Ana Velasco', 716, -368, 220, -384], ['address', '14 Ratchaphruek Lane 3', 470, -418, 372, -392],
+  ['chest', '98.3 cm', 150, -112, 96, -92], ['waist', '81.2 cm', 508, -108, 226, -176], ['shoulders', '45.1 cm', 640, -186, 64, -206], ['sleeve', '61.2 cm', 74, -240, 196, -276],
+  ['birthday', '17 April 2003', 520, -276, 74, -330], ['PIN', '4827', 196, -344, 398, -246], ['name', 'Ana Velasco', 652, -344, 220, -384], ['address', '14 Ratchaphruek Lane 3', 470, -392, 372, -392],
+]
+const rest: [number, number, number, number][] = [ // where each one sleeps
+  [96, -330, 60, -330], [470, -322, 238, -322], [716, -352, 330, -368], [-24, -392, 6, -386], [590, -378, 292, -414], [212, -388, 108, -396], [676, -424, 384, -330], [352, -418, 196, -372],
 ]
 const baits = [[118, 150, 40, 120], [262, 250, 150, 230], [448, 190, 262, 150], [604, 262, 396, 190], [742, 150, 300, 330]]
 
-let she: Person, agent: Person, fishes: FishPiece[], hooks: Piece[], truck: Piece, lamps: Piece[], words: { key: string; pieces: Piece[] }
+let she: Person, agent: Person, fishes: FishPiece[], hooks: Piece[], place: ReturnType<typeof town>, words: { key: string; pieces: Piece[] }
 export const hookLine = (tall: boolean) => (tall ? 0.555 : 0.52)
 export const hookShot: Shot = {
-  id: 'hook', move: 0, hold: 1.1, length: 12.5,
+  id: 'hook', move: 0, hold: 0.9, length: 12.5,
   cam: (v, p, t) => ({ x: (v.tall ? 205 : 0) + p * 40, line: hookLine(v.tall), light: 0, wind: lerp(1, 0.14, on(t, 7.7, 2.4)) }),
   build(k) {
     const w = k.w, stone = mix('water-2', 'sky-hour', 0.52), face = mix('water-2', 'deep', 0.15), far = mix('water-2', 'deep', 0.35)
     words = { key: '', pieces: [] }
-    // The far side of the water, from left to right.
-    w.add(
-      k.piece('rain-tree', () => rainTree(), { x: -742, y: 6, z: -32, sx: 1.15, sy: 1.1 }), k.piece('yang', () => yang(), { x: -560, y: 6, z: -33 }), k.piece('wall', () => oldWall(), { x: -420, y: 4, z: -30 }),
-      k.piece('palm', () => palm(), { x: -236, y: 6, z: -31, sx: 0.8, sy: 0.8 }), k.piece('old-town', () => oldTown(), { x: -52, y: 6, z: -30, sx: 0.78, sy: 0.78 }),
-      k.piece('chedi', () => chedi(), { x: 186, y: 6, z: -29, sx: 1.06, sy: 1.06 }), k.piece('rain-tree', () => rainTree(), { x: 60, y: 6, z: -28, sx: 0.5, sy: 0.5 }),
-      k.piece('viharn', () => viharn(), { x: 590, y: 6, z: -29, sx: 1.02, sy: 1.02 }), k.piece('yang', () => yang(), { x: 452, y: 6, z: -31, sx: -0.8, sy: 0.8 }), k.piece('palm', () => palm(), { x: 768, y: 6, z: -28 }),
-      k.piece('rain-tree', () => rainTree(), { x: 900, y: 6, z: -28, sx: 1.1, sy: 1.1 }), k.piece('old-town', () => oldTown(), { x: 1190, y: 6, z: -30, sx: 0.8, sy: 0.8 }), k.piece('yang', () => yang(), { x: 1420, y: 6, z: -31 }),
-      k.piece('far-quay', () => quay(1400, stone, far, face), { x: -240, y: 0, z: -26, sy: 0.5 }), k.piece('far-quay', () => quay(1400, stone, far, face), { x: 1160, y: 0, z: -26, sy: 0.5 }),
-      k.piece('wires', () => wires(), { x: -470, y: 6, z: -27, sx: 0.62, sy: 0.62 }),
-    )
-    truck = w.add(k.piece('songthaew', () => songthaew(), { x: 700, y: 11, z: -27, sx: 0.6, sy: 0.6 }))
-    lamps = ([0, 1, 2] as const).map((i) => w.add(k.piece(`bulbs-${i}`, () => bulbs(560, 4, i), { x: 700, y: 214, z: -26, ay: 1, sx: 1.1 })))
-    w.add(k.piece('landing', () => landing(stone, face, far), { x: 256, y: 0, z: 0, ax: 0 }), k.piece('quay', () => quay(1400, stone, face, far), { x: 950, y: 14, z: -1, ax: 0 }))
+    place = town(k, 0, { name: 'dusk', top: stone, face, joint: far, farJoint: far })
     she = person(k, 'ana', 'phone', { x: SHE, y: 24, z: 10, seen: 'above' }); agent = person(k, 'agent', 'phone', { x: SHE, y: 24, z: 10, seen: 'mirror' })
     fishes = school.map(([f, value, x, y]) => fish(k, f, value, { x, y, z: 40 }))
     hooks = baits.map(([x]) => hookPiece(k, { x, y: 700, z: 46 }))
@@ -47,7 +37,7 @@ export const hookShot: Shot = {
   act({ t, v, w, k, el, now, leave, hit }) {
     const line = hookLine(v.tall)
     she.breathe(now); agent.breathe(now)
-    truck.x = 900 - ((now * 46 + 260) % 2000); lamps[0].a = 0.72 + 0.28 * wave(now, 3.4); lamps[1].a = 0.72 - 0.28 * wave(now, 3.4)
+    place.live(now)
     // The lines, and the same lines in the water.
     const say = [...el.querySelectorAll<HTMLElement>('.w-above .w-say')], low = [...el.querySelectorAll<HTMLElement>('.w-below .w-say')]
     const key = `${v.W}x${v.H}x${say.map((s) => `${s.offsetWidth}.${s.offsetHeight}`).join()}`
@@ -63,12 +53,12 @@ export const hookShot: Shot = {
     const sink = go(t, 8, 2.6)
     fishes.forEach((f, i) => {
       const [, , wx, wy, tx, ty] = school[i], up = on(t, 2.9 + i * 0.14, 1.3)
-      const x = v.tall ? tx : wx, y = v.tall ? ty : wy, deep = (v.tall ? -330 : -400) - (i % 3) * 32
+      const x = v.tall ? tx : wx, y = v.tall ? ty : wy, [dx, dy] = v.tall ? rest[i].slice(2) : rest[i]
       const flee = on(t, 5.9 + (i % 4) * 0.2, 0.9) * (1 - sink) * 16 * (i % 2 ? 1 : -1)
-      f.x = x + 12 * wave(now, 7 + i, i * 0.31) + flee + (1 - up) * 50; f.y = lerp(lerp(y - 90, y, up), Math.min(y, deep), sink) + 7 * wave(now, 5.3 + i * 0.4, i * 0.2)
-      f.a = up * lerp(1, 0.42, sink) * (1 - gone); f.body.tint = [...hue(mix('water-2', 'deep', 0.5)), 0.34 * sink]
-      if (f.label) f.label.a = 1 - sink
-      f.sx = f.sy = (v.tall ? 0.84 : 1) * lerp(1, 0.8, sink); f.look(i % 2 ? -1 : 1); f.swim(now, 1 + 0.7 * on(t, 5.9, 0.8) * (1 - sink))
+      f.x = lerp(x + flee + (1 - up) * 50, dx, sink) + 12 * wave(now, 7 + i, i * 0.31); f.y = lerp(lerp(y - 90, y, up), dy, sink) + 7 * wave(now, 5.3 + i * 0.4, i * 0.2)
+      f.a = up * lerp(1, 0.9, sink) * (1 - gone); f.body.tint = [...hue(mix('water', 'water-2', 0.5)), 0.42 * sink]
+      if (f.label) f.label.a = 1 - on(sink, 0, 0.5)
+      f.sx = f.sy = (v.tall ? 0.84 : 1) * lerp(1, 0.8, sink); f.look(i % 2 && sink < 0.5 ? -1 : 1); f.swim(now, lerp(1 + 0.7 * on(t, 5.9, 0.8), 0.6, sink))
     })
     hooks.forEach((h, i) => {
       const [wx, wd, tx, td] = baits[i], x = v.tall ? tx : wx, d = v.tall ? td : wd, a = 5.4 + i * 0.2, down = on(t, a, 1.5), up = go(t, 9.6 + i * 0.12, 1.3)

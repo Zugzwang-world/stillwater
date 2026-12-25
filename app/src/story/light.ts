@@ -5,8 +5,8 @@ import type { Light } from './world.ts'
 
 const set = (l: { sky: string[]; sea: string[]; line: string; discC: string } & Pick<Light, 'sun' | 'ref' | 'stars' | 'disc'>): Light => ({ ...l, sky: l.sky.map(rgb), sea: l.sea.map(rgb), line: rgb(l.line), discC: rgb(l.discC) })
 
-/** 0 blue hour, 1 night, 2 first light, 3 sunrise. */
-export const lights = (): Light[] => [
+/** 0 blue hour, 1 night, 2 first light, 3 morning, 4 sunrise. */
+export const lights = (tall: boolean): Light[] => [
   set({
     sky: [mix('sky-sun', 'agent', 0.06), mix('sky-sun', 'agent', 0.36), mix(mix('sky-hour', 'agent', 0.4), 'mist', 0.2), mix('sky-hour', 'mist', 0.2), 'sky-hour', mix('sky-hour', 'water-2', 0.45), mix('sky-hour', 'water-2', 0.85)],
     sea: [mix('water', 'sky-hour', 0.55), 'water', mix('water', 'water-2', 0.6), 'water-2', mix('water-2', 'deep', 0.55), 'deep'],
@@ -15,7 +15,7 @@ export const lights = (): Light[] => [
   set({
     sky: [mix('sky-night', 'sky-hour', 0.7), mix('sky-night', 'sky-hour', 0.46), mix('sky-night', 'sky-hour', 0.32), mix('sky-night', 'sky-hour', 0.2), mix('sky-night', 'sky-hour', 0.1), 'sky-night', mix('sky-night', 'bottom', 0.6)],
     sea: [mix('water-2', 'deep', 0.2), mix('water-2', 'deep', 0.45), mix('water-2', 'deep', 0.7), 'deep', mix('deep', 'bottom', 0.5), 'bottom'],
-    line: mix('on-water-soft', 'water', 0.25), sun: [430, 330, 150, 0.72], ref: [0.85, 0.42, 560, 0.14], stars: 1, disc: [430, 330, 34, 1], discC: mix('mist', 'sky-sun', 0.2),
+    line: mix('on-water-soft', 'water', 0.25), sun: [tall ? 150 : 664, 586, 170, 0.72], ref: [0.85, 0.42, 560, 0.14], stars: 1, disc: [tall ? 150 : 664, 586, tall ? 0 : 40, tall ? 0 : 1], discC: mix('mist', 'sky-sun', 0.2),
   }),
   set({
     sky: [mix('sky-sun', 'paper', 0.55), mix('sky-first', 'sky-sun', 0.5), mix('sky-first', 'sky-sun', 0.2), 'sky-first', mix('sky-first', 'mist', 0.35), mix('sky-first', 'sky-hour', 0.08), mix('sky-first', 'sky-hour', 0.16)],
@@ -23,9 +23,14 @@ export const lights = (): Light[] => [
     line: 'paper', sun: [-420, -30, 150, 0.6], ref: [0.7, 0.12, 330, 0.24], stars: 0, disc: [-420, -30, 0, 0], discC: 'paper',
   }),
   set({
-    sky: [mix('paper', 'sky-sun', 0.35), mix('sky-sun', 'paper', 0.3), 'sky-sun', mix('sky-sun', 'agent', 0.16), mix('sky-sun', 'agent', 0.3), mix(mix('sky-sun', 'agent', 0.3), 'sky-first', 0.45), mix(mix('sky-sun', 'agent', 0.2), 'sky-first', 0.75)],
+    sky: [mix('sky-sun', 'paper', 0.6), mix('sky-sun', 'paper', 0.28), mix(mix('sky-sun', 'agent', 0.24), 'paper', 0.24), mix(mix('sky-sun', 'agent', 0.62), 'paper', 0.46), mix(mix('agent', 'sky-hour', 0.42), 'paper', 0.58), mix('sky-hour', 'paper', 0.62), mix('sky-first', 'sky-hour', 0.2)],
+    sea: [mix('water', 'agent', 0.34), mix('water', 'agent', 0.1), 'water', mix('water', 'water-2', 0.65), mix('water-2', 'deep', 0.35), 'deep'],
+    line: 'paper', sun: [tall ? 60 : 300, -40, tall ? 130 : 150, 0.62], ref: [0.74, 0.14, 340, 0.24], stars: 0, disc: [tall ? 60 : 300, -40, 0, 0], discC: 'paper',
+  }),
+  set({
+    sky: [mix('paper', 'sky-sun', 0.35), mix('sky-sun', 'paper', 0.3), 'sky-sun', mix('sky-sun', 'agent', 0.18), mix('sky-sun', 'agent', 0.36), mix(mix('sky-sun', 'agent', 0.66), 'paper', 0.3), mix(mix('agent', 'sky-hour', 0.42), 'paper', 0.46)],
     sea: [mix('water', 'sky-sun', 0.38), mix('water', 'agent', 0.14), 'water', mix('water', 'water-2', 0.65), mix('water-2', 'deep', 0.35), 'deep'],
-    line: 'paper', sun: [40, 96, 122, 0.8], ref: [0.82, 0.3, 480, 0.26], stars: 0, disc: [40, 96, 92, 1], discC: 'paper',
+    line: 'paper', sun: [tall ? 40 : 590, 190, tall ? 110 : 150, 0.8], ref: [0.9, 0.42, 560, 0.3], stars: 0, disc: [tall ? 40 : 590, 190, tall ? 92 : 128, 1], discC: 'paper',
   }),
 ]
 

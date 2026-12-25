@@ -34,8 +34,8 @@ export const upper = (d: Dress, opts: { bow?: number; far?: string } = {}): Art 
     ${path('M86 78 L112 76 C112 90 116 100 124 108 L104 128 L80 112 C86 104 88 92 86 78 Z', d.skinDark)}${path('M86 80 L98 84 C99 96 97 108 92 118 L80 112 C86 104 88 92 86 80 Z', d.skin)}
     ${path('M82 108 C74 120 67 134 67 148 C67 172 76 190 78 208 C78 220 74 230 71 238 L136 240 C134 226 128 214 130 200 C137 176 141 150 134 128 C131 117 127 110 122 105 C112 116 94 118 82 108 Z', d.top)}
     ${path('M122 105 C127 110 131 117 134 128 C141 150 137 176 130 200 C128 214 134 226 136 240 L98 239 C104 214 112 196 110 172 C108 150 112 128 122 105 Z', d.topDark)}`
-  const inner = body + head
-  return art(200, 250, d.slices ? sliced(inner, 200, 250, [[30, 2.5], [96, 3], [140, 3], [176, 4], [214, 4]]) : inner)
+  const inner = `<g transform="translate(0 30)">${body + head}</g>`
+  return art(200, 280, d.slices ? sliced(inner, 200, 280, [[60, 2.5], [126, 3], [170, 3], [206, 4], [244, 4]]) : inner)
 }
 
 /** From the waist to the ankles. Box 200 by 330; it hangs from y = 8. */

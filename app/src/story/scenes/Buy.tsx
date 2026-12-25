@@ -18,8 +18,8 @@ const arc = (a: [number, number], b: [number, number], q: number, up: number): [
 const boatArt = () => { const a = mix('water', 'sky-first', 0.3), b = mix('water', 'water-2', 0.5); return art(260, 60, `${path('M2 6 C40 26 200 26 258 0 C246 34 214 54 180 56 H70 C38 54 12 34 2 6 Z', a)}${path('M20 32 C80 44 190 42 246 26 C234 44 208 55 180 56 H70 C46 54 30 44 20 32 Z', b)}${line('M8 12 C60 28 200 28 252 7', mix('paper', 'mist', 0.4), 3)}`) }
 
 export const buyShot: Shot = {
-  id: 'buy', move: 0.9, hold: 1.6, length: 11, rest: 4,
-  cam: (v, p) => ({ x: BUY + p * 14, line: plan(v).line, light: 2.12, wind: 0.6 }),
+  id: 'buy', move: 0.8, hold: 0.8, length: 11, rest: 4,
+  cam: (v, p) => ({ x: BUY + p * 14, line: plan(v).line, light: 2.06, wind: 0.6 }),
   build(k) {
     const w = k.w, stone = () => quay(1400, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), a = mix('proof-2', 'water', 0.5), b = mix('proof-2', 'sky-first', 0.35)
     left = k.piece('quay-day', stone, { y: 0, z: -2, ax: 1 }); right = k.piece('quay-day', stone, { y: 0, z: -3, ax: 0 })

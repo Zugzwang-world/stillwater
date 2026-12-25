@@ -5,7 +5,7 @@ import { backdrop } from './backdrop.ts'
 import { BowlsLines, bowlsShot, WalkLines, walkShot } from './scenes/Problem.tsx'
 import { BuyLines, buyShot } from './scenes/Buy.tsx'
 import { CloseLines, closeShot } from './scenes/Close.tsx'
-import { CourtLines, courtShot, deepShot } from './scenes/Court.tsx'
+import { CourtLines, courtShot } from './scenes/Court.tsx'
 import { HookLines, hookShot } from './scenes/Hook.tsx'
 import { OthersLines, othersShot } from './scenes/Others.tsx'
 import { RulesLines, rulesShot } from './scenes/Rules.tsx'
@@ -17,9 +17,10 @@ const Layers = lazy(() => import('../layers/Layers.tsx').then((m) => ({ default:
 const Compare = lazy(() => import('../compare/Compare.tsx').then((m) => ({ default: m.Compare })))
 const TryLive = lazy(() => import('../compare/TryLive.tsx').then((m) => ({ default: m.TryLive })))
 
-const shots = [hookShot, walkShot, bowlsShot, rulesShot, buyShot, courtShot, deepShot, othersShot, closeShot]
+const shots = [hookShot, walkShot, bowlsShot, rulesShot, buyShot, courtShot, othersShot, closeShot]
+// The world is shown in two films. Between them the page goes inside the machine and into the test.
 const from = (id: string) => { let at = 0; for (const s of shots) { at += s.move; if (s.id === id) return at; at += s.hold } return at }
-const DEEP = from('deep'), END = from('close') + closeShot.hold
+const ONE = from('court') + courtShot.hold, TWO = from('others'), END = from('close') + closeShot.hold
 
 const useTall = () => {
   const [tall, set] = useState(() => innerWidth / innerHeight < 0.9)
@@ -31,6 +32,13 @@ function Slot({ children, className }: { children: ReactNode; className: string 
   const [ref, near] = useInView<HTMLDivElement>('150% 0px', true)
   return <div ref={ref} className={`w-slot ${className}`}>{near && <Suspense fallback={null}>{children}</Suspense>}</div>
 }
+
+/** The edge of a part is water too. */
+const Swell = ({ down = false }: { down?: boolean }) => (
+  <svg className={`w-swell${down ? ' w-swell-down' : ''}`} viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 V30 C160 6 300 8 470 26 C640 44 780 46 950 26 C1120 6 1280 10 1440 32 V60 Z" fill="currentColor" />
+  </svg>
+)
 
 export default function Story() {
   const tall = useTall()
@@ -44,13 +52,13 @@ export default function Story() {
     const where = () => {
       const h = paper.current!.clientHeight || innerHeight, a = one.current!.getBoundingClientRect(), b = two.current!.getBoundingClientRect()
       const inA = a.bottom > 0, inB = b.top < h && b.bottom > 0
-      return { film: inA ? 0 : 1, y: inA || !inB ? Math.min(DEEP, Math.max(0, -a.top / h)) : DEEP + Math.max(0, -b.top / h), on: inA || inB }
+      return { film: inA ? 0 : 1, y: inB && !inA ? Math.min(END, TWO - Math.min(1, b.top / h)) : Math.min(ONE, Math.max(0, -a.top / h)), on: inA || inB }
     }
     const boot = async () => {
       await Promise.race([Promise.all(['700 40px "Bai Jamjuree"', '600 40px "Bai Jamjuree"', '500 20px "Anuphan Variable"'].map((f) => document.fonts.load(f, 'Aก'))), new Promise((r) => setTimeout(r, 1500))])
       if (gone) return
       try { stage = new Stage(canvas, shots, (id) => document.getElementById(`s-${id}`) ?? document.createElement('div'), backdrop, where) } catch { setFlat(true); return }
-      stage.extra = ({ light, cam }) => { const day = light > 1.55 && cam.line > 0.06 ? 'day' : 'dark'; if (html.dataset.sky !== day) html.dataset.sky = day }
+      stage.extra = ({ light }) => { const day = light > 1.55 ? 'day' : 'dark'; if (html.dataset.sky !== day) html.dataset.sky = day }
       stage.start(); setReady(true)
       if (location.hostname === 'localhost') (window as unknown as { story: Stage }).story = stage // to look at one moment while drawing
     }
@@ -77,10 +85,10 @@ export default function Story() {
       <div className="w-world" ref={paper} data-ready={ready || undefined} data-flat={flat || undefined}>
         <HookLines tall={tall} /><WalkLines tall={tall} /><BowlsLines tall={tall} /><RulesLines tall={tall} /><BuyLines /><CourtLines tall={tall} /><OthersLines tall={tall} /><CloseLines tall={tall} />
       </div>
-      <div className="w-film" ref={one} style={{ height: `calc(${(DEEP + 1).toFixed(3)} * 100lvh)` }} />
-      <section className="w-part w-inside" aria-label="Inside"><Slot className="w-layers"><Layers /></Slot></section>
-      <section className="w-part w-compare" aria-label="The comparison"><Slot className="w-moments"><Compare /></Slot></section>
-      <div className="w-film" ref={two} style={{ height: `calc(${(END - DEEP + 1).toFixed(3)} * 100lvh)` }} />
+      <div className="w-film" ref={one} style={{ height: `calc(${(ONE + 1).toFixed(3)} * 100lvh)` }} />
+      <section className="w-part w-inside" aria-label="Inside"><Swell /><Slot className="w-layers"><Layers /></Slot></section>
+      <section className="w-part w-compare" aria-label="The comparison"><Slot className="w-moments"><Compare /></Slot><Swell down /></section>
+      <div className="w-film" ref={two} style={{ height: `calc(${(END - TWO + 1).toFixed(3)} * 100lvh)` }} />
       <section className="w-part w-try" aria-label="Be the shop"><Slot className="w-live"><TryLive /></Slot></section>
       <footer className="w-foot">
         <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b><span>Still water runs deep. What looks calm on top can hold a lot below.</span></p>

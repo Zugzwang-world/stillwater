@@ -1,5 +1,5 @@
 // The things of the story: fish, bowl, hook, parcel, shirt, chart, tape, scales, coin and raft.
-import { art, dot, line, mix, path, rect, type Art } from '../paint.ts'
+import { art, dot, line, mix, path, rect, type Art, tone } from '../paint.ts'
 
 /** The glass bowl. Three drawings so that the water can fall inside it. Each box 170 by 160; the water fills y 40 to 150. */
 const round = 'M44 22 C16 38 4 62 6 90 C8 126 40 154 85 154 C130 154 162 126 164 90 C166 62 154 38 126 22 Z'
@@ -11,7 +11,7 @@ export const bowlFront = (): Art => art(170, 160, `<path d="${round}" fill="none
 export const bowlTop = (): Art => art(160, 20, `<ellipse cx="80" cy="10" rx="78" ry="7" fill="${mix('water', 'on-water', 0.42)}"/>`)
 
 /** A fishing hook on its line. Box 40 by 620, the hook at the bottom. */
-export const hook = (thread = mix('on-water', 'sky-hour', 0.25), steel = mix('mist', 'paper', 0.4)): Art => art(40, 620, `${line('M20 0 V566', thread, 1.8)}<circle cx="20" cy="570" r="5" fill="none" stroke="${steel}" stroke-width="3.4"/>${line('M20 575 V596 C20 612 2 612 3 596 L4 590', steel, 4.4)}${path('M4 582 L-1 594 L10 592 Z', steel)}`)
+export const hook = (thread = mix('on-water', 'sky-hour', 0.25), steel = mix('mist', 'paper', 0.4)): Art => art(40, 1400, `${line('M20 0 V1346', thread, 1.8)}<circle cx="20" cy="1350" r="5" fill="none" stroke="${steel}" stroke-width="3.4"/>${line('M20 1355 V1376 C20 1392 2 1392 3 1376 L4 1370', steel, 4.4)}${path('M4 1362 L-1 1374 L10 1372 Z', steel)}`)
 
 /** An open question, on a card at the end of the line. Pictures, so nobody has to read. Box 120 by 120. */
 const card = (inner: string, c = mix('paper', 'mist', 0.3)) => art(120, 120, `${path('M10 6 H110 V102 H72 L60 116 L48 102 H10 Z', c)}${inner}`)
@@ -40,10 +40,10 @@ export const chartBoard = (): Art => {
 export const tape = (): Art => { const c = mix('mist', 'sky-sun', 0.34), i = mix('ink', 'water', 0.5); let m = ''; for (let k = 0; k < 11; k++) m += line(`M${64 + k * 9} 64 V${k % 5 === 0 ? 50 : 56}`, i, 2); return art(170, 80, `${rect(40, 48, 124, 18, c)}${m}${rect(160, 44, 6, 26, i)}${dot(38, 40, 30, mix('ink', 'water', 0.5))}${dot(38, 40, 20, c)}${dot(38, 40, 8, i)}`) }
 
 /** Kleros' scales. The beam and the pans are their own drawings, so that they can weigh. */
-const steel = () => mix('paper', 'mist-2', 0.35)
-export const post = (): Art => { const a = steel(), b = mix('mist-2', 'sky-hour', 0.32); return art(150, 420, `${path('M68 30 H82 L86 350 H64 Z', a)}${path('M75 30 H82 L86 350 H75 Z', b)}${path('M52 350 H98 L104 372 H46 Z', a)}${path('M30 372 H120 L134 420 H16 Z', a)}${path('M75 350 H98 L104 372 L120 372 L134 420 H75 Z', b)}${path('M75 4 L91 24 L75 44 L59 24 Z', a)}${path('M75 4 L91 24 L75 44 Z', b)}`) }
-export const beam = (): Art => { const a = steel(), b = mix('mist-2', 'sky-hour', 0.32); return art(560, 60, `${path('M10 30 C120 6 220 14 280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 C220 40 120 26 10 30 Z', a)}${path('M280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 Z', b)}${dot(12, 30, 9, a)}${dot(548, 30, 9, b)}${path('M280 12 L294 29 L280 46 L266 29 Z', mix('ink', 'water', 0.4))}`) }
-export const pan = (): Art => { const a = steel(), b = mix('mist-2', 'sky-hour', 0.32); return art(240, 190, `${line('M120 4 L20 148 M120 4 L220 148 M120 4 L120 146', b, 2.4)}${path('M4 146 H236 C228 176 180 188 120 188 C60 188 12 176 4 146 Z', a)}${path('M120 146 H236 C228 176 180 188 120 188 Z', b)}`) }
+const steel = () => mix('water', 'sky-hour', 0.2), shade = () => mix('water-2', 'water', 0.2)
+export const post = (): Art => { const a = steel(), b = shade(); return art(150, 420, `${path('M68 30 H82 L86 350 H64 Z', a)}${path('M75 30 H82 L86 350 H75 Z', b)}${path('M52 350 H98 L104 372 H46 Z', a)}${path('M30 372 H120 L134 420 H16 Z', a)}${path('M75 350 H98 L104 372 L120 372 L134 420 H75 Z', b)}${path('M75 4 L91 24 L75 44 L59 24 Z', a)}${path('M75 4 L91 24 L75 44 Z', b)}`) }
+export const beam = (): Art => { const a = steel(), b = shade(); return art(560, 60, `${path('M10 30 C120 6 220 14 280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 C220 40 120 26 10 30 Z', a)}${path('M280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 Z', b)}${dot(12, 30, 9, a)}${dot(548, 30, 9, b)}${path('M280 12 L294 29 L280 46 L266 29 Z', tone('fact'))}`) }
+export const pan = (): Art => { const a = steel(), b = shade(); return art(240, 190, `${line('M120 4 L20 148 M120 4 L220 148 M120 4 L120 146', b, 2.4)}${path('M4 146 H236 C228 176 180 188 120 188 C60 188 12 176 4 146 Z', a)}${path('M120 146 H236 C228 176 180 188 120 188 Z', b)}`) }
 
 /** Practice money, and the raft it waits on: a woven leaf boat like those of Loy Krathong. */
 export const coin = (): Art => { const a = mix('mist', 'paper', 0.5), b = mix('mist-2', 'proof-2', 0.24), i = mix('ink', 'water', 0.4); return art(80, 80, `${dot(40, 40, 38, b)}${dot(37, 38, 35, a)}${path('M37 14 L52 40 L37 48 L22 40 Z', i)}${path('M37 14 L52 40 L37 48 Z', mix('water', 'ink', 0.3))}${path('M22 45 L37 53 L52 45 L37 64 Z', i)}`) }

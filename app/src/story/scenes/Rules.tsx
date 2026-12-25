@@ -21,7 +21,7 @@ export const setDepth = (d: Depth, byHand = true) => { if (byHand) state.touched
 
 let f: FishPiece, who: Piece, boards: Piece[], shopPiece: Piece, trees: Piece[], ground: Piece
 export const rulesShot: Shot = {
-  id: 'rules', move: 1, hold: 1.7, length: 9,
+  id: 'rules', move: 0.8, hold: 1, length: 9,
   cam: (v, p) => ({ x: HOME + p * 16, line: place(v).line, light: 2, wind: 0.55 }),
   build(k) {
     const w = k.w, d = day(), a = mix('proof-2', 'water', 0.5), b = mix('proof-2', 'sky-first', 0.35)

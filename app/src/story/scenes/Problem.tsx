@@ -9,7 +9,7 @@ import type { Shot } from '../stage.ts'
 import { clamp, go, lerp, on, wave } from '../time.ts'
 import { beat, Say, show } from '../words.tsx'
 import { Piece } from '../world.ts'
-import { SHE } from './Hook.tsx'
+import { SHE } from '../town.ts'
 
 // ---- a walk from shop to shop
 const START = 2000, STEP = 560
@@ -20,7 +20,7 @@ const where = (t: number) => stops[0] + STEP * go(t, 3.7, 1.7) + STEP * go(t, 7.
 const stride = (t: number, a: number, d: number) => Math.sqrt(Math.max(0, Math.sin(Math.PI * clamp((t - a) / d))))
 
 export const walkShot: Shot = {
-  id: 'walk', move: 1.1, hold: 1.5, length: 12, rest: 5,
+  id: 'walk', move: 0.9, hold: 0.9, length: 12, rest: 5,
   cam: (v, p, t) => ({ x: where(t) + (v.tall ? 66 : -60) + p * 30, line: v.tall ? 0.76 : 0.74, light: 1, wind: 0.8 }),
   build(k) {
     const w = k.w, n = night(), stone = mix('water-2', 'sky-hour', 0.4), face = mix('water-2', 'deep', 0.45), joint = mix('deep', 'bottom', 0.3)
@@ -31,7 +31,7 @@ export const walkShot: Shot = {
       k.piece('yang', () => yang(), { x: START + 470, y: QUAY - 2, z: -14, sx: 1.2, sy: 1.25 }), k.piece('rain-tree', () => rainTree(), { x: START - 170, y: QUAY - 2, z: -14, sx: 1.2, sy: 1.6 }), k.piece('yang', () => yang(), { x: START + 1580, y: QUAY - 2, z: -14, sx: -1.2, sy: 1.3 }),
       k.piece('wires', () => wires(), { x: START - 100, y: QUAY, z: -11, sy: 1.75, sx: 1.2 }), k.piece('wires', () => wires(), { x: START + 1180, y: QUAY, z: -11, sy: 1.75, sx: 1.2 }))
     glow = []
-    for (const x of [START - 60, START + 560, START + 1180]) for (const i of [0, 1, 2] as const) { const b = w.add(k.piece(`street-bulbs-${i}`, () => bulbs(620, 4, i, mix('deep', 'sky-hour', 0.3)), { x: x + 250, y: 470, z: -10, ay: 1 })); if (i < 2) glow.push(b) }
+    for (const x of [START - 60, START + 560, START + 1180]) for (const i of [0, 1, 2] as const) { const b = w.add(k.piece(`street-bulbs-${i}`, () => bulbs(620, 4, i, mix('deep', 'sky-hour', 0.3)), { x: x + 250, y: 404, z: -10, ay: 1 })); if (i < 2) glow.push(b) }
     agent = person(k, 'agent', 'out', { x: START, y: QUAY, z: 10, sx: -0.74 })
     glass = bowl(k, { x: -112, y: 366, sx: 0.98, sy: 0.98 }); agent.add(glass)
     inside = [fish(k, 'chest', null, { x: 6, y: 92, under: false }, 104), fish(k, 'birthday', null, { x: -8, y: 62, under: false }, 104), fish(k, 'address', null, { x: 4, y: 34, under: false }, 96)]
@@ -41,7 +41,7 @@ export const walkShot: Shot = {
       c.fillStyle = mix('ink', 'water', 0.08); c.font = display(px); c.textBaseline = 'middle'; rows.forEach((r, i) => c.fillText(r, 20, (h1 - 18) / 2 + (i - (rows.length - 1) / 2) * px * 1.04 + 2))
     }, 1.1)
     cards = [new Piece({ tex: slip('ask-cut', 286, 128, ['Slim cut or', 'regular cut?'], mix('paper', 'mist', 0.25), 45), ay: 1 }), k.piece('ask-cake', () => askCake(), { ay: 1, sx: 1.15, sy: 1.15 }), k.piece('ask-home', () => askHome(), { ay: 1, sx: 1.15, sy: 1.15 })]
-    reply = new Piece({ tex: slip('reply', 262, 84, ['Regular, please.'], mix('agent', 'paper', 0.1), 32), ax: 0.1, ay: 0, z: 20 })
+    reply = new Piece({ tex: slip('reply', 280, 84, ['Regular, please.'], mix('agent', 'paper', 0.1), 32), ax: 0.1, ay: 0, z: 20 })
     lines = cards.map(() => hookPiece(k, { z: 14 })); catches = cards.map(() => hint(k, { z: 17 }, 118))
     for (const c of cards) c.z = 15
     w.add(agent, ...cards, ...lines, ...catches, reply)
@@ -57,7 +57,7 @@ export const walkShot: Shot = {
     glass.level(0.97 - shown[0] * 0.33 - shown[1] * 0.27 - shown[2] * 0.27); glass.r = 0.02 * Math.sin(x * 0.058) * moving
     inside.forEach((f, i) => { f.swim(now, 0.5 + shown[i] * 0.9); f.look(i === 1 ? -1 : 1); f.r = 0.1 * wave(now, 2.4, i * 0.3) * shown[i] })
     cards.forEach((c, i) => {
-      const a = asks[i], down = on(t, a, 1), away = go(t, a + (i ? 1.9 : 2.3), 0.9), cx = stops[i] + (i ? 176 : 214)
+      const a = asks[i], down = on(t, a, 1), away = go(t, a + (i ? 1.9 : 2.3), 0.9), cx = stops[i] + (i ? 230 : 344)
       const y = lerp(1000, 560 + (i ? 16 : 30), down) + away * 560
       c.x = cx; c.y = y; c.a = down > 0 && away < 1 ? 1 : 0; c.r = 0.022 * wave(now, 3.6, i * 0.2)
       lines[i].x = cx; lines[i].y = y - 24; lines[i].a = c.a
@@ -65,7 +65,7 @@ export const walkShot: Shot = {
       const got = catches[i], grab = on(t, a + (i ? 1.5 : 1.8), 0.7)
       got.a = grab * c.a; got.x = lerp(stops[i] + 84, cx + 6, grab); got.y = lerp(330, y - (i ? 168 : 164), grab); got.r = lerp(0, -1.1, grab)
     })
-    const r = on(t, 2.0, 0.5) * (1 - on(t, 3.5, 0.4)); reply.a = r; reply.x = stops[0] + 34; reply.y = QUAY + 432 + (1 - r) * -14
+    const r = on(t, 2.0, 0.5) * (1 - on(t, 3.5, 0.4)); reply.a = r; reply.x = stops[0] - 64; reply.y = QUAY + 424 + (1 - r) * -14
     glow.forEach((b, i) => (b.a = 0.72 + 0.28 * wave(now, 3.1, i * 0.5)))
     const gone = 1 - on(leave, 0, 0.3), say = el.querySelectorAll<HTMLElement>('.w-say')
     show(say[0], on(come, 0.6, 0.4) * gone * beat(t, { in: -2, out: 10.5 })); show(say[1], gone * beat(t, { in: 10.9, out: 99 }))
@@ -75,8 +75,8 @@ export const walkShot: Shot = {
 
 export const WalkLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-walk" id="s-walk" aria-label="An ordinary agent carries her facts from shop to shop">
-    <Say isTall={tall} as="h2" wide={['All that guards those facts', 'is an instruction to keep quiet.']} tall={['All that guards', 'those facts is', 'an instruction to', 'keep quiet.']} />
-    <Say isTall={tall} wide={['Nobody was hacked.']} tall={['Nobody', 'was hacked.']} />
+    <Say isTall={tall} as="h2" wide={['All that guards those facts', 'is an instruction', 'to keep quiet.']} tall={['All that guards', 'those facts is', 'an instruction to', 'keep quiet.']} />
+    <Say isTall={tall} wide={['Nobody', 'was hacked.']} tall={['Nobody', 'was hacked.']} />
     <p className="w-sr">A shop asks: Slim cut or regular cut? The assistant answers: Regular, please. Now the shop knows which half of the range her chest is in.</p>
   </section>
 )
@@ -93,21 +93,22 @@ const five = (t: Test) => t.rows.filter((r) => !r.ours).map((r) => ({ name: r.ai
 
 const HALL = 4900
 const spot = (v: { tall: boolean; half: number }, i: number) => v.tall ? HALL + (i - 2) * 89 : HALL - v.half + 2 * v.half * (0.46 + i * 0.118)
-let row: { glass: Bowl; out: FishPiece[]; hints: Piece[]; thread: Piece }[] = []
+let ledge: Piece, row: { glass: Bowl; out: FishPiece[]; hints: Piece[]; thread: Piece }[] = []
 export const bowlsShot: Shot = {
-  id: 'bowls', move: 0.9, hold: 1.5, length: 7,
-  cam: (v, p) => ({ x: HALL + p * 14, line: v.tall ? 0.82 : 0.8, light: 1.08, wind: 0.7 }),
-  build() { row = [] },
-  act({ t, v, w, k, el, now, come, leave, hit }) {
+  id: 'bowls', move: 0.8, hold: 0.8, length: 7,
+  cam: (v, p) => ({ x: HALL + p * 14, line: v.tall ? 0.82 : 0.8, light: 1.06, wind: 0.7, moon: 0 }),
+  build(k) { row = []; ledge = k.w.add(k.piece('quay-night', () => quay(1400, mix('water-2', 'sky-hour', 0.4), mix('water-2', 'deep', 0.45), mix('deep', 'bottom', 0.3)), { y: 0, z: -2, ax: 0, seen: 'above' })) },
+  act({ t, v, w, k, el, now, come, leave }) {
     if (!test) return
     const data = five(test)
     if (!row.length) row = data.map((d) => {
-      const glass = bowl(k, { z: 8 }), thread = hookPiece(k, { z: 7 })
+      const glass = bowl(k, { z: 8, seen: 'above' }), thread = hookPiece(k, { z: 7 })
       const out = Array.from({ length: d.value }, () => fish(k, 'chest', null, { under: false, z: 9 }, 100)), hints = Array.from({ length: d.hint }, () => hint(k, { z: 9 }, 100))
       w.add(glass, thread, ...out, ...hints)
       return { glass, out, hints, thread }
     })
     const s = v.tall ? 0.47 : 0.92, gap = v.tall ? 41 : 46, size = v.tall ? 0.56 : 0.72, base = QUAY + 160 * s + (v.tall ? 24 : 34)
+    ledge.x = v.tall ? HALL - 700 : spot(v, 0) - 96
     const tags = el.querySelectorAll<HTMLElement>('.w-tag'), here = on(come, 0.6, 0.4), gone = 1 - on(leave, 0, 0.3)
     row.forEach((r, i) => {
       const d = data[i], x = spot(v, i), n = d.value + d.hint, first = 0.5 + i * 0.12, last = first + 1.6
@@ -121,7 +122,6 @@ export const bowlsShot: Shot = {
       const tag = tags[i], px = `${Math.round((x - HALL) * v.U + v.W / 2)}px`
       if (tag) { if (tag.style.left !== px) tag.style.left = px; show(tag, here * gone, 8) }
     })
-    if (hit(0.6)) w.ring(spot(v, 0), 12, 160)
     show(el.querySelector<HTMLElement>('.w-say'), here * gone); show(el.querySelector<HTMLElement>('.w-also'), on(t, 4.4, 0.8) * gone); show(el.querySelector<HTMLElement>('.w-fine'), here * gone, 0)
   },
 }

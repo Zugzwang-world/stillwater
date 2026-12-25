@@ -6,7 +6,7 @@ import { clamp, glide, lerp } from './time.ts'
 import { Piece, World, type Light, type Tex } from './world.ts'
 
 export interface View { W: number; H: number; U: number; half: number; tall: boolean }
-export interface Cam { x: number; line: number; zoom?: number; light: number; wind?: number }
+export interface Cam { x: number; line: number; zoom?: number; light: number; wind?: number; moon?: number }
 export interface Act {
   t: number // seconds since the shot came up, at most its length
   p: number // how far its stretch of scroll has gone, 0 to 1
@@ -21,6 +21,7 @@ export interface Shot {
   hold: number // screens of scroll while it plays
   length: number // seconds until it rests
   rest?: number // seconds of rest before it plays again; without it, it plays once
+  cut?: boolean // the camera does not travel here: another part of the page lies between
   cam(v: View, p: number, t: number): Cam
   build(k: Kit): void
   act(a: Act): void
@@ -39,7 +40,7 @@ export class Kit {
   piece(name: string, make: () => Art, p: Partial<Piece> = {}, zoom = 1) { return new Piece({ tex: this.tex(name, make, zoom), ...p }) }
 }
 
-interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; first: number }
+interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; first: number; owed: number }
 
 export class Stage {
   world: World; kit: Kit; stops: Stop[] = []; total = 0
@@ -50,9 +51,9 @@ export class Stage {
   hold: { id: string; t: number } | null = null // for looking at one moment while drawing
 
   constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { film: number; y: number; on: boolean }) {
-    this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights()
+    this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights(false)
     let at = 0
-    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), first: 1 }); at += shot.hold }
+    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), first: 1, owed: 0 }); at += shot.hold }
     this.total = at
     this.world.onReady = () => { if (this.still || !this.on) this.ask() }
   }
@@ -68,7 +69,7 @@ export class Stage {
     if (!W || !H) return
     this.world.size(W, H)
     this.view = { W, H, U: H / 1000, half: W / 2 / (H / 1000), tall: W / H < 0.9 }
-    this.kit.tall = this.view.tall
+    this.kit.tall = this.view.tall; this.lights = lights(this.view.tall)
     for (const s of this.stops) s.el.style.setProperty('--line', `${(s.shot.cam(this.view, 0, 0).line * 100).toFixed(2)}%`)
     this.seenY = -1; this.ask()
   }
@@ -82,22 +83,24 @@ export class Stage {
     if (!on || document.hidden) { this.then = 0; this.on = false; return }
     this.on = true
     // The camera follows the page softly, so that a mouse wheel does not make it jump.
+    const before = this.y
     this.y = this.seenY < 0 || this.still || Math.abs(y - this.y) > 2.5 ? y : this.y + (y - this.y) * (1 - Math.exp(-dt * 9))
     this.seenY = y
-    this.play(this.y, this.still ? 0 : dt)
+    this.play(this.y, this.still ? 0 : dt, Math.max(0, Math.min(0.5, this.y - before)))
     // A slow phone gets fewer pixels before it gets fewer frames.
     if (!this.still && ++this.count > 40) { this.slow = this.slow * 0.92 + raw * 0.08; if (this.slow > 24 && this.world.sharp > 1) { this.world.sharp = Math.max(1, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
     if (!this.still) this.ask()
   }
-  private play(y: number, dt: number) {
+  private play(y: number, dt: number, moved = 0) {
     const { stops, view: v, world: w } = this
     let i = 0
-    while (i < stops.length - 1 && y > (stops[i].to + stops[i + 1].from) / 2) i++
+    while (i < stops.length - 1 && y > (stops[i + 1].shot.cut ? stops[i].to + 0.001 : (stops[i].to + stops[i + 1].from) / 2)) i++
     // Between two stops the camera is on its way from `a` to `b`.
-    const j = y > stops[i].to && i < stops.length - 1 ? i : y < stops[i].from && i > 0 ? i - 1 : -1
+    const cut = stops[i].shot.cut && y < stops[i].from, seen = cut ? clamp(1 - (stops[i].from - y) / stops[i].shot.move) : 1
+    const j = cut ? -1 : y > stops[i].to && i < stops.length - 1 && !stops[i + 1].shot.cut ? i : y < stops[i].from && i > 0 ? i - 1 : -1
     const q = j >= 0 ? glide((y - stops[j].to) / (stops[j + 1].from - stops[j].to)) : 0
     stops.forEach((s, n) => {
-      const live = this.hold ? this.hold.id === s.shot.id : n === i
+      const live = this.hold ? this.hold.id === s.shot.id : n === i && seen > 0.5
       const near = n === i || (j >= 0 && (n === j || n === j + 1))
       const p = clamp((y - s.from) / Math.max(0.001, s.shot.hold))
       const end = s.shot.length
@@ -105,25 +108,28 @@ export class Stage {
       if (this.hold && live) { was = s.last; s.t = this.hold.t }
       else if (this.still) s.t = end
       else if (live) {
-        s.t = Math.min(end, s.t + dt)
+        // An impatient visitor pushes the scene forward by scrolling, but never faster than the eye can follow.
+        s.owed = Math.min(end, s.owed + (moved / Math.max(0.3, s.shot.hold)) * end)
+        const push = Math.min(s.owed, dt * 2.4); s.owed -= push
+        s.t = Math.min(end, s.t + dt + (s.t < end ? push : 0))
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
-      } else if (!near) { s.t = 0; s.idle = 0; s.last = -1; s.fired.clear() }
+      } else if (!near) { s.t = 0; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
       s.el.toggleAttribute('data-live', live); s.el.toggleAttribute('data-near', near || live)
       if (near || live) w.stage.add(s.shot.id); else { w.stage.delete(s.shot.id); return }
       w.owner = s.shot.id
       const t = s.t
       s.shot.act({
         t, p, v, w, k: this.kit, el: s.el, still: this.still, dt, now: w.time,
-        come: j >= 0 && n === j + 1 ? q : n > i ? 0 : 1, leave: j >= 0 && n === j ? q : n < i ? 1 : 0,
+        come: n === i && cut ? seen : j >= 0 && n === j + 1 ? q : n > i ? 0 : 1, leave: j >= 0 && n === j ? q : n < i ? 1 : 0,
         hit: (at) => { if (this.still) { if (s.fired.has(at)) return false; s.fired.add(at); return true } return was < at && t >= at },
       })
       s.last = t
     })
     w.owner = ''
-    const cam = (n: number): Required<Cam> => { const s = stops[n]; const c = s.shot.cam(v, clamp((y - s.from) / Math.max(0.001, s.shot.hold)), s.t); return { zoom: 1, wind: 1, ...c } }
+    const cam = (n: number): Required<Cam> => { const s = stops[n]; const c = s.shot.cam(v, clamp((y - s.from) / Math.max(0.001, s.shot.hold)), s.t); return { zoom: 1, wind: 1, moon: 1, ...c } }
     let c = cam(i)
-    if (j >= 0) { const a = cam(j), b = cam(j + 1); c = { x: lerp(a.x, b.x, q), line: lerp(a.line, b.line, q), zoom: lerp(a.zoom, b.zoom, q), light: lerp(a.light, b.light, q), wind: lerp(a.wind, b.wind, q) } }
-    w.cam = { x: c.x, line: c.line, zoom: c.zoom }; w.wind = c.wind; w.light = lightAt(this.lights, c.light)
+    if (j >= 0) { const a = cam(j), b = cam(j + 1); c = { x: lerp(a.x, b.x, q), line: lerp(a.line, b.line, q), zoom: lerp(a.zoom, b.zoom, q), light: lerp(a.light, b.light, q), wind: lerp(a.wind, b.wind, q), moon: lerp(a.moon, b.moon, q) } }
+    w.cam = { x: c.x, line: c.line, zoom: c.zoom }; w.wind = c.wind; w.light = lightAt(this.lights, c.light); w.light.disc[3] *= c.moon
     this.backdrop.act(w, v, c.light)
     this.extra?.({ screens: y, light: c.light, cam: c })
     w.render(dt)

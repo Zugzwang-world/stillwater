@@ -48,8 +48,7 @@ export const club = (c: Front): Art => {
   for (let i = 0; i < 4; i++) steps += rect(262 + i * 7, 322 - i * 7 - 7, 156 - i * 14, 7, i % 2 ? b : mix(a, 'sky-hour', 0.3))
   return art(460, 340, `${path('M0 96 L60 66 H400 L460 96 V112 H0 Z', b)}${rect(14, 108, 432, 214, a)}${rect(330, 108, 116, 214, b)}${rect(0, 104, 460, 9, rim)}${bars}${rect(28, 236, 158, 50, c.lit2)}${rect(28, 236, 158, 6, b)}
     ${path('M52 286 V262 C52 252 66 252 66 262 V286 Z M84 286 V258 C84 247 99 247 99 258 V286 Z M122 286 V264 C122 254 136 254 136 264 V286 Z', a)}${dot(59, 250, 8, a)}${dot(91.5, 244, 8.5, a)}${dot(129, 252, 8, a)}
-    <circle cx="340" cy="222" r="80" fill="${rim}"/><circle cx="340" cy="222" r="71" fill="${mix(lamp, 'water', 0.5)}"/>${path('M296 322 V222 C296 192 384 192 384 222 V322 Z', c.lit)}${path('M340 200 C362 200 384 206 384 222 V322 H340 Z', c.lit2)}${steps}${rect(0, 320, 460, 20, b)}
-    ${line('M120 66 V20 M120 24 H206', rim, 4)}`)
+    <circle cx="340" cy="222" r="80" fill="${rim}"/><circle cx="340" cy="222" r="71" fill="${mix(lamp, 'water', 0.5)}"/>${path('M296 322 V222 C296 192 384 192 384 222 V322 Z', c.lit)}${path('M340 200 C362 200 384 206 384 222 V322 H340 Z', c.lit2)}${steps}${rect(0, 320, 460, 20, b)}`)
 }
 /** A coffee bar that opens to the street. Box 440 by 340. */
 export const cafe = (c: Front): Art => {
