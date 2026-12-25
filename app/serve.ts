@@ -39,6 +39,14 @@ export async function serveApp({ port, everywhere, network, rpc, steps = {}, rea
             answer(response, 200, await act(await readJson(request)))
           } else if (path.startsWith('/api/')) {
             if (++answers > MOST_ANSWERS) return answer(response, 429, { error: 'The assistants have answered enough for now. Restart the app to go on.' })
+            if (path === '/api/talk') {
+              const { talk, TALK_HEADERS } = await server.ssrLoadModule('/server/talk.ts')
+              const reply = await talk(await readJson(request))
+              if (!reply.parts) return answer(response, reply.status, { error: reply.error })
+              response.writeHead(200, TALK_HEADERS)
+              for await (const part of reply.parts) { if (response.destroyed) break; response.write(`${JSON.stringify(part)}\n`) }
+              return response.end()
+            }
             const { handle } = await server.ssrLoadModule('/server/routes.ts')
             const { status, body } = await handle(path, await readJson(request))
             answer(response, status, body)

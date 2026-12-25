@@ -37,6 +37,27 @@ export async function askClaude(system: string, messages: Turn[], { maxTokens, t
   return { content: reply.content, stop_reason: reply.stop_reason, sent, ms: Math.round(performance.now() - started), usd, tokens: reply.usage.output_tokens }
 }
 
+/** The same for words that are spoken: they come as they are written, and the small model answers at once
+ *  because it does not think first. Gives the text piece by piece and ends with what it cost. */
+export async function* streamClaude(system: string, messages: Anthropic.MessageParam[], { maxTokens, format, model, pay }: Required<Pick<Ask, 'maxTokens' | 'model'>> & Pick<Ask, 'pay'> & { format: Anthropic.JSONOutputFormat }) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('There is no key')
+  client ??= new Anthropic({ timeout: 25_000, maxRetries: 1 })
+  const sent = { model, max_tokens: maxTokens, thinking: { type: 'disabled' as const }, output_config: { effort: 'low' as const, format }, system, messages }
+  const settle = await pay?.(mostItCosts(model, new TextEncoder().encode(JSON.stringify(sent)).length, maxTokens))
+  const started = performance.now()
+  const stream = client.messages.stream(sent)
+  try {
+    for await (const event of stream) if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield event.delta.text
+    const reply = await stream.finalMessage()
+    const usd = costOf(model, reply.usage as Parameters<typeof costOf>[1])
+    await settle?.(usd)
+    return { stop_reason: reply.stop_reason, usd, ms: Math.round(performance.now() - started) }
+  } catch (error) {
+    if (error instanceof Anthropic.AuthenticationError) await settle?.(0)
+    throw error
+  } finally { stream.abort() } // when nobody listens any more, it need not go on
+}
+
 /** What went wrong, in words for a person. The SDK's own text never leaves this file. */
 export function plainError(error: unknown): { status: number; error: string } {
   if (!process.env.ANTHROPIC_API_KEY) return { status: 500, error: 'The server has no Claude key.' }
