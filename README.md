@@ -29,6 +29,12 @@ Each part can also run by itself:
 | `npm run order` | Two real assistants buy the shirt, and a search of everything Claude was sent finds none of the private values |
 | `npm run attack` | What the attack test would cost. `npm run attack go 10` runs it, and needs keys for Claude, OpenAI and Kimi |
 | `npm run rehearsal` | The run on the real network, played on a practice copy first |
+| `npm run page-check` | Everything a visitor can do on the website's own chain, played with nothing but the recording it ships with |
+| `npm run snapshot` | Makes that recording again. Needed after a change to a contract, and not after a change to a shop |
+
+## The website needs no server
+
+On a plain website there is no practice service behind the page. So the page runs a chain itself: the real bytecode of our contracts, Kleros and USDC, on an EVM in a worker, one for each browser tab. `app/public/chain.json` holds the part of Arbitrum One that our flows read. We compared five steps, from joining the list to opening a case, and each used exactly the gas it uses on anvil. It lives in `app/src/chain/`, and the simulated jurors are the same file as on the Mac. Add `?own-chain` to the address to see it with `npm run practice` running.
 
 ## The attack test
 

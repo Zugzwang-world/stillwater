@@ -4,10 +4,11 @@ import { custom, keccak256, toHex, type Address, type EIP1193RequestFn } from 'v
 import { toAccount } from 'viem/accounts'
 import { people as wallets } from './chain.ts'
 import { clients, type Chain } from './clients.ts'
+import { playEndings } from './endings.ts'
 import { court } from './jurors.ts'
 import type { People } from './seed.ts'
 import { practiceSteps } from './steps.ts'
-import { anasFacts } from './stillwater.ts'
+import { anasFacts, shirtOffer } from './stillwater.ts'
 import { errorName } from '../app/src/net.ts'
 import { linenHouse, riverClub, type Shop } from '../app/src/shops.ts'
 import type { Stillwater } from '../app/src/stillwater.ts'
@@ -26,9 +27,10 @@ export type Offers = Record<string, Record<string, number>>
 export async function visit(chain: Chain, s: Stillwater, offers: Offers) {
   const { deployer, ana, shop, stranger, issuer } = people
   const steps = practiceSteps(chain, s, issuer)
-  const page = (place: Shop, to: Switch, questions: Ask[]) => ({ shop: (place === linenHouse ? shop : stranger).address, switches: Object.fromEntries(place.asks.map((n) => [n, to])), questions })
-  const M = BigInt(offers[linenHouse.id].M)
-  const asksOf = (place: Shop, key: string) => place.choices.find((c) => c.key === key)!.offer.asks
+  const page = (place: Shop, to: Switch, questions: Ask[]) => ({ shop: (place === linenHouse ? shop : stranger).address, switches: Object.fromEntries((place === linenHouse ? facts : place.asks).map((n) => [n, to])), questions })
+  // The test's own shirt, so that this plays the same whichever vendor the site shows.
+  const [M, L] = [await s.postTerms(shop, shirtOffer('M')), await s.postTerms(shop, shirtOffer('L'))]
+  const facts = shirtOffer('M').asks.map((q) => q.fact)
   const refused = async (by: string, attempt: Promise<unknown>) => {
     const error = await attempt.then(() => null, (e) => e)
     check(errorName(error) === by, `Expected ${by}, got ${errorName(error) ?? error ?? 'accepted'}`)
@@ -39,7 +41,7 @@ export async function visit(chain: Chain, s: Stillwater, offers: Offers) {
   const secret = newSecret()
   let own: Vault = { secret, facts: anasFacts, pages: [] }
   const { entry } = await s.join(deployer, own)
-  own = { ...own, pages: [page(linenHouse, 'prove', asksOf(linenHouse, 'M'))] }
+  own = { ...own, pages: [page(linenHouse, 'prove', shirtOffer('M').asks)] }
   await s.reseal(deployer, entry, own)
   await s.approve(ana, 12_500_000n * 12n)
   const old = await s.answer(own, entry, M, ana.address, 15, 1n)
@@ -82,7 +84,7 @@ export async function visit(chain: Chain, s: Stillwater, offers: Offers) {
 
   // The club: an ID office vouches, the club learns "20 or over", and the ticket is used or not.
   const entryOffer = BigInt(offers[riverClub.id].entry)
-  const card: Vault = { secret: newSecret(), facts: { 8: 35_000 }, pages: [page(riverClub, 'prove', asksOf(riverClub, 'entry'))] }
+  const card: Vault = { secret: newSecret(), facts: { 8: 35_000 }, pages: [page(riverClub, 'prove', riverClub.choices[0].offer.asks)] }
   await refused('NotVouched', s.join(deployer, card, s.checkedList))
   await steps.vouch({ seal: String(factsSeal(card)) })
   const { entry: line } = await s.join(deployer, card, s.checkedList)
@@ -101,7 +103,7 @@ export async function visit(chain: Chain, s: Stillwater, offers: Offers) {
   // Another size and the wrong size.
   await s.approve(ana, 12_500_000n * 2n)
   const wrong = await buy(15, 200n)
-  await s.deal.send(shop, 'pack', [wrong, BigInt(offers[linenHouse.id].L)])
+  await s.deal.send(shop, 'pack', [wrong, L])
   const back = await buy(15, 201n)
   await s.deal.send(shop, 'refund', [back])
   const block = await chain.pub.getBlockNumber()
@@ -114,11 +116,14 @@ export async function visit(chain: Chain, s: Stillwater, offers: Offers) {
   return { orders: Number(await last()), block }
 }
 
+export const tenEndings = async (chain: Chain, s: Stillwater) =>
+  playEndings(chain, people, s, await s.postTerms(people.shop, shirtOffer('M')), await s.postTerms(people.shop, shirtOffer('L')), () => {})
+
 /** Many cases, without proofs, to meet every juror who can be drawn. `random` picks who. */
-export async function manyCases(chain: Chain, s: Stillwater, howMany: number, random?: (caseId: bigint) => bigint, finish = true) {
+export async function manyCases(chain: Chain, s: Stillwater, howMany: number, random?: (caseId: bigint) => bigint, finish = true, offer = shirtOffer('M')) {
   const { ana, shop } = people
-  const plain = await s.postTerms(shop, { ...linenHouse.choices[0].offer, asks: [] })
-  await s.approve(ana, 12_500_000n * BigInt(howMany))
+  const plain = await s.postTerms(shop, { ...offer, asks: [] })
+  await s.approve(ana, offer.price * BigInt(howMany))
   const judges = await court(chain, (await s.deal.read('core')) as Address, random)
   const fee = await s.deal.read('caseFee')
   const jurors: Address[] = []

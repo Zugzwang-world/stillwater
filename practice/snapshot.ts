@@ -2,14 +2,13 @@
 //   npm run snapshot
 // It takes a few minutes. It starts a copy of Arbitrum One, puts our contracts on it with the page's own EVM, and then plays
 // everything a visitor can do. Whatever was read on the way goes into app/public/chain.json.
-// Run it again after a change to a contract or to a shop's offers.
+// Run it again after a change to a contract. A shop's new offers do not need it: the page posts them.
 import { writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { Account, bytesToHex, hexToBytes, type PrefixedHexString } from '@ethereumjs/util'
 import { encodeAbiParameters, keccak256 } from 'viem'
 import { USDC, startPracticeChain } from './chain.ts'
-import { playEndings } from './endings.ts'
-import { draw, lineTo, manyCases, people, visit } from './flows.ts'
+import { draw, lineTo, manyCases, people, tenEndings, visit } from './flows.ts'
 import { seed } from './seed.ts'
 import { startEngine } from '../app/src/chain/engine.ts'
 import { trimmed, type Base, type Recorded, type Snapshot } from '../app/src/chain/state.ts'
@@ -99,7 +98,7 @@ const played = async (what: string, play: () => Promise<unknown>) => { await qui
 
 await played('three cases', () => manyCases(chain, s, 3)) // first, because it takes no proofs and so is quick to repeat
 await played('a whole visit', () => visit(chain, s, deployment.offers))
-await played('the ten endings', () => playEndings(chain, people, s, BigInt(deployment.offers['linen-house'].M), BigInt(deployment.offers['linen-house'].L), () => {}))
+await played('the ten endings', () => tenEndings(chain, s))
 await played('24 cases in a row', () => manyCases(chain, s, 24))
 const jurors = new Map<string, number>()
 for (let i = 0; i < ROUNDS; i++) {
