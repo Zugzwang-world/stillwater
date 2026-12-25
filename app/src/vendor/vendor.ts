@@ -20,6 +20,7 @@ export interface Vendor {
   what: string
   item: string // "linen shirt"
   colour?: string
+  tint?: string // the same colour as a hex value, for every drawing of it
   material?: string
   origin?: string
   price: number // in USDC
