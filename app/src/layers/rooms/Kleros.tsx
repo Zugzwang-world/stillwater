@@ -45,7 +45,7 @@ function View({ w, h, tall, on }: RoomProps) {
   const below = Math.max(at.y + 246, h * 0.845) // under the ballots, where no juror looks
   const start: [number, number] = [at.x, at.y - 200 * at.k]
   const fly = (to: 'ana' | 'shop', text: string, small?: boolean) => {
-    const goal = to === 'ana' ? [ana.x + (tall ? 6 : 24), ana.y - 205 * ana.k] : [shop.x - (tall ? 12 : 20), shop.y - 262 * shop.k]
+    const goal = to === 'ana' ? (tall ? [ana.x + 6, ana.y - 205 * ana.k] : [ana.x + 106, ana.y - 132 * ana.k]) : [shop.x - (tall ? 12 : 20), shop.y - 262 * shop.k]
     return <g key={`${round}${to}`} className="r-pay" style={{ '--x0': `${start[0]}px`, '--y0': `${start[1]}px`, '--x1': `${goal[0]}px`, '--y1': `${goal[1]}px`, '--mx': `${(start[0] + goal[0]) / 2}px`, '--my': `${Math.min(start[1], goal[1]) - (tall ? 10 : 24)}px` } as never}><Coin r={(tall ? 24 : 46) * (small ? 0.8 : 1)} text={text} half={small} /></g>
   }
   return (
@@ -61,7 +61,7 @@ function View({ w, h, tall, on }: RoomProps) {
         {!tall && <g className="swim"><g transform={`translate(${at.x - 196} ${below})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
         {[0, 1, 2].map((i) => <g key={i} className="r-juror" style={{ transform: apart ? `translate(${jx(i)}px, ${jy}px) scale(${js})` : home(i), transitionDelay: `${i * 70}ms` }}>
           <ellipse cy="1" rx="34" ry="5" fill="var(--ink)" opacity={apart ? 1 : 0} />
-          <Juror tone={['var(--sky-hour)', 'var(--l-celadon)', 'var(--sky-hour)'][i]} head="var(--mist)" />
+          <Juror tone={['var(--sky-hour)', 'var(--l-celadon)', 'var(--sky-hour)'][i]} head="var(--on-water-soft)" />
           <g className="r-vote" data-in={votes[i] !== null || undefined} data-open={opened || undefined}>
             <path d="M0 -21 L21 0 L0 21 L-21 0 Z" fill={opened ? 'var(--paper)' : 'var(--water)'} stroke={opened ? 'none' : 'var(--paper)'} strokeWidth="4" />
             {!opened && <path d="M-7 0 V9 H7 V0 Z M-4 0 V-4 a4 4 0 0 1 8 0 V0" fill="var(--paper)" stroke="var(--paper)" strokeWidth="2.4" fillOpacity="0" />}
