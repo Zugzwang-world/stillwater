@@ -44,12 +44,15 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .l-head { position: absolute; left: var(--side); top: clamp(76px, 11%, 108px); font-size: clamp(30px, 3.4vw, 60px); white-space: nowrap; pointer-events: none; }
 .l-head .d2 { font-size: inherit; }
 .l-spot { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; font: 600 clamp(16px, 1.35vw, 21px)/1 var(--display); letter-spacing: -.01em; }
-.l-spot span { position: absolute; left: var(--sx); top: var(--sy); transform: translate(-50%, -50%); white-space: nowrap; padding: 7px 10px 8px; border-radius: var(--edge); transition: background .3s var(--ease), color .3s var(--ease); }
+.l-spot span { position: absolute; left: var(--sx); top: var(--sy); transform: translate(-50%, -50%) scale(var(--k)); white-space: nowrap; padding: 7px 10px 8px; border-radius: var(--edge); transition: background .3s var(--ease), color .3s var(--ease), opacity .5s var(--ease); }
 .l-spot span::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; background: currentColor; opacity: .35; transition: opacity .3s var(--ease); }
+.l-spots { position: absolute; inset: 0; transform-origin: 0 0; --k: 1; }
+.l-head { transition: opacity .6s var(--ease); } .layers[data-follow] .l-head, .layers[data-follow] .l-spot:not([data-on]) span { opacity: 0; }
 .l-spot[data-on] span { background: var(--paper); color: var(--ink); }
 .l-spot[data-on] span::after { opacity: 0; }
-.l-spot:active span { transform: translate(-50%, -50%) scale(.97); }
-.l-player { position: absolute; left: var(--side); right: var(--side); bottom: clamp(18px, 3.4vh, 34px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; pointer-events: none; }
+.l-spot:active span { transform: translate(-50%, -50%) scale(calc(var(--k) * .97)); }
+.l-player { isolation: isolate; position: absolute; left: var(--side); right: var(--side); bottom: clamp(18px, 3.4vh, 34px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; pointer-events: none; }
+.l-player::before { content: ''; position: absolute; inset: -20px calc(var(--side) * -1) -60px; background: var(--bottom); transform: translateY(110%); transition: transform .7s var(--ease); z-index: -1; } .layers[data-follow] .l-player::before { transform: none; }
 .l-said { margin: 0; font: 600 clamp(20px, 1.9vw, 30px)/1.2 var(--display); letter-spacing: -.02em; max-width: 21em; text-wrap: balance; animation: l-say .5s var(--ease) both; }
 @keyframes l-say { from { opacity: 0; transform: translateY(8px); } }
 .l-steps { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
@@ -67,9 +70,21 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .world-coin { opacity: 0; transform: scale(.7); transition: opacity .25s linear, transform .5s var(--ease); } .world-coin[data-on] { opacity: 1; transform: none; }
 .trail { opacity: 0; transition: opacity .4s linear; } .traveller { transition: opacity .3s linear; }
 
+/* the way the order went. It stays on the water, and at the end all of it lights up */
+.route path { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity .5s var(--ease); }
+.route [data-on] path:first-child { opacity: .42; }
+.route[data-glow] path:first-child { opacity: 1; transition-delay: calc(var(--i) * .1s); }
+.route path + path { stroke: var(--on-water); stroke-width: 7; stroke-dasharray: 0 1.2; }
+.splash { fill: none; stroke: var(--on-water); stroke-width: 4; } .splash > * { opacity: 0; }
+.world-vote { opacity: 0; transform: translateY(14px) scale(.4); transition: opacity .2s linear, transform .45s var(--ease); } .world-vote[data-on] { opacity: 1; transform: none; }
+.world-fish { transform: translate(var(--x), var(--y)); transition: transform .8s var(--ease), opacity .4s var(--ease); transition-delay: calc(var(--i) * 18ms); }
+.world-shoal[data-fold] .world-fish { transform: scale(.14); opacity: 0; transition-delay: calc(var(--i) * 28ms), calc(.3s + var(--i) * 28ms); }
+@media (prefers-reduced-motion: no-preference) { .layers .route[data-glow] path + path { opacity: .9; animation: l-run 1s linear calc(1.2s + var(--i) * .42s) both; } }
+@keyframes l-run { from { stroke-dasharray: .1 1.2; stroke-dashoffset: .1; } to { stroke-dasharray: .1 1.2; stroke-dashoffset: -1; } }
+
 /* the traveller changes what it is, never where it is */
 .traveller [data-token] { opacity: 0; transform: scale(.7); transition: opacity .2s var(--ease), transform .3s var(--ease); }
-.traveller[data-now='word'] [data-token='word'], .traveller[data-now='ask'] [data-token='ask'], .traveller[data-now='proof'] [data-token='proof'], .traveller[data-now='coin'] [data-token='coin'], .traveller[data-now='shirt'] [data-token='shirt'], .traveller[data-now='wrong'] [data-token='wrong'], .traveller[data-now='ruling'] [data-token='ruling'] { opacity: 1; transform: none; }
+.traveller[data-now='word'] [data-token='word'], .traveller[data-now='ask'] [data-token='ask'], .traveller[data-now='proof'] [data-token='proof'], .traveller[data-now='coin'] [data-token='coin'], .traveller[data-now='sealed'] [data-token='sealed'], .traveller[data-now='wrong'] [data-token='wrong'], .traveller[data-now='ruling'] [data-token='ruling'] { opacity: 1; transform: none; }
 
 /* a room */
 .l-title { position: absolute; left: 80px; top: 104px; width: 470px; pointer-events: none; color: var(--on-water); }

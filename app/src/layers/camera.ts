@@ -34,3 +34,15 @@ export function path(a: Cam, b: Cam, w: number, h: number, push = 1.7): (t: numb
 export const css = (c: Cam) => `translate(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px) scale(${c.k.toFixed(5)})`
 /** A room arrives at the speed of the world behind it. Where a room that belongs to view `at` is drawn while the camera is at `now`. */
 export const roomCss = (now: Cam, at: Cam) => css({ k: now.k / at.k, x: now.x - (at.x * now.k) / at.k, y: now.y - (at.y * now.k) / at.k })
+
+/** A camera with weight: it follows what it looks at and never jumps. Positions are the picture's own. */
+export interface Eye { x: number; y: number; z: number; vx: number; vy: number; vz: number } // z: how close, as a logarithm
+const pull = (now: number, speed: number, goal: number, soft: number, dt: number): [number, number] => {
+  const o = 2 / soft, e = Math.exp(-o * dt), off = now - goal, turn = (speed + o * off) * dt
+  return [goal + (off + turn) * e, (speed - o * turn) * e]
+}
+export function follow(eye: Eye, goal: { x: number; y: number; k: number }, soft: number, dt: number) {
+  ;[eye.x, eye.vx] = pull(eye.x, eye.vx, goal.x, soft, dt)
+  ;[eye.y, eye.vy] = pull(eye.y, eye.vy, goal.y, soft, dt)
+  ;[eye.z, eye.vz] = pull(eye.z, eye.vz, Math.log(goal.k), soft * 1.5, dt)
+}
