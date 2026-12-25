@@ -5,8 +5,8 @@ import { formatEther } from 'viem'
 import { feed, type Item } from './feed.ts'
 import { caughtUp } from './watch.ts'
 import { facts } from '../facts.ts'
-import { connect, practiceStep, usdc, type Net } from '../net.ts'
-import { linenHouse } from '../shops.ts'
+import { ownNet, practiceStep, usdc, type Net } from '../net.ts'
+import { linenHouse, type Choice } from '../shops.ts'
 import { STATES } from '../stillwater.ts'
 import { factsSeal, newSecret, rulesSeal, type Vault } from '../../../zk/vault.ts'
 
@@ -25,14 +25,21 @@ export interface Stage {
 }
 export const contractsOf = (net: Net): Record<string, string> => ({ ...net.deployment.addresses })
 
+const MOST = 20_000
+/** A stage that never ends is worse than one that fails, so each has a limit. */
+const inTime = <T>(work: Promise<T>, title: string): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout>
+  return Promise.race([work, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error(`"${title}" did not finish within ${MOST / 1000} seconds. The practice chain is busy. Please start again.`)), MOST) })]).finally(() => clearTimeout(timer))
+}
+
 /** `next` is asked after every stage: the page can hold the run there by answering later. */
-export async function runOrder(onStage: (stage: Stage) => void, next: () => Promise<unknown> = async () => {}, on?: Net) {
-  const net = on ?? await connect()
+export async function runOrder(onStage: (stage: Stage) => void, next: () => Promise<unknown> = async () => {}, on?: Net, who: { choice?: Choice; facts?: Record<number, number> } = {}) {
+  const net = on ?? await ownNet()
   if (net.deployment.network !== 'practice') throw new Error('This run is for a practice chain only.')
   const { s, deployment: { people } } = net
   const { ana, relayer } = people
   const shop = people.shops[linenHouse.id]
-  const choice = linenHouse.choices[0]
+  const choice = who.choice ?? linenHouse.choices[0]
 
   async function stage<T>(id: StageId, work: (values: Stage['values'], more: Partial<Stage>) => Promise<T>): Promise<T> {
     onStage({ id, title: stages[id], state: 'running', ms: 0, items: [], values: {} })
@@ -40,7 +47,7 @@ export async function runOrder(onStage: (stage: Stage) => void, next: () => Prom
     const values: Stage['values'] = {}
     const more: Partial<Stage> = {}
     const started = performance.now()
-    const result = await work(values, more)
+    const result = await inTime(work(values, more), stages[id])
     const ms = performance.now() - started
     await caughtUp()
     onStage({ id, title: stages[id], state: 'done', ms, items: feed.all().filter((item) => !before.has(item.id)), values, ...more })
@@ -48,10 +55,10 @@ export async function runOrder(onStage: (stage: Stage) => void, next: () => Prom
     return result
   }
 
-  // Somebody this size fits: the middle of every range on the shop's chart.
+  // Without facts given: somebody this size fits, in the middle of every range on the shop's chart.
   const asks = choice.offer.asks
   const vault: Vault = {
-    secret: newSecret(), facts: Object.fromEntries(asks.map((q) => [q.fact, Math.floor((q.low + q.high) / 2)])),
+    secret: newSecret(), facts: who.facts ?? Object.fromEntries(asks.map((q) => [q.fact, Math.floor((q.low + q.high) / 2)])),
     pages: [{ shop: shop as `0x${string}`, switches: Object.fromEntries(asks.map((q) => [q.fact, 'prove' as const])), questions: asks }],
   }
   const keep = 15

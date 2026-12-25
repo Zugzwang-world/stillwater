@@ -32,7 +32,7 @@ export async function connect(): Promise<Net> {
   const wanted = new URLSearchParams(location.search).has('own-chain') // to try it on the Mac
   const response = wanted ? null : await fetch('/network.json', { cache: 'no-store' }).catch(() => null)
   const deployment: Deployment | null = response?.ok && response.headers.get('content-type')?.includes('json') ? await response.json() : null
-  if (!deployment?.addresses) return (own ??= inThisPage().catch((error) => { own = undefined; throw error })) // the file a website serves there says so too
+  if (!deployment?.addresses) return ownNet() // the file a website serves there says so too
   const { transport, start } = watched(http(`${location.origin}/rpc`, { timeout: 60_000 }), deployment, false)
   const { s } = lineTo(deployment, transport, deployment.network === 'practice' ? 100 : 1500)
   await start(s).catch(() => {}) // the feed only shows, so the shop goes on without it
@@ -51,6 +51,8 @@ function lineTo(deployment: Deployment, transport: Transport, pollingInterval: n
 }
 
 let own: Promise<Net> | undefined // everybody on this page shares it
+/** Always the chain in this tab, also when a service with a shared one stands behind the page. */
+export const ownNet = (): Promise<Net> => (own ??= inThisPage().catch((error) => { own = undefined; throw error }))
 async function inThisPage(): Promise<Net> {
   const [{ pageChain, request }, { offersNow }, { practiceSteps }, { clients }] = await Promise.all([
     import('./chain/page.ts'), import('./chain/offers.ts'), import('../../practice/steps.ts'), import('../../practice/clients.ts')])
