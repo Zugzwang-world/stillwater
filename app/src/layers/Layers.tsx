@@ -46,7 +46,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const plan = planFor(tall)
   const view = useMemo(() => viewOf(plan, W || 1440, H || 900), [plan, W, H])
   // Rooms are laid out in their own pixels: a phone room is 390 wide, a wide one about 1440.
-  const s = tall ? Math.min(1.35, Math.max(0.9, W / 390)) : Math.max(0.78, Math.min(W / 1440, H / 860))
+  const s = tall ? Math.max(0.74, Math.min(1.35, W / 390, H / 830)) : Math.max(H < 700 ? 0.6 : 0.78, Math.min(W / 1440, H / 860))
   const [w, h] = [W / s, H / s]
 
   const camOf = useCallback((id: LayerId | null): Cam => {
@@ -225,7 +225,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
 
       <nav className="l-nav" aria-label="Between the layers" inert={!now} data-shown={now ? '' : undefined} data-open={built || undefined}>
         <button type="button" className="l-round" disabled={place <= 0} aria-label={place > 0 ? `Back to ${layers[place - 1].name}` : 'This is the top layer'} onClick={() => dive(ids[place - 1])}><Icon d="M12 4 L6 10 L12 16" /></button>
-        <button type="button" ref={upButton} className="l-up" onClick={() => dive(null)}><Icon d="M4 12 L10 6 L16 12" />Surface</button>
+        <button type="button" ref={upButton} className="l-up" onClick={() => dive(null)}><Icon d="M4 12 L10 6 L16 12" /><span>Surface</span></button>
         <button type="button" className="l-round" disabled={place < 0 || place === ids.length - 1} aria-label={place >= 0 && place < ids.length - 1 ? `On to ${layers[place + 1].name}` : 'This is the last layer'} onClick={() => dive(ids[place + 1])}><Icon d="M8 4 L14 10 L8 16" /></button>
         <button type="button" className="l-how" aria-expanded={built} onClick={() => setBuilt(!built)}>{built ? 'Close' : 'How it is built'}</button>
       </nav>

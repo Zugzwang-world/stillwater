@@ -36,6 +36,7 @@ function View({ w, h, tall, on }: RoomProps) {
   const ana = tall ? { x: 34, y: at.y, k: 0.66 } : { x: w * 0.23, y: at.y, k: 1.12 }, shop = tall ? { x: w - 26, y: at.y, k: 0.42 } : { x: w * 0.905, y: at.y, k: 0.86 }
   const jx = (i: number) => at.x + (i - 1) * (tall ? 62 : 226), jy = at.y + (tall ? 6 : 10), js = tall ? 1 : 1.42
   const home = (i: number) => `translate(${at.x + (i - 1) * 46 * at.k}px, ${at.y - 24 * at.k}px) scale(${0.92 * at.k})`
+  const below = Math.max(at.y + 246, h * 0.845) // under the ballots, where no juror looks
   const start: [number, number] = [at.x, at.y - 200 * at.k]
   const fly = (to: 'ana' | 'shop', text: string, small?: boolean) => {
     const goal = to === 'ana' ? [ana.x + (tall ? 6 : 24), ana.y - 205 * ana.k] : [shop.x - (tall ? 12 : 20), shop.y - 262 * shop.k]
@@ -51,7 +52,7 @@ function View({ w, h, tall, on }: RoomProps) {
         <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><ShopHouse /></g>
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Scales jurors={false} tilt={fits ? 0 : -7} left={<PanShirt wrong={!fits} />} right={<Chart />} /></g>
         <Line w={w} y={at.y} />
-        {!tall && <g className="swim"><g transform={`translate(130 ${h * 0.868})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
+        {!tall && <g className="swim"><g transform={`translate(${at.x - 196} ${below})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
         {[0, 1, 2].map((i) => <g key={i} className="r-juror" style={{ transform: apart ? `translate(${jx(i)}px, ${jy}px) scale(${js})` : home(i), transitionDelay: `${i * 70}ms` }}>
           <ellipse cy="1" rx="34" ry="5" fill="var(--ink)" opacity={apart ? 1 : 0} />
           <Juror tone={['var(--sky-hour)', 'var(--l-celadon)', 'var(--sky-hour)'][i]} head="var(--mist)" />
@@ -73,7 +74,7 @@ function View({ w, h, tall, on }: RoomProps) {
         <Pick<'99' | '108'> label="The delivered shirt" value={shirt} onPick={setShirt} options={[['99', 'It measures 99 cm'], ['108', 'It measures 108 cm']]} />
         <p className="r-note">The chart says {low} to {high} cm. {tall ? 'Simulated jurors.' : 'On the practice copy the jurors are simulated.'}</p>
       </div>
-      {!tall && <p className="r-note r-below" style={{ left: 196, top: h * 0.852 }}>Her exact measurements stay below.</p>}
+      {!tall && <p className="r-note r-below" style={{ left: at.x - 138, top: below - 13 }}>Her exact measurements stay below.</p>}
     </>
   )
 }

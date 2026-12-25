@@ -25,12 +25,12 @@ export const tall: Plan = {
   shoal: { x: 390, y: 1130, k: 0.98 }, rise: { x: 384, y: 806, k: 0.72, h: 180 }, touch: { x: 252, y: 838, k: 0.7 }, leap: { x: 250, y: 716, k: 0.6 },
   peak: { x: 390, k: 18 },
   hit: { shop: [10, 364, 282, 246], agent: [40, 620, 150, 350], rules: [196, 672, 150, 236], vault: [190, 980, 400, 330], proof: [312, 814, 130, 190], contract: [416, 604, 176, 300], kleros: [596, 604, 182, 300] },
-  sign: { shop: [216, 636], agent: [118, 988], rules: [228, 924], vault: [390, 1330], proof: [508, 962], contract: [524, 890], kleros: [690, 892] },
+  sign: { shop: [216, 636], agent: [118, 988], rules: [250, 926], vault: [390, 1330], proof: [508, 962], contract: [524, 890], kleros: [690, 892] },
 }
 export const planFor = (isTall: boolean) => (isTall ? tall : wide)
 /** The part of the picture that fills a screen of this size. */
 export function viewOf(plan: Plan, W: number, H: number) {
-  const k = Math.min(W / plan.w, H / plan.h)
+  const k = Math.min(W / plan.w, H / (plan === wide ? plan.h : 1640)) // on a phone the title and the player need room too
   return { k, x: (plan === wide ? 800 : 390) - W / k / 2, y: plan.line - (H / k) * plan.lineAt, w: W / k, h: H / k }
 }
 export type View = ReturnType<typeof viewOf>
