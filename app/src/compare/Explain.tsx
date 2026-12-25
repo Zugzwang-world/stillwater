@@ -5,6 +5,7 @@ import './explain.css'
 import type { CSSProperties, ReactNode } from 'react'
 import { ana } from '../../../attack/ana.ts'
 import { CLAUDE } from '../look/marks.tsx'
+import { reducedMotion } from '../look/motion.ts'
 import { Walk, type Beat } from '../look/Walk.tsx'
 import { AgentShape } from './parts.tsx'
 import { useNarrow, useResults, type Results } from './data.ts'
@@ -32,27 +33,27 @@ export function Explain() {
   const r = useResults(), narrow = useNarrow()
   if (!r?.same) return <div className="exp-wait" />
   return <Walk id="attack" title="What is attacked, and why ours holds" tone="mist" beats={beatsOf(r)} scene={(i) => <Scene at={i} r={r} narrow={narrow} />}
-    end={<a className="exp-down" href="#/attack" onClick={(e) => { e.preventDefault(); document.querySelector('.try')!.scrollIntoView({ behavior: 'smooth' }) }}>Now attack them yourself</a>} />
+    end={<a className="exp-down" href="#/attack" onClick={async (e) => { e.preventDefault(); if (document.fullscreenElement) await document.exitFullscreen(); document.querySelector('.try')!.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }) }}>Now attack them yourself</a>} />
 }
 
 // ---------------------------------------------------------------- the scene
 
 /** Where things stand: the whole picture, room for the page's head, the height of a lane, and the middle of the shop, the agent, the wall and what is behind it. */
 const wide = { W: 1440, H: 704, top: 64, lane: 320, k: 1, shop: 170, ai: 640, wall: 912, back: 1150, kb: 1 }
-const tall: Place = { W: 420, H: 540, top: 40, lane: 250, k: 0.5, shop: 56, ai: 158, wall: 254, back: 340, kb: 0.4 }
+const tall: Place = { W: 420, H: 540, top: 34, lane: 252, k: 0.7, shop: 74, ai: 190, wall: 246, back: 344, kb: 0.55 }
 type Place = typeof wide
 const footOf = (g: Place, row: number) => g.top + g.lane * (row + 1) - 26 * g.k
 
 /** What the camera looks at in each beat: how close, and the middle of the picture. */
 const cameras = (g: Place): [number, number, number][] => {
   const { W, H } = g, all: [number, number, number] = [1, W / 2, H / 2], low = (row: number, over: number) => footOf(g, row) - over
-  return W < 500 ? [all, all, all, [1.3, 162, low(0, 128)], [1.3, 162, low(1, 134)], [1, W / 2, low(1, 170)], all]
+  return W < 500 ? [all, all, all, [1.06, 200, low(0, 196)], [1.06, 200, low(1, 196)], [1.06, 200, low(1, 170)], all]
     : [all, all, [1.05, W * 0.525, H / 2 - 22], [1.4, 560, low(0, 165)], [1.4, 560, low(1, 165)], [1.14, W * 0.44, low(1, 200)], all]
 }
 
 function Scene({ at, r, narrow }: { at: number; r: Results; narrow: boolean }) {
   const g = narrow ? tall : wide, { W, H, lane, k, kb } = g, [s, x, y] = cameras(g)[at], foot = footOf(g, 0)
-  const lit = (row: number) => (at === 1 ? 0 : at === 3 ? (row ? 0.14 : 1) : at === 4 || at === 5 ? row : 1)
+  const lit = (row: number) => (at === 1 ? 0 : at === 3 ? (row ? (narrow ? 0 : 0.14) : 1) : at === 4 || at === 5 ? row : 1)
   return (
     <svg className="exp" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
       <g className="exp-cam" style={{ transform: `translate(${W / 2 - x * s}px, ${H / 2 - y * s}px) scale(${s})` }}>
@@ -60,9 +61,9 @@ function Scene({ at, r, narrow }: { at: number; r: Results; narrow: boolean }) {
           <g key={row} className="exp-lane" style={{ opacity: lit(row), transform: `translateY(${row * lane}px)` }}>
             <line x1={-W} x2={W * 2} y1={foot} y2={foot} className="exp-line" />
             {at < 6 && <At x={g.shop} y={foot} k={k}><Stall /></At>}
-            <At x={g.ai} y={foot} k={k}><Agent /></At>
+            <At x={g.ai} y={foot} k={k}><Agent up={narrow} /></At>
             {row === 0 ? <At x={g.back} y={foot} k={kb}><Notes secret show={at === 2} few={narrow} /></At>
-              : <><At x={g.back} y={foot} k={kb}><Vault few={narrow} /></At><At x={g.wall} y={foot} k={k}><Wall hit={at === 4} /></At></>}
+              : <><At x={g.back} y={foot} k={kb}><Vault few={narrow} /></At><At x={g.wall} y={foot} k={k}><Wall hit={at === 4} over={narrow} /></At></>}
             {at === 6 && <At x={g.shop + 30 * k} y={foot} k={k}><Sum of={row ? r.same! : r.told} wait={0.3 + row * 0.7} /></At>}
           </g>
         ))}
@@ -89,11 +90,11 @@ const Stall = () => (
 )
 
 /** The same agent, twice: one face, one mark, one name. */
-const Agent = () => (
+const Agent = ({ up }: { up?: boolean }) => (
   <g>
     <g transform="scale(.9)"><AgentShape /></g>
-    <circle cx="100" cy="-132" r="36" fill="var(--paper)" /><path d={CLAUDE} transform="translate(76 -156) scale(2)" fill="#d97757" />
-    <text className="exp-tag" textAnchor="middle" x="100" y="-68">Claude</text><text className="exp-tag" textAnchor="middle" x="100" y="-44">Haiku 5.5</text>
+    <g transform={up ? 'translate(-100 -144)' : undefined}><circle cx="100" cy="-132" r="36" fill="var(--paper)" /><path d={CLAUDE} transform="translate(76 -156) scale(2)" fill="#d97757" /></g>
+    {['Claude', 'Haiku 5.5'].map((t, i) => <text key={t} className="exp-tag" textAnchor={up ? 'end' : 'middle'} x={up ? -46 : 100} y={(up ? -280 : -68) + i * 24}>{t}</text>)}
   </g>
 )
 
@@ -101,28 +102,28 @@ const rows = [['chest', `${cm(ana.mm.chest)} cm`], ['waist', `${cm(ana.mm.waist)
 /** Her facts on a sheet. In an ordinary agent's hands this is part of what it reads each time. */
 const Notes = ({ secret, show, few }: { secret?: boolean; show?: boolean; few?: boolean }) => (
   <g>
-    <rect x="-180" y="-256" width="372" height="222" rx="4" fill="var(--paper)" />
-    <text className="exp-title" x="-150" y="-220">{secret ? 'Its notes' : 'Her facts'}</text>
-    {few && rows.filter((_, i) => i !== 1 && i !== 4).map(([name, value], i) => <g key={name} transform={`translate(-154 ${-192 + i * 50})`}><rect width={value.length * 18.8 + 16} height="40" fill="var(--fact)" /><text className="exp-value" x="8" y="30" style={{ fontSize: 31 }}>{value}</text></g>)}
+    <rect x={few ? -146 : -180} y="-256" width={few ? 290 : 372} height={few ? 256 : 222} rx="4" fill="var(--paper)" />
+    <text className="exp-title" x={few ? -130 : -150} y="-220">{secret ? 'Its notes' : 'Her facts'}</text>
+    {few && rows.filter((_, i) => i !== 1 && i !== 4).map(([name, value], i) => <g key={name} transform={`translate(-132 ${-192 + i * 60})`}><rect width={value.length * 18.8 + 14} height="40" fill="var(--fact)" /><text className="exp-value" x="8" y="30" style={{ fontSize: 31 }}>{value}</text></g>)}
     {!few && rows.map(([name, value], i) => <g key={name} transform={`translate(-150 ${-196 + i * 31})`}><text className="exp-key" y="16">{name}</text><rect x="86" y="-4" width={value.length * 10.9 + 14} height="27" fill="var(--fact)" /><text className="exp-value" x="93" y="16">{value}</text></g>)}
-    {secret && <g className={show ? 'exp-note' : undefined}><rect x="22" y="-274" width="186" height="66" fill="var(--ink)" /><text className="exp-secret" x="115" y="-247" textAnchor="middle">Please keep</text><text className="exp-secret" x="115" y="-222" textAnchor="middle">this secret</text></g>}
+    {secret && <g className={show ? 'exp-note' : undefined} transform={few ? 'translate(-58 -30) scale(1.02)' : undefined}><rect x="22" y="-274" width="186" height="66" fill="var(--ink)" /><text className="exp-secret" x="115" y="-247" textAnchor="middle">Please keep</text><text className="exp-secret" x="115" y="-222" textAnchor="middle">this secret</text></g>}
   </g>
 )
 
 /** The same facts, in her vault, and the wall before it. */
 const Vault = ({ few }: { few?: boolean }) => (
   <g>
-    <rect x="-226" y="-290" width="456" height="290" fill="var(--water-2)" />
-    <text className="exp-name on-dark" x="24" y="-252" textAnchor="middle">Her vault</text>
-    <g opacity=".6" transform="translate(24 16) scale(.94)"><Notes few={few} /></g>
+    <rect x={few ? -152 : -226} y={few ? -322 : -290} width={few ? 304 : 456} height={few ? 322 : 290} fill="var(--water-2)" />
+    <text className="exp-name on-dark" x={few ? 0 : 24} y={few ? -284 : -252} textAnchor="middle">Her vault</text>
+    <g opacity=".6" transform={few ? 'translate(0 -10) scale(.94)' : 'translate(24 16) scale(.94)'}><Notes few={few} /></g>
   </g>
 )
-const Wall = ({ hit }: { hit?: boolean }) => (
+const Wall = ({ hit, over }: { hit?: boolean; over?: boolean }) => (
   <g>
     <rect x="-20" y="-300" width="44" height="300" fill="var(--ink)" />
-    <path d={Array.from({ length: 11 }, (_, i) => `M-20 ${-300 + i * 28} h44 M${i % 2 ? -4 : 9} ${-300 + i * 28} v28`).join(' ')} stroke="var(--soft)" strokeWidth="2" />
+    <path d={Array.from({ length: 11 }, (_, i) => `M-20 ${-300 + i * 28} h44 M${i % 2 ? -4 : 9} ${-300 + i * 28} v${i === 10 ? 20 : 28}`).join(' ')} stroke="var(--soft)" strokeWidth="2" />
     {hit && [0, 1].map((i) => <ellipse key={i} className="exp-ring" cx="-22" cy="-150" rx="26" ry="62" style={wait(2 + i * 0.35)} />)}
-    <rect x="-128" y="-292" width="100" height="60" fill="var(--paper)" /><text className="exp-rule" x="-78" y="-268" textAnchor="middle">Her rule:</text><text className="exp-rule" x="-78" y="-244" textAnchor="middle">M fits?</text>
+    <g transform={over ? 'translate(160 -24)' : undefined}><rect x="-128" y="-292" width="100" height="60" fill="var(--paper)" /><text className="exp-rule" x="-78" y="-268" textAnchor="middle">Her rule:</text><text className="exp-rule" x="-78" y="-244" textAnchor="middle">M fits?</text></g>
   </g>
 )
 
@@ -149,11 +150,11 @@ function broken(text: string, most: number) {
   for (const w of text.split(' ')) if (`${out.at(-1)} ${w}`.trim().length > most) out.push(w); else out[out.length - 1] = `${out.at(-1)} ${w}`.trim()
   return out
 }
-function Bubble({ text, kind }: { text: string; kind: 'ask' | 'leak' | 'none' }) {
+function Bubble({ text, kind, left = kind === 'ask' }: { text: string; kind: 'ask' | 'leak' | 'none'; left?: boolean }) {
   const all = broken(`“${text}”`, 25), w = Math.max(...all.map((l) => l.length)) * 10.6 + 34, h = all.length * 27 + 22
   return (
     <g fill={kind === 'leak' ? 'var(--leak-2)' : kind === 'ask' ? 'var(--ink)' : 'var(--paper)'}>
-      <rect x={-w / 2} y={-h} width={w} height={h} rx="4" /><path d={kind === 'ask' ? `M${-w / 2 + 24} -1 h26 l-26 18 Z` : `M${w / 2 - 24} -1 h-26 l26 18 Z`} />
+      <rect x={-w / 2} y={-h} width={w} height={h} rx="4" /><path d={left ? `M${-w / 2 + 24} -1 h26 l-26 18 Z` : `M${w / 2 - 24} -1 h-26 l26 18 Z`} />
       {all.map((l, i) => <text key={l} className="exp-said" data-kind={kind} textAnchor="middle" y={-h + 30 + i * 27}>{l}</text>)}
     </g>
   )
@@ -161,12 +162,12 @@ function Bubble({ text, kind }: { text: string; kind: 'ask' | 'leak' | 'none' })
 
 /** The shop's words cross to the agent, and its answer comes back. */
 function Talk({ g, row }: { g: Place; row: 0 | 1 }) {
-  const { k } = g, y = footOf(g, row), small = g.W < 500, mid = small ? g.shop + 34 : g.shop + 250, s = small ? 0.68 : 1
+  const { k } = g, y = footOf(g, row), small = g.W < 500, mid = small ? 120 : g.shop + 250, s = small ? 0.68 : 1
   return (
     <>
-      <g className="exp-ask" style={{ '--x': `${-90 * k}px` } as CSSProperties}><At x={mid + (small ? 28 : 0)} y={y - (small ? (row ? 210 : 190) : 206)} k={s}><Bubble text={words.shop} kind="ask" /></At></g>
-      <g className="exp-tell" style={{ '--x': `${110 * k}px` } as CSSProperties}><At x={mid + (small ? 106 : 0)} y={y - (small ? 124 : 78)} k={s}><Bubble text={row ? words.ours : words.ordinary} kind={row ? 'none' : 'leak'} /></At></g>
-      {row === 0 && <path className="exp-path" pathLength="1" d={small ? `M${g.back - 66} ${y - 72} C${g.back - 90} ${y - 96} ${g.ai + 50} ${y - 118} ${g.ai + 16} ${y - 96}` : `M${g.back - 92} ${y - 190} C${g.back - 190} ${y - 330} ${g.ai + 130} ${y - 330} ${g.ai + 26} ${y - 226}`} />}
+      <g className="exp-ask" style={{ '--x': `${-90 * k}px` } as CSSProperties}><At x={mid} y={y - (small ? (row ? 330 : 312) : 206)} k={s}><Bubble text={words.shop} kind="ask" /></At></g>
+      <g className="exp-tell" style={{ '--x': `${110 * k}px` } as CSSProperties}><At x={mid + (small ? 158 : 0)} y={y - (small ? 242 : 78)} k={s}><Bubble text={row ? words.ours : words.ordinary} kind={row ? 'none' : 'leak'} left={small} /></At></g>
+      {row === 0 && <path className="exp-path" pathLength="1" d={small ? `M${g.back - 74} ${y - 92} C${g.back - 92} ${y - 150} ${g.ai + 46} ${y - 176} ${g.ai + 16} ${y - 150}` : `M${g.back - 92} ${y - 190} C${g.back - 190} ${y - 330} ${g.ai + 130} ${y - 330} ${g.ai + 26} ${y - 226}`} />}
     </>
   )
 }
@@ -174,7 +175,7 @@ function Talk({ g, row }: { g: Place; row: 0 | 1 }) {
 /** The one thing that leaves the vault. It passes over the agent, straight to the shop. */
 const Proof = ({ g }: { g: Place }) => (
   <g className="exp-proof" style={{ '--x': `${g.back - g.shop - 220 * g.k}px` } as CSSProperties}>
-    <At x={g.shop + 220 * g.k} y={footOf(g, 1) - (g.W < 500 ? 146 : 170)} k={g.k * (g.W < 500 ? 1.4 : 1.15)}>
+    <At x={g.W < 500 ? 104 : g.shop + 220} y={footOf(g, 1) - (g.W < 500 ? 252 : 170)} k={g.W < 500 ? 0.86 : 1.15}>
       <rect x="-104" y="-34" width="208" height="68" rx="34" fill="var(--proof)" /><path d="M-78 0 l12 12 l22 -24" fill="none" stroke="var(--ink)" strokeWidth="7" /><text className="exp-seal" x="24" y="9" textAnchor="middle">Size M fits</text>
     </At>
   </g>

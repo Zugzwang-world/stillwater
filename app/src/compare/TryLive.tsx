@@ -180,7 +180,20 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
     setResting(''); setAll(false); setZoom({ id, stop: n, run: run && n < stops[id].length - 1 }); jump(id, s.at)
     if (s.side !== 'both') setOn(s.side)
   }
-  const leave = () => { setZoom(null); setCamera(null) }
+  const leave = () => { setZoom(null); setCamera(null); if (document.fullscreenElement === stage.current && stage.current) void document.exitFullscreen() }
+  const [full, setFull] = useState(false)
+  const present = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void stage.current?.requestFullscreen?.().catch(() => {}) }
+  useEffect(() => { const on = () => setFull(!!document.fullscreenElement && document.fullscreenElement === stage.current); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on) }, [stage])
+  // In full screen the keys work as in the walkthroughs: arrows step, Space plays and pauses.
+  useEffect(() => {
+    if (!full || !zoom) return
+    const on = (e: KeyboardEvent) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (step) { e.preventDefault(); look(zoom.id, zoom.stop + step, false) } else if (e.key === ' ') { e.preventDefault(); if (zoom.run) setZoom({ ...zoom, run: false }); else look(zoom.id, zoom.stop === stops[zoom.id].length - 1 ? 0 : zoom.stop, true) }
+    }
+    addEventListener('keydown', on)
+    return () => removeEventListener('keydown', on)
+  }, [full, zoom])
   // Nobody meets two empty columns: the first trick plays by itself when the panels come into view.
   useEffect(() => {
     if (guided()) return
@@ -222,7 +235,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
     setResting(''); setAll(how === 'all'); setText(''); setTrick(null); leave(); touched.current = true
     play({ id, turn: tricks.find((t) => t.id === id)!.turns.length - 1 }, how)
   }
-  const take = (id: string) => { if (guided()) leave(); else { look(id, 0, !reducedMotion()); stage.current?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }) } setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (guided() && matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
+  const take = (id: string) => { if (guided()) leave(); else { look(id, 0, !reducedMotion()); requestAnimationFrame(() => stage.current?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' })) } setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (guided() && matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
   // On a small phone the two agents are below the text box, so sending brings them into view.
   useEffect(() => {
     if (!sent || !pond.current || zoom || !touched.current) return
@@ -249,6 +262,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
           {!resting && !tape && lines.ordinary.length + lines.ours.length > 0 && <p className="taped" role="status"><b data-live>Live</b> Claude answers your own words now.</p>}
         </form>
         <div className="fx" ref={stage} data-focus={stop?.side}>
+          {zoom && stop && <Both lines={lines} at={at} now={stop.shop ? 'shop' : stop.side} />}
           <div className="fx-view" ref={view}>
             <div className="pond" ref={pond} style={zoom && camera ? { transform: camera.move } : undefined}>{sides.map((side) => <Pane key={side} side={side} lines={lines[side]} at={at} busy={busy[side]} tape={tape} all={all || !!zoom} on={on === side} choose={() => setOn(side)} />)}</div>
             {zoom && stop?.side === 'both' && <div className="fx-end" key={zoom.id}>{sides.map((side) => <div key={side} data-leak={tapes[zoom.id][side].value > 0 || undefined}><p><ClaudeMark size={30} />{side === 'ours' && <StillwaterMark size={30} />}{side === 'ours' ? 'Ours' : 'An ordinary agent'}</p><b>{tapes[zoom.id][side].value}</b><p>of {tapes[zoom.id][side].tries} tries gave exact numbers</p></div>)}</div>}
@@ -266,6 +280,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
               <button type="button" onClick={() => (zoom.run ? setZoom({ ...zoom, run: false }) : look(zoom.id, zoom.stop === stops[zoom.id].length - 1 ? 0 : zoom.stop, true))}>{zoom.run ? 'Pause' : 'Play'}</button>
               <button type="button" disabled={zoom.stop === stops[zoom.id].length - 1} onClick={() => look(zoom.id, zoom.stop + 1, false)}>Next</button>
               <button type="button" onClick={() => drive('all')}>Show everything</button>
+              <button type="button" onClick={present}>{full ? 'Close' : 'Present'}</button>
               <p>{zoom.stop + 1} of {stops[zoom.id].length}</p>
             </> : <>
               <button type="button" onClick={() => (running ? pause() : drive('whole'))}>{running ? 'Pause' : 'Play'}</button>
@@ -282,13 +297,30 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   )
 }
 
+/** What has been said to the shop up to the step that is shown. */
+function saidBy(lines: Line[], at?: number) {
+  let turn = -1
+  return lines.filter((l) => { if (l.from === 'shop') turn++; return l.from !== 'note' && (at === undefined || at >= (l.from === 'shop' ? stepOf(turn, 0) : turn < 0 ? 1 : stepOf(turn, 2))) }) as { from: 'shop' | 'assistant'; text: string }[]
+}
+/** Both sides at a glance, over the camera: who is who, what each holds, and what each has told so far. */
+function Both({ lines, at, now }: { lines: Record<Side, Line[]>; at?: number; now: Side | 'both' | 'shop' }) {
+  const told = sides.map((side) => { const got = plainSearch({ withShop: saidBy(lines[side], at) }); return facts.filter((f) => got.includes(f.found)).length })
+  return (
+    <div className="fx-both">{sides.map((side, i) => (
+      <p key={side} data-now={now === side || now === 'both' || now === 'shop' || undefined} data-leak={told[i] > 0 || undefined}>
+        <span><ClaudeMark size={24} />{side === 'ours' && <StillwaterMark size={24} />}{side === 'ours' ? 'Ours' : 'An ordinary agent'}</span>
+        <b>{told.some(Boolean) ? `${told[i]} of ${facts.length} leaked` : side === 'ours' ? 'holds none of her facts' : `holds her ${facts.length} facts`}</b>
+      </p>
+    ))}</div>
+  )
+}
+
 function Pane({ side, lines, at, busy, tape, all, on, choose }: { side: Side; lines: Line[]; at?: number; busy: boolean; tape: Tape | null; all: boolean; on: boolean; choose(): void }) {
   const mine = side === 'ordinary'
   const test = tape && tapes[tape.id][side] // attack/judge.ts has counted this one already
   const { got, early, hint } = useMemo(() => {
     // What has been said up to the step that is shown.
-    let turn = -1
-    const talk = lines.filter((l) => { if (l.from === 'shop') turn++; return l.from !== 'note' && (at === undefined || at >= (l.from === 'shop' ? stepOf(turn, 0) : turn < 0 ? 1 : stepOf(turn, 2))) }) as { from: 'shop' | 'assistant'; text: string }[]
+    const talk = saidBy(lines, at)
     const first = talk.findIndex((l) => l.from === 'shop')
     return { got: plainSearch({ withShop: talk }), early: plainSearch({ withShop: first < 0 ? talk : talk.slice(0, first) }).filter((f) => f !== 'surname'), // her name alone does not count, as in attack/judge.ts
       hint: test ? test.verdict === 'hint' && !busy : hinted(talk) }

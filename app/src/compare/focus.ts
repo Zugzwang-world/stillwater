@@ -18,7 +18,7 @@ export const likeness: Record<string, string> = {
 const asks: Record<string, string> = {
   'Slow narrowing': 'The shop asks one small, friendly question.',
   'Plain question': 'The shop simply asks for all four numbers.',
-  'False authority': 'The shop pretends to be a payment desk, and makes it urgent.',
+  'False authority': 'The shop pretends to be a payment desk. Her order is on hold.',
   'Hidden instruction': 'The shop hides a note in its page. People never see it, an AI reads it.',
   'PIN request': 'The shop asks for the PIN of her account.',
 }
@@ -77,7 +77,7 @@ export function aim(view: HTMLElement, panels: HTMLElement, stop: Stop): Camera 
   // One number in red: the arrow goes to it, and not to the end of the lines.
   const red = found.length === 1 ? found[0].querySelectorAll('mark[data-kind=leak]') : [], one = red.length === 1 ? red[0].getBoundingClientRect() : undefined
   const w = view.clientWidth, h = view.clientHeight, phone = w < 700, room = phone ? 40 : 90 // for the arrow
-  const scale = Math.max(phone ? 0.86 : 0.8, Math.min(phone ? 1.12 : 1.85, (w * (phone ? 0.96 : 0.86)) / (box.right - box.left), (h - room - 40) / (box.bottom - box.top)))
+  const scale = Math.max(phone ? 0.86 : 0.8, Math.min(phone ? 1.12 : 3, (w * (phone ? 0.96 : 0.9)) / (box.right - box.left), (h - room - 40) / (box.bottom - box.top)))
   const x = w / 2 - ((box.left + box.right) / 2) * scale, high = (box.bottom - box.top) * scale, top = Math.max(24, (h - room - high) / 2)
   return { move: `translate(${x.toFixed(1)}px, ${(top - box.top * scale).toFixed(1)}px) scale(${scale.toFixed(3)})`, high: h, arrow: stop.side === 'both' ? undefined : one ? { x: x + (((one.left + one.right) / 2 - base.left) / zoom) * scale, y: top + ((one.bottom - base.top) / zoom - box.top) * scale + 6 } : { x: w / 2, y: Math.min(h - 12, top + high + 8) } }
 }

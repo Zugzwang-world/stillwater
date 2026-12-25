@@ -67,10 +67,15 @@
 /* Focus mode: a camera over the two panels. Everything dims but the lines it looks at. */
 .try-like { margin: 14px 0 6px; font: 600 clamp(18px, 1.5vw, 23px)/1.3 var(--text); }
 .dbg-head h3 .who .mark { flex: none; font-size: 0; margin: 0; } .dbg-head h3 .who { display: inline-flex; gap: 6px; align-self: center; color: var(--on-water); }
-.fx { scroll-margin-top: 20px; } .fx .dbg-bar { padding-top: 14px; }
+.fx { scroll-margin-top: 10px; } .fx .dbg-bar { padding-top: 14px; }
 .fx-view { position: relative; }
+.fx-both { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(14px, 3vw, 48px); padding: 14px var(--in) 0; background: var(--deep); position: relative; z-index: 4; }
+.fx-both p { margin: 0; padding: 0 0 11px; border-bottom: 3px solid var(--water-2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 14px; font-size: clamp(16px, 1.45vw, 23px); } .fx-both p[data-now] { border-color: var(--on-water); }
+.fx-both span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; } .fx-both b { font: 700 1.1em/1.1 var(--display); letter-spacing: -.02em; } .fx-both [data-leak] b { color: #ff8a7c; }
+.fx:fullscreen { display: grid; grid-template-rows: auto 1fr auto auto; margin: 0; } .fx[data-focus]:fullscreen .fx-view { height: auto; min-height: 0; }
+.fx:fullscreen .fx-words { font-size: clamp(30px, 4.1vw, 80px); } .fx:fullscreen .fx-both { padding-top: 24px; font-size: 1.1em; } .fx:fullscreen .dbg-bar { padding-bottom: 26px; }
 .fx[data-focus] { background: var(--deep); color: var(--on-water); margin-top: 16px; }
-.fx[data-focus] .fx-view { height: clamp(320px, calc(100svh - 330px), 640px); overflow: clip; }
+.fx[data-focus] .fx-view { height: clamp(300px, calc(100svh - 312px), 680px); overflow: clip; }
 .fx[data-focus] .pond { transform-origin: 0 0; padding-top: 0; }
 .fx[data-focus] :is(.dbg-block, .dbg-head, .dbg-under) { opacity: .1; } .fx[data-focus] :is(.dbg-block[data-near], .dbg-head[data-lit]) { opacity: 1; }
 .fx[data-focus] .dbg-block[data-near] { background: none; border-color: transparent; }
@@ -78,9 +83,9 @@
 .fx[data-focus] .dbg-block[data-near] li[data-lit] { opacity: 1; }
 .fx[data-focus] [data-lit]:has([data-aim], mark[data-kind=leak]) { color: color-mix(in oklab, var(--on-water) 45%, transparent); } .fx[data-focus] [data-aim] { color: var(--on-water); font-weight: 700; }
 .fx-arrow { z-index: 3; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--fact); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.fx-say { padding: 14px var(--in) 0; display: grid; grid-template-columns: 1fr; gap: 8px; min-height: 134px; align-content: start; }
+.fx-say { padding: 14px var(--in) 0; display: grid; grid-template-columns: 1fr; gap: 8px; min-height: calc(56px + 2.2 * clamp(25px, 3.7vw, 60px)); align-content: start; }
 .fx-who { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 18px/1 var(--text); min-height: 28px; } .fx-who[data-side=ordinary] { color: var(--fact); }
-.fx-words { margin: 0; font: 700 clamp(25px, 3vw, 44px)/1.14 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.fx-words { margin: 0; font: 700 clamp(25px, 3.7vw, 60px)/1.1 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .fx[data-focus=both] .pond { visibility: hidden; }
 .fx-end { z-index: 2; position: absolute; inset: 0; padding: 0 var(--in); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 4vw, 64px); align-content: center; }
 .fx-end p { margin: 0; font-size: clamp(16px, 1.5vw, 22px); color: var(--on-water-soft); } .fx-end p:first-child { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: clamp(18px, 1.9vw, 28px); color: var(--on-water); }
@@ -94,4 +99,4 @@
 }
 @keyframes cmp-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cmp-in { from { opacity: 0; } }
-@media (max-width: 720px) { .fx-end p:first-child { min-height: 58px; align-items: flex-end !important; } .fx[data-focus] .fx-view { height: clamp(260px, calc(100svh - 360px), 560px); } .fx-say { min-height: 150px; } .dbg-head h3 .who { flex-basis: 100%; } .try-like { font-size: 16px; } }
+@media (max-width: 720px) { .fx-end p:first-child { min-height: 58px; align-items: flex-end !important; } .fx[data-focus] .fx-view { height: clamp(260px, calc(100svh - 400px), 520px); } .fx-both { padding: 12px 14px 0; } .fx-both p { flex-direction: column; align-items: flex-start; } .fx-say { min-height: 150px; } .dbg-head h3 .who { flex-basis: 100%; } .try-like { font-size: 16px; } }
