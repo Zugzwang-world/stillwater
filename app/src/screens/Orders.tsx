@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { inWords, post, usdc, type Net } from '../net.ts'
+import { inWords, practiceStep, usdc, type Net } from '../net.ts'
 import { inbox, offerNumber } from '../orders.ts'
 import type { Order, Terms } from '../stillwater.ts'
 
@@ -60,7 +60,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
     const fee: bigint = await s.deal.read('caseFee')
     await s.deal.send(ana, 'openCase', [id, statement.trim() || (goods ? 'The shirt I received does not match the chart.' : 'I was not let in as promised.')], fee)
   })
-  const jurors = (answer: number) => act(() => post('/practice/jurors', { caseId: String(order.disputeId), answer }))
+  const jurors = (answer: number) => act(() => practiceStep(net, 'jurors', { caseId: String(order.disputeId), answer }))
   const B = ({ go, children }: { go: () => void; children: React.ReactNode }) => <button disabled={busy} onClick={go}>{children}</button>
 
   const status = [
@@ -108,13 +108,13 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
       {ruled && (
         <div className="simulated">
           <p className="note">Nobody accepts? Then the ruling becomes final when the time to appeal is over.</p>
-          {practice && <B go={act(async () => { await post('/practice/wait', { seconds: 37 * 3600 }); await s.deal.send(ana, 'settleByRuling', [id]) })}>Skip ahead 37 hours and settle</B>}
+          {practice && <B go={act(async () => { await practiceStep(net, 'wait', { seconds: 37 * 3600 }); await s.deal.send(ana, 'settleByRuling', [id]) })}>Skip ahead 37 hours and settle</B>}
         </div>
       )}
       {(order.state === 1 || order.state === 2) && (
         <details><summary>What if somebody goes silent?</summary>
           <p className="note">{order.state === 1 ? `If the shop has not ${goods ? 'packed' : 'issued it'} in 3 days, you get the money back.` : 'If you say nothing for 3 days, the shop gets the money.'}</p>
-          {practice && <B go={act(async () => { await post('/practice/wait', { seconds: 3 * DAY + 60 }); await s.deal.send(terms.shop, 'settleByTime', [id]) })}>Skip ahead 3 days</B>}
+          {practice && <B go={act(async () => { await practiceStep(net, 'wait', { seconds: 3 * DAY + 60 }); await s.deal.send(terms.shop, 'settleByTime', [id]) })}>Skip ahead 3 days</B>}
         </details>
       )}
       {!practice && order.disputeId > 0n && <p><a href={`https://v2.kleros.builders/#/cases/${order.disputeId}/overview`} target="_blank" rel="noreferrer">See case {String(order.disputeId)} at Kleros</a></p>}

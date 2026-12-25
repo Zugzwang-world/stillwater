@@ -1,6 +1,7 @@
 // Where the contracts are, and a line to them. The page never holds a wallet key: it asks the
 // connection to send, and whoever runs the connection signs (the practice chain, or the Mac's signer).
-import { createPublicClient, createWalletClient, defineChain, http, type Address } from 'viem'
+import { createPublicClient, createWalletClient, custom, defineChain, http, type Address, type Transport } from 'viem'
+import type { PracticeSteps, StepInputs, StepName } from '../../practice/steps.ts'
 import { takeFromChain } from './shops.ts'
 import { calls, type Addresses, type Stillwater } from './stillwater.ts'
 
@@ -15,22 +16,53 @@ export interface Deployment {
   names?: Record<string, string> // a shop's name, when it is not the one in the settings
 }
 
-export interface Net { deployment: Deployment; s: Stillwater }
+export interface Net {
+  deployment: Deployment
+  s: Stillwater
+  inPage: boolean // the chain runs in this tab, and nobody else sees it
+  steps?: PracticeSteps // what only a practice copy can do, when it runs in this tab
+}
 
+/** With a service behind the page (the practice copy on the Mac, or the real network) that is the
+ *  chain. On a plain website there is none, and every visitor gets a practice chain of their own. */
 export async function connect(): Promise<Net> {
-  const response = await fetch('/network.json', { cache: 'no-store' })
-  if (!response.ok || !response.headers.get('content-type')?.includes('json')) throw new Error('Nothing is running behind this page.')
+  const own = new URLSearchParams(location.search).has('own-chain') // to try it on the Mac
+  const response = own ? null : await fetch('/network.json', { cache: 'no-store' }).catch(() => null)
+  if (!response?.ok || !response.headers.get('content-type')?.includes('json')) return inThisPage()
   const deployment: Deployment = await response.json()
+  const { s } = lineTo(deployment, http(`${location.origin}/rpc`, { timeout: 60_000 }), deployment.network === 'practice' ? 100 : 1500)
+  if (deployment.network === 'arbitrum') takeFromChain(await postedOffers(deployment, s))
+  return { deployment, s, inPage: false }
+}
+
+function lineTo(deployment: Deployment, transport: Transport, pollingInterval: number) {
   const chain = defineChain({
     id: deployment.chainId, name: deployment.network, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
     rpcUrls: { default: { http: ['/rpc'] } },
   })
-  const transport = http(`${location.origin}/rpc`, { timeout: 60_000 })
-  const pub = createPublicClient({ chain, transport, pollingInterval: deployment.network === 'practice' ? 100 : 1500 })
+  const pub = createPublicClient({ chain, transport, pollingInterval })
   const wallet = createWalletClient({ chain, transport })
-  const s = calls({ pub, wallet }, deployment.addresses, { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' })
-  if (deployment.network === 'arbitrum') takeFromChain(await postedOffers(deployment, s))
-  return { deployment, s }
+  return { s: calls({ pub, wallet }, deployment.addresses, { wasm: '/zk/answer.wasm', zkey: '/zk/answer.zkey' }) }
+}
+
+async function inThisPage(): Promise<Net> {
+  const [{ pageChain, request }, { practiceSteps }, { clients }] = await Promise.all([import('./chain/page.ts'), import('../../practice/steps.ts'), import('../../practice/clients.ts')])
+  const deployment: Deployment = await pageChain()
+  const transport = custom({ request }, { retryCount: 0 })
+  const { s } = lineTo(deployment, transport, 20)
+  return { deployment, s, inPage: true, steps: practiceSteps(clients(transport), s) }
+}
+
+/** A step that only a practice copy can take: the simulated jurors, a jump in time, the ID office. */
+export const practiceStep = <N extends StepName>(net: Net, name: N, input: StepInputs[N]): Promise<unknown> =>
+  (net.steps ? net.steps[name](input) : post(`/practice/${name}`, input))
+
+/** Starts this visitor's chain again from the first moment. Use the Net it returns from then on, the
+ *  way the app does after `connect`. A chain that others share stays as it is. */
+export async function resetChain(net: Net): Promise<Net> {
+  if (!net.inPage) return net
+  await (await import('./chain/page.ts')).freshPageChain()
+  return inThisPage()
 }
 
 export const postedOffers = (deployment: Deployment, s: Stillwater) => Promise.all(Object.entries(deployment.offers).flatMap(([shopId, sizes]) =>

@@ -5,7 +5,7 @@ import { allowedWords } from './assistant.ts'
 import { facts as kinds } from './facts.ts'
 import { shops, type Choice, type Shop } from './shops.ts'
 import type { Net } from './net.ts'
-import { post } from './net.ts'
+import { practiceStep } from './net.ts'
 import { factsSeal, newSecret, type Ask, type RulesPage, type Switch, type Vault } from '../../zk/vault.ts'
 
 /** The two facts that are words. They cannot be proven, only shared, and they never go on a chain. */
@@ -85,7 +85,7 @@ async function seal(net: Net, next: Saved, list: Shop['list']) {
   if (at !== undefined) { await net.s.reseal(relayer, at, vault, net.s[list]); return set(next) }
   if (list === 'checkedList') {
     // Simulated ID office. On the real network our own relayer plays it, and the screen says so.
-    if (net.deployment.network === 'practice') await post('/practice/vouch', { seal: String(factsSeal(vault)) })
+    if (net.deployment.network === 'practice') await practiceStep(net, 'vouch', { seal: String(factsSeal(vault)) })
     else await net.s.checkedList.send(relayer, 'vouch', [factsSeal(vault)])
   }
   const { entry } = await net.s.join(relayer, vault, net.s[list])

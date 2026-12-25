@@ -3,7 +3,7 @@
 // votes in their name. Only the votes and the random number are made up. The case, the draw, the
 // count, the ruling and the payment run through the same contracts as on Arbitrum One.
 import { keccak256, parseAbi, parseEther, toHex, type Address } from 'viem'
-import { passTime, type Chain } from './chain.ts'
+import { passTime, type Chain } from './clients.ts'
 
 const coreAbi = parseAbi([
   'function sortitionModule() view returns (address)',
@@ -34,7 +34,11 @@ const kitAbi = parseAbi([
   'function castVote(uint256, uint256[], uint256, uint256, string)',
 ])
 
-export async function court(chain: Chain, core: Address) {
+/** Chainlink's part. The same number for the same case every time, so practice stays quick, and so
+ *  that the recording for the web page holds every juror who can be drawn. */
+const numberFor = (caseId: bigint) => BigInt(keccak256(toHex(caseId)))
+
+export async function court(chain: Chain, core: Address, random = numberFor) {
   const { pub, wallet, test } = chain
   const read = (address: Address, abi: any, functionName: string, args: any[] = []): Promise<any> =>
     pub.readContract({ address, abi, functionName, args } as any)
@@ -68,8 +72,7 @@ export async function court(chain: Chain, core: Address) {
     const rng: Address = await read(sortition, sortitionAbi, 'rng')
     const coordinator: Address = await read(rng, rngAbi, 's_vrfCoordinator')
     const request: bigint = await read(rng, rngAbi, 'lastRequestId')
-    const random = BigInt(keccak256(toHex(caseId))) // the same draw every run, so practice stays quick
-    await as(coordinator, rng, rngAbi, 'rawFulfillRandomWords', [request, [random]])
+    await as(coordinator, rng, rngAbi, 'rawFulfillRandomWords', [request, [random(caseId)]])
     await as(anyone, sortition, sortitionAbi, 'passPhase')
 
     await as(anyone, core, coreAbi, 'draw', [caseId, votes * 4n])

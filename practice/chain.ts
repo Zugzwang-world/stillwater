@@ -2,14 +2,11 @@
 // so the real Kleros and USDC contracts are there, and nothing done here reaches the real network.
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { createPublicClient, createTestClient, createWalletClient, http, type Abi, type Address, type Hex } from 'viem'
+import { http, type Abi, type Address, type Hex } from 'viem'
 import { mnemonicToAccount } from 'viem/accounts'
-import { foundry } from 'viem/chains'
+import { USDC, clients, type Chain } from './clients.ts'
 
-export const USDC: Address = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831'
-export const DISPUTE_RESOLVER: Address = '0xb5526D022962A1fFf6eD32C93e8b714c901F4323'
-export const EVIDENCE_MODULE: Address = '0x48e052B4A6dC4F30e90930F1CeaAFd83b3981EB3'
-export const AGENTIC_COMMERCE_COURT = 34n
+export * from './clients.ts'
 
 // Practice wallets come from the well-known test phrase. They hold play money on this copy only.
 const phrase = 'test test test test test test test test test test test junk'
@@ -41,14 +38,7 @@ export async function startPracticeChain(port = 8545) {
   return { ...chain, url, stop: () => new Promise<void>((done) => { node.once('exit', () => done()); node.kill('SIGINT') }) }
 }
 
-export function connect(url: string) {
-  const transport = http(url, { timeout: 60_000 })
-  const pub = createPublicClient({ chain: foundry, transport, pollingInterval: 50 })
-  const wallet = createWalletClient({ chain: foundry, transport })
-  const test = createTestClient({ chain: foundry, transport, mode: 'anvil' })
-  return { pub, wallet, test }
-}
-export type Chain = ReturnType<typeof connect>
+export const connect = (url: string): Chain => clients(http(url, { timeout: 60_000 }))
 
 export function artifact(name: string): { abi: Abi; bytecode: Hex } {
   const contract = name === 'Verifier' ? 'Groth16Verifier' : name // snarkjs picks that name
@@ -59,9 +49,4 @@ export function artifact(name: string): { abi: Abi; bytecode: Hex } {
 
 export async function giveUsdc(chain: Chain, to: Address, amount: bigint) {
   await chain.test.request({ method: 'anvil_dealERC20', params: [to, USDC, `0x${amount.toString(16)}`] } as never)
-}
-
-export async function passTime(chain: Chain, seconds: number) {
-  await chain.test.increaseTime({ seconds })
-  await chain.test.mine({ blocks: 1 })
 }
