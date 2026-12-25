@@ -78,6 +78,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
   const stage = at >= 0 ? stages[at] : null, runOf = (all: Runs) => stage && all[stage.id === 'verify' ? 'pay' : stage.id]
   const go = useCallback((i: number) => { if (i >= stages.length) { setOver(true); setPlaying(false); return } setAt(i); setPicked(null); setTab(opens[stages[i].id] ?? 'Code') }, [])
   const run = !picked ? runOf(runs) ?? undefined : undefined, waits = Boolean(stage) && busy && !run
+  useEffect(() => { if (trouble) setPlaying(false) }, [trouble])
   useEffect(() => { if (!playing || at < 0 || waits || trouble) return; const t = setTimeout(() => go(at + 1), HOLD); return () => clearTimeout(t) }, [playing, at, waits, trouble, go])
   const play = () => { if (playing) return setPlaying(false); const anew = over || Boolean(trouble); if (anew || at < 0) { setOver(false); go(0) } void start(anew); setPlaying(true) }
   const jump = (i: number) => { setPlaying(false); setOver(false); void start(); go(Math.min(stages.length - 1, Math.max(0, i))) }
