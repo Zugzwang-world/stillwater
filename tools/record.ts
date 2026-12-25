@@ -137,19 +137,19 @@ async function film(chrome: any, name: string, clip: Clip) {
 
 mkdirSync(out, { recursive: true })
 const wanted = process.argv.slice(2)
-const done: string[] = []
+const done = new Map<string, string>() // each clip and when it was filmed
 const chrome = await openChrome()
 for (const name of wanted.length ? wanted : Object.keys(clips)) { // in the order they are asked for
   const clip = clips[name]
   if (!clip) { console.log(`${name}: there is no such clip`); process.exitCode = 1; continue }
-  try { await film(chrome, name, clip); done.push(name); rmSync(join(out, `${name}-stopped.png`), { force: true }) } catch (error) { console.log(`${name}: STOPPED, ${String(error).split('\n')[0]}`); process.exitCode = 1 }
+  try { await film(chrome, name, clip); done.set(name, chiangMaiTime()); rmSync(join(out, `${name}-stopped.png`), { force: true }) } catch (error) { console.log(`${name}: STOPPED, ${String(error).split('\n')[0]}`); process.exitCode = 1 }
 }
 await chrome.close()
 
 // The list of clips, for whoever cuts the film.
 const notes = join(out, 'notes.json')
 const kept: Record<string, { answers: string; filmed: string }> = existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : {}
-for (const name of done) kept[name] = { answers: process.env.ANSWERS ?? 'recorded answers, and the page says so', filmed: chiangMaiTime() }
+for (const [name, filmed] of done) kept[name] = { answers: process.env.ANSWERS ?? 'recorded answers, and the page says so', filmed }
 writeFileSync(notes, JSON.stringify(kept, null, 2))
 const seconds = (file: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' })).toFixed(1)
 const rows = Object.entries(clips).filter(([name]) => existsSync(join(out, `${name}.mp4`))).map(([name, clip]) =>
