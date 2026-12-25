@@ -53,6 +53,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .l-spot:active span { transform: translate(-50%, -50%) scale(calc(var(--k) * .97)); }
 .l-player { isolation: isolate; position: absolute; left: var(--side); right: var(--side); bottom: clamp(18px, 3.4vh, 34px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; pointer-events: none; }
 .l-player::before { content: ''; position: absolute; inset: -20px calc(var(--side) * -1) -60px; background: var(--bottom); transform: translateY(110%); transition: transform .7s var(--ease); z-index: -1; } .layers[data-follow] .l-player::before { transform: none; }
+.l-home::before { content: ''; position: absolute; inset: 0 0 auto; height: 68px; background: var(--bottom); transform: translateY(-104%); transition: transform .7s var(--ease); pointer-events: none; z-index: 1; } .layers[data-glow] :is(.l-head, .l-spot span), .layers[data-glow] :is(.l-home, .l-player)::before { transition-delay: 1.1s; } .layers[data-follow] .l-home::before { transform: none; } /* with the band below, the frame of a film */
 .l-said { margin: 0; font: 600 clamp(20px, 1.9vw, 30px)/1.2 var(--display); letter-spacing: -.02em; max-width: 21em; text-wrap: balance; animation: l-say .5s var(--ease) both; }
 @keyframes l-say { from { opacity: 0; transform: translateY(8px); } }
 .l-steps { display: flex; align-items: center; gap: 4px; pointer-events: auto; }

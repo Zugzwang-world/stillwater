@@ -243,7 +243,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const said = hover ? layerOf(hover).line : step >= 0 ? steps[step].words : 'Press any place to go inside.'
   const title = useId()
   return (
-    <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || fresh || undefined} data-fresh={fresh || undefined} data-follow={(!now && !stands.glow && step >= 0 && (playing || rest.current.k > 1.05)) || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}
+    <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || fresh || undefined} data-fresh={fresh || undefined} data-glow={stands.glow || undefined} data-follow={(!now && !stands.glow && step >= 0 && (playing || rest.current.k > 1.05)) || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}
       onPointerDown={(e) => { swipe.current = now && e.pointerType === 'touch' && !(e.target instanceof HTMLInputElement) ? [e.clientX, e.clientY] : null }}
       onPointerUp={(e) => {
         if (!swipe.current || !now || built) return
