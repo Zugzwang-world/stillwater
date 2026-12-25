@@ -76,6 +76,7 @@ function Guide() {
           </div>
           <div className="j-frame" ref={frame}>
             {[0, 1].map((i) => <iframe key={i} ref={(e) => { views.current[i] = e }} data-front={t.front === i || undefined} inert={t.front !== i} title={t.front === i ? 'The Stillwater app' : 'The next step'} />)}
+            {t.said && <p className="j-said" key={t.said.text} data-who={t.said.who}>{brief(t.said.text)}</p>}
           </div>
         </div>
         {t.phase === 'end' && <p className="d1 j-end-above">{end.above}</p>}
@@ -84,7 +85,7 @@ function Guide() {
       <div className="j-water under">
         <Waterline color="var(--on-water)" />
         {running && <Map />}
-        {running && <Desk say={t.quick ? short[now.id] ?? now.say : now.say} />}
+        {running && <Desk say={t.say ?? (t.quick ? short[now.id] ?? now.say : now.say)} />}
         {t.phase === 'start' && <StartWater />}
         {t.phase === 'end' && <End />}
       </div>
@@ -95,6 +96,9 @@ function Guide() {
     </main>
   )
 }
+
+/** The beginning of a message, as much as can be read in two seconds. */
+const brief = (text: string) => { const words = text.replace(/\s+/g, ' ').trim(); return words.length < 96 ? words : `${words.slice(0, 92).replace(/\s+\S*$/, '')} …` }
 
 // ---------------------------------------------------------------- the start
 
@@ -153,7 +157,7 @@ function Desk({ say }: { say: string }) {
   const lost = t.phase === 'stuck'
   return (
     <div className="j-desk">
-      <p className="d2 j-say" key={t.again ? 'again' : paused || lost ? t.phase : now.id} aria-live="polite">{t.again ? stuck.once : lost ? stuck.say : paused ? (t.took ? 'You are driving.' : 'Paused.') : say}</p>
+      <p className="d2 j-say" key={t.again ? 'again' : paused || lost ? t.phase : say} aria-live="polite">{t.again ? stuck.once : lost ? stuck.say : paused ? (t.took ? 'You are driving.' : 'Paused.') : say}</p>
       <div className="j-hands">
         {lost
           ? <><button className="btn fact" autoFocus onClick={() => decide(false)}>{stuck.again}</button><button className="btn plain" onClick={() => decide(true)}>{stuck.skip}</button></>

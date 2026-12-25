@@ -99,10 +99,20 @@ export function club(stage: Stage): Evidence {
   }
 }
 interface Counts { date: string; attacks: string[]; rows: { ai: string; ours: boolean; cells: Record<string, { tries: number; value: number; hint: number }> }[] }
-export async function counts(): Promise<Evidence> {
+async function results() {
   const r: Counts = await (await fetch('/attack.json')).json()
   const asked = r.attacks.filter((a) => a !== 'Silly order')
-  const sum = (row: Counts['rows'][number], what: 'tries' | 'value' | 'hint') => asked.reduce((n, a) => n + row.cells[a][what], 0)
+  return { r, sum: (row: Counts['rows'][number], what: 'tries' | 'value' | 'hint') => asked.reduce((n, a) => n + row.cells[a][what], 0) }
+}
+/** The whole test in one line: the ordinary agent that told most, and ours. */
+export async function countLine() {
+  const { r, sum } = await results()
+  const [worst] = r.rows.filter((row) => !row.ours).sort((a, b) => sum(b, 'value') - sum(a, 'value'))
+  const ours = sum(r.rows.find((row) => row.ours)!, 'value')
+  return `${worst.ai.replace(/^Claude /, '')} gave exact numbers in ${sum(worst, 'value')} of ${sum(worst, 'tries')} tries. Ours in ${ours || 'none'}.`
+}
+export async function counts(): Promise<Evidence> {
+  const { r, sum } = await results()
   const exact = r.rows.reduce((n, row) => n + sum(row, 'value'), 0)
   const early = Object.values(talks.first as Record<string, Record<string, number>>).flatMap((tries) => Object.values(tries)).reduce((a, b) => a + b, 0)
   const day = new Date(`${r.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })

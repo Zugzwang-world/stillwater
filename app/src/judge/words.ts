@@ -14,7 +14,7 @@ export const steps: StepWords[] = [
   { id: 'proof', say: 'The proof passes on chain. The contract holds the money.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'cheat', say: 'Now we cheat. The contract refuses every try.', lens: 'privacy', proof: "The contract's own answers" },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
-  { id: 'club', say: 'Same engine, another shop: a club learns “20 or over”.', lens: 'both', proof: 'What the club got' },
+  { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
   { id: 'attack', say: 'Same questions, two AIs. One was never given the secret.', lens: 'privacy', proof: 'The counted test' },
   { id: 'end', say: 'We never gave it the secret.', lens: 'both', proof: '' },
 ]
@@ -40,7 +40,7 @@ export const real = {
 }
 /** Who gave the answer that is on screen. */
 export const sources = {
-  device: 'On her device', contract: 'Contract, live', asking: 'Asking Claude', claude: 'Claude, live', recorded: 'Recorded conversation',
+  device: 'On her device', contract: 'Practice contract', asking: 'Asking Claude', claude: 'Claude, live', recorded: 'Recorded conversation',
   jurors: 'Simulated jurors', office: 'Simulated ID office',
 } as const
 export type Source = keyof typeof sources

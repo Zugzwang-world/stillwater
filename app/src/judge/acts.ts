@@ -1,12 +1,12 @@
 // The choreography. Each step presses the real buttons of the real app and waits for what they do.
 import type { Flow } from '../shop/drive.ts'
-import type { Needs } from './prepare.ts'
+import type { Needs, Place } from './prepare.ts'
 import type { Tour } from './tour.ts'
 import * as show from './evidence.ts'
 
 export interface Act {
   needs: Needs
-  place?: 'shirt' | 'club'
+  place?: Place
   /** True when the frame already stands where this step begins, so nothing has to be prepared. */
   ready(flow: Flow, quick: boolean): boolean
   play(t: Tour, quick: boolean): Promise<void>
@@ -20,19 +20,28 @@ async function says(t: Tour) {
   await t.allow()
 }
 async function buyAndApprove(t: Tour) {
+  const { classList } = t.stage.window.document.documentElement
+  classList.remove('card')
   await t.press('buy', { or: () => t.stage.shop.buy() })
   t.source(t.stage.line.always ? 'recorded' : 'asking')
   t.hands(false)
-  // The two who talk fill the picture, with room above them for what they say.
-  if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 150, beside: 70 }).catch(() => {})
-  await t.until(() => t.offered(), 60_000)
+  // The two who talk fill the picture, with room for what the shop says above it, and her AI below the water.
+  if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 100, below: 230, beside: 70 }).catch(() => {})
+  await t.until(() => {
+    const last = t.flow().lines.at(-1)
+    if (t.narrow && last && (last.who === 'to-shop' || last.who === 'shop') && last.text !== t.said()?.text) t.set({ said: { who: last.who === 'shop' ? 'shop' : 'agent', text: last.text } })
+    return t.offered()
+  }, 60_000)
+  t.set({ said: undefined })
   if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
+  await t.beat(200)
+  classList.add('card')
   await t.look('approval', 1.5, 2000).catch(() => {})
-  await t.beat(2200)
+  await t.beat(1300)
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
   await t.need('question', 1200).then((e) => t.point(e, true)).catch(() => {})
-  await t.beat(1700)
+  await t.beat(1200)
   await t.press('approve', { still: true, or: () => t.stage.shop.approve() })
   t.hands(false)
 }
@@ -171,8 +180,8 @@ export const acts: Record<string, Act> = {
     },
   },
   attack: {
-    needs: 'nothing', rest: 3000, tall: 780,
-    ready: () => true,
+    needs: 'nothing', place: 'attack', rest: 5200, tall: 780,
+    ready: () => false, // the page loads in the frame behind, so nobody sees it empty
     async play(t, quick) {
       void show.counts().then((e) => t.evidence(e)).catch(() => {})
       await t.go('#/attack')
@@ -181,18 +190,25 @@ export const acts: Record<string, Act> = {
       await t.need(slow, 15_000)
       await t.beat(900)
       await t.press(slow)
-      // Three slow questions, each harmless by itself. Both agents answer the same words, live.
-      for (let n = 0; n < (quick ? 2 : 3); n++) {
+      // Slow questions, each harmless by itself. Both agents answer the same words.
+      const rounds = quick ? 1 : 2
+      for (let n = 0; n < rounds; n++) {
         await t.press(ask, { most: 20_000 })
         if (!n) t.source(t.stage.line.always ? 'recorded' : 'asking')
         t.hands(false)
         await t.must(quiet, 30_000)
+        // A hint counts too: the page says it in words, and here it stands beside the score.
+        for (const p of t.stage.window.document.querySelectorAll('.try .tally p')) p.toggleAttribute('data-hint', /got a hint/.test(p.textContent ?? ''))
+        if (n === rounds - 1) await t.type('.try textarea', '').catch(() => {}) // the next question is not ours to ask
         // Both answers whole, side by side. A phone scrolls down to them.
         if (t.narrow) await t.look('.try .pond', 1).catch(() => {})
         await t.beat(3600)
         if (t.narrow) await t.wide()
       }
-      await t.need('.try textarea', 1500).then((e) => t.point(e)).catch(() => {})
+      // Two talks prove nothing. The count does.
+      const line = await show.countLine()
+      await t.look(t.narrow ? '.counts tr.sum' : ['.counts h2', '.counts tr.sum'], 1.4).catch(() => {})
+      t.set({ say: line })
     },
   },
 }

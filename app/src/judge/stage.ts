@@ -24,9 +24,14 @@ const quiet = document.createElement('style')
 quiet.textContent = `.in-guide .top { display: none !important } .in-guide { scrollbar-width: none } .in-guide::-webkit-scrollbar { display: none }
 .in-guide :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { transition: opacity .35s, visibility .35s }
 .in-guide:not(.driving) :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { opacity: 0; visibility: hidden }
+.in-guide.close-up:not(.driving) .shop[data-step=buy] .s-wait { visibility: hidden }
 .in-guide:not(.driving) .shop[data-step=end] .s-actions, .in-guide.close-up:not(.driving) .shop:is([data-step=proof], [data-step=court]) .s-actions { opacity: 0; visibility: hidden }
-/* the approval card stands in front of both, so their names and words would float beside it */
-.in-guide :is(.s-actor .s-name, .s-bubble) { transition: opacity .35s } .in-guide:not(.driving) .shop:has(.s-approve) :is(.s-actor .s-name, .s-bubble) { opacity: 0 }
+/* the card comes when the camera is ready for it; it then stands in front of both, and their names and words would float beside it */
+.in-guide:not(.driving, .card) .s-approve { visibility: hidden; animation-name: none }
+.in-guide :is(.s-actor .s-name, .s-bubble) { transition: opacity .35s } .in-guide.card:not(.driving) .shop:has(.s-approve) :is(.s-actor .s-name, .s-bubble) { opacity: 0 }
 @media (max-width: 759px) { .in-guide:not(.driving) .s-guide { display: none } .in-guide .s-say .s-mark { width: max-content }
 .in-guide .s-cheats { top: calc(var(--waterline, 55vh) + 24px) !important; bottom: auto !important } .in-guide .s-cheats code, .in-guide .shop:has(.s-cheats) .s-actor .s-name { display: none } }`
+quiet.textContent += `\n.in-guide .tally p[data-hint]::after { content: ', 1 hint'; color: var(--leak-2); font-weight: 700 }
+/* the count, without its small print: that is one press away, in the evidence */
+.in-guide:not(.driving) .counts :is(caption, th span, .unasked) { display: none }`
 document.head.append(quiet)

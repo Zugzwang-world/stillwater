@@ -1,11 +1,18 @@
 // Brings a fresh frame to the point where a step begins, with real actions on the same contracts:
 // her facts are sealed, her rule is saved, a shirt is paid. The shop then opens where it left off.
 import type { Stage } from './stage.ts'
+import { find } from './targets.ts'
 
 export type Needs = 'nothing' | 'facts' | 'rules' | 'paid'
+export type Place = 'shirt' | 'club' | 'attack'
 const ana = { 1: 983, 2: 812, 3: 451, 4: 612 }
 
-export async function prepare(stage: Stage, needs: Needs, place: 'shirt' | 'club' = 'shirt', alive: () => void = () => {}) {
+export async function prepare(stage: Stage, needs: Needs, place: Place = 'shirt', alive: () => void = () => {}) {
+  if (place === 'attack') {
+    stage.open('#/attack')
+    while (!find('.try .chips button', stage.window.document)) { await new Promise((done) => setTimeout(done, 60)); alive() }
+    return
+  }
   const { vault, facts, orders, shops, shop } = stage
   if (needs !== 'nothing') {
     const net = await stage.net.connect()

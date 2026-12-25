@@ -142,6 +142,7 @@ function tour(mine: number, stage: Stage) {
   const offered = () => { const f = flow(); return seen('approve') || (f.step === 'buy' && !f.busy && f.lines.length > 0 && !f.error && f.lines.at(-1)?.who !== 'app' && stage.waiting(f.net!, f.shop)) }
   return {
     narrow: stage.window.innerWidth < 760, stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
+    said: () => get().said,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
     set: (change: Parameters<typeof set>[0]) => { alive(); set(change) },
@@ -242,7 +243,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
     const { id } = list[i]
     const act = acts[id]
     history.replaceState(null, '', `#/judge/${id}`)
-    set({ at: i, evidence: undefined, source: undefined, took: false, open: undefined })
+    set({ at: i, say: undefined, said: undefined, evidence: undefined, source: undefined, took: false, open: undefined })
     if (!act) { hand.show(false); set({ phase: 'end', busy: false, passed: [...get().passed, id] }); return }
     let began = performance.now()
     for (let tries = 0; ; tries++) {
@@ -263,7 +264,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
         if (error instanceof Stopped || mine !== round) return
         console.info('This step did not finish:', id, String(error))
         stage = undefined
-        set({ evidence: undefined, source: undefined })
+        set({ say: undefined, said: undefined, evidence: undefined, source: undefined })
         hand.show(false)
         if (tries % 2 === 0) { set({ again: true }); continue } // once more by itself
         set({ phase: 'stuck', busy: false, again: false })

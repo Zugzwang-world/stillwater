@@ -45,6 +45,8 @@
 .j-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: var(--edge); background: var(--mist); box-shadow: 0 0 0 2px var(--ink); }
 .j-frame iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; opacity: 0; background: var(--mist); transition: transform .75s var(--ease), opacity .45s var(--ease); }
 .j-frame iframe[data-front] { opacity: 1; z-index: 1; }
+.j-said { position: absolute; z-index: 2; top: 14px; left: 14px; max-width: 78%; margin: 0; padding: 11px 15px; border-radius: 16px 16px 16px 3px; background: var(--agent); color: var(--ink); font: 500 17px/1.35 var(--text); animation: arrive .4s var(--ease) both; }
+.j-said[data-who='shop'] { left: auto; right: 14px; border-radius: 16px 16px 3px 16px; background: var(--paper); }
 [aria-busy='true'] { opacity: .75; }
 
 /* ---- the map on the waterline */
@@ -59,7 +61,7 @@
 
 /* ---- the one line, and the controls */
 .j-desk { position: absolute; inset: 76px var(--side) auto; height: 106px; display: grid; grid-template-columns: 1fr auto; gap: var(--gap); align-items: center; }
-.j-say { font-size: clamp(30px, 3.3vw, 50px); line-height: 1.04; max-width: 24ch; animation: surface .6s var(--ease) both; }
+.j-say { font-size: clamp(28px, 3vw, 46px); line-height: 1.06; max-width: 34ch; text-wrap: balance; animation: surface .6s var(--ease) both; }
 .j-hands { display: flex; align-items: center; gap: 18px; }
 .j-open { min-width: 262px; justify-content: center; transition: opacity .3s var(--ease), transform .25s var(--ease); }
 .j-open:disabled { opacity: .32; }

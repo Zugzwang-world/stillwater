@@ -11,6 +11,8 @@ export interface State {
   quick: boolean // the 60 second version
   at: number // which step
   source?: Source
+  said?: { who: 'agent' | 'shop'; text: string } // on a phone: what one AI has just told the other
+  say?: string // the step's line, once its result has another one
   live: boolean // an answer came from Claude, now
   taped: boolean // an answer came from a recording
   evidence?: Evidence
