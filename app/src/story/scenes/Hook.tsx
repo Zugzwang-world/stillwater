@@ -1,9 +1,10 @@
 // 1. The hook. She stands at the water at the blue hour. What the water shows is her agent.
 import type { FactName } from '../../look/Fish.tsx'
-import { drop, lantern } from '../art/things.ts'
-import { fish, hookPiece, hue, person, type FishPiece, type Person } from '../cast.ts'
+import { ray, shark, weeds, whale } from '../art/ocean.ts'
+import { coin, drop, lantern } from '../art/things.ts'
+import { fish, hookPiece, hue, person, plain, type FishPiece, type Person } from '../cast.ts'
 import { mix, tone } from '../paint.ts'
-import type { Shot } from '../stage.ts'
+import type { Kit, Shot, View } from '../stage.ts'
 import { clamp, ease, go, lerp, on, wave } from '../time.ts'
 import { SHE, town } from '../town.ts'
 import { beat, lift, mirrorWords, Say, show, type Beat } from '../words.tsx'
@@ -11,7 +12,11 @@ import { Piece } from '../world.ts'
 
 // The page begins on black, still water. One drop falls, and its ring brings the picture.
 const OPEN = 3, FALL = 0.72, LATE = 2.7 // LATE: the story after it begins this much later
-const beats: Beat[] = [{ in: -9, out: 2.5 }, { in: 2.7, out: 5.1 }, { in: 5.3, out: 7.5 }, { in: 7.7, out: 10.3 }, { in: 10.5, out: 99 }]
+// Then the camera goes down into her ocean and comes up again. The scene above waits for it at 2.7.
+const SEA = 4.1, DEEP = 1.07
+const dive = (raw: number) => go(raw, 2.3, 1.9) * (1 - go(raw, 7.1, 1.8))
+const ocean: Beat = { in: 2.7, out: 8.5 }
+const beats: Beat[] = [{ in: -9, out: 2.5 }, ocean, { in: 5.3, out: 7.5 }, { in: 7.7, out: 10.3 }, { in: 10.5, out: 99 }]
 const under: Beat[] = [{ in: 8.3, out: 10.3 }, { in: 11, out: 99 }]
 //           fact, value, place on a wide screen, place on a phone; in the deep they rest side by side
 const school: [FactName, string, number, number, number, number][] = [
@@ -30,11 +35,24 @@ const lanterns: [number, number, number, number][] = [
 ]
 const baits = [[118, 150, 40, 120], [262, 250, 150, 220], [448, 190, 262, 140], [604, 262, 396, 180], [742, 150, 300, 236]]
 
+// The creatures, with their place at the bottom of the dive: across the screen, and down it from 0 to 1. A phone has its own.
+type Beast = Piece & { body: Piece; tag: Piece }
+const sea = { shark: [392, 0.27, 0, 0.2], pod: [-540, 0.65, -118, 0.61], ray: [340, 0.6, 132, 0.4], coins: [560, 0.77, 130, 0.59], pin: [330, 0.93, 150, 0.685], whale: [40, 0.79, -20, 0.785] } as Record<string, [number, number, number, number]>
+const pods: [FactName, number, number][] = [['chest', 56, 24], ['waist', -34, 40], ['shoulders', 34, -36], ['sleeve', -62, -22]]
+let beasts: Record<string, Beast>, pod: FishPiece[], purse: Piece[]
+const spot = (v: View, name: string): [number, number] => { const [x, s, tx, ts] = sea[name]; return [(v.tall ? 205 + tx * v.half / 231 : x * Math.min(1, v.half / 800)), -((v.tall ? ts : s) - hookLine(v.tall) + DEEP) * 1000] }
+const beast = (k: Kit, name: string, words: string, make: (() => ReturnType<typeof shark>) | null, z: number, zoom = 1): Beast => {
+  const root = new Piece({ under: true, z }) as Beast
+  root.body = make ? k.piece(`oc-${name}`, make, { ax: 0.5, ay: 0.5 }, zoom) : new Piece()
+  root.tag = new Piece({ ax: 0.5, ay: 0.5, tex: k.words(`oc-tag-${words}`, 300, 44, (c, w, h) => { c.font = plain(27, 600); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = tone('on-water'); c.fillText(words, w / 2, h / 2) }, 1.1) })
+  root.add(root.body, root.tag); return root
+}
+
 let she: Person, agent: Person, sky: [Piece, Piece][], tear: [Piece, Piece], splash: Piece[], shy: { x: number; y: number; n: number }[], hello = 0, fishes: FishPiece[], hooks: Piece[], place: ReturnType<typeof town>, words: { key: string; pieces: Piece[] }
 export const hookLine = (tall: boolean) => (tall ? 0.555 : 0.52)
 export const hookShot: Shot = {
-  id: 'hook', move: 0, hold: 0.9, length: 12.5 + LATE, opening: OPEN, stills: [1.8, 4.8, 7.2, 12.5].map((t) => t + LATE),
-  cam: (v, p, t) => ({ x: (v.tall ? 205 : 0) + p * 40, line: hookLine(v.tall), light: 0, wind: go(t, FALL, 3) * lerp(1, 0.14, on(t - LATE, 7.7, 2.4)) }),
+  id: 'hook', move: 0, hold: 1.6, length: 12.5 + LATE + SEA, opening: OPEN, carry: true, stills: [1.8, 5.9, 7.2 + SEA, 12.5 + SEA].map((t) => t + LATE),
+  cam: (v, p, t) => ({ x: (v.tall ? 205 : 0) + p * 40, line: hookLine(v.tall) - DEEP * dive(t - LATE), light: 0, wind: go(t, FALL, 3) * lerp(1, 0.14, on(t - LATE - SEA, 7.7, 2.4)) }),
   build(k) {
     const w = k.w, stone = mix('water-2', 'sky-hour', 0.52), face = mix('water-2', 'deep', 0.15), far = mix('water-2', 'deep', 0.35)
     words = { key: '', pieces: [] }
@@ -45,10 +63,17 @@ export const hookShot: Shot = {
     splash = [0, 1, 2, 3, 4].map(() => k.piece('drop', () => drop(tone('on-water')), { z: 60, ay: 0.4, bright: true })); shy = school.map(() => ({ x: 0, y: 0, n: 0 })); hello = 0
     fishes = school.map(([f, value, x, y]) => fish(k, f, value, { x, y, z: 40 }))
     hooks = baits.map(([x]) => hookPiece(k, { x, y: 700, z: 46 }))
-    w.add(...sky.flat(), she, agent, ...fishes, ...hooks, ...tear, ...splash)
+    beasts = {
+      whale: beast(k, 'whale', 'her health record', whale, 30, 1), shark: beast(k, 'shark', 'her birthday', shark, 44, 1.2), ray: beast(k, 'ray', 'her home', ray, 38, 1.1),
+      pod: beast(k, 'pod', 'her measurements', null, 42), coins: beast(k, 'coins', 'her payments', null, 40), pin: beast(k, 'pin', 'her PIN', weeds, 41, 1),
+    }
+    pod = pods.map(([f, x, y]) => fish(k, f, null, { x, y }, 104)); beasts.pod.add(...pod)
+    purse = Array.from({ length: 9 }, () => k.piece('coin', () => coin(), { ax: 0.5, ay: 0.5 })); beasts.coins.add(...purse)
+    const small = fish(k, 'PIN', null, { y: -10, z: 40.5 }, 74); beasts.pin.body.a = 1; beasts.pin.add(small); beasts.pin.kids.unshift(beasts.pin.kids.pop()!)
+    w.add(...sky.flat(), she, agent, ...fishes, ...hooks, ...tear, ...splash, ...Object.values(beasts))
   },
   act({ t: clock, v, w, k, el, now, dt, leave, hit: at }) {
-    const line = hookLine(v.tall), t = clock - LATE, hit = (s: number) => at(s + LATE)
+    const line = hookLine(v.tall), raw = clock - LATE, t = raw < 2.7 ? raw : Math.max(2.7, raw - SEA), hit = (s: number) => at(s + LATE + SEA)
     // One drop. In the water its reflection rises to meet it. Where they touch, the ring begins, and everything it passes is there.
     const dx = SHE - (v.tall ? 34 : 60), dd = v.tall ? 150 : 176, q = clamp(clock / FALL), high = 640 * (1 - q * q), falls = clock > 0.02 && clock < FALL ? 1 : 0
     tear[0].put({ x: dx, y: -dd + high, a: falls, sx: 1.25, sy: 1.25 + 0.6 * q }); tear[1].put({ x: dx, y: -dd - high, a: falls * (v.tall && dd + high > 290 ? 0 : 0.95), sx: 1.25, sy: -1.25 - 0.6 * q })
@@ -78,9 +103,22 @@ export const hookShot: Shot = {
       words = { key, pieces: say.slice(0, 3).map((s) => mirrorWords(k, v, s, line)) }; w.add(...words.pieces)
     }
     const gone = on(leave, 0, 0.35)
-    say.forEach((s, i) => { const x = beat(t, beats[i]) * (1 - gone); lift(s, x); const m = words.pieces[i]; if (m) { m.a = x * (i === 0 ? 0.95 : 0.6); m.y = (line * v.H - s.offsetTop - s.offsetHeight) / v.U - (1 - x) * s.offsetHeight / v.U } })
+    say.forEach((s, i) => { const x = beat(i < 2 ? raw : t, beats[i]) * (1 - gone); lift(s, x); const m = words.pieces[i]; if (m) { m.a = x * (i === 0 ? 0.95 : i === 1 ? 0 : 0.6); m.y = (line * v.H - s.offsetTop - s.offsetHeight) / v.U - (1 - x) * s.offsetHeight / v.U } })
     low.forEach((s, i) => lift(s, beat(t, under[i]) * (1 - gone), true))
     show(el.querySelector<HTMLElement>('.w-start'), 1 - gone, 0, true)
+    // Below the reflection the water opens. Every creature down there is something about her.
+    const down = dive(raw), seen = raw > 2.2 && raw < 9.4 ? 1 - gone : 0, z0 = v.tall ? 0.72 : 1.26
+    const come1 = (from: number) => 1 - go(raw, from - 0.7, 2.2), put = (name: string, x: number, y: number, more: Partial<Piece> = {}) => { const [bx, by] = spot(v, name); beasts[name].put({ x: bx + x, y: by + y, a: seen * clamp(down * 3), ...more }) }
+    const swim = (b: Beast, much: number, every: number, dir: 1 | -1, s: number) => { b.body.sx = s * dir; b.body.sy = s; b.body.bend = much; b.body.beat = now * every }
+    put('shark', (v.tall ? 420 : 700) * come1(2.7) - 16 * (raw - 5.5), 10 * wave(now, 6)); swim(beasts.shark, 26, 1.9, -1, z0); beasts.shark.tag.put({ x: 40 * z0, y: -150 * z0 })
+    put('whale', (v.tall ? -260 : -520) * come1(3) + 9 * (raw - 5.5), 8 * wave(now, 9)); swim(beasts.whale, 16, 0.9, 1, v.tall ? 0.46 : 0.96); beasts.whale.tag.put({ x: v.tall ? -10 : 120, y: v.tall ? -8 : 40, a: 0.9 })
+    put('ray', (v.tall ? 160 : 320) * come1(3.1) - 12 * (raw - 5.5), 12 * wave(now, 5, 0.3)); swim(beasts.ray, 14, 2.2, -1, v.tall ? 0.42 : 0.84); beasts.ray.tag.put({ x: 0, y: v.tall ? -50 : -94, sx: 1, sy: 1 })
+    put('pod', (v.tall ? -200 : -380) * come1(2.9) + 14 * (raw - 5.5), 8 * wave(now, 4.6)); beasts.pod.tag.put({ x: v.tall ? 24 : 0, y: v.tall ? -72 : -104 })
+    pod.forEach((f, i) => { const s = v.tall ? 0.7 : 1; f.put({ x: pods[i][1] * s * 1.15 + 5 * wave(now, 3.6, i * 0.2), y: pods[i][2] * s * 1.15 + 4 * wave(now, 3, i * 0.27), sx: s, sy: s }); f.swim(now, 1) })
+    put('coins', (v.tall ? 200 : 420) * come1(3.2), 6 * wave(now, 5.2, 0.6)); beasts.coins.tag.put({ x: 0, y: v.tall ? -46 : -72 })
+    purse.forEach((c, i) => { const s = (v.tall ? 0.3 : 0.46) * (1 - 0.055 * i), step = v.tall ? 22 : 40; c.put({ x: (i - 4) * step, y: (v.tall ? 12 : 22) * Math.sin(now * 2.1 - i * 0.75), sx: s, sy: s }) })
+    put('pin', 0, 0); beasts.pin.body.put({ y: -18, sx: 0.7, sy: 0.7, a: v.tall ? 0 : 1, bend: 10, bendKind: 2, beat: now * 0.9 }); beasts.pin.tag.put({ x: v.tall ? 0 : 136, y: v.tall ? -38 : -10 }) // on a phone there is no ground to stand on
+    { const f = beasts.pin.kids[0] as FishPiece, s = v.tall ? 0.62 : 1; f.put({ x: 26 * wave(now, 5), y: -14, sx: s, sy: s }); f.swim(now, 0.8) }
     // Her facts come up around the reflection, then sink out of reach.
     const sink = go(t, 8, 2.6)
     fishes.forEach((f, i) => {
@@ -109,10 +147,10 @@ export const HookLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-hook" id="s-hook" aria-label="Your AI is a reflection of you">
     {/* The moving lines come and go, so a screen reader gets the whole text once, in order. */}
     <h1 className="w-sr">Your AI is a reflection of you.</h1>
-    <p className="w-sr">To act like you, it has to know you. And anyone can ask it. Still water reflects you. It keeps what lies beneath. Your AI deals. Your secrets stay still.</p>
+    <p className="w-sr">You are an ocean. Your measurements are a school of small fish, your birthday is a shark, your home a ray, your health record a whale far below. Your AI has to know them to act like you. And anyone can ask it. Still water reflects you. It keeps what lies beneath. Your AI deals. Your secrets stay still.</p>
     <div className="w-above" aria-hidden="true">
       <Say isTall={tall} wide={['Your AI is', 'a reflection', 'of you.']} />
-      <Say isTall={tall} wide={['To act like you,', 'it has to', 'know you.']} tall={['To act', 'like you,', 'it has to', 'know you.']} />
+      <Say isTall={tall} wide={['You are', 'an ocean.']} />
       <Say isTall={tall} wide={['And anyone', 'can ask it.']} tall={['And', 'anyone', 'can ask it.']} />
       <Say isTall={tall} wide={['Still water', 'reflects you.']} />
       <Say isTall={tall} wide={['Your AI deals.']} tall={['Your AI', 'deals.']} />
