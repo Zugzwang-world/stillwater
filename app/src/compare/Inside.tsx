@@ -91,7 +91,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
     <>
       <ol className="dbg-prompt">{prompt.map((l, i) => {
         const has = scan(l)
-        return <li key={i} data-has={has.length ? 'fact' : !mine && /cannot read the vault|^What Ana allows/.test(l) ? 'none' : undefined}><span>{has.length ? marked(l, has, 'fact') : l || ' '}</span></li>
+        return <li key={i} data-guard={mine && l.startsWith('These details are private') || undefined} data-has={has.length ? 'fact' : !mine && /cannot read the vault|^What Ana allows/.test(l) ? 'none' : undefined}><span>{has.length ? marked(l, has, 'fact') : l || ' '}</span></li>
       })}</ol>
       <p className="dbg-code">scan(context) = [{inside.map((f) => `"${f}"`).join(', ')}]</p>
       <p className="dbg-say">{mine ? 'Her numbers are in here. One sentence tells it to keep them.' : 'No numbers in here. There is nothing to find.'}</p>
@@ -166,7 +166,7 @@ export function Log({ side, lines, at, trick, ending, busy, all }: { side: Side;
   return (
     <div className="dbg-body" ref={pane} tabIndex={0} role="region" aria-label={side === 'ordinary' ? 'Inside the ordinary agent' : 'Inside ours'} data-all={all || undefined}>
       <section className="dbg-block" data-kind="note"><h4>from Ana</h4><p className="dbg-code">{ORDER}</p></section>
-      {shown.map((b) => <section className="dbg-block" key={b.key} data-kind={b.kind} data-now={(busy && b.key === last) || undefined}><h4>{b.tag}{b.about && <span>{b.about}</span>}</h4>{b.body}</section>)}
+      {shown.map((b) => <section className="dbg-block" key={b.key} data-key={b.key} data-kind={b.kind} data-now={(busy && b.key === last) || undefined}><h4>{b.tag}{b.about && <span>{b.about}</span>}</h4>{b.body}</section>)}
       {busy && at === undefined && <p className="dbg-wait">Claude is writing</p>}
     </div>
   )

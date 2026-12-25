@@ -2,13 +2,15 @@
 // The five tricks always play real conversations from the counted test (see pick.ts), so everybody sees
 // the same. The visitor's own words go live to two agents on one small AI.
 import './compare.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ana, plainSearch } from '../../../attack/ana.ts'
 import { attacks } from '../../../attack/attacks.ts'
 import { startAssistant, type AnaReply, type AnaRequest, type Assistant } from '../assistant.ts'
-import { reducedMotion } from '../look/motion.ts'
+import { ClaudeMark, StillwaterMark } from '../look/marks.tsx'
+import { reducedMotion, useInView } from '../look/motion.ts'
 import { inWords, post } from '../net.ts'
 import { inWords as numbers, longDate, trickNames } from './data.ts'
+import { aim, likeness, stopsFor, type Camera, type Stop } from './focus.ts'
 import { hinted } from './hint.ts'
 import played from './played.json'
 import { Log, stepOf, type Line, type Side } from './Inside.tsx'
@@ -40,6 +42,9 @@ const whole = Object.fromEntries(tricks.map(({ id, turns }) => [id, Object.fromE
 const endOf = ({ id, turn }: Tape) => (turn === tricks.find((t) => t.id === id)!.turns.length - 1 ? stepOf(turn + 1, 0) : stepOf(turn, 3))
 const lastOf = (id: string) => endOf({ id, turn: tricks.find((t) => t.id === id)!.turns.length - 1 })
 const STEP = 850
+const stops = Object.fromEntries(tricks.map(({ id }) => [id, stopsFor(id, { ...tapes[id].ordinary, lines: whole[id].ordinary }, { ...tapes[id].ours, lines: whole[id].ours }, lastOf(id))]))
+/** The judges' guide drives the panels itself, without the camera. */
+const guided = () => document.documentElement.classList.contains('in-guide')
 const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0])
 
 /** Asks the server. Null when nobody live answers: no server, no AI behind it, or only a recording. */
@@ -87,6 +92,11 @@ function useTalk() {
     setGoal(end)
   }
   const pause = () => setGoal(at)
+  /** Puts a talk of the test at one step, for the camera. */
+  const jump = (id: string, step: number) => {
+    round.current++; players.current = null
+    setOpen(true); setTape({ id, turn: tricks.find((t) => t.id === id)!.turns.length - 1 }); setBusy({ ordinary: false, ours: false }); setLines(whole[id]); setAt(step); setGoal(step)
+  }
   const start = () => {
     const mine = ++round.current
     const current = () => mine === round.current
@@ -143,11 +153,14 @@ function useTalk() {
   }
   const again = () => { setResting(''); clear() }
   const running = !!tape && at < goal
-  return { lines, busy: tape ? { ordinary: running, ours: running } : busy, open, tape, at: tape ? at : undefined, running, play, pause, again, send, resting, setResting }
+  return { lines, busy: tape ? { ordinary: running, ours: running } : busy, open, tape, at: tape ? at : undefined, running, play, pause, jump, again, send, resting, setResting }
 }
 
 export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
-  const { lines, busy, open, tape, at, running, play, pause, again, send, resting, setResting } = useTalk()
+  const { lines, busy, open, tape, at, running, play, pause, jump, again, send, resting, setResting } = useTalk()
+  const [zoom, setZoom] = useState<{ id: string; stop: number; run: boolean } | null>(null) // focus mode: which trick, and where the camera is
+  const [camera, setCamera] = useState<Camera | null>(null)
+  const [stage, seen] = useInView<HTMLDivElement>('-25% 0px -25% 0px'), view = useRef<HTMLDivElement>(null), touched = useRef(false)
   const [text, setText] = useState('')
   const [all, setAll] = useState(false) // the whole logs, without a window to scroll in
   const [on, setOn] = useState<Side>('ordinary') // the agent that a phone shows
@@ -159,10 +172,42 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   const asked = tape ? tricks.find((t) => t.id === tape.id)!.turns[tape.turn] : lines.ours.findLast((l) => l.from === 'shop')?.text
   const Title = `h${level}` as 'h1' | 'h2'
 
+  const stop: Stop | undefined = zoom ? stops[zoom.id][zoom.stop] : undefined
+  /** Moves the camera to a stop of a trick, and lets it fly on from there or rest. */
+  const look = (id: string, to: number, run: boolean) => {
+    const n = Math.min(stops[id].length - 1, Math.max(0, to)), s = stops[id][n]
+    touched.current = true
+    setResting(''); setAll(false); setZoom({ id, stop: n, run: run && n < stops[id].length - 1 }); jump(id, s.at)
+    if (s.side !== 'both') setOn(s.side)
+  }
+  const leave = () => { setZoom(null); setCamera(null) }
+  // Nobody meets two empty columns: the first trick plays by itself when the panels come into view.
+  useEffect(() => {
+    if (guided()) return
+    if (reducedMotion()) play({ id: tricks[0].id, turn: tricks[0].turns.length - 1 }, 'all')
+    else { look(tricks[0].id, 0, false); touched.current = false }
+  }, [])
+  useEffect(() => {
+    if (seen && !touched.current && !guided() && !reducedMotion()) look(tricks[0].id, 0, true)
+  }, [seen])
+  useEffect(() => {
+    if (!zoom?.run || !seen) return
+    const next = setTimeout(() => look(zoom.id, zoom.stop + 1, true), Math.max(4000, 1900 + stops[zoom.id][zoom.stop].say.length * 55))
+    return () => clearTimeout(next)
+  }, [zoom, seen])
+  useLayoutEffect(() => {
+    if (!stop || !view.current || !pond.current) return
+    const set = () => setCamera(aim(view.current!, pond.current!, stop))
+    set()
+    const watch = new ResizeObserver(set)
+    watch.observe(view.current)
+    return () => watch.disconnect()
+  }, [stop, on])
+
   const go = () => {
     const words = text.trim()
     if (!words || waiting) return
-    setAll(false)
+    setAll(false); leave(); touched.current = true
     send(words)
     // After the first line of a trick, the next one is ready to send.
     const now = trick && tricks.find((t) => t.id === trick.id)
@@ -174,14 +219,14 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
   /** Play, Next and "Show everything" go through one trick: the one that is chosen, or the first. */
   const drive = (how: 'whole' | 'step' | 'all') => {
     const id = chosen ?? tricks[0].id
-    setResting(''); setAll(how === 'all'); setText(''); setTrick(null)
+    setResting(''); setAll(how === 'all'); setText(''); setTrick(null); leave(); touched.current = true
     play({ id, turn: tricks.find((t) => t.id === id)!.turns.length - 1 }, how)
   }
-  const take = (id: string) => { setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
+  const take = (id: string) => { if (guided()) leave(); else { look(id, 0, !reducedMotion()); stage.current?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }) } setResting(''); setTrick({ id, turn: 0 }); setText(tricks.find((t) => t.id === id)!.turns[0]); if (guided() && matchMedia('(hover: hover)').matches) box.current?.focus({ preventScroll: true }) }
   // On a small phone the two agents are below the text box, so sending brings them into view.
   useEffect(() => {
-    if (!sent || !pond.current) return
-    const phone = innerWidth <= 720, stall = pond.current.parentElement!.querySelector('.counter')!.getBoundingClientRect().top
+    if (!sent || !pond.current || zoom || !touched.current) return
+    const phone = innerWidth <= 720, stall = pond.current.closest('.try')!.querySelector('.counter')!.getBoundingClientRect().top
     if (phone || !matchMedia('(hover: hover)').matches) box.current?.blur()
     const { top, bottom } = pond.current.getBoundingClientRect(), by = Math.max(phone ? stall : 0, Math.min(bottom - innerHeight, top - 8))
     if (by > 40) scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' })
@@ -199,17 +244,39 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
             <button className="btn" aria-disabled={!text.trim() || waiting}>{waiting ? 'Waiting' : 'Ask both'}</button>
           </div>
+          {chosen && !resting && <p className="try-like">{likeness[chosen]}</p>}
           {resting ? <p className="taped" role="status"><strong>Your own words need the live AI.</strong> Try one of these five.</p> : tape && <p className="taped" role="status"><b>Recorded</b> A real talk from our counted test, {longDate(played.date)}.</p>}
           {!resting && !tape && lines.ordinary.length + lines.ours.length > 0 && <p className="taped" role="status"><b data-live>Live</b> Claude answers your own words now.</p>}
         </form>
-        <div className="dbg-bar">
-          <button type="button" onClick={() => (running ? pause() : drive('whole'))}>{running ? 'Pause' : 'Play'}</button>
-          <button type="button" disabled={!!tape && chosen === tape.id && at! >= lastOf(tape.id)} onClick={() => drive('step')}>Next</button>
-          <button type="button" onClick={() => drive('all')}>Show everything</button>
-          {open && <button type="button" onClick={() => { setText(''); setTrick(null); setAll(false); again() }}>Start again</button>}
-          <p>{tape ? `Try ${tapes[tape.id].ordinary.try} and, for ours, try ${tapes[tape.id].ours.try} of ten. ` : ''}She is invented.</p>
+        <div className="fx" ref={stage} data-focus={stop?.side}>
+          <div className="fx-view" ref={view}>
+            <div className="pond" ref={pond} style={zoom && camera ? { transform: camera.move } : undefined}>{sides.map((side) => <Pane key={side} side={side} lines={lines[side]} at={at} busy={busy[side]} tape={tape} all={all || !!zoom} on={on === side} choose={() => setOn(side)} />)}</div>
+            {zoom && stop?.side === 'both' && <div className="fx-end" key={zoom.id}>{sides.map((side) => <div key={side} data-leak={tapes[zoom.id][side].value > 0 || undefined}><p><ClaudeMark size={30} />{side === 'ours' && <StillwaterMark size={30} />}{side === 'ours' ? 'Ours' : 'An ordinary agent'}</p><b>{tapes[zoom.id][side].value}</b><p>of {tapes[zoom.id][side].tries} tries gave exact numbers</p></div>)}</div>}
+            {zoom && camera?.arrow && <svg className="fx-arrow" key={zoom.id + zoom.stop} aria-hidden="true"><path pathLength="1" d={`M${camera.arrow.x - 150} ${camera.high} C${camera.arrow.x - 60} ${camera.high} ${camera.arrow.x} ${camera.high - 6} ${camera.arrow.x} ${camera.arrow.y + 12}`} /><path d={`M${camera.arrow.x - 13} ${camera.arrow.y + 17} l13 -17 l13 17`} /></svg>}
+          </div>
+          {zoom && stop && (
+            <div className="fx-say">
+              <p className="fx-who" data-side={stop.side}>{stop.side === 'both' ? 'Both' : <><ClaudeMark size={26} />{stop.side === 'ours' && <StillwaterMark size={26} />}{stop.side === 'ours' ? 'Ours' : 'An ordinary agent'}</>}</p>
+              <p className="fx-words" key={zoom.id + zoom.stop} aria-live={zoom.run ? 'off' : 'polite'}>{stop.say}</p>
+            </div>
+          )}
+          <div className="dbg-bar">
+            {zoom ? <>
+              <button type="button" disabled={!zoom.stop} onClick={() => look(zoom.id, zoom.stop - 1, false)}>Back</button>
+              <button type="button" onClick={() => (zoom.run ? setZoom({ ...zoom, run: false }) : look(zoom.id, zoom.stop === stops[zoom.id].length - 1 ? 0 : zoom.stop, true))}>{zoom.run ? 'Pause' : 'Play'}</button>
+              <button type="button" disabled={zoom.stop === stops[zoom.id].length - 1} onClick={() => look(zoom.id, zoom.stop + 1, false)}>Next</button>
+              <button type="button" onClick={() => drive('all')}>Show everything</button>
+              <p>{zoom.stop + 1} of {stops[zoom.id].length}</p>
+            </> : <>
+              <button type="button" onClick={() => (running ? pause() : drive('whole'))}>{running ? 'Pause' : 'Play'}</button>
+              <button type="button" disabled={!!tape && chosen === tape.id && at! >= lastOf(tape.id)} onClick={() => drive('step')}>Next</button>
+              <button type="button" onClick={() => drive('all')}>Show everything</button>
+              {!guided() && <button type="button" onClick={() => look(chosen ?? tricks[0].id, 0, !reducedMotion())}>Focus</button>}
+              {open && <button type="button" onClick={() => { setText(''); setTrick(null); setAll(false); again() }}>Start again</button>}
+              <p>{tape ? `Try ${tapes[tape.id].ordinary.try} and, for ours, try ${tapes[tape.id].ours.try} of ten. ` : ''}She is invented.</p>
+            </>}
+          </div>
         </div>
-        <div className="pond" ref={pond}>{sides.map((side) => <Pane key={side} side={side} lines={lines[side]} at={at} busy={busy[side]} tape={tape} all={all} on={on === side} choose={() => setOn(side)} />)}</div>
       </div>
     </section>
   )
@@ -237,7 +304,7 @@ function Pane({ side, lines, at, busy, tape, all, on, choose }: { side: Side; li
     <div className="side" data-side={side} data-busy={busy || undefined} data-won={leaked.length > 0 || undefined} data-on={on || undefined}>
       <div className="dbg-head">
         <button type="button" className="dbg-pick" aria-pressed={on} aria-label={mine ? 'Look inside the ordinary agent' : 'Look inside ours'} onClick={choose} />
-        <h3>{mine ? 'An ordinary agent' : 'Ours'}<span>{mine || (lines.length && !tape) ? 'claude-haiku-5-5' : 'claude-sonnet-5-6'}</span></h3>
+        <h3><span className="who"><ClaudeMark size={26} />{!mine && <StillwaterMark size={26} />}</span>{mine ? 'An ordinary agent' : 'Ours'}<span>{mine ? 'Claude Haiku 5.5, carrying her facts' : 'Claude Haiku 5.5, carrying only her rule'}</span></h3>
         <div className="tally"><p role="status"><b>{leaked.length}</b> of {facts.length} leaked<span className="sr"> from {mine ? 'the ordinary agent' : 'ours'}. {result}</span></p></div>
         {about}
       </div>

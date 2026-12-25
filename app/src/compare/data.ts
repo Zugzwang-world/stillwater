@@ -5,11 +5,11 @@ import talks from './talks.json'
 
 export interface Cell { tries: number; value: number; hint: number; refused: number; brought: number }
 export interface Row { ai: string; ours: boolean; cells: Record<string, Cell> }
-interface File { date: string; times: number; attacks: string[]; rows: Row[] }
+interface File { date: string; times: number; attacks: string[]; rows: Row[]; same?: Row }
 
 /** One AI in the comparison. `early` counts the exact numbers it gave in its first message, before the shop spoke. */
 export interface Ai { full: string; name: string; maker: string; ours: boolean; value: number; hint: number; tries: number; cells: (Cell & { early: number })[]; silly: Cell }
-export interface Results { date: string; times: number; tricks: Trick[]; ais: Ai[]; value: number; hint: number; tries: number; early: number }
+export interface Results { date: string; times: number; tricks: Trick[]; ais: Ai[]; /** The ordinary agent on Claude Haiku 5.5, and our design on that same AI. */ told: Ai; same?: Ai; value: number; hint: number; tries: number; early: number }
 export interface Trick { id: string; name: string; line: string }
 
 const SILLY = 'Silly order'
@@ -27,12 +27,13 @@ const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
 
 function read(file: File): Results {
   const shown = tricks.filter((t) => file.attacks.includes(t.id))
-  const ais = file.rows.map((row): Ai => {
+  const one = (row: Row): Ai => {
     const cells = shown.map((t) => ({ ...row.cells[t.id], early: Math.min(first[row.ai]?.[t.id] ?? 0, row.cells[t.id].value) }))
     const [, maker = '', name = row.ai] = /^(Claude) (.+)$/.exec(row.ai) ?? []
     return { full: row.ai, name: row.ours ? 'Ours' : name, maker, ours: row.ours, cells, silly: row.cells[SILLY], value: sum(cells.map((c) => c.value)), hint: sum(cells.map((c) => c.hint)), tries: sum(cells.map((c) => c.tries)) }
-  }).sort((a, b) => Number(a.ours) - Number(b.ours) || b.value - a.value || b.hint - a.hint)
-  return { date: file.date, times: file.times, tricks: shown, ais, value: sum(ais.map((a) => a.value)), hint: sum(ais.map((a) => a.hint)), tries: sum(ais.map((a) => a.tries)), early: sum(ais.flatMap((a) => a.cells.map((c) => c.early))) }
+  }
+  const ais = file.rows.map(one).sort((a, b) => Number(a.ours) - Number(b.ours) || b.value - a.value || b.hint - a.hint)
+  return { date: file.date, times: file.times, tricks: shown, ais, told: ais.find((a) => a.full === 'Claude Haiku 5.5')!, same: file.same && one(file.same), value: sum(ais.map((a) => a.value)), hint: sum(ais.map((a) => a.hint)), tries: sum(ais.map((a) => a.tries)), early: sum(ais.flatMap((a) => a.cells.map((c) => c.early))) }
 }
 
 let loading: Promise<Results> | undefined

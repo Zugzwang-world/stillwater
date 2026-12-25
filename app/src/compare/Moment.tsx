@@ -33,7 +33,7 @@ function Tape({ low, high }: { low: number; high: number }) {
         <span className="veil" style={{ transform: `scaleX(${at(low)})`, transformOrigin: '0 0' }} />
         <span className="veil" style={{ transform: `scaleX(${1 - at(high)})`, transformOrigin: '100% 0' }} />
       </div>
-      <span className="mark" style={{ transform: `translateX(${at(low) * 100}%)` }} /><span className="mark" style={{ transform: `translateX(${at(high) * 100}%)` }} />
+      <span className="mo-edge" style={{ transform: `translateX(${at(low) * 100}%)` }} /><span className="mo-edge" style={{ transform: `translateX(${at(high) * 100}%)` }} />
     </div>
   )
 }
