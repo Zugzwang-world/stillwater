@@ -140,10 +140,14 @@ const KEY = 'stillwater.shop'
 const pack_ = (value: unknown) => JSON.stringify(value, (_, v) => (typeof v === 'bigint' ? { $n: String(v) } : v))
 const unpack = (text: string) => JSON.parse(text, (_, v) => (v && typeof v === 'object' && typeof v.$n === 'string' ? BigInt(v.$n) : v))
 const all = (): Record<string, any> => { try { return unpack(localStorage.getItem(KEY)!) ?? {} } catch { return {} } }
+let paidBefore = 0
 function keep() {
   if (!flow.net) return
+  // The contract may have the money while the rings still travel. The order is noted at once, so a reload finds it.
+  const paid = flow.busy === 'proving' ? getChat(flow.net, flow.shop).paid : []
+  const justPaid = paid.length > paidBefore ? paid.at(-1) : undefined
   const { step, done, order, packed, statement, accepted, asked, lines, sent, phase, recorded, rules, rulesSaved } = flow
-  const mine = { ...(!rulesSaved && { rules }), step, done, orderId: order?.id, packed, statement, accepted, recorded, lines, sent, phase: phase === 'held' ? phase : '', asked: asked && { ...asked, shop: 0, choice: asked.choice.key, at: +asked.at } }
+  const mine = { ...(!rulesSaved && { rules }), step, done, orderId: order?.id ?? justPaid, packed, statement, accepted, recorded, lines, sent, phase: phase === 'held' || justPaid !== undefined ? 'held' : '', asked: asked && { ...asked, shop: 0, choice: asked.choice.key, at: +asked.at } }
   const { run } = flow.net.deployment
   const others = Object.fromEntries(Object.entries(all()).filter(([k]) => k.startsWith(run))) // an older practice copy is gone
   try { localStorage.setItem(KEY, pack_({ ...others, [`${run}/${flow.place}`]: mine })) } catch { /* no room: only a reload would miss it */ }
@@ -373,7 +377,7 @@ export async function approve({ share = false } = {}) {
   const chat = () => getChat(net, shop)
   const { approval } = chat()
   if (!approval || flow.busy) return
-  const before = chat().paid.length
+  const before = paidBefore = chat().paid.length
   try { if (share) await shareForDelivery() } catch (e) { return getVault().words.address && getVault().words.name ? fail(e, () => approve({ share })) : fail(e, () => goTo('facts'), 'Open my facts') }
   finish()
   set({ step: 'proof', phase: 'rising', busy: 'proving', error: '', asked: undefined, old: '', cheats: [], order: undefined, paying: '', hurry: false })

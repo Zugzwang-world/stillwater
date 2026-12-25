@@ -237,6 +237,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-money { position: absolute; left: var(--side); top: 190px; margin: 0; font-size: 20px; } .s-money b { font-weight: 700; }
 .s-knows { position: absolute; left: 0; top: 0; margin: 0; translate: -50% 0; text-align: center; color: var(--on-water); font-size: 18px; line-height: 1.35; text-wrap: balance; } .s-knows b { display: block; font: 700 22px/1.25 var(--display); }
 @media (min-width: 900px) { .s-knows[data-who=agent] { translate: none; text-align: left; } }
+.s-who { margin: 0; font: 600 23px/1.25 var(--text); color: var(--on-water); text-align: center; text-wrap: balance; }
 .s-nobody { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--on-water); font: 500 24px/1.2 var(--display); }
 
 /* what opens on a tap */
@@ -282,7 +283,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-learns { left: 16px; right: 16px; } .s-learns p { font-size: 15px; margin-bottom: 4px; } .s-learns b { display: inline; font-size: 16px; }
   .s-bubble > div { font-size: 15px; padding: 10px 13px; }
   .s-approve { left: 10px; right: 10px; margin: 0; width: auto; bottom: 62px; padding: 16px 18px; } .s-approve .s-price { font-size: 32px; } .s-approve .btn { flex: 1 0 auto; justify-content: center; white-space: nowrap; padding: 16px 14px; } .s-approve .btn.plain { flex: 0 0 70px; } .s-approve .s-row { flex-wrap: nowrap; } .s-approve .s-if { font-size: 15px; }
-  .s-time { font-size: 19px; }
+  .s-time { font-size: 19px; } .s-who { font-size: 17.5px; line-height: 1.2; }
   .s-doors { display: grid; grid-template-columns: 1fr 1fr; padding: 0 16px; gap: 8px; } .s-doors .btn { justify-content: center; padding: 14px 4px; font-size: 15px; white-space: nowrap; } .s-doors .btn:last-child { grid-column: 1 / -1; }
   .s-cheats { flex-direction: column; gap: 8px; width: calc(100% - 32px); } .s-cheats > button:not(.s-quiet) { padding: 9px 12px; font-size: 15px; flex: none; gap: 1px; }
   .s-pack { gap: 8px; } .s-pack button { width: 112px; font-size: 15px; gap: 14px; } .s-pack button span { height: 96px; }

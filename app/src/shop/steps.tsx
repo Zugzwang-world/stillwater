@@ -359,8 +359,8 @@ function Court({ f, z }: P) {
         </form>
       )}
       {(state === 3 || (state === 4 && o.ruling !== undefined)) && (
-        <div className="s-jury" data-guide="jurors" style={{ top: line + (phone ? 20 : 34) }}>
-          <p className="s-small" style={phone ? { translate: `${court.x - z.w / 2}px 0`, maxWidth: 206 } : undefined}>{f.practice ? 'Simulated jurors, in the real contracts of Kleros' : `Case ${o.order.disputeId} at Kleros`}</p>
+        <div className="s-jury" data-guide="jurors" style={{ top: line + (phone ? 18 : 46) }}>
+          <p className="s-who" style={phone ? { translate: `${court.x - z.w / 2}px 0`, maxWidth: 232 } : undefined}>{f.practice ? 'Simulated jurors, in the real contracts of Kleros' : `Case ${o.order.disputeId} at Kleros`}</p>
           {o.ruling === undefined && f.practice && <>
             <p className="s-question">{o.terms.jurorQuestion}</p>
             <div className="s-row">
