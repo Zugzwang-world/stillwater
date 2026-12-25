@@ -139,8 +139,9 @@ mkdirSync(out, { recursive: true })
 const wanted = process.argv.slice(2)
 const done: string[] = []
 const chrome = await openChrome()
-for (const [name, clip] of Object.entries(clips)) {
-  if (wanted.length && !wanted.includes(name)) continue
+for (const name of wanted.length ? wanted : Object.keys(clips)) { // in the order they are asked for
+  const clip = clips[name]
+  if (!clip) { console.log(`${name}: there is no such clip`); process.exitCode = 1; continue }
   try { await film(chrome, name, clip); done.push(name); rmSync(join(out, `${name}-stopped.png`), { force: true }) } catch (error) { console.log(`${name}: STOPPED, ${String(error).split('\n')[0]}`); process.exitCode = 1 }
 }
 await chrome.close()
