@@ -20,6 +20,8 @@ const person = (who: keyof typeof dress, arms: 'phone' | 'empty' | 'out') => {
   const arm = arms === 'out' ? put(armsOut(d), { x: 8, y: 430, ax: 128 / 150, ay: 1 - 16 / 110 }) : arms === 'phone' ? put(armPhone(d), { x: 8, y: 432, ax: 78 / 110, ay: 1 - 16 / 130 }) : put(armDown(d, true), { x: 8, y: 432, ax: 38 / 70, ay: 1 - 14 / 230 })
   return put(foot(d, true), { x: -16, ax: 0 }) + put(foot(d), { x: -58, ax: 0 }) + put(skirt(d), { y: 332, ax: 0.52, ay: 1 }) + put(scarf(d), { x: 16, y: 444, ax: 0.18, ay: 1 }) + put(upper(d), { y: 312, ax: 0.52, ay: 10 / 280 }) + arm
 }
+/** A whole figure as one drawing, for pictures outside the story. She stands on its foot. */
+export const figure = (who: keyof typeof dress, arms: 'phone' | 'empty' | 'out'): Art => ({ svg: person(who, arms), w: 260, h: 570, box: '-130 -566 260 570' })
 /** Words in the picture. Here they can be real text. */
 const type = (words: string, x: number, y: number, px: number, fill: string) => `<text x="${x}" y="${-y}" fill="${fill}" text-anchor="middle" dominant-baseline="central" style="font:700 ${px}px var(--display)">${words.replace(/[&<]/g, (c) => (c === '&' ? '&amp;' : '&lt;'))}</text>`
 const sign = (x: number, y: number, s: number, dark = false) => { const w = (34 + vendor.shop.length * 13.4) * s; const e = dark ? 0 : 3 * s; return rect(x - w / 2, -y - 17 * s, w, 34 * s, mix('water', 'water-2', 0.35)) + rect(x - w / 2 + e, -y - 17 * s + e, w - 2 * e, 34 * s - 2 * e, mix('paper', 'mist', 0.12)) + type(vendor.shop, x, y, 23 * s, mix('ink', 'water', 0.06)) }

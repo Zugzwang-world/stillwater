@@ -26,3 +26,5 @@ export const whale = (): Art => flip(1100, woven('oc-whale', 1100, 380,
   path('M0 236 C160 268 420 280 640 250 L640 380 H0 Z', mix('water', 'sky-hour', 0.42), 'opacity=".5"'), `${dot(150, 206, 8, mix('on-water', 'sky-hour', 0.3))}${line('M20 226 C70 244 120 248 176 242', mix('water', 'deep', 0.4), 4)}`))
 /** Weeds on the ground, for the small one that hides. */
 export const weeds = (): Art => { const a = mix('water', 'water-2', 0.7), b = mix('water', 'sky-hour', 0.12); return art(240, 210, `${path('M20 210 C34 150 6 110 28 40 C52 100 38 150 52 210 Z', a)}${path('M62 210 C52 130 88 90 74 6 C116 80 88 140 100 210 Z', b)}${path('M118 210 C130 150 112 120 134 62 C156 120 142 160 148 210 Z', a)}${path('M160 210 C152 140 186 110 176 34 C212 100 190 150 196 210 Z', b)}${path('M200 210 C208 170 200 140 218 96 C234 140 226 180 232 210 Z', a)}`) }
+/** Only the fin. This much of a fact comes up to a shop. */
+export const fin = (a = mix('ink', 'agent-2', 0.22), b = mix('fact', 'agent', 0.16)): Art => woven('oc-fin', 96, 86, 'M3 86 C18 42 44 8 84 2 C90 1 92 5 90 11 C82 34 82 60 93 86 Z', a, b, 24, 18)

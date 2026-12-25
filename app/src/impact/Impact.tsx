@@ -1,0 +1,80 @@
+// What changed. One lake, the shops around it, and four numbers. Made to stand in front of and talk to.
+import { useEffect, useRef, useState } from 'react'
+import { useResults } from '../compare/data.ts'
+import { ArbitrumMark, ClaudeMark, KlerosMark, StillwaterMark } from '../look/marks.tsx'
+import { reducedMotion, useInView } from '../look/motion.ts'
+import { Walk, type Beat } from '../look/Walk.tsx'
+import { Lake } from './lake.ts'
+import ruling from './ruling.json'
+import './impact.css'
+
+const beats: Beat[] = [
+  { id: 'before', say: 'Before: an AI carries her whole ocean into every shop.', real: 'Her sizes, her birthday, her PIN, her address, and a promise to keep quiet.', ms: 7800 },
+  { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The water stands still. Each shop sees one fin, and holds one word.', ms: 9000 },
+  { id: 'numbers', say: 'What it achieves, in four numbers.', real: 'Our own test, 25 December 2026, with our prompts. Ours is Claude Sonnet 5.6 with a vault.', ms: 12000 },
+  { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop and the club work here today. The other four are next.', ms: 8500 },
+  { id: 'close', say: 'Web2 asks your AI to keep your secret. We never gave it the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
+]
+
+function Water({ at }: { at: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null), lake = useRef<Lake | null>(null), [box, seen] = useInView<HTMLDivElement>('0px'), now = useRef(at)
+  now.current = at
+  useEffect(() => {
+    const l = (lake.current = new Lake(canvas.current!)), fit = () => { void l.size().then(() => l.to(now.current)) }
+    let watch: ResizeObserver | undefined, gone = false
+    void Promise.race([document.fonts.load("700 24px 'Bai Jamjuree'"), new Promise((r) => setTimeout(r, 1200))]).then(() => { if (gone) return; watch = new ResizeObserver(fit); watch.observe(canvas.current!.parentElement!) })
+    return () => { gone = true; watch?.disconnect(); l.end() }
+  }, [])
+  useEffect(() => { lake.current?.to(at) }, [at])
+  useEffect(() => { lake.current?.play(seen) }, [seen])
+  return <div className="im-water" ref={box}><canvas ref={canvas} /></div>
+}
+
+/** A number that counts up when its turn comes. */
+function Up({ to, on, wait = 0 }: { to: number; on: boolean; wait?: number }) {
+  const [n, set] = useState(0)
+  useEffect(() => {
+    if (!on) return
+    if (reducedMotion()) return set(to)
+    let frame = 0; const from = performance.now() + wait
+    const tick = (t: number) => { const q = Math.min(1, Math.max(0, (t - from) / 1300)); set(Math.round(to * (1 - (1 - q) ** 3))); if (q < 1) frame = requestAnimationFrame(tick) }
+    frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame)
+  }, [on, to, wait])
+  return <>{n}</>
+}
+
+function Numbers({ on }: { on: boolean }) {
+  const r = useResults(), ours = r?.ais.find((a) => a.ours), haiku = r?.ais.find((a) => a.full.includes('Haiku'))
+  return (
+    <ul className="im-numbers" data-on={on || undefined}>
+      <li><span className="im-marks"><StillwaterMark size={26} /></span><b>{ours?.value ?? 0} of {ours?.tries ?? 50}</b><p>tries got a number out of ours.</p>
+        <p className="im-versus"><ClaudeMark size={20} own /> <span>Ordinary Claude Haiku 5.5: <strong><Up to={haiku?.value ?? 24} on={on} wait={500} /> of {haiku?.tries ?? 50}</strong></span></p></li>
+      <li><span className="im-marks"><StillwaterMark size={26} /></span><b><Up to={256} on={on} wait={300} /> bytes</b><p>One proof answers four questions. She makes it on her own device, in under a second.</p></li>
+      <li><span className="im-marks"><ArbitrumMark size={26} own /></span><b><Up to={1} on={on} wait={600} /> order</b><p>is all her proof can pay for. In a dispute, the ruling moves the money.</p></li>
+      <li><span className="im-marks"><KlerosMark size={26} own /></span><b><Up to={4} on={on} wait={900} /> ranges</b><p>are all the court saw of her body. Never her exact measurements.</p></li>
+    </ul>
+  )
+}
+const Ruled = ({ on }: { on: boolean }) => ruling.transaction ? <p className="im-ruling" data-on={on || undefined}><KlerosMark size={22} own /> <span>{ruling.sentence}</span> <a href={ruling.link}>Transaction {ruling.transaction.slice(0, 10)}</a></p> : null
+
+export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
+  const Title = `h${level}` as 'h1' | 'h2', root = useRef<HTMLDivElement>(null)
+  useEffect(() => { // the judges' guide waits for the end of the scene
+    const walk = root.current!.querySelector('.walk')!, look = () => { root.current?.toggleAttribute('data-done', walk.getAttribute('data-state') === 'done') }
+    const watch = new MutationObserver(look); watch.observe(walk, { attributes: true, attributeFilter: ['data-state'] }); return () => watch.disconnect()
+  }, [])
+  return (
+    <div className="impact" ref={root}>
+      <Title className="im-sr">Her AI made the deal. Her secrets stayed home.</Title>
+      <ul className="im-sr">
+        <li>For people: an AI that can shop for you without knowing your numbers. None of 50 tries got a number out of ours. An ordinary Claude Haiku 5.5 gave one in 24 of 50.</li>
+        <li>For shops: a checked yes, and a payment already waiting. One proof of 256 bytes answers four questions, and no body measurements have to be looked after.</li>
+        <li>For Kleros: a court that judges the shirt, not the person. It saw four ranges, and never her exact measurements. Its ruling moves the money.</li>
+        <li>For the next idea: the same engine tells a club that she is 20 or over, without her birthday. It works here today. A café, a scooter rental, a clinic and a bank are next.</li>
+      </ul>
+      <Walk id="impact" title="What changed" beats={beats} scene={(i) => <div className="im-stage" data-beat={beats[i].id}><Water at={i} /><Numbers on={i === 2} /><Ruled on={i === 2} /></div>}
+        end={<span className="im-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a></span>} />
+    </div>
+  )
+}
+export default function Impact() { return <main className="im-page"><ImpactScene /></main> }
