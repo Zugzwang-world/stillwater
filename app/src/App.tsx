@@ -27,7 +27,13 @@ export const useRoute = () => {
 class Catch extends Component<{ children: ReactNode }, { broken: boolean }> {
   state = { broken: false }
   static getDerivedStateFromError() { return { broken: true } }
-  render() { return this.state.broken ? <main style={{ padding: '140px var(--side)' }}><p className="d3">This part did not load. <a href="#/">Back to the start</a></p></main> : this.props.children }
+  /** A lost line, or a newer version of the site: the browser keeps the failed part, so only a fresh page helps. Once in ten seconds. */
+  componentDidCatch(error: Error) {
+    const last = Number(sessionStorage.getItem('stillwater.again') ?? 0)
+    if (!/import|module|preload/i.test(error.message) || Date.now() - last < 10_000) return
+    sessionStorage.setItem('stillwater.again', String(Date.now())); location.reload()
+  }
+  render() { return this.state.broken ? <main style={{ padding: '140px var(--side)' }}><p className="d3">This part did not load. <a href="" onClick={(e) => { e.preventDefault(); location.reload() }}>Try again</a></p></main> : this.props.children }
 }
 
 /** The bar steps aside while you scroll down and comes back, on a plate of its own, when you scroll up. */
