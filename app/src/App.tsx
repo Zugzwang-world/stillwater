@@ -8,13 +8,12 @@ const doors = {
   judge: lazy(() => import('./judge/JudgePage.tsx')),
   layers: lazy(() => import('./layers/LayersPage.tsx')),
   attack: lazy(() => import('./compare/AttackPage.tsx')),
-  old: lazy(() => import('./screens/Old.tsx')), // the plain working screens, until the new ones have everything
 }
 type Door = keyof typeof doors
 const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', true], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
-  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater', old: 'Stillwater',
+  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater',
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */
