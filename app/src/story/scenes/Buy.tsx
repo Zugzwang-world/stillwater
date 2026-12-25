@@ -1,4 +1,5 @@
 // 4. One shirt: ask, ring, the money waits, the parcel. The door leads into the working shop.
+import { Mark } from '../../look/marks.tsx'
 import { palm, quay, yang } from '../art/city.ts'
 import { day, linenShop } from '../art/shops.ts'
 import { chartBoard, coin, parcel, raft, lid } from '../art/things.ts'
@@ -93,7 +94,7 @@ export const BuyLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-buy" id="s-buy" aria-label="One shirt, from question to payment">
     <Say isTall={tall} as="h2" wide={['One shirt,', 'from question', 'to payment.']} />
     <a className="btn light w-go" href="#/shop">Open the shop</a>
-    <p className="w-note">The proof shows that her own rule allowed this very question, for this shop and this order. The payment itself is public.</p>
+    <p className="w-note">The proof shows that her own rule allowed this very question, for this shop and this order. The payment itself is public, on a practice copy of <Mark of="arbitrum" size={18} label="Arbitrum" />.</p>
     <p className="w-sr">The shop shows its size chart. Her four measurements touch the surface from below, and a ring says that size M fits. Her money waits on a raft between them, with a proof that she allowed it, for this order only. The parcel arrives, and the money moves on to the shop.</p>
     <a className="w-door" href="#/shop" tabIndex={-1} aria-hidden="true" />
   </section>

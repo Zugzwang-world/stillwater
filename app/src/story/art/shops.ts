@@ -1,5 +1,5 @@
 // Shops along the water. Wood and plaster fronts of the old town, each with its own trade.
-import { tint } from './things.ts'
+import { tint, usdc } from './things.ts'
 import { art, dice, dot, line, mix, path, rect, type Art } from '../paint.ts'
 
 export interface Front { wall: string; wall2: string; wood: string; wood2: string; roof: string; roof2: string; lit: string; lit2: string; awning: string; awning2: string; ink: string; pale: string }
@@ -85,4 +85,4 @@ export const bank = (c: Front): Art => {
   for (let i = 0; i < 5; i++) columns += `${rect(48 + i * 78, 132, 34, 168, i > 3 ? c.wall2 : c.wall)}${rect(70 + i * 78, 132, 12, 168, c.wall2)}${rect(42 + i * 78, 124, 46, 12, c.pale)}${rect(42 + i * 78, 296, 46, 12, c.pale)}`
   return art(440, 340, `${path('M10 116 L220 24 L430 116 Z', c.roof)}${path('M220 24 L430 116 H220 Z', c.roof2)}${dot(220, 82, 17, c.pale)}${path('M220 72 L230 82 L220 92 L210 82 Z', c.wood2)}${rect(18, 112, 404, 14, c.pale)}${rect(34, 126, 372, 180, c.wood2)}${rect(174, 176, 92, 130, c.lit)}${rect(218, 176, 4, 130, c.wood2)}${columns}${rect(20, 306, 400, 16, c.wall)}${rect(6, 322, 428, 18, c.wall2)}`)
 }
-export const till = (c: Front): Art => art(360, 330, `${rect(40, 118, 280, 212, c.wall)}${rect(250, 118, 70, 212, c.wall2)}${rect(66, 166, 228, 92, c.wood2)}${rect(74, 174, 212, 84, c.lit)}${rect(74, 234, 212, 24, c.lit2)}${path('M112 258 V226 H168 V258 Z', c.wood)}${rect(120, 214, 40, 14, c.wood2)}${rect(54, 256, 252, 14, c.pale)}${rect(66, 286, 228, 8, c.wood)}${awning(40, 120, 280, c.awning, c.awning2, 30)}${rect(20, 104, 320, 18, c.roof)}${rect(172, 74, 16, 32, c.roof2)}${dot(180, 44, 42, c.roof2)}${dot(178, 42, 35, c.pale)}${path('M178 20 L194 42 L178 64 L162 42 Z', c.wood)}`)
+export const till = (c: Front): Art => art(360, 330, `${rect(40, 118, 280, 212, c.wall)}${rect(250, 118, 70, 212, c.wall2)}${rect(66, 166, 228, 92, c.wood2)}${rect(74, 174, 212, 84, c.lit)}${rect(74, 234, 212, 24, c.lit2)}${path('M112 258 V226 H168 V258 Z', c.wood)}${rect(120, 214, 40, 14, c.wood2)}${rect(54, 256, 252, 14, c.pale)}${rect(66, 286, 228, 8, c.wood)}${awning(40, 120, 280, c.awning, c.awning2, 30)}${rect(20, 104, 320, 18, c.roof)}${rect(172, 74, 16, 32, c.roof2)}${dot(180, 44, 42, c.roof2)}${dot(178, 42, 35, c.pale)}${usdc(178, 42)}`)

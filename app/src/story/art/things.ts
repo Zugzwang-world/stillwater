@@ -1,4 +1,5 @@
 // The things of the story: fish, bowl, hook, parcel, shirt, chart, tape, scales, coin and raft.
+import { USDC } from '../../look/marks.tsx'
 import { vendor } from '../../vendor/vendor.ts'
 import { art, dot, line, mix, path, rect, type Art, tone } from '../paint.ts'
 
@@ -44,8 +45,10 @@ export const post = (): Art => { const a = steel(), b = shade(); return art(150,
 export const beam = (): Art => { const a = steel(), b = shade(); return art(560, 60, `${path('M10 30 C120 6 220 14 280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 C220 40 120 26 10 30 Z', a)}${path('M280 16 C340 14 440 6 550 30 C440 26 340 40 280 42 Z', b)}${dot(12, 30, 9, a)}${dot(548, 30, 9, b)}${path('M280 12 L294 29 L280 46 L266 29 Z', tone('fact'))}`) }
 export const pan = (): Art => { const a = steel(), b = shade(); return art(240, 190, `${line('M120 4 L20 148 M120 4 L220 148 M120 4 L120 146', b, 2.4)}${path('M4 146 H236 C228 176 180 188 120 188 C60 188 12 176 4 146 Z', a)}${path('M120 146 H236 C228 176 180 188 120 188 Z', b)}`) }
 
+/** The sign of USDC on a round face, 35 wide from the middle. */
+export const usdc = (x: number, y: number) => path(USDC, mix('water', 'ink', 0.12), `transform="translate(${x - 34.4} ${y - 34.4}) scale(2.15)"`)
 /** Practice money, and the raft it waits on: a woven leaf boat like those of Loy Krathong. */
-export const coin = (): Art => { const a = mix('mist', 'paper', 0.5), b = mix('mist-2', 'proof-2', 0.24), i = mix('ink', 'water', 0.4); return art(80, 80, `${dot(40, 40, 38, b)}${dot(37, 38, 35, a)}${path('M37 14 L52 40 L37 48 L22 40 Z', i)}${path('M37 14 L52 40 L37 48 Z', mix('water', 'ink', 0.3))}${path('M22 45 L37 53 L52 45 L37 64 Z', i)}`) }
+export const coin = (): Art => { const a = mix('mist', 'paper', 0.5), b = mix('mist-2', 'proof-2', 0.24); return art(80, 80, `${dot(40, 40, 38, b)}${dot(37, 38, 35, a)}${usdc(37, 38)}`) }
 export const raft = (): Art => {
   const a = mix('proof-2', 'mist', 0.34), b = mix('proof-2', 'ink', 0.2), c = mix('proof-2', 'mist', 0.62)
   let leaves = ''

@@ -70,11 +70,11 @@ export class Lake {
   /** The sky, the mountain and the land. They never change, so each hour is painted once. */
   private paintSky(dawn: boolean) {
     const el = document.createElement('canvas'), g = el.getContext('2d')!, { W, H, k } = this, m = W / 2, line = (this.tall ? 128 : 152) * k + this.pad; el.width = this.el.width; el.height = this.el.height; g.scale(this.dpr, this.dpr)
-    const bands = dawn ? [mix('sky-night', 'water-2', 0.3), mix('sky-hour', 'agent-2', 0.34), mix(mix('agent', 'paper', 0.45), 'sky-hour', 0.28), mix('agent', 'sky-sun', 0.62), mix('sky-sun', 'agent', 0.16), tone('sky-sun')] : [mix('sky-night', 'water-2', 0.35), mix('water-2', 'sky-hour', 0.35), mix('sky-hour', 'agent-2', 0.24), mix('sky-hour', 'agent-2', 0.44), mix('sky-hour', 'agent', 0.5)]
+    const bands = dawn ? [mix('sky-night', 'water-2', 0.3), mix('sky-hour', 'agent-2', 0.34), mix(mix('agent', 'paper', 0.45), 'sky-hour', 0.28), mix('agent', 'sky-sun', 0.62), mix('sky-sun', 'agent', 0.16), tone('sky-sun')] : [mix('sky-night', 'water-2', 0.35), mix('water-2', 'sky-hour', 0.2), mix('water-2', 'sky-hour', 0.42), mix('sky-hour', 'agent-2', 0.24), mix('sky-hour', 'agent-2', 0.44), mix('sky-hour', 'agent', 0.5)]
     g.fillStyle = bands[0]; g.fillRect(0, 0, W, H)
-    // At dawn the last of the night stays along the top, so the page bar stays readable.
+    // The darkest band stays along the top at both hours, so the page bar stays readable.
     const top = (this.tall ? 168 : 192) * k + 12
-    bands.slice(1).forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.ellipse(m, line + 40 * k, (dawn ? 1560 - i * 270 : 980 - i * 225) * k * (this.tall ? 0.42 : 1), dawn ? top - [0, 17, 48, 82, 116][i] * k : (330 - i * 74) * k * (this.tall ? 0.7 : 1), 0, 0, 7); g.fill() })
+    bands.slice(1).forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.ellipse(m, line + 40 * k, (1560 - i * 270) * k * (this.tall ? 0.42 : 1), top - [0, 17, 48, 82, 116][i] * k, 0, 0, 7); g.fill() })
     const s = this.s.mountain, mh = s.h * k; g.globalAlpha = 1; if (!this.tall) g.drawImage(dawn ? s.c : s.deep, m - 950 * k, line - 80 * k, 1900 * k, 90 * k) /* its foothills run off the screen */; g.drawImage(dawn ? s.c : s.deep, m - s.w * k / 2, line - mh + 10 * k, s.w * k, mh)
     const land = dawn ? [mix('proof-2', 'sky-first', 0.52), mix('sky-first', 'sky-sun', 0.36), mix('mist', 'sky-sun', 0.34)] : [mix('water-2', 'deep', 0.35), mix('water-2', 'deep', 0.12), mix('water-2', 'sky-hour', 0.24)]
     land.forEach((b, i) => { g.fillStyle = b; g.beginPath(); g.moveTo(0, line + (i * 34 + 6) * k); g.bezierCurveTo(W * 0.3, line + (i * 34 - 16) * k, W * 0.66, line + (i * 36 + 18) * k, W, line + (i * 30 - 4) * k); g.lineTo(W, H); g.lineTo(0, H); g.fill() })
