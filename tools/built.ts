@@ -1,7 +1,7 @@
 // Serves the built site the way Vercel does: static files, and one function for the assistants.
 //   node tools/built.ts [port] [folder]     folder: app/dist, or .vercel/output/static after `vercel build`
 // Without a Claude key it answers with the recorded conversations. API=http://localhost:5173 sends the
-// assistants' requests to a running app instead.
+// assistants' requests to a running app instead. HOST=0.0.0.0 lets a phone on the same Wi-Fi open it.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -30,7 +30,7 @@ export async function serveBuilt(port: number, folder: string, api = process.env
     response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-length': statSync(file).size })
     createReadStream(file).pipe(response)
   })
-  await new Promise<void>((done) => server.listen(port, 'localhost', done))
+  await new Promise<void>((done) => server.listen(port, process.env.HOST ?? 'localhost', done))
   return server
 }
 
