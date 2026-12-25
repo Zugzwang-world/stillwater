@@ -1,6 +1,6 @@
 // The walkthrough: real life on the left, the one part that does it on the right, and below that part
 // the whole diagram, small, with the same box lit. At the end the diagram takes the whole picture.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Walk, type Beat } from '../look/Walk.tsx'
 import { price } from '../layers/data.ts'
 import { Diagram, Sign } from './Diagram.tsx'
@@ -14,7 +14,7 @@ export const word = ({ S: 'small', M: 'medium', L: 'large' } as Record<string, s
 const beatsFrom = (runs: Runs): Beat[] => {
   const gas = runs.pay?.items.find((i) => i.kind === 'tx' && i.fn === 'payWithProof'), proof = runs.prove?.items.find((i) => i.kind === 'proof')
   return [
-    { id: 'lock', ms: 9500, say: 'Ana keeps her measurements in a vault on her phone.', real: `One fingerprint goes on the chain${runs.seal ? `: ${hexOf(runs.seal.values.factsSeal)}` : ''}. It cannot be turned back.` },
+    { id: 'lock', ms: 9500, say: 'Ana keeps her measurements in a vault on her phone.', real: `Only sealed fingerprints go on the chain${runs.seal ? `, like ${hexOf(runs.seal.values.factsSeal)}` : ''}. Nobody can turn them back.` },
     { id: 'choose', ms: 8500, say: `She decides what this shop may check: does ${word} fit?`, real: 'Her rule is sealed too. Every proof has to obey it.' },
     { id: 'ask', ms: 8500, say: `The shop asks: does ${word} fit her?`, real: `${QUESTIONS} ranges from its size chart, fixed in the contract before she buys.` },
     { id: 'prove', ms: 11000, say: 'Her phone answers yes. It gives no number.', real: `Zero-knowledge proof, Groth16, ${PROOF_BYTES} bytes${proof?.kind === 'proof' ? `, made in ${(proof.ms / 1000).toFixed(1)} s in this browser` : ''}` },
@@ -49,5 +49,6 @@ function Scene({ at, runs }: { at: number; runs: Runs }) {
   </svg>
 }
 export function Tour({ runs }: { runs: Runs }) {
-  return <Walk id="hood" title="One shirt, from question to refund" beats={beatsFrom(runs)} scene={(i) => <Scene at={i} runs={runs} />} end={<button type="button" className="walk-key" onClick={() => document.querySelector('.hood')?.scrollIntoView({ behavior: 'smooth' })}>Now look inside</button>} />
+  const beats = useMemo(() => beatsFrom(runs), [runs])
+  return <Walk id="hood" title="One shirt, from question to refund" beats={beats} scene={(i) => <Scene at={i} runs={runs} />} end={<button type="button" className="walk-key" onClick={() => document.querySelector('.hood')?.scrollIntoView({ behavior: 'smooth' })}>Now look inside</button>} />
 }

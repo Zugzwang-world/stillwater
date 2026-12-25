@@ -98,7 +98,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
           <button type="button" onClick={() => jump(at + 1)} disabled={at >= stages.length - 1}>Next</button></div></div>
       <ol className="h-steps">{stages.map((s, i) => <li key={s.id}><button type="button" aria-current={i === at ? 'step' : undefined} data-past={i < at || undefined} data-bad={s.id === 'cheat' || undefined} onClick={() => jump(i)}>{s.short}<small>{s.tech}</small></button></li>)}</ol>
       <div className="h-scroll" ref={scroller} tabIndex={0} aria-label="Architecture diagram"><svg className="h-map" viewBox={`0 0 ${W} ${H}`}><Diagram on={picked || stage ? focus : null} bad={bad} busy={picked ? [] : stage?.path} turn={at} pick={pick} /></svg></div>
-      <div className="h-look">
+      <div className="h-look" onClickCapture={() => setPlaying(false)}>
         <header><div aria-live="polite"><h3>{plain ? box.name : stage.name}</h3><p>{plain ? box.what : stage.line}</p>{!plain && <p className="h-terms">{stage.terms.map((t) => <Term key={t} id={t as TermId} />)}</p>}{plain && address && <code>{address}</code>}{trouble && <code data-bad>{trouble}</code>}</div>
           <div role="tablist" className="h-tabs">{tabs.map((t) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => { setTab(t); setPlaying(false) }}>{t}</button>)}</div></header>
         <div className="h-pane" role="tabpanel" key={`${focus}${at}${tab}`}>

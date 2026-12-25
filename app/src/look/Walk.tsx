@@ -31,10 +31,10 @@ export function Walk({ id, title, beats, scene, end, auto = true, tone = 'deep' 
 }) {
   const [box, seen] = useInView<HTMLElement>('-30% 0px -30% 0px')
   const [at, setAt] = useState(0), [state, setState] = useState<State>('rest'), [full, setFull] = useState(false)
-  const left = useRef(long(beats[0])), touched = useRef(false)
+  const left = useRef({ ms: long(beats[0]) }), touched = useRef(false)
   const last = beats.length - 1, running = state === 'play' && (seen || full)
 
-  const go = useCallback((i: number, then?: State) => { const to = Math.min(last, Math.max(0, i)); left.current = long(beats[to]); setAt(to); if (then) setState(then) }, [beats, last])
+  const go = useCallback((i: number, then?: State) => { const to = Math.min(last, Math.max(0, i)); left.current = { ms: long(beats[to]) }; setAt(to); if (then) setState(then) }, [beats, last])
   const step = useCallback((by: number) => { touched.current = true; go(at + by, 'pause') }, [at, go])
   const toggle = useCallback(() => { touched.current = true; if (state === 'done') go(0, 'play'); else setState(state === 'play' ? 'pause' : 'play') }, [state, go])
   const present = useCallback(() => { touched.current = true; if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.requestFullscreen?.().catch(() => {}); if (state === 'rest' || state === 'done') go(0, 'play') }, [box, state, go])
@@ -43,9 +43,9 @@ export function Walk({ id, title, beats, scene, end, auto = true, tone = 'deep' 
   useEffect(() => { if (auto && seen && state === 'rest' && !touched.current) setState('play') }, [auto, seen, state])
   useEffect(() => {
     if (!running) return
-    const from = performance.now()
-    const t = setTimeout(() => { if (at < last) go(at + 1); else setState('done') }, left.current)
-    return () => { clearTimeout(t); left.current = Math.max(300, left.current - (performance.now() - from)) }
+    const from = performance.now(), mine = left.current // a new beat brings its own time, so only this one is counted down
+    const t = setTimeout(() => { if (at < last) go(at + 1); else setState('done') }, mine.ms)
+    return () => { clearTimeout(t); mine.ms = Math.max(300, mine.ms - (performance.now() - from)) }
   }, [running, at, last, go])
   useEffect(() => { const on = () => setFull(document.fullscreenElement === box.current && Boolean(box.current)); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on) }, [box])
   useEffect(() => {
