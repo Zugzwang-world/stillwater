@@ -95,15 +95,22 @@ export const clips: Record<string, Clip> = {
       await s.hold(2)
     },
   },
-  inside: {
-    shows: 'The architecture: one order plays through all seven layers, then the camera dives into the vault, the proof, the contract and Kleros.',
+  layers: {
+    shows: 'The architecture as one picture: one order goes through all seven layers, from the question to the money back.',
     play: async (s, base) => {
-      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.action(); await s.hold(11) // it opens on Ana and her reflection
-      for (const layer of ['The vault', 'The proof', 'The contract', 'Kleros']) {
-        if (layer !== 'The proof') { await dive(s, layer); await s.hold(layer === 'Kleros' ? 9 : 6); continue }
-        await home(s); await s.real(true); await dive(s, layer) // it makes a real proof and shows the seconds
-        await s.page.getByText(/browser in \d/).first().waitFor({ timeout: 60_000 }); await s.page.waitForTimeout(900); await s.real(false); await s.hold(4.5)
-      }
+      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.action()
+      await s.says('The ruling sends'); await s.hold(5.5)
+    },
+  },
+  inside: {
+    shows: 'The camera dives into the architecture: the vault, the proof, the contract with its three checks, and Kleros.',
+    play: async (s, base) => {
+      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.hold(1); await s.action(); await s.hold(1)
+      await dive(s, 'The vault'); await s.hold(6)
+      await home(s); await s.real(true); await dive(s, 'The proof') // it makes a real proof and shows the seconds
+      await s.page.getByText(/browser in \d/).first().waitFor({ timeout: 60_000 }); await s.page.waitForTimeout(900); await s.real(false); await s.hold(4.5)
+      await dive(s, 'The contract'); await s.says('The money waits here.'); await s.hold(2.5)
+      await dive(s, 'Kleros'); await s.says('Ana gets'); await s.hold(3)
     },
   },
   hook: {
