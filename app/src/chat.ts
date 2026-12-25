@@ -9,10 +9,10 @@ import type { Choice, Shop } from './shops.ts'
 import { NoProof } from '../../zk/prove.ts'
 
 export interface Line { who: 'ana' | 'assistant' | 'to-shop' | 'shop' | 'app'; text: string }
-export interface Approval { offer: number; choice: Choice; title: string; pledge: string; price: bigint; decide(yes: boolean): void }
-export interface Chat { lines: Line[]; working: boolean; approval?: Approval; step?: Step; sent: readonly unknown[]; paid: number[] }
+export interface Approval { offer: number; choice: Choice; title: string; pledge: string; price: bigint; question: string; decide(yes: boolean): void } // question: what jurors would be asked
+export interface Chat { lines: Line[]; working: boolean; approval?: Approval; step?: Step; sent: readonly unknown[]; paid: number[]; recorded: boolean } // recorded: some of it was said on an earlier day
 
-const fresh = (): Chat => ({ lines: [], working: false, sent: [], paid: [] })
+const fresh = (): Chat => ({ lines: [], working: false, sent: [], paid: [], recorded: false })
 const chats = new Map<string, { state: Chat; assistant?: Assistant; allowed?: string }>()
 const listeners = new Set<() => void>()
 const at = (id: string) => { if (!chats.has(id)) chats.set(id, { state: fresh() }); return chats.get(id)! }
@@ -53,12 +53,12 @@ function begin(net: Net, shop: Shop, id: string, onAsked: (a: Asked) => void): A
   // The numbers and prices the shop's assistant works with are the ones on the contract.
   const ready = Promise.all(shop.choices.map(async (c): Promise<PostedOffer> => (
     { number: offers[c.key], name: c.name, price: (Number((await s.terms(BigInt(offers[c.key]))).price) / 1e6).toFixed(2) })))
-  const line = ready.then((posted) => openShop({ shopId: shop.id, offers: posted, post: (r): Promise<ShopReply> => post('/api/shop', r) }))
+  const line = ready.then((posted) => openShop({ shopId: shop.id, offers: posted, post: async (r): Promise<ShopReply> => { const reply = await post('/api/shop', r); if (reply.recorded) set(id, { recorded: true }); return reply } }))
 
   const assistant = startAssistant({
     shopId: shop.id, allowed, post: (r): Promise<AnaReply> => post('/api/ana', r),
     onEvent: (e) => {
-      if (e.type === 'answered') set(id, { sent: [...assistant.sent] })
+      if (e.type === 'answered') set(id, { sent: [...assistant.sent], recorded: at(id).state.recorded || Boolean(e.recorded) })
       if (e.type === 'said') say(id, 'assistant', e.text)
       if (e.type === 'asked-shop') say(id, 'to-shop', e.message)
       if (e.type === 'shop-replied') say(id, 'shop', e.text)
@@ -73,7 +73,7 @@ function begin(net: Net, shop: Shop, id: string, onAsked: (a: Asked) => void): A
         const terms = offer > 0 && BigInt(offer) < count ? await s.terms(BigInt(offer)) : undefined
         const choice = terms && choiceOf(shop, deployment.people.shops[shop.id], terms)
         if (!terms || !choice) return told.notAnOffer(offer)
-        const yes = await new Promise<boolean>((decide) => set(id, { approval: { offer, choice, title: terms.title, pledge: terms.pledge, price: terms.price, decide } }))
+        const yes = await new Promise<boolean>((decide) => set(id, { approval: { offer, choice, title: terms.title, pledge: terms.pledge, price: terms.price, question: terms.jurorQuestion, decide } }))
         set(id, { approval: undefined })
         if (!yes) { say(id, 'app', `You said no to offer ${offer}. Nothing was paid.`); return told.declined(offer) }
         try {

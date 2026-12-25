@@ -1,0 +1,123 @@
+// Every line on the shop's screens that depends on where the visitor is. Twelve words at most.
+import { vendor } from '../vendor/vendor.ts'
+import type { Guide } from './drive.ts'
+import { mustAccept, money, wrongFacts, type Flow } from './flow.ts'
+import { outcome } from '../orders.ts'
+
+const usd = (f: Flow) => money(f.order?.order.amount)
+export const isShirt = (f: Flow) => f.shop.delivers
+/** "shirt", or whatever the vendor sells. */
+export const goods = () => vendor.item.split(' ').at(-1)!
+/** The part of the shirt the tape measures in this story, and what the chart promises for it. */
+export function measured(f: Flow) {
+  const garment = vendor.sizes[f.order?.choice.key ?? f.rules.choice]?.garment ?? {}
+  const [part, [low, high]] = Object.entries(garment)[0] ?? ['chest', [0, 0]]
+  const short = low - 5, fine = Math.round((low + high) / 2)
+  return { part, low, high, short, fine, tape: f.packed === 'mismatch' ? short : fine, chart: low === high ? `${low} cm` : `${low} to ${high} cm` }
+}
+export const complaint = (f: Flow) => {
+  if (!isShirt(f)) return 'I was not let in as promised.'
+  const m = measured(f)
+  return f.packed === 'mismatch' ? `The ${m.part} measures ${m.tape} cm. The chart says ${m.chart}.` : `The ${goods()} I received does not match the chart.`
+}
+export const rulingWords = (f: Flow) => {
+  const r = f.order?.ruling
+  if (r === undefined) return ''
+  if (r === 0) return 'The jurors refused to rule.'
+  return isShirt(f) ? (r === 1 ? `The ${goods()} matches the chart.` : `The ${goods()} does not match the chart.`) : r === 1 ? 'The club kept its promise.' : 'The club broke its promise.'
+}
+
+export function title(f: Flow): string {
+  const { shop, order, step } = f
+  if (step === 'facts') return 'Your facts live below the surface.'
+  if (step === 'rules') return `How much may ${shop.name} know?`
+  if (step === 'buy') return f.order ? 'Your AI did the talking.' : 'Your AI does the talking.'
+  if (step === 'proof') {
+    if (f.phase !== 'held') return 'Your facts touch the surface from below.'
+    return isShirt(f) ? 'It fits. The shop saw no number.' : 'Old enough. The club saw no birthday.'
+  }
+  if (step === 'parcel') {
+    if (order?.order.state === 4) return ending(f)
+    if (order?.order.state === 2 || order?.order.state === 3) return isShirt(f) ? (f.packed === 'mismatch' ? 'It arrived. The tape disagrees.' : 'The parcel is here.') : f.packed === 'mismatch' ? 'You have a ticket. The door stays shut.' : 'You have your ticket.'
+    return isShirt(f) ? 'Now you are the shop. What do you pack?' : 'Now you are the club. What do you do?'
+  }
+  if (step === 'court') {
+    if (order?.order.state === 4) return ending(f)
+    if (order?.ruling !== undefined) return rulingWords(f)
+    return isShirt(f) ? `The ${goods()} gets measured, not the person.` : 'The promise gets weighed, not the person.'
+  }
+  return 'What each side knows now.'
+}
+
+/** Who got the money. */
+export function ending(f: Flow): string {
+  const e = f.order?.ending
+  if (!e) return 'Settled.'
+  if (e.toBuyer && e.toShop) return `Half each: ${money(e.toBuyer)}.`
+  return e.toBuyer ? `You got ${money(e.toBuyer)} back.` : `${f.shop.name} was paid ${money(e.toShop)}.`
+}
+export function why(f: Flow): string {
+  const r = f.order?.ending?.reason ?? ''
+  if (r.startsWith("the shop's own record")) return 'The contract saw another size in the packing record.'
+  if (r === 'the shop refunded') return `${f.shop.name} gave it back.`
+  if (r === 'the shop never packed') return 'Three days passed and nothing was sent.'
+  if (r === 'no complaint in time') return 'Three days passed without a complaint.'
+  if (r === 'the buyer confirmed') return 'You said that all is good.'
+  if (r === 'ruling accepted') return f.order?.ruling === 0 ? 'The simulated jurors refused, and both sides accepted.' : `${f.practice ? 'A simulated ruling' : 'The ruling'}, and the losing side accepted.`
+  if (r === 'final ruling') return `${f.practice ? 'A simulated ruling' : 'The ruling'}, final after 37 hours.`
+  return ''
+}
+
+export const anyRule = (f: Flow) => outcome(f.shop, f.rules).learns.length > 0
+export const needsDelivery = (f: Flow) => f.shop.delivers && (f.rules.words.name !== 'share' || f.rules.words.address !== 'share')
+
+/** The guide's one line, and what it points at. */
+export function guide(f: Flow): [line: string, at?: Guide] {
+  const { step, order } = f
+  if (f.error) return ['That did not work. Here is a way on.']
+  if (!f.net) return ['Getting the shop ready.']
+  if (step === 'facts') {
+    if (f.busy === 'sealing') return ['Sealing them on this device.']
+    if (wrongFacts().length) return ['One value looks wrong. Please check it.', 'fish']
+    if (!Object.values(f.typed).some(Boolean)) return ['Borrow the facts of Ana, who is invented.', 'use-ana']
+    return f.sealed ? ['Saved and sealed on this device.', 'seal'] : ['Now seal them on this device.', 'seal']
+  }
+  if (step === 'rules') {
+    if (f.busy === 'reading') return ['Claude turns your sentence into depths.']
+    if (f.busy === 'saving') return ['Your rules are being sealed.']
+    if (!anyRule(f)) return ['A new shop knows nothing. Say what it may check.', 'say-rules']
+    if (f.rulesSaved) return ['These rules are saved. Go shopping.', 'save-rules']
+    return ['Move any fish you like, then save.', 'save-rules']
+  }
+  if (step === 'buy') {
+    if (order) return ['This order is placed. Look at the proof.', 'next']
+    if (f.busy === 'talking') return ['Your AI and the shop agree on an offer.']
+    if (f.lines.length) return ['The price comes from the contract. Do you approve?', 'approve']
+    return [isShirt(f) ? `Ask your AI to buy the ${goods()}.` : 'Ask your AI to get a ticket.', 'buy']
+  }
+  if (step === 'proof') {
+    if (f.busy === 'testing') return ['The contract gets a proof that was misused.', 'contract']
+    if (f.phase === 'rising') return ['Your device makes a proof.']
+    if (f.phase === 'ring') return ['The contract checks the proof.', 'contract']
+    if (f.cheats.length) return ['Refused by the contract. Try another, or go on.', 'next']
+    return [order?.order.state === 4 ? 'This proof is on the contract. Look inside.' : `The contract holds ${usd(f)}. Look inside, or go on.`, 'next']
+  }
+  if (step === 'parcel') {
+    if (f.busy === 'packing') return [isShirt(f) ? 'The parcel is on its way.' : 'The ticket is on its way.']
+    if (f.busy === 'waiting') return ['Three days go by.']
+    if (order?.order.state === 4) return ['The contract moved the money by itself.', 'next']
+    if (order?.order.state === 3) return ['This order is with the court.', 'next']
+    if (order?.order.state === 2) return f.packed === 'mismatch' ? ['Something is wrong. Take it to the court.', 'to-court'] : ['You are Ana again. Is all good?', 'arrived']
+    return ['Play the shop. Try the one that breaks the promise.', 'pack-mismatch']
+  }
+  if (step === 'court') {
+    if (f.busy === 'opening') return ['The case goes into the contracts of Kleros.']
+    if (f.busy === 'voting') return ['Three simulated jurors vote.', 'jurors']
+    if (f.busy === 'waiting') return ['The time to appeal goes by.']
+    if (order?.order.state === 4) return ['The ruling moved the money.', 'next']
+    if (order?.ruling !== undefined) return mustAccept(f).length > 1 ? ['No ruling. If both accept, each gets half.', 'accept'] : ['The side that lost can accept now.', 'accept']
+    if (order?.order.state === 3) return f.practice ? ['Play the simulated jurors. How do they vote?', 'jurors'] : ['The jurors have the case. This takes days.', 'case-text']
+    return ['Say what is wrong, then open a case.', 'open-case']
+  }
+  return ['Your numbers never left. Try something else.']
+}

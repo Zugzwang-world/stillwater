@@ -6,25 +6,33 @@
 //   await setRules('check and deliver'); await saveRules()
 //   await buy(); await approve(); await pack('mismatch'); await openCase(); await juror('no'); await accept()
 //
+// `drive.state()`, `drive.subscribe(fn)` and `drive.reset()` work without React. The state holds the step,
+// what is busy, the conversation (`lines`, `sent`), the last proof (`asked.answer.shown`), the order as the
+// contract has it, and what the contract said to each `cheat()`.
+//
+// The address opens a step from outside too, once it is reached: #/shop/facts, #/shop/rules, #/shop/buy,
+// #/shop/proof, #/shop/parcel, #/shop/court, #/shop/end, and the same after #/shop/club.
+//
 // To point at something on screen: document.querySelector('[data-guide="approve"]'), names in `Guide`.
 export {
   drive, useFlow, enter, goTo, startFresh, again, canOpen,
   fillAna, seal, sayRules, setRules, chooseSize, saveRules,
   buy, say, approve, decline,
-  openSheet, closeSheet, tryOldProof,
+  openSheet, closeSheet, cheat, tryOldProof,
   pack, arrived, refund, waitThreeDays,
   openCase, juror, accept, waitForFinalRuling,
   STEPS, retry,
 } from './flow.ts'
-export type { Flow, StepId, Place, Preset, Packing, JurorAnswer, Sheet, Phase, Busy, OrderView } from './flow.ts'
+export type { Flow, StepId, Place, Preset, Packing, JurorAnswer, Sheet, Phase, Busy, OrderView, Cheat, Attempt } from './flow.ts'
 
 /** Values of `data-guide` on the elements worth pointing at. */
 export type Guide =
   | 'rail' // the steps along the top
   | 'fish' | 'use-ana' | 'seal' // 1 facts
   | 'say-rules' | 'sizes' | 'depths' | 'learns' | 'save-rules' // 2 rules
-  | 'buy' | 'talk' | 'approval' | 'approve' // 3 buy
-  | 'contract' | 'proof-time' | 'received' | 'told' | 'old-proof' | 'next' // 4 proof
-  | 'pack' | 'pack-right' | 'pack-wrong' | 'pack-mismatch' | 'arrived' | 'refund' | 'silence' // 5 parcel
+  | `size-${string}` | `rule-${string}-${'never' | 'prove' | 'share'}` // size-M, rule-chest-prove, rule-birthday-never
+  | 'buy' | 'talk' | 'approval' | 'price' | 'question' | 'approve' | 'decline' // 3 buy
+  | 'contract' | 'proof-time' | 'received' | 'told' | 'cheats' | 'old-proof' | 'cheat-shop' | 'cheat-size' | 'cheat-answer' | 'next' // 4 proof
+  | 'pack' | 'pack-right' | 'pack-wrong' | 'pack-mismatch' | 'to-court' | 'arrived' | 'refund' | 'silence' // 5 parcel
   | 'statement' | 'open-case' | 'case-text' | 'jurors' | 'juror-yes' | 'juror-no' | 'juror-refuse' | 'accept' | 'final' // 6 court
   | 'end' | 'again' | 'to-club' | 'to-attack' // 7 end
