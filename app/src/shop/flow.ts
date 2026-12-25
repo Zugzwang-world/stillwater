@@ -44,6 +44,7 @@ export interface Flow {
   done: StepId[] // finished steps. Any of them can be opened again
   busy: Busy
   error: string // one plain sentence, or empty
+  way: string // the button under it
   typed: Record<number, string>
   words: Record<Word, string>
   sealed: boolean // what is typed is what is sealed
@@ -80,7 +81,7 @@ function start(place: Place): Flow {
   const v = getVault()
   const best = shop.choices.find((c) => fits(v, shop, c)) ?? shop.choices.find((c) => c.key === 'M') ?? shop.choices[0]
   return {
-    place, shop, net: null, practice: true, step: 'facts', done: [], busy: '', error: '',
+    place, shop, net: null, practice: true, step: 'facts', done: [], busy: '', error: '', way: '',
     typed: typedNow(), words: { ...v.words }, sealed: hasFacts(),
     rules: v.rules[shop.id] ?? { ...noRules(shop), choice: best.key }, rulesSaved: Boolean(v.rules[shop.id]), heard: '', recorded: false,
     lines: [], sent: [], phase: '', old: '', cheats: [], statement: '', accepted: [],
@@ -129,8 +130,8 @@ const unpack = (text: string) => JSON.parse(text, (_, v) => (v && typeof v === '
 const all = (): Record<string, any> => { try { return unpack(localStorage.getItem(KEY)!) ?? {} } catch { return {} } }
 function keep() {
   if (!flow.net) return
-  const { step, done, order, packed, statement, accepted, asked, lines, sent, phase, recorded } = flow
-  const mine = { step, done, orderId: order?.id, packed, statement, accepted, recorded, lines, sent, phase: phase === 'held' ? phase : '', asked: asked && { ...asked, shop: 0, choice: asked.choice.key, at: +asked.at } }
+  const { step, done, order, packed, statement, accepted, asked, lines, sent, phase, recorded, rules, rulesSaved } = flow
+  const mine = { ...(!rulesSaved && { rules }), step, done, orderId: order?.id, packed, statement, accepted, recorded, lines, sent, phase: phase === 'held' ? phase : '', asked: asked && { ...asked, shop: 0, choice: asked.choice.key, at: +asked.at } }
   const { run } = flow.net.deployment
   const others = Object.fromEntries(Object.entries(all()).filter(([k]) => k.startsWith(run))) // an older practice copy is gone
   try { localStorage.setItem(KEY, pack_({ ...others, [`${run}/${flow.place}`]: mine })) } catch { /* no room: only a reload would miss it */ }
@@ -150,6 +151,9 @@ async function restore(net: Net, place: Place) {
     const lost = !next.order && ['proof', 'parcel', 'court', 'end'].includes(step)
     next.step = lost ? 'buy' : step
     if (lost) next.done = next.done.filter((s) => s === 'facts' || s === 'rules')
+    if (rest.rules) next.rulesSaved = false // she was still moving the fish
+    // A talk without an order ended with the page: her agent has forgotten it, so it begins again.
+    if (!next.order) Object.assign(next, { lines: [], sent: [], recorded: false, asked: undefined, phase: '' })
   }
   flow = next
   set({})
@@ -213,11 +217,23 @@ const cleared = { recorded: false, lines: [], sent: [], phase: '' as Phase, aske
 let again_: (() => unknown) | undefined
 /** Does the step that failed once more. */
 export async function retry() { const f = again_; set({ error: '' }); await f?.() }
-function fail(e: unknown, once?: () => unknown) { again_ = once; set({ busy: '', error: sentence(e) }) }
+function fail(e: unknown, once?: () => unknown, way = 'Try again') { again_ = once; set({ busy: '', error: sentence(e), way }) }
 const sentence = (e: unknown) => {
   if (errorName(e) === 'TooLate') return 'The three days for a complaint are over.'
   const said = typeof e === 'string' ? e : inWords(e)
+  if (/\b(RPC|HTTP|JSON|fetch|gas|undefined|null|param\w*|revert\w*|0x\w+|\w*Error|function|properties)\b/i.test(said)) return 'That did not go through.'
   return /[.?]$/.test(said) ? said : `${said}.`
+}
+/** The practice chain can be busy with somebody else's jurors. Then it is asked again before anybody reads about it. */
+async function practise<N extends Parameters<typeof practiceStep>[1]>(net: Net, name: N, input: Parameters<typeof practiceStep<N>>[2]) {
+  for (let turn = 1; ; turn++) {
+    try { return await practiceStep(net, name, input) } catch (e) {
+      if (turn === 4) throw e
+      await new Promise((go) => setTimeout(go, turn * 1500))
+      await reread().catch(() => {})
+      if (name === 'jurors' && flow.order?.ruling !== undefined) return
+    }
+  }
 }
 /** Runs one action: says that it is busy, and turns a failure into one sentence with a way on. */
 async function run(busy: Busy, what: (net: Net) => Promise<void>, once: () => unknown) {
@@ -233,11 +249,9 @@ export const typeFact = (n: number, text: string) => set({ typed: { ...flow.type
 export const typeWord = (w: Word, text: string) => set({ words: { ...flow.words, [w]: text }, sealed: false, error: '' })
 /** Fills in the example. The fish appear one after the other. */
 export async function fillAna() {
-  for (const n of [...factLines, 'name', 'address'] as (number | Word)[]) {
-    if (typeof n === 'number') typeFact(n, anaFacts[n]); else typeWord(n, anaWords[n])
-    await beat(90)
-  }
-  await beat(500)
+  // All at once, so that nobody can seal half of Ana. The screen lights the fish up one after the other.
+  set({ typed: { ...flow.typed, ...anaFacts }, words: { ...anaWords }, sealed: false, error: '' })
+  await beat(1200)
 }
 /** Saves the facts and seals them on this device. */
 export const seal = () => run('sealing', async (net) => {
@@ -277,6 +291,7 @@ export const saveRules = () => run('saving', async (net) => {
 /** For the delivery: her name and address go to this shop, and nothing else changes. */
 export async function shareForDelivery() {
   if (!flow.net) return
+  if (!getVault().words.name || !getVault().words.address) throw new Error('Your vault has no name and address yet.')
   const rules: Rules = { ...rulesFor(getVault(), flow.shop), words: { name: 'share', address: 'share' } }
   await sealRules(flow.net, flow.shop, rules)
   set({ rules, rulesSaved: true })
@@ -317,7 +332,7 @@ export async function approve({ share = false } = {}) {
   const { approval } = chat()
   if (!approval || flow.busy) return
   const before = chat().paid.length
-  try { if (share) await shareForDelivery() } catch (e) { return fail(e, () => approve({ share })) }
+  try { if (share) await shareForDelivery() } catch (e) { return getVault().words.address && getVault().words.name ? fail(e, () => approve({ share })) : fail(e, () => goTo('facts'), 'Open my facts') }
   finish()
   set({ step: 'proof', phase: 'rising', busy: 'proving', error: '', asked: undefined, old: '', cheats: [], order: undefined })
   await beat(1300)
@@ -347,8 +362,22 @@ export async function openSheet(sheet: Sheet) { set({ sheet }); await beat(500) 
 export async function closeSheet() { set({ sheet: undefined }); await beat(250) }
 
 /** What each trick runs into, in plain words. The contract's own answer stands beside it. */
-export const refusedBecause: Record<Cheat, string> = {
-  'old proof': 'the rules have changed since', 'other shop': 'it was made for one shop', 'other size': 'it answers one question',
+/** The reason in words. It goes by what the contract answered, not by what we expected. */
+export const refusedBecause = (a: Attempt, shop: Shop) =>
+  a.answer === 'OldProof' ? (a.cheat === 'old proof' ? 'the rules have changed since' : 'somebody has just changed the list')
+    : a.cheat === 'other shop' ? `it was made for ${shop.name}` : a.cheat === 'other size' ? 'it answers one question' : 'the proof does not hold'
+/** Another shop, on the same list, that sells exactly the same thing for the same price. */
+const copies = new Map<string, bigint>()
+async function sameOfferElsewhere(net: Net, shop: Shop, choice: Choice, termsId: bigint) {
+  const key = `${net.deployment.run}/${termsId}`
+  if (!copies.has(key)) {
+    const other = shops.find((s) => s.id !== shop.id)
+    if (!other || !flow.practice) throw new Error('There is no other shop to try it on here.')
+    const terms = await net.s.terms(termsId)
+    copies.set(key, await net.s.postTerms(net.deployment.people.shops[other.id], { ...terms, asks: choice.offer.asks }))
+    if ((await net.s.terms(copies.get(key)!)).asks !== terms.asks) throw new Error('The copy of the offer asks something else.')
+  }
+  return copies.get(key)!
 }
 /** Makes a fresh proof, checks that it counts, and then misuses it. Nothing is paid. */
 export const cheat = (what: Cheat) => run('testing', async (net) => {
@@ -367,11 +396,11 @@ export const cheat = (what: Cheat) => run('testing', async (net) => {
     show('trick'); await beat(1300)
     try { answer = await send(a.termsId) } finally { await sealRules(net, shop, saved) } // her rule goes back
   } else {
-    const other = what === 'other shop' ? shops.find((s) => s.id !== shop.id) : shop
-    const size = what === 'other shop' ? other?.choices[0] : shop.choices.find((c) => c.key !== saved.choice)
-    if (!other || !size) throw new Error('There is nothing else to try it on here.')
+    const size = shop.choices.find((c) => c.key !== saved.choice)
+    if (what === 'other size' && !size) throw new Error('There is no other size to try it on here.')
+    const elsewhere = what === 'other shop' ? await sameOfferElsewhere(net, shop, a.choice, a.termsId) : BigInt(net.deployment.offers[shop.id][size!.key])
     show('trick'); await beat(1100)
-    answer = await send(BigInt(net.deployment.offers[other.id][size.key]))
+    answer = await send(elsewhere)
   }
   if (!answer) throw new Error('The contract took it. That should not happen.')
   show('refused', answer); await beat(1000)
@@ -423,7 +452,7 @@ export const arrived = () => run('settling', async (net) => { await net.s.deal.s
 export const refund = () => run('settling', async (net) => { await net.s.deal.send(flow.order!.terms.shop, 'refund', [orderId()]); await maybeEnd() }, refund)
 /** Nobody says anything. Before packing the buyer gets the money back, after it the shop is paid. */
 export const waitThreeDays = () => run('waiting', async (net) => {
-  await Promise.all([beat(1800), practiceStep(net, 'wait', { seconds: 3 * 86_400 + 60 })])
+  await Promise.all([beat(1800), practise(net, 'wait', { seconds: 3 * 86_400 + 60 })])
   await net.s.deal.send(flow.order!.terms.shop, 'settleByTime', [orderId()])
   await maybeEnd()
 }, waitThreeDays)
@@ -441,7 +470,7 @@ export const openCase = (text = flow.statement) => run('opening', async (net) =>
 }, () => openCase(text))
 /** The simulated jurors, answered by the visitor. The case itself runs in Kleros' own contracts. */
 export const juror = (answer: JurorAnswer) => run('voting', async (net) => {
-  await Promise.all([beat(2200), practiceStep(net, 'jurors', { caseId: String(flow.order!.order.disputeId), answer: { yes: 1, no: 2, refuse: 0 }[answer] })])
+  await Promise.all([beat(2200), practise(net, 'jurors', { caseId: String(flow.order!.order.disputeId), answer: { yes: 1, no: 2, refuse: 0 }[answer] })])
   await reread(); await beat(1300)
 }, () => juror(answer))
 
@@ -462,7 +491,7 @@ export const accept = (who?: 'buyer' | 'shop') => run('settling', async (net) =>
 }, () => accept(who))
 /** Nobody accepts. After 37 hours the time to appeal is over and the ruling is final. */
 export const waitForFinalRuling = () => run('waiting', async (net) => {
-  await Promise.all([beat(1800), practiceStep(net, 'wait', { seconds: 37 * 3600 })])
+  await Promise.all([beat(1800), practise(net, 'wait', { seconds: 37 * 3600 })])
   await net.s.deal.send(net.deployment.people.ana, 'settleByRuling', [orderId()])
   await maybeEnd()
 }, waitForFinalRuling)

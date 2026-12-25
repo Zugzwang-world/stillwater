@@ -108,7 +108,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (order?.order.state === 4) return ['The contract moved the money by itself.', 'next']
     if (order?.order.state === 3) return ['This order is with the court.', 'next']
     if (order?.order.state === 2) return f.packed === 'mismatch' ? ['Something is wrong. Take it to the court.', 'to-court'] : ['You are Ana again. Is all good?', 'arrived']
-    return ['Play the shop. Try the one that breaks the promise.', 'pack-mismatch']
+    return [`Play the ${isShirt(f) ? 'shop' : 'club'}. Try the one that breaks the promise.`, 'pack-mismatch']
   }
   if (step === 'court') {
     if (f.busy === 'opening') return ['The case goes into the contracts of Kleros.']

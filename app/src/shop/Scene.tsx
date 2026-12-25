@@ -18,8 +18,8 @@ function Standing({ z, step, who, w, h, name, above, children, reflection, front
       style={{ width: w, height: h, transform: `translate(${at.x - w / 2}px, ${lineY(z, step) - h + (at.on || !rise ? 0 : 40)}px) scale(${at.s})` }}>
       <div className="s-reflection">{reflection ?? children}</div>
       {children}{front}
-      {name && above && <span className="s-name s-above" style={{ fontSize: `${15 / at.s}px` }}>{above}</span>}
-      {name && <span className="s-name" style={{ fontSize: `${15 / at.s}px` }}>{name}</span>}
+      {name && above && <span className="s-name s-above" style={{ fontSize: `${(isPhone(z) ? 15 : 19) / at.s}px` }}>{above}</span>}
+      {name && <span className="s-name" style={{ fontSize: `${(isPhone(z) ? 15 : 19) / at.s}px` }}>{name}</span>}
     </div>
   )
 }
@@ -40,7 +40,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
   return (
     <>
       <div className="s-sky" aria-hidden="true" style={{ height: line + 20 }}>
-        <span className="s-sun" style={{ transform: `translate(${z.w * (phone ? .82 : sun[f.step][0])}px, ${line - (phone ? .5 : sun[f.step][1]) * line}px)` }} />
+        <span className="s-sun" style={{ transform: `translate(${z.w * (!phone ? sun[f.step][0] : f.step === 'court' ? .13 : .82)}px, ${line - (!phone ? sun[f.step][1] : f.step === 'end' ? .33 : .5) * line}px) scale(${phone ? 1 : Math.min(1, z.h / 900)})` }} />
       </div>
       <div className="s-horizon" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}><Hills /></div>
       <div className="s-water" aria-hidden="true" style={{ transform: `translateY(${line}px)` }}>
@@ -56,7 +56,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
       <Standing z={z} step={stage(f)} who="contract" w={300} h={260} name={f.step === 'end' || (phone && f.step === 'court') || (f.step === 'proof' && f.phase !== 'held') ? undefined : f.step === 'proof' && !settled ? `The contract holds ${price.toFixed(2)} USDC` : 'The contract'}
         front={<>
           <span className="s-guide-spot" data-guide="contract" />
-          {lit && f.step === 'proof' && o && <span className="s-fits">{o.choice.learns}</span>}
+          {lit && f.step === 'proof' && o && <span className="s-fits">{o.choice.learns.replace(/^you are /, '')}</span>}
         </>}>
         <Contract lit={lit || (f.step === 'end' && Boolean(o))} bad={f.step === 'proof' && f.busy === 'testing' && f.cheats.at(-1)?.stage === 'refused'} />
       </Standing>
@@ -96,7 +96,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
   )
 }
 /** The sun climbs with the steps. Across, then how high of the sky. */
-const sun: Record<StepId, [number, number]> = { facts: [.6, .36], rules: [.6, .3], buy: [.5, .5], proof: [.71, .56], parcel: [.6, .62], court: [.66, .74], end: [.76, .7] }
+const sun: Record<StepId, [number, number]> = { facts: [.74, .34], rules: [.6, .3], buy: [.52, .5], proof: [.71, .42], parcel: [.62, .5], court: [.94, .6], end: [.74, .56] }
 
 const short = (n: number, value: string) => (factLines.includes(n) && facts[n].read(value) !== null && n >= 8 ? (n === 8 ? value.slice(0, 4) : value) : value)
 

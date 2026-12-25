@@ -1,14 +1,14 @@
 // What opens on a tap: everything the shop received, everything Claude was sent, every word of the
 // talk, and what the jurors read. Real data from this run, the short version first.
 import { useEffect, useRef, type ReactNode } from 'react'
-import { facts, PIN } from '../facts.ts'
+import { facts } from '../facts.ts'
 import { Fish } from '../look/Fish.tsx'
 import { readable, searchLog } from '../logSearch.ts'
 import { inbox, rangeText } from '../orders.ts'
 import { useVault, vaultFor } from '../vaultStore.ts'
 import { photo, vendor, type PhotoKind } from '../vendor/vendor.ts'
 import { closeSheet, type Flow } from './flow.ts'
-import { fishName, movable, school, shortName, type FishId } from './layout.ts'
+import { fishName, school, shortName, type FishId } from './layout.ts'
 import { goods, isShirt, measured } from './words.ts'
 
 const brief = (n: bigint) => { const t = n.toString(16); return t.length > 18 ? `${t.slice(0, 8)}…${t.slice(-6)}` : t }
@@ -126,4 +126,3 @@ function Case({ f }: { f: Flow }) {
     </>
   )
 }
-export const asksNothingElse = (f: Flow) => [...movable(f.shop), PIN]

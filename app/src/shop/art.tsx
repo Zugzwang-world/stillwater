@@ -39,7 +39,7 @@ export function Ticket({ size = 120, mark = 'Sunday night' }: { size?: number; m
       <path d="M6 10 H144 V36 A11 11 0 0 0 144 58 V84 H6 V58 A11 11 0 0 0 6 36 Z" fill={c.paper} stroke={c.ink} strokeWidth="3" strokeLinejoin="round" />
       <path d="M44 14 V80" stroke={c.line} strokeWidth="3" strokeDasharray="5 6" />
       <circle cx="26" cy="47" r="8" fill={c.water} />
-      <text x="94" y="44" textAnchor="middle" fill={c.ink} style={{ font: '700 14px var(--display)' }}>{mark}</text>
+      <text x="92" y="44" textAnchor="middle" fill={c.ink} style={{ letterSpacing: '-.02em', font: '700 13px var(--display)' }}>{mark}</text>
       <text x="94" y="63" textAnchor="middle" fill={c.soft} style={{ font: '500 13px var(--display)' }}>one entry</text>
     </svg>
   )

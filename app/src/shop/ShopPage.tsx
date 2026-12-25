@@ -50,7 +50,7 @@ function Rail({ f }: { f: Flow }) {
           </li>
         ))}
       </ol>
-      {f.practice && <p>Practice money{vendor.placeholder && !f.place.startsWith('club') ? ', made-up shop' : ''}</p>}
+      {f.practice && <p>Practice money{f.place === 'club' ? ', made-up club' : vendor.placeholder ? ', made-up shop' : ''}</p>}
     </nav>
   )
 }
@@ -59,7 +59,7 @@ function Trouble({ f }: { f: Flow }) {
   return (
     <div className="s-trouble" role="alert">
       <p>{f.error}</p>
-      <div className="s-row"><button type="button" className="btn" onClick={() => retry()}>Try again</button><button type="button" className="s-quiet" onClick={() => startFresh()}>Start fresh</button></div>
+      <div className="s-row"><button type="button" className="btn" onClick={() => retry()}>{f.way}</button><button type="button" className="s-quiet" onClick={() => startFresh()}>Start fresh</button></div>
     </div>
   )
 }
