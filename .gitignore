@@ -7,6 +7,6 @@ dist/
 .vercel/
 .DS_Store
 *.log
-*.zkey
+.zk/**/*.zkey
 *.ptau
 .zk/

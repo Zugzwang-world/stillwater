@@ -2,7 +2,7 @@
 // the real Kleros contracts: it delivers a random number, lets Kleros draw real staked jurors, and
 // votes in their name. Only the votes and the random number are made up. The case, the draw, the
 // count, the ruling and the payment run through the same contracts as on Arbitrum One.
-import { parseAbi, parseEther, type Address } from 'viem'
+import { keccak256, parseAbi, parseEther, toHex, type Address } from 'viem'
 import { passTime, type Chain } from './chain.ts'
 
 const coreAbi = parseAbi([
@@ -68,7 +68,7 @@ export async function court(chain: Chain, core: Address) {
     const rng: Address = await read(sortition, sortitionAbi, 'rng')
     const coordinator: Address = await read(rng, rngAbi, 's_vrfCoordinator')
     const request: bigint = await read(rng, rngAbi, 'lastRequestId')
-    const random = BigInt(`0x${Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex')}`)
+    const random = BigInt(keccak256(toHex(caseId))) // the same draw every run, so practice stays quick
     await as(coordinator, rng, rngAbi, 'rawFulfillRandomWords', [request, [random]])
     await as(anyone, sortition, sortitionAbi, 'passPhase')
 

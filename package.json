@@ -6,14 +6,20 @@
   "description": "Your AI shops for you. Each shop learns one fact, with proof that you allowed it.",
   "scripts": {
     "build:contracts": "forge build --root contracts",
-    "kleros": "npm run -s build:contracts && node practice/kleros-and-back.ts"
+    "kleros": "npm run -s build:contracts && node practice/kleros-and-back.ts",
+    "proof": "npm run -s build:contracts && node practice/proof.ts",
+    "circuit": "./zk/setup.sh",
+    "types": "tsc --noEmit"
   },
   "dependencies": {
+    "snarkjs": "0.8.1",
     "viem": "2.58.15"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "5.6.1",
     "@types/node": "^26.6.10",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.2.0",
     "typescript": "^7.0.2"
   }
 }

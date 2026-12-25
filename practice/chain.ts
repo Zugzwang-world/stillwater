@@ -24,8 +24,9 @@ export async function startPracticeChain(port = 8545) {
   const url = `http://127.0.0.1:${port}`
   // Chain ID 31337, not Arbitrum's, so nothing signed in practice is valid on the real network.
   // The block is fixed so that anvil can keep what it has fetched, which makes later runs quick.
-  const args = ['--fork-url', process.env.ARBITRUM_RPC ?? 'https://arb1.arbitrum.io/rpc', '--chain-id', '31337',
-    '--fork-block-number', process.env.ARBITRUM_BLOCK ?? '536460900',
+  // This public node still serves old blocks. Arbitrum's own drops them after a few hours.
+  const args = ['--fork-url', process.env.ARBITRUM_RPC ?? 'https://arbitrum-one.public.blastapi.io', '--chain-id', '31337',
+    '--fork-block-number', process.env.ARBITRUM_BLOCK ?? String(536460900 + (port % 100)), // one block per run, so runs side by side keep their own cache
     '--port', String(port), '--hardfork', 'prague', '--silent']
   const node = spawn('anvil', args, { stdio: 'ignore' })
   process.on('exit', () => node.kill('SIGINT')) // SIGINT lets anvil save what it fetched
@@ -49,7 +50,8 @@ export function connect(url: string) {
 export type Chain = ReturnType<typeof connect>
 
 export function artifact(name: string): { abi: Abi; bytecode: Hex } {
-  const file = new URL(`../contracts/out/${name}.sol/${name}.json`, import.meta.url)
+  const contract = name === 'Verifier' ? 'Groth16Verifier' : name // snarkjs picks that name
+  const file = new URL(`../contracts/out/${name}.sol/${contract}.json`, import.meta.url)
   const json = JSON.parse(readFileSync(file, 'utf8'))
   return { abi: json.abi, bytecode: json.bytecode.object }
 }

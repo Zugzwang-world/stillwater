@@ -5,6 +5,8 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {IDisputeResolver, IKlerosCore, IEvidenceModule} from "../interfaces/IKleros.sol";
+import {SharedList} from "./SharedList.sol";
+import {Groth16Verifier} from "./Verifier.sol";
 
 /// Holds the payment for an order until both sides agree, or until Kleros rules.
 contract Deal {
@@ -25,7 +27,21 @@ contract Deal {
         uint96 price; // USDC, 6 decimals
         string title; // "Linen shirt, size M"
         string pledge; // what the shop says it will deliver, in words a juror can check
-        string question; // asked so that "yes" means the shop kept its promise
+        string jurorQuestion; // asked so that "yes" means the shop kept its promise
+        uint256 asks; // what the shop asks the buyer's vault, packed; 0 if it asks nothing
+    }
+
+    /// "Is this fact between low and high?" The vault answers with a proof, never with the number.
+    struct Ask {
+        uint8 fact; // the fact's number in the vault, from 1; 0 leaves the line empty
+        uint32 low;
+        uint32 high;
+    }
+
+    struct Proof {
+        uint256[4] a;
+        uint256[8] b;
+        uint256[4] c;
     }
 
     struct Order {
@@ -35,6 +51,7 @@ contract Deal {
         uint8 shopAccepted;
         uint96 amount;
         uint256 termsId;
+        uint256 proven; // the asks the buyer's vault answered yes to, packed; 0 if none
         uint256 disputeId; // the case number at Kleros
         uint256 localId; // the same case inside Kleros' resolver
     }
@@ -50,11 +67,14 @@ contract Deal {
     IDisputeResolver public immutable resolver;
     IKlerosCore public immutable core;
     IEvidenceModule public immutable evidence;
+    SharedList public immutable list;
+    Groth16Verifier public immutable verifier;
     bytes public courtData; // court, jurors, dispute kit
     string public policyURI; // the rules jurors follow
 
     Terms[] private _terms;
     Order[] private _orders;
+    mapping(uint256 tag => bool) public tagUsed;
 
     event TermsPosted(uint256 indexed termsId, address indexed shop, string title);
     event OrderPaid(uint256 indexed orderId, uint256 indexed termsId, address indexed buyer, uint256 amount);
@@ -65,6 +85,10 @@ contract Deal {
     error NotAllowed();
     error WrongState();
     error UnsafeText();
+    error BadAsk();
+    error ProofNeeded();
+    error AnswerAlreadyUsed();
+    error ProofRefused();
     error FeeTooLow(uint256 needed);
     error NoRulingYet();
     error RefundFailed();
@@ -73,6 +97,8 @@ contract Deal {
         IERC20 usdc_,
         IDisputeResolver resolver_,
         IEvidenceModule evidence_,
+        SharedList list_,
+        Groth16Verifier verifier_,
         uint256 courtId,
         uint256 jurors,
         string memory policyURI_
@@ -81,34 +107,83 @@ contract Deal {
         resolver = resolver_;
         core = IKlerosCore(resolver_.arbitrator());
         evidence = evidence_;
+        list = list_;
+        verifier = verifier_;
         courtData = abi.encode(courtId, jurors, uint256(1)); // 1 is the classic dispute kit
         policyURI = policyURI_;
     }
 
     // ---------------------------------------------------------------- the order
 
-    function postTerms(uint96 price, string calldata title, string calldata pledge, string calldata question)
-        external
-        returns (uint256 termsId)
-    {
+    /// The shop fixes its promise and its questions here, before any buyer's assistant hears of it.
+    function postTerms(
+        uint96 price,
+        string calldata title,
+        string calldata pledge,
+        string calldata jurorQuestion,
+        Ask[4] calldata asks
+    ) external returns (uint256 termsId) {
         _requirePlainText(title);
         _requirePlainText(pledge);
-        _requirePlainText(question);
+        _requirePlainText(jurorQuestion);
+        uint256 packed;
+        for (uint256 i = 0; i < 4; i++) {
+            Ask calldata q = asks[i];
+            if (q.fact == 0) continue;
+            if (q.fact > 12 || q.low > q.high || q.high >= 1 << 20) revert BadAsk();
+            packed |= (uint256(q.fact) | uint256(q.low) << 4 | uint256(q.high) << 24) << (44 * i);
+        }
         termsId = _terms.length;
-        _terms.push(Terms(msg.sender, price, title, pledge, question));
+        _terms.push(Terms(msg.sender, price, title, pledge, jurorQuestion, packed));
         emit TermsPosted(termsId, msg.sender, title);
     }
 
+    /// Pays for an order whose shop asks nothing.
     function pay(uint256 termsId) external returns (uint256 orderId) {
-        Terms storage t = _terms[termsId];
+        if (_terms[termsId].asks != 0) revert ProofNeeded();
+        return _pay(termsId, 0);
+    }
+
+    /// Pays for an order and answers the shop's questions, both or neither.
+    /// `keep` has one bit per question: the buyer chooses which measurements count for her.
+    function payWithProof(uint256 termsId, uint8 keep, uint256 number, uint256 tag, Proof calldata proof)
+        external
+        returns (uint256 orderId)
+    {
+        uint256 question = questionFor(termsId, keep);
+        if (question == 0) revert ProofNeeded();
+        if (tagUsed[tag]) revert AnswerAlreadyUsed();
+        uint256 ref = orderRef(termsId, keep, msg.sender, number);
+        uint256[5] memory shown = [tag, list.root(), uint256(uint160(_terms[termsId].shop)), question, ref];
+        if (!verifier.verifyProof(proof.a, proof.b, proof.c, shown)) revert ProofRefused();
+        tagUsed[tag] = true;
+        return _pay(termsId, question);
+    }
+
+    /// The shop's posted questions, without the ones the buyer leaves out.
+    function questionFor(uint256 termsId, uint8 keep) public view returns (uint256 question) {
+        uint256 asks = _terms[termsId].asks;
+        for (uint256 i = 0; i < 4; i++) {
+            if (keep & (1 << i) != 0) question |= asks & (((1 << 44) - 1) << (44 * i));
+        }
+    }
+
+    /// Ties an answer to one buyer and one order on this contract. `number` lets her order again.
+    function orderRef(uint256 termsId, uint8 keep, address buyer, uint256 number) public view returns (uint256) {
+        return uint256(keccak256(abi.encode(block.chainid, address(this), termsId, keep, buyer, number))) >> 3;
+    }
+
+    function _pay(uint256 termsId, uint256 proven) private returns (uint256 orderId) {
+        uint96 price = _terms[termsId].price;
         orderId = _orders.length;
         Order storage o = _orders.push();
         o.buyer = msg.sender;
         o.state = State.Paid;
-        o.amount = t.price;
+        o.amount = price;
         o.termsId = termsId;
-        usdc.safeTransferFrom(msg.sender, address(this), t.price);
-        emit OrderPaid(orderId, termsId, msg.sender, t.price);
+        o.proven = proven;
+        usdc.safeTransferFrom(msg.sender, address(this), price);
+        emit OrderPaid(orderId, termsId, msg.sender, price);
     }
 
     // ---------------------------------------------------------------- the court
@@ -224,7 +299,7 @@ contract Deal {
             '","description":"',
             description,
             '","question":"',
-            t.question,
+            t.jurorQuestion,
             '","answers":',
             answers,
             ',"policyURI":"',

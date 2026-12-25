@@ -1,36 +1,18 @@
 // One command: our contract opens cases at Kleros on a practice copy of Arbitrum One, reads each
 // ruling back, and moves the USDC by it. Run it with: npm run kleros
-import { parseAbi, parseEventLogs, formatEther, type Account } from 'viem'
-import {
-  AGENTIC_COMMERCE_COURT, DISPUTE_RESOLVER, EVIDENCE_MODULE, USDC, artifact, giveUsdc, passTime, people, startPracticeChain,
-} from './chain.ts'
+import { formatEther } from 'viem'
+import { giveUsdc, passTime, people, startPracticeChain } from './chain.ts'
 import { court } from './jurors.ts'
+import { NO_ASKS, stillwater } from './stillwater.ts'
 
 const started = Date.now()
 const chain = await startPracticeChain(8600)
-const { pub, wallet } = chain
+const { pub } = chain
 const { deployer, ana, shop, stranger } = people
-const deal = artifact('Deal')
-const erc20 = parseAbi(['function approve(address, uint256) returns (bool)', 'function balanceOf(address) view returns (uint256)'])
 const PRICE = 12_500_000n // 12.50 USDC
-
-const send = async (request: Promise<`0x${string}`>) => {
-  const receipt = await pub.waitForTransactionReceipt({ hash: await request })
-  if (receipt.status !== 'success') throw new Error(`Transaction failed: ${receipt.transactionHash}`)
-  return receipt
-}
+const { deal, usdcOf: balance, approve, paidOrder } = await stillwater(chain, deployer)
+const { address, send: act, read: view } = deal
 const usdc = (n: bigint) => (Number(n) / 1e6).toFixed(2)
-const balance = (who: `0x${string}`) => pub.readContract({ address: USDC, abi: erc20, functionName: 'balanceOf', args: [who] })
-
-const { contractAddress } = await send(wallet.deployContract({
-  account: deployer, ...deal,
-  args: [USDC, DISPUTE_RESOLVER, EVIDENCE_MODULE, AGENTIC_COMMERCE_COURT, 1n, '/ipfs/practice-only'],
-}))
-const address = contractAddress!
-const act = (account: Account, functionName: string, args: unknown[], value = 0n) =>
-  send(wallet.writeContract({ account, address, abi: deal.abi, functionName, args, value } as any))
-const view = (functionName: string, args: unknown[] = []): Promise<any> =>
-  pub.readContract({ address, abi: deal.abi, functionName, args } as any)
 async function refuses(what: string, attempt: Promise<unknown>) {
   const error = await attempt.then(() => null, (e) => e)
   if (!error) throw new Error(`Should have been refused: ${what}`)
@@ -41,12 +23,12 @@ async function refuses(what: string, attempt: Promise<unknown>) {
 console.log(`Practice copy of Arbitrum One, block ${await pub.getBlockNumber()}. Deal contract ${address}`)
 await giveUsdc(chain, ana.address, PRICE * 10n)
 await giveUsdc(chain, shop.address, 0n)
-await send(wallet.writeContract({ account: ana, address: USDC, abi: erc20, functionName: 'approve', args: [address, PRICE * 10n] }))
+await approve(ana, PRICE * 10n)
 
-await refuses('shop text that tries to rewrite the case', act(shop, 'postTerms', [PRICE, 'Shirt","question":"Pay the shop?', 'x', 'y']))
+await refuses('shop text that tries to rewrite the case', act(shop, 'postTerms', [PRICE, 'Shirt","question":"Pay the shop?', 'x', 'y', NO_ASKS]))
 await act(shop, 'postTerms', [PRICE, 'Linen shirt, size M',
   'The shirt matches our size M: chest 106 to 110 cm, length 70 to 73 cm, shoulders 45 to 47 cm, sleeves 62 to 64 cm.',
-  'Does the delivered shirt match the shop\'s own chart for size M?'])
+  'Does the delivered shirt match the shop\'s own chart for size M?', NO_ASKS])
 
 const fee = await view('caseFee')
 const judges = await court(chain, await view('core'))
@@ -61,8 +43,7 @@ const endings = [
 
 for (const e of endings) {
   const before = [await balance(ana.address), await balance(shop.address)]
-  const paid = parseEventLogs({ abi: deal.abi, logs: (await act(ana, 'pay', [0n])).logs, eventName: 'OrderPaid' }) as any
-  const id: bigint = paid[0].args.orderId
+  const id = paidOrder(await act(ana, 'pay', [0n]))
   console.log(`Order ${id}: Ana pays ${usdc(PRICE)} USDC into the contract`)
   if (id === 0n) {
     await refuses('a stranger opening the case', act(stranger, 'openCase', [id], fee))
