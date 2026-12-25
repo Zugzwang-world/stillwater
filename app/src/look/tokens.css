@@ -1,0 +1,16 @@
+/* The look, in one place. Above the water: celadon mist. Below it: mo hom indigo. */
+:root {
+  --mist: #e4f1ec; --mist-2: #cfe5dd; --paper: #fbfdfc; --ink: #0d1440; --soft: #4d5880; --line: #b9d2ca;
+  --water: #2433a8; --water-2: #18237c; --deep: #0b1145; --bottom: #070b2e;
+  --on-water: #eef2ff; --on-water-soft: #a9b4ea;
+  --fact: #ffb21a; --fact-2: #e08a00;   /* marigold: a fact that is hers */
+  --proof: #35d0a5; --proof-2: #0b7f66; /* jade: a proof */
+  --leak: #f0412e; --leak-2: #b3220f;   /* songthaew red: a leak, or a wrong shirt */
+  --agent: #ff6b9a; --agent-2: #c7326a; /* bougainvillea: her agent */
+  --sky-hour: #3b4bb8; --sky-night: #0a0f3a; --sky-first: #bfe3dc; --sky-sun: #ffd38a;
+  --display: 'Bai Jamjuree', 'Anuphan Variable', system-ui, sans-serif;
+  --text: 'Anuphan Variable', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --edge: 4px; --gap: clamp(16px, 2.4vw, 32px); --side: clamp(20px, 5vw, 80px);
+  --h1: clamp(42px, 7.6vw, 120px); --h2: clamp(34px, 5vw, 76px); --h3: clamp(22px, 2.2vw, 32px); --body: clamp(17px, 1.25vw, 20px);
+}

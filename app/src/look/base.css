@@ -1,0 +1,31 @@
+@import '@fontsource/bai-jamjuree/500.css';
+@import '@fontsource/bai-jamjuree/600.css';
+@import '@fontsource/bai-jamjuree/700.css';
+@import '@fontsource-variable/anuphan/wght.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--mist); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 var(--body)/1.5 var(--text); color: var(--ink); overflow-x: clip; }
+.d1, .d2, .d3 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+.d1 { font-size: var(--h1); line-height: .96; }
+.d2 { font-size: var(--h2); line-height: 1; }
+.d3 { font-size: var(--h3); line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
+.under { color: var(--on-water); background: var(--deep); }
+.btn { font: 600 17px/1 var(--text); padding: 15px 22px; border: 0; border-radius: var(--edge); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-flex; gap: 10px; align-items: center; transition: transform .25s var(--ease), background .25s var(--ease); }
+.btn:hover:not(:disabled) { background: var(--water); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.light { background: var(--paper); color: var(--ink); }
+.btn.fact { background: var(--fact); color: var(--ink); }
+.btn.plain { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+:focus-visible { outline: 3px solid var(--fact); outline-offset: 3px; }
+.top { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--side); color: var(--on-water); pointer-events: none; }
+.top a, .top button { pointer-events: auto; }
+.top.on-mist { color: var(--ink); }
+.top .home { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: -.02em; }
+.top nav { display: flex; gap: clamp(12px, 2vw, 28px); font-weight: 500; font-size: 16px; }
+.top nav a { color: inherit; text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+.top nav a:hover, .top nav a[aria-current] { border-color: var(--fact); }
+@media (max-width: 720px) { .top nav a.wide { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

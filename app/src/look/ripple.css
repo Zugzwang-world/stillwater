@@ -1,0 +1,11 @@
+.ripple { position: relative; display: inline-block; pointer-events: none; }
+.ripple i { position: absolute; inset: 0; border: 3px solid currentColor; border-radius: 50%; opacity: 0; transform: scale(.08); animation: ring 2.6s var(--ease) both; }
+.ripple i:nth-child(2) { animation-delay: .35s; border-width: 2px; }
+.ripple i:nth-child(3) { animation-delay: .7s; border-width: 1.5px; }
+.ripple[data-loop] i { animation-iteration-count: infinite; animation-duration: 4.2s; }
+@keyframes ring { 0% { opacity: 0; transform: scale(.08); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.waterline { display: block; width: 100%; height: 12px; overflow: hidden; }
+.waterline path { animation: drift 14s linear infinite; }
+@keyframes drift { to { transform: translateX(-600px); } }
+.fish-tail { animation: swish 1.6s ease-in-out infinite alternate; }
+@keyframes swish { from { transform: scaleX(1) skewY(-4deg); } to { transform: scaleX(.82) skewY(4deg); } }

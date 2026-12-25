@@ -1,47 +1,43 @@
-import { useEffect, useState } from 'react'
-import { connect, inWords, type Net } from './net.ts'
-import type { Asked } from './orders.ts'
-import { shops } from './shops.ts'
-import { settleIn } from './vaultStore.ts'
-import { AssistantScreen } from './screens/Assistant.tsx'
-import { AttackScreen } from './screens/Attack.tsx'
-import { OrdersScreen } from './screens/Orders.tsx'
-import { RulesScreen } from './screens/Rules.tsx'
-import { VaultScreen } from './screens/Vault.tsx'
+// The shell: one page, five doors. Each door is a folder of its own, loaded when it is opened.
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Logo } from './look/Logo.tsx'
 
-const read = () => location.hash.replace(/^#\/?/, '') || 'vault'
+const doors = {
+  story: lazy(() => import('./story/Story.tsx')),
+  shop: lazy(() => import('./shop/ShopPage.tsx')),
+  judge: lazy(() => import('./judge/JudgePage.tsx')),
+  layers: lazy(() => import('./layers/LayersPage.tsx')),
+  attack: lazy(() => import('./compare/AttackPage.tsx')),
+  old: lazy(() => import('./screens/Old.tsx')), // the plain working screens, until the new ones have everything
+}
+type Door = keyof typeof doors
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', true], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
+
+/** `#/shop/club` gives ['shop', 'club']. */
+export const useRoute = () => {
+  const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+  const [parts, setParts] = useState(read)
+  useEffect(() => { const on = () => { setParts(read()); scrollTo(0, 0) }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on) }, [])
+  return parts
+}
+
+class Catch extends Component<{ children: ReactNode }, { broken: boolean }> {
+  state = { broken: false }
+  static getDerivedStateFromError() { return { broken: true } }
+  render() { return this.state.broken ? <main style={{ padding: '140px var(--side)' }}><p className="d3">This part did not load. <a href="#/">Back to the start</a></p></main> : this.props.children }
+}
 
 export function App() {
-  const [where, setWhere] = useState(read)
-  const [net, setNet] = useState<Net | null>(null)
-  const [error, setError] = useState('')
-  const [asked, setAsked] = useState<Record<string, Asked>>({})
-  useEffect(() => { const go = () => setWhere(read()); addEventListener('hashchange', go); return () => removeEventListener('hashchange', go) }, [])
-  useEffect(() => { connect().then(async (n) => { await settleIn(n); setNet(n) }).catch((e) => setError(inWords(e))) }, [])
-
-  const [screen, id] = where.split('/')
-  const shop = shops.find((s) => s.id === id) ?? shops[0]
-  const open = net?.deployment.network !== 'arbitrum' || shops.length > 0
-  const keep = (a: Asked) => setAsked((all) => ({ ...all, [a.shop.id]: a }))
-  const tabs: [string, string][] = [['vault', 'Vault'], ...shops.map((s): [string, string] => [`rules/${s.id}`, s.name]), [`ask/${shops[0]?.id}`, 'Assistant'], ['orders', 'Orders'], ['attack', 'Attack']]
-
+  const [first = 'story'] = useRoute()
+  const door: Door = first in doors ? (first as Door) : 'story'
+  const Page = doors[door]
   return (
     <>
-      <header>
-        <a className="brand" href="#vault">Stillwater</a>
-        <nav>{tabs.map(([to, label]) => <a key={to} href={`#${to}`} aria-current={where === to || (screen === 'ask' && to.startsWith('ask')) ? 'page' : undefined}>{label}</a>)}</nav>
+      <header className={`top ${door === 'story' || door === 'layers' ? '' : 'on-mist'}`} data-door={door}>
+        <a className="home" href="#/"><Logo size={28} />Stillwater</a>
+        <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{name}</a>)}</nav>
       </header>
-      {net && <p className={net.deployment.network}>{net.deployment.network === 'practice' ? 'Practice copy of Arbitrum One on this computer. Play money, simulated jurors.' : 'Arbitrum One, the real network. Save, Approve and every order button here use real money.'}</p>}
-      <main>
-        {screen === 'attack' ? <AttackScreen />
-          : error ? <p className="answer no">{error}</p>
-          : !net ? <p className="note">Connecting</p>
-          : !open ? <p className="note">No shop has posted an offer on this network yet.</p>
-          : screen === 'rules' ? <RulesScreen key={shop.id} net={net} shop={shop} asked={asked[shop.id]} onAsked={keep} />
-          : screen === 'ask' ? <AssistantScreen key={shop.id} net={net} shop={shop} asked={asked[shop.id]} onAsked={keep} />
-          : screen === 'orders' ? <OrdersScreen net={net} />
-          : <VaultScreen net={net} />}
-      </main>
+      <Catch key={door}><Suspense fallback={null}><Page /></Suspense></Catch>
     </>
   )
 }

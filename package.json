@@ -18,6 +18,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
+    "@ethereumjs/common": "10.2.0",
+    "@ethereumjs/evm": "10.2.0",
+    "@ethereumjs/util": "10.2.0",
+    "@fontsource-variable/anuphan": "^5.3.1",
+    "@fontsource/bai-jamjuree": "^5.3.1",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "snarkjs": "0.8.1",
