@@ -31,7 +31,7 @@ html[data-sky] { background: var(--deep); }
 .w-ways { display: flex; flex-wrap: wrap; gap: 14px; }
 .w-close .w-ways { position: absolute; left: var(--side); top: calc(var(--line) + var(--size) * 2.42); opacity: 0; }
 /* What this is, and the two ways in: there from the first second, under everything the water shows. */
-.w-start { position: absolute; left: var(--side); right: var(--side); bottom: clamp(12px, 2.6vh, 28px); display: grid; gap: clamp(8px, 1.4vh, 14px); font-size: clamp(15px, 2vh, 18px); font-weight: 500; line-height: 1.35; }
+.w-start { text-wrap: pretty; position: absolute; left: var(--side); right: var(--side); bottom: clamp(12px, 2.6vh, 28px); display: grid; gap: clamp(8px, 1.4vh, 14px); font-size: clamp(15px, 2vh, 18px); font-weight: 500; line-height: 1.35; }
 .w-start .btn { padding: clamp(9px, 1.4vh, 13px) 20px; }
 .w-world:not([data-began]) #s-hook a { pointer-events: auto; }
 
@@ -76,7 +76,7 @@ html[data-sky] { background: var(--deep); }
 .w-court { color: var(--ink); }
 .w-court { --size: clamp(28px, min(5.3vw, 9.4vh), 88px); }
 .w-court .w-below { color: var(--on-water); }
-.w-note { position: absolute; left: var(--side); top: calc(var(--line) + var(--size) * 1.62); width: min(37vw, 30em); font-size: 18px; line-height: 1.45; color: var(--on-water); opacity: 0; }
+.w-note { text-wrap: pretty; position: absolute; left: var(--side); top: calc(var(--line) + var(--size) * 1.62); width: min(37vw, 30em); font-size: 18px; line-height: 1.45; color: var(--on-water); opacity: 0; }
 
 /* 8. Other shops */
 .w-others { color: var(--ink); }
@@ -136,6 +136,17 @@ html[data-sky] { background: var(--deep); }
 @media (max-height: 720px) and (max-aspect-ratio: 9/10) {
   .story[data-tall] .w-fine { font-size: 13px; line-height: 1.28; bottom: 10px; }
   .story[data-tall] .w-tag { top: calc(var(--line) + 3px); gap: 0; }
+}
+
+/* A tablet held upright has room for larger words. */
+@media (min-width: 600px) and (max-aspect-ratio: 9/10) {
+  .story[data-tall] {
+    .w-hook, .w-close { --size: min(8.4vw, 5.7vh); }
+    .w-walk, .w-buy, .w-court { --size: min(7.4vw, 5.1vh); } .w-bowls { --size: min(6.6vw, 4.55vh); }
+    .w-others .w-say { font-size: min(7.4vw, 4.9vh); } .w-depth b { font-size: 6vh; }
+    .w-start, .w-fine, .w-note, .w-place span, .w-place em { font-size: 19px; } .w-depth span { font-size: 21px; } .w-end { font-size: 16px; }
+    .w-tag b { font-size: 17px; } .w-tag span { font-size: 29px; } .w-tag small { font-size: 16px; } .w-place b { font-size: 34px; }
+  }
 }
 
 /* A phone on its side: the small print gets smaller, and the shops keep their names only. */
