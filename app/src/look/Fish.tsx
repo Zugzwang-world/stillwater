@@ -2,10 +2,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 export type FactName = 'chest' | 'waist' | 'shoulders' | 'sleeve' | 'birthday' | 'PIN' | 'name' | 'address'
-/** Each fact has its own weave, so a viewer can follow one fish through a scene. */
+/** Each fact has its own weave, so a viewer can follow one fish through a scene. Never jade or red: those mean a proof and a leak. */
 const weave: Record<FactName, [string, string]> = {
-  chest: ['#ffb21a', '#e08a00'], waist: ['#ffc94d', '#f0412e'], shoulders: ['#ffb21a', '#ff6b9a'], sleeve: ['#ffd98a', '#e08a00'],
-  birthday: ['#ff9f43', '#c7326a'], PIN: ['#ffe08a', '#b3220f'], name: ['#ffd06b', '#0b7f66'], address: ['#ffbf47', '#2433a8'],
+  chest: ['#ffb21a', '#e08a00'], waist: ['#ffc94d', '#e0641a'], shoulders: ['#ffb21a', '#ff6b9a'], sleeve: ['#ffd98a', '#e08a00'],
+  birthday: ['#ff9f43', '#c7326a'], PIN: ['#ffc02e', '#1a2168'], name: ['#ffd06b', '#8592ee'], address: ['#ffbf47', '#2433a8'],
 }
 
 /** Drawn to face right in a 120 by 64 box. `label` prints the value on the body. */
