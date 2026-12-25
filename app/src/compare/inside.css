@@ -76,12 +76,13 @@
 .fx[data-focus] .dbg-block[data-near] { background: none; border-color: transparent; }
 .fx[data-focus] .dbg-block[data-near] :is(h4, li, p, .dbg-from):not([data-lit]) { opacity: .1; }
 .fx[data-focus] .dbg-block[data-near] li[data-lit] { opacity: 1; }
-.fx-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--fact); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.fx[data-focus] [data-lit]:has([data-aim], mark[data-kind=leak]) { color: color-mix(in oklab, var(--on-water) 45%, transparent); } .fx[data-focus] [data-aim] { color: var(--on-water); font-weight: 700; }
+.fx-arrow { z-index: 3; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--fact); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .fx-say { padding: 14px var(--in) 0; display: grid; grid-template-columns: 1fr; gap: 8px; min-height: 134px; align-content: start; }
 .fx-who { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 18px/1 var(--text); min-height: 28px; } .fx-who[data-side=ordinary] { color: var(--fact); }
 .fx-words { margin: 0; font: 700 clamp(25px, 3vw, 44px)/1.14 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .fx[data-focus=both] .pond { visibility: hidden; }
-.fx-end { position: absolute; inset: 0; padding: 0 var(--in); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 4vw, 64px); align-content: center; }
+.fx-end { z-index: 2; position: absolute; inset: 0; padding: 0 var(--in); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 4vw, 64px); align-content: center; }
 .fx-end p { margin: 0; font-size: clamp(16px, 1.5vw, 22px); color: var(--on-water-soft); } .fx-end p:first-child { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: clamp(18px, 1.9vw, 28px); color: var(--on-water); }
 .fx-end b { display: block; font: 700 clamp(120px, 19vw, 280px)/.92 var(--display); letter-spacing: -.05em; margin: 14px 0; } .fx-end [data-leak] b { color: #ff8a7c; }
 .fx[data-focus] .dbg-bar { padding-bottom: 14px; } .fx[data-focus] .dbg-bar :is(button, p) { color: var(--on-water); }
@@ -93,4 +94,4 @@
 }
 @keyframes cmp-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cmp-in { from { opacity: 0; } }
-@media (max-width: 720px) { .fx-end p:first-child { min-height: 58px; align-items: flex-end !important; } .fx[data-focus] .fx-view { height: clamp(260px, calc(100svh - 400px), 520px); } .fx-say { min-height: 150px; } .dbg-head h3 .who { flex-basis: 100%; } .try-like { font-size: 16px; } }
+@media (max-width: 720px) { .fx-end p:first-child { min-height: 58px; align-items: flex-end !important; } .fx[data-focus] .fx-view { height: clamp(260px, calc(100svh - 360px), 560px); } .fx-say { min-height: 150px; } .dbg-head h3 .who { flex-basis: 100%; } .try-like { font-size: 16px; } }

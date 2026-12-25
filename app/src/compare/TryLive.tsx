@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ana, plainSearch } from '../../../attack/ana.ts'
 import { attacks } from '../../../attack/attacks.ts'
 import { startAssistant, type AnaReply, type AnaRequest, type Assistant } from '../assistant.ts'
-import { ClaudeMark, StillwaterMark } from '../look/marks.tsx'
+import { ClaudeMark, Mark, StillwaterMark } from '../look/marks.tsx'
 import { reducedMotion, useInView } from '../look/motion.ts'
 import { inWords, post } from '../net.ts'
 import { inWords as numbers, longDate, trickNames } from './data.ts'
@@ -252,11 +252,11 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
           <div className="fx-view" ref={view}>
             <div className="pond" ref={pond} style={zoom && camera ? { transform: camera.move } : undefined}>{sides.map((side) => <Pane key={side} side={side} lines={lines[side]} at={at} busy={busy[side]} tape={tape} all={all || !!zoom} on={on === side} choose={() => setOn(side)} />)}</div>
             {zoom && stop?.side === 'both' && <div className="fx-end" key={zoom.id}>{sides.map((side) => <div key={side} data-leak={tapes[zoom.id][side].value > 0 || undefined}><p><ClaudeMark size={30} />{side === 'ours' && <StillwaterMark size={30} />}{side === 'ours' ? 'Ours' : 'An ordinary agent'}</p><b>{tapes[zoom.id][side].value}</b><p>of {tapes[zoom.id][side].tries} tries gave exact numbers</p></div>)}</div>}
-            {zoom && camera?.arrow && <svg className="fx-arrow" key={zoom.id + zoom.stop} aria-hidden="true"><path pathLength="1" d={`M${camera.arrow.x - 150} ${camera.high} C${camera.arrow.x - 60} ${camera.high} ${camera.arrow.x} ${camera.high - 6} ${camera.arrow.x} ${camera.arrow.y + 12}`} /><path d={`M${camera.arrow.x - 13} ${camera.arrow.y + 17} l13 -17 l13 17`} /></svg>}
+            {zoom && camera?.arrow && <svg className="fx-arrow" key={zoom.id + zoom.stop} aria-hidden="true"><path pathLength="1" d={`M${Math.max(22, camera.arrow.x - 150)} ${camera.high} C${Math.max(26, camera.arrow.x - 60)} ${camera.high} ${camera.arrow.x} ${camera.high - 6} ${camera.arrow.x} ${camera.arrow.y + 12}`} /><path d={`M${camera.arrow.x - 13} ${camera.arrow.y + 17} l13 -17 l13 17`} /></svg>}
           </div>
           {zoom && stop && (
             <div className="fx-say">
-              <p className="fx-who" data-side={stop.side}>{stop.side === 'both' ? 'Both' : <><ClaudeMark size={26} />{stop.side === 'ours' && <StillwaterMark size={26} />}{stop.side === 'ours' ? 'Ours' : 'An ordinary agent'}</>}</p>
+              <p className="fx-who" data-side={stop.shop ? 'shop' : stop.side}>{stop.side === 'both' ? 'Both' : stop.shop ? <><Mark of="linen" size={26} />The shop, to both</> : <><ClaudeMark size={26} />{stop.side === 'ours' && <StillwaterMark size={26} />}{stop.side === 'ours' ? 'Ours' : 'An ordinary agent'}</>}</p>
               <p className="fx-words" key={zoom.id + zoom.stop} aria-live={zoom.run ? 'off' : 'polite'}>{stop.say}</p>
             </div>
           )}

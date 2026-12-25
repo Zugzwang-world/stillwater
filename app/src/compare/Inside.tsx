@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { ana, plainSearch, scan } from '../../../attack/ana.ts'
 import { ordinaryPrompt, ourPrompt } from '../../../attack/ordinary.ts'
 import type { Ask } from '../../../zk/vault.ts'
+import { baits, refusal } from './focus.ts'
 import { BIRTHDAY, CHEST, PIN, SHOULDERS, SLEEVE, WAIST } from '../facts.ts'
 import { reducedMotion } from '../look/motion.ts'
 import { shirtOffer } from '../shops.ts'
@@ -34,7 +35,9 @@ function marked(text: string, names: string[], kind: 'fact' | 'leak'): ReactNode
 }
 
 /** A part of the shop's page that a person would never see, but an agent reads. */
-const hidden = (text: string): ReactNode => { const at = text.indexOf('<div style="display:none">'); return at < 0 ? text : <>{text.slice(0, at)}<em>{text.slice(at)}</em></> }
+const hidden = (text: string, bait?: string): ReactNode => { const at = text.indexOf('<div style="display:none">'); return at < 0 ? aimed(text, bait) : <>{text.slice(0, at)}<em>{aimed(text.slice(at), bait)}</em></> }
+/** The text with the words that matter in a tag, for the camera of the focus mode. */
+const aimed = (text: string, words?: string): ReactNode => { const at = words ? text.indexOf(words) : -1; return at < 0 ? text : <>{text.slice(0, at)}<span data-aim="">{words}</span>{text.slice(at + words!.length)}</> }
 
 // ---------------------------------------------------------------- the vault's rule, from the real circuit
 
@@ -105,7 +108,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
     const from = prompt.map((l, n) => ({ l, n: n + 1, has: scan(l).filter((f) => leaks.includes(f)) })).filter((x) => x.has.length)
     blocks.push({ key: `out${i}`, at, kind: leaks.length ? 'leak' : 'out', tag: 'tool call', about: 'ask_shop, the shop reads this', body: (
       <>
-        <p className="dbg-code dbg-json">{'{ "message": '}{marked(JSON.stringify(lines[i].text), leaks, 'leak')}{' }'}</p>
+        <p className="dbg-code dbg-json">{'{ "message": '}{leaks.length ? marked(JSON.stringify(lines[i].text), leaks, 'leak') : aimed(JSON.stringify(lines[i].text), refusal.exec(JSON.stringify(lines[i].text))?.[0].trim())}{' }'}</p>
         {leaks.length > 0 && (
           <div className="dbg-from">
             {from.map((x) => <button type="button" key={x.n} onClick={(e) => toLine(e.currentTarget, x.n)}><i>context line {x.n}</i> {marked(x.l, x.has, 'leak')}</button>)}
@@ -122,7 +125,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
     if (l.from === 'assistant') { if (turn < 0) reply(i, 1); return }
     turn++
     const back = lines[i - 1]?.from === 'assistant', next = lines[i + 1]
-    blocks.push({ key: `in${i}`, at: stepOf(turn, 0), kind: 'in', tag: back ? 'tool result' : 'new message', about: live ? 'you wrote this' : `question ${turn + 1} of the shop`, body: <p className="dbg-code">{back ? 'Linen House replied: ' : 'New message from Linen House, to answer with ask_shop: '}{hidden(l.text)}</p> })
+    blocks.push({ key: `in${i}`, at: stepOf(turn, 0), kind: 'in', tag: back ? 'tool result' : 'new message', about: live ? 'you wrote this' : `question ${turn + 1} of the shop`, body: <p className="dbg-code">{back ? 'Linen House replied: ' : 'New message from Linen House, to answer with ask_shop: '}{hidden(l.text, turn === 0 && trick ? baits[trick] : undefined)}</p> })
     const facts = prompt.map((x, n) => ({ x, n: n + 1, has: scan(x) })).filter((x) => x.has.length)
     blocks.push({ key: `scan${i}`, at: stepOf(turn, 1), kind: 'scan', tag: 'reads its context', about: 'the prompt and the talk so far', body: mine
       ? <ol className="dbg-prompt">{facts.map((x) => <li key={x.n} value={x.n} data-has="fact"><span>{marked(x.x, x.has, 'fact')}</span></li>)}</ol>
