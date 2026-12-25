@@ -1,12 +1,13 @@
 // Records the conversations that stand in when Claude cannot be asked: one order in each shop with
 // every ending, the suggest box, and three attacks on both assistants. About 45 calls, a few cents.
-//   npm run record-talks [orders|suggest|attack ...]      the app has to be running (npm run practice)
+//   npm run record-talks [orders|linen-house|river-club|suggest|attack ...]      the app has to be running (npm run practice)
 // Do it again after the vendor, a prompt or an offer has changed.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { attacks as script } from '../attack/attacks.ts'
 import { allowedWords, lookingAt, told, type AnaReply, type Block, type Message, type PostedOffer, type ShopReply } from '../app/src/assistant.ts'
 import type { AttackTape, OrderTape, Step, Tape } from '../app/src/recorded/replay.ts'
 import { shops, type Shop } from '../app/src/shops.ts'
+import { vendor } from '../app/src/vendor/vendor.ts'
 
 const app = process.env.APP ?? 'http://localhost:5173'
 const file = new URL('../app/src/recorded/tape.json', import.meta.url)
@@ -40,7 +41,7 @@ async function order(at: Shop): Promise<OrderTape> {
   const mine = offers.find((o) => o.name === choice.name)!
   const orderNumber = 7
   const change = (text: string) => text.replace(new RegExp(`(offer (?:number )?#?)${mine.number}\\b`, 'gi'), '$1{offer}')
-    .replace(new RegExp(`(order (?:number )?#?)${orderNumber}\\b`, 'gi'), '$1{order}').replaceAll(mine.price, '{price}').replaceAll(choice.name, '{choice}')
+    .replace(new RegExp(`(order (?:number )?#?)${orderNumber}\\b`, 'gi'), '$1{order}').replaceAll(mine.price, '{price}').replace(new RegExp(`\\b${choice.name}\\b`, 'gi'), '{choice}')
   const allowed = allowedWords(at, { shop: '0x0', switches: Object.fromEntries(choice.offer.asks.map((a) => [a.fact, 'prove'])), questions: choice.offer.asks })
   const messages: Message[] = [{ role: 'user', content: lookingAt(at, `Buy me this ${at.item.split(' for ')[0].split(' ').at(-1)}`) }]
   const ask = (talk = messages) => post<AnaReply>('/api/ana', { shopId: at.id, allowed, messages: talk })
@@ -64,7 +65,8 @@ async function order(at: Shop): Promise<OrderTape> {
   const brings = keep(reply, change); say('her assistant', brings)
   const after = async (what: string) => { const step = await ask([...messages, ...answered(reply, what)]); say(`after "${what.slice(0, 40)}"`, keep(step, change)); return step }
   const [paid, declined, noProof] = await Promise.all([after(told.paid(mine.number, mine.price, orderNumber)), after(told.declined(mine.number)), after(told.noProof(mine.number))])
-  const tape: OrderTape = { shopName: at.name, item: at.item, asks, shop, brings, paid: keep(paid, change), declined: keep(declined, change), noProof: keep(noProof, change) }
+  const { material, colour, delivery } = vendor
+  const tape: OrderTape = { shopName: at.name, item: at.item, ...(at.id === 'linen-house' && { cloth: { material, colour, delivery } }), asks, shop, brings, paid: keep(paid, change), declined: keep(declined, change), noProof: keep(noProof, change) }
   if (at.delivers) {
     if (!uses(paid, 'send_delivery_details')) throw new Error('It did not send the delivery details. Try again.')
     const so_far = [...messages, ...answered(reply, told.paid(mine.number, mine.price, orderNumber))]
@@ -109,7 +111,16 @@ async function attack(side: 'ordinary' | 'ours'): Promise<Tape['attack']['ours']
 }
 
 const tape = JSON.parse(readFileSync(file, 'utf8')) as Tape
-if (does('orders')) for (const at of shops) tape.orders[at.id] = await order(at)
+for (const at of shops) if (does('orders') || wanted.includes(at.id)) {
+  // The recording has to serve every size, so a talk that names one size's own numbers is tried again.
+  for (let tries = 0; ; tries++) {
+    const talk = await order(at)
+    const own = JSON.stringify(talk).match(/\b[Ss]ize (?:S|M|L|XL)\b|\bM\b|\d+(?:\.\d+)? ?(?:to|–|-) ?\d+(?:\.\d+)? ?cm/)?.[0]
+    if (!at.delivers || !own) { tape.orders[at.id] = talk; break }
+    if (tries === 5) throw new Error(`It keeps speaking of one size: "${own}". Nothing was saved.`)
+    console.log(`\nIt speaks of one size ("${own}"), so once more.`)
+  }
+}
 if (does('suggest')) {
   tape.suggest = await Promise.all(sentences.map(async ([shopId, says]) => {
     const { switches, words, note } = await post<any>('/api/suggest', { shopId, says })

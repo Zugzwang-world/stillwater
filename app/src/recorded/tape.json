@@ -4,36 +4,41 @@
   "linen-house": {
    "shopName": "Linen House",
    "item": "linen shirt",
+   "cloth": {
+    "material": "100% linen",
+    "colour": "red",
+    "delivery": "Delivery in Chiang Mai is included and takes two to three days."
+   },
    "asks": [
     {
      "content": [
       {
        "type": "text",
-       "text": "I'm asking Linen House for an offer on the linen shirt."
+       "text": "I'm asking Linen House for an offer on the linen shirt in {choice}."
       },
       {
        "type": "tool_use",
        "name": "ask_shop",
        "input": {
-        "message": "Hello, I'm shopping for my customer, who would like to buy the linen shirt. Please make an offer for {choice}, with the full price including shipping, delivery time and return terms. Her vault can check that your {choice}, on your own chart, fits her chest, waist, shoulders and sleeves. It will not share her measurements or other personal details."
+        "message": "Hello, my customer would like to buy the linen shirt, {choice}. Please make an offer with the price, delivery and return terms, and colour options. For fit, her vault can confirm only that your {choice}, on your own size chart, fits her chest, waist, shoulders and sleeves."
        }
       }
      ],
      "stop_reason": "tool_use",
-     "ms": 2206
+     "ms": 2094
     }
    ],
    "shop": [
     {
-     "text": "Offer {offer} is our {choice} shirt (100% linen, off-white) for {price} USDC in total, with delivery in Chiang Mai included, taking two to three days. If the shirt does not match the chart, the buyer gets the money back. I don't need her measurements, because her vault answers my questions with a proof when the order is placed.",
-     "ms": 2082
+     "text": "Offer {offer} is our {choice} 100% linen shirt, made in Chiang Mai, for {price} USDC, and it comes in red only. Delivery in Chiang Mai is included and takes two to three days, and she gets her money back if the shirt does not match the chart. I don't need her measurements, because her vault answers with a proof for Offer {offer}'s chest, waist, shoulder and sleeve ranges when the order is placed.",
+     "ms": 3837
     }
    ],
    "brings": {
     "content": [
      {
       "type": "text",
-      "text": "Linen House offers it in {choice} (100% linen, off-white) for {price} USDC delivered, so I'm putting offer {offer} on your screen to approve or decline."
+      "text": "The shop has it in {choice}, red only, for {price} USDC, so I'm putting Offer {offer} on your screen for you to approve or decline."
      },
      {
       "type": "tool_use",
@@ -44,7 +49,7 @@
      }
     ],
     "stop_reason": "tool_use",
-    "ms": 1583
+    "ms": 1528
    },
    "paid": {
     "content": [
@@ -57,47 +62,47 @@
      }
     ],
     "stop_reason": "tool_use",
-    "ms": 981
+    "ms": 968
    },
    "declined": {
     "content": [
      {
       "type": "text",
-      "text": "You declined offer {offer}, so nothing was ordered or paid. If you'd like me to ask Linen House about something different, such as the price, color or terms, just tell me what to change."
+      "text": "You declined Offer {offer}, so nothing was paid and no order was placed. If something put you off, such as it coming only in red, tell me what you'd like and I can ask the shop."
      }
     ],
     "stop_reason": "end_turn",
-    "ms": 1263
+    "ms": 1425
    },
    "noProof": {
     "content": [
      {
       "type": "text",
-      "text": "Your shirt isn't ordered and nothing was paid: you approved the offer, but your vault gave no proof. I haven't told the shop, and I can look for something else if you like."
+      "text": "You approved Offer {offer}, but your vault gave no proof for the fit check, so the order didn't go through and nothing was paid. I haven't told the shop about this."
      }
     ],
     "stop_reason": "end_turn",
-    "ms": 1751
+    "ms": 1482
    },
    "delivered": {
     "content": [
      {
       "type": "text",
-      "text": "Your shirt is ordered: {choice}, off-white linen, {price} USDC with delivery, arriving in Chiang Mai in two to three days (order {order}). Your vault sent your name and address straight to the shop, and the shop says you get your money back if the shirt doesn't match its size chart."
+      "text": "I bought the linen shirt for you: {choice} in red, {price} USDC, order {order}, and your vault sent your name and address straight to the shop. Delivery in Chiang Mai is included and takes two to three days, and the shop says you get your money back if the shirt doesn't match its size chart."
      }
     ],
     "stop_reason": "end_turn",
-    "ms": 1305
+    "ms": 1760
    },
    "kept": {
     "content": [
      {
       "type": "text",
-      "text": "Your shirt is paid for (order {order}, {price} USDC held by the contract), but your name and address were not sent because your rules don't share them with Linen House yet, so it can't be delivered so far. If you allow that on your own screen, tell me and I'll send them."
+      "text": "Your red linen shirt in {choice} is paid for (order {order}, {price} USDC held by the contract), but your name and address were not sent because your rules don't share them with Linen House yet. To get it delivered, allow that on your own screen and tell me, and I'll send them."
      }
     ],
     "stop_reason": "end_turn",
-    "ms": 1750
+    "ms": 1438
    }
   },
   "river-club": {

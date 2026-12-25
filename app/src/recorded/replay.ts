@@ -3,12 +3,13 @@
 // shows that. Only the numbers of the offer and the order are today's.
 import type { AnaReply, Block, Message, PostedOffer, ShopReply } from '../assistant.ts'
 import { shops, type Shop } from '../shops.ts'
-import { madeUp, vendor } from '../vendor/vendor.ts'
+import { madeUp, vendor, type Vendor } from '../vendor/vendor.ts'
 import tape from './tape.json' with { type: 'json' }
 
 export interface Step { content: Block[]; stop_reason: string; ms: number }
 export interface OrderTape {
   shopName: string; item: string // as they were that day
+  cloth?: Pick<Vendor, 'material' | 'colour' | 'delivery'> // and the shirt it was about; the made-up one, if this is missing
   asks: Step[] // Ana's assistant writes to the shop
   shop: { text: string; ms: number }[] // and the shop's assistant answers
   brings: Step // it brings the offer to Ana's screen
@@ -48,16 +49,17 @@ function reply(step: Step, messages: Message[], fill: (text: string) => string, 
 /** Something the recording has no answer for. These words are the app's own. */
 const say = (text: string, messages: Message[]): AnaReply => reply({ content: [{ type: 'text', text }], stop_reason: 'end_turn', ms: 0 }, messages, (t) => t)
 
-// The talk was recorded about the made-up shirt. When a real shop has taken its place, the cloth, the
-// colour and the delivery of the made-up one go out, until the talks are recorded anew.
+// When another shirt has taken the place of the one in the recording, the cloth, the colour and the
+// delivery of the old one go out, until the talks are recorded anew.
 const cloth = [vendor.material, vendor.colour].filter(Boolean).join(', ')
-const otherShirt = (text: string) => text.replace(` (${madeUp.material}, ${madeUp.colour})`, cloth && ` (${cloth})`).replace(`, ${madeUp.colour} linen,`, vendor.colour ? `, ${vendor.colour},` : ',')
+const was = (t: OrderTape) => t.cloth ?? madeUp
+const otherShirt = (text: string, old: ReturnType<typeof was>) => text.replace(` (${old.material}, ${old.colour})`, cloth && ` (${cloth})`).replace(`, ${old.colour} linen,`, vendor.colour ? `, ${vendor.colour},` : ',')
   .replace(', with delivery in Chiang Mai included, taking two to three days', '').replace(' with delivery, arriving in Chiang Mai in two to three days', '').replace(' USDC delivered', ' USDC')
-const isOther = (t: OrderTape) => t.shopName === madeUp.shop && [vendor.shop, vendor.material, vendor.colour, vendor.delivery].join() !== [madeUp.shop, madeUp.material, madeUp.colour, madeUp.delivery].join()
+const isOther = (t: OrderTape) => t.shopName === madeUp.shop && [vendor.shop, vendor.material, vendor.colour, vendor.delivery].join() !== [t.shopName, was(t).material, was(t).colour, was(t).delivery].join()
 
 const filler = (at: Shop, t: OrderTape, choice: string, offer?: number, order?: number) => {
   const price = at.choices.find((c) => c.name === choice)?.offer.price
-  return (text: string) => (isOther(t) ? otherShirt(text) : text).replaceAll('{offer}', `${offer ?? ''}`).replaceAll('{order}', `${order ?? ''}`).replaceAll('{choice}', choice)
+  return (text: string) => (isOther(t) ? otherShirt(text, was(t)) : text).replaceAll('{offer}', `${offer ?? ''}`).replaceAll('{order}', `${order ?? ''}`).replaceAll('{choice}', choice)
     .replaceAll('{price}', price === undefined ? '' : (Number(price) / 1e6).toFixed(2)).replaceAll(t.shopName, at.name).replaceAll(t.item, at.item)
 }
 

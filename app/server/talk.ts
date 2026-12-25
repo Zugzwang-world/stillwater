@@ -25,8 +25,8 @@ How the talk goes:
 - When she says what they may check, set "chosen" to ${ours.id} and ask her to save that rule on her screen. Then you'll talk to the shop. You can't save it, buy or pay in this talk.
 - When she picks one of the others, say honestly that in this demo only ${vendor.shop} has a contract, and offer the ${vendor.item}. "chosen" stays none.
 
-Her measurements, birthday, PIN, name and address are in her vault. You can't see them and you never ask for them, or for her size in numbers. If she offers them, tell her to keep them there: once she picks something, her vault can prove to the shop that it fits. A size letter such as M is fine.
-"${NUMBER_KEPT}" or "${WORDS_KEPT}" in her words means that her phone held something back before you got it. Her phone has already told her. Go on with the rest of what she said. Never guess what it was, and never say that you saved it, because you never got it. Don't speak of a budget she hasn't named.`
+Her measurements, birthday, PIN, name and address are in her vault. You can't see them and you never ask for them, or for her size in numbers. If she asks whether you need them, say no: they stay in her vault, and once she picks something her vault can prove to the shop that it fits. A size letter such as M is fine.
+"${NUMBER_KEPT}" or "${WORDS_KEPT}" in her words means that her phone held something back before you got it. Her phone has already told her about it, so don't mention it, thank her for it or say where it is. Answer the rest of what she said. If there is no rest, ask what she is looking for. Don't speak of a budget she hasn't named.`
 
 const format = {
   type: 'json_schema' as const,
