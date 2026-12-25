@@ -113,7 +113,7 @@
 /* On a wide screen who is speaking stands in the bar, so the app gets the room. */
 @media (min-width: 1000px) {
   .j-stage { inset: 64px var(--side) auto; height: calc(var(--line) - 64px - 14px); }
-  .j-rim { position: absolute; z-index: 61; top: -48px; left: 160px; right: 350px; height: 36px; }
+  .j-rim { position: absolute; z-index: 61; top: -48px; left: 160px; right: 400px; height: 36px; }
 }
 @media (min-width: 721px) and (max-height: 820px) {
   .judge { --line: calc(100dvh - 152px); }
