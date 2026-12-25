@@ -103,14 +103,15 @@ export const clips: Record<string, Clip> = {
     },
   },
   inside: {
-    shows: 'The camera dives into the architecture: the vault, the proof, the contract with its three checks, and Kleros.',
+    shows: 'The camera dives into the architecture: the shop, the vault, the proof, the contract with its three checks, and Kleros, where one juror turns a vote.',
     play: async (s, base) => {
       await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.hold(1); await s.action(); await s.hold(1)
+      await dive(s, 'The shop'); await s.says('Yes.'); await s.hold(2.5)
       await dive(s, 'The vault'); await s.hold(6)
       await home(s); await s.real(true); await dive(s, 'The proof') // it makes a real proof and shows the seconds
       await s.page.getByText(/browser in \d/).first().waitFor({ timeout: 60_000 }); await s.page.waitForTimeout(900); await s.real(false); await s.hold(4.5)
       await dive(s, 'The contract'); await s.says('The money waits here.'); await s.hold(2.5)
-      await dive(s, 'Kleros'); await s.says('Ana gets'); await s.hold(3)
+      await dive(s, 'Kleros'); await s.says('Ana gets'); await s.hold(3); await s.tap('.r-seat'); await s.hold(3)
     },
   },
   hook: {
@@ -130,12 +131,16 @@ export const clips: Record<string, Clip> = {
     play: async (s, base) => {
       await s.page.goto(`${base}/#/attack/compare`); await s.page.evaluate(() => document.fonts.ready); await s.hold(1.5)
       await s.page.evaluate(() => document.querySelector<HTMLElement>('.moment .again')?.click()); await s.action(); await s.hold(11) // from its first question
-      for (const [part, seconds] of [['.count', 14], ['.why', 5], ['.proven', 5], ['.silly', 4]] as const) { await s.glide(part, 1.6); await s.hold(seconds) }
+      for (const [part, seconds] of [['.count', 15], ['.why', 6], ['.proven', 5], ['.silly', 4]] as const) { await s.glide(part, 1.6); await s.hold(seconds) }
     },
   },
   others: {
-    shows: 'Where else this helps, and the closing picture.',
-    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'others'); await played(s, 'others', 1.5); await to(s, 'close', 2.6); await played(s, 'close', 3) },
+    shows: 'Where else this helps: a club, a café and a scooter rental each ask for another fact.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'others'); await played(s, 'others', 1.5) },
+  },
+  sunrise: {
+    shows: 'The closing picture. Cut to it.',
+    play: async (s, base) => { await s.page.goto(base); await story(s); await from(s, 'close'); await played(s, 'close', 1.5) },
   },
   guide: {
     shows: 'The guided mode for judges: a hand plays the real app. From the start button over the facts and the rules to the offer.',
