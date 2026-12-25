@@ -12,6 +12,10 @@ const doors = {
 }
 type Door = keyof typeof doors
 const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', true], ['attack', 'Attack it', true], ['judge', 'Judges', false]]
+const titles: Record<Door, string> = {
+  story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
+  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater', old: 'Stillwater',
+}
 
 /** `#/shop/club` gives ['shop', 'club']. */
 export const useRoute = () => {
@@ -48,6 +52,7 @@ export function App() {
   const [first = 'story'] = useRoute()
   const door: Door = first in doors ? (first as Door) : 'story'
   const Page = doors[door]
+  useEffect(() => { document.title = titles[door] }, [door])
   return (
     <>
       <header className={`top ${door === 'story' || door === 'layers' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
