@@ -2,7 +2,7 @@
 // and nothing but `forAI` goes to our server.
 import { useSyncExternalStore } from 'react'
 import { guard, type Guarded, type Hers } from './guard.ts'
-import { prepared as answers, preparedStart, thing, type Thing, type Told } from './story.ts'
+import { anaSays, prepared as answers, preparedHello, preparedStart, thing, type Thing, type Told } from './story.ts'
 import { getVault } from '../vaultStore.ts'
 
 export interface Line { who: 'ana' | 'ai'; text: string; guarded?: Guarded; recorded?: true }
@@ -84,6 +84,7 @@ const firstCards: Told = { say: 'Here are three I like. Which one is it?', show:
 /** The written conversation, by what she just said. */
 export function preparedAnswer(messages: TalkRequest['messages']): Told {
   const said = messages.filter((m) => m.role === 'user').map((m) => m.content)
-  if (said.length === 1) return /\b(shirt|dress|cardigan|scarf|jacket)\b/i.test(said[0]) ? firstCards : preparedStart
+  if (said[0] === anaSays[0] && said.length === 1) return preparedStart
+  if (said.length === 1) return /\b(shirt|dress|cardigan|scarf|jacket)\b/i.test(said[0]) ? firstCards : preparedHello
   return answers.find((t) => t.when.test(said.at(-1) ?? ''))?.told ?? firstCards
 }

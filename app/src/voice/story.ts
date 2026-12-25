@@ -13,7 +13,7 @@ export interface Thing {
   colour: string
   tint: string // for the drawing
   price: string // in USDC, "12.50"
-  contract: boolean // only Linen House has an offer on the contract in this demo
+  contract: boolean // of these things, only the linen shirt has an offer on the contract
   example: boolean // an invented shop and an invented thing: show the word "example"
   about: string // what her AI knows about it
 }
@@ -47,8 +47,11 @@ export interface Told { say: string; show: string[]; chosen: string | null }
 export const prepared: { when: RegExp; told: Told }[] = [
   { when: /\b(just|only)\b.*\b(fits?|medium|size)\b|\bnothing else\b|\bmay check\b/i, told: { say: "Got it. Save that rule on your screen, and I'll talk to the shop.", show: ['linen-shirt'], chosen: 'linen-shirt' } },
   { when: /\b(size|sizes|measurements?|number kept back)\b(?!.*\bmedium\b)/i, told: { say: "No, keep those in your vault. I can't see them, and I don't need to. When you pick something, your vault can tell the shop if it fits. Here are three I like.", show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null } },
-  { when: /\b(dress|cardigan|scarf|jacket)\b.*\b(please|take|like|love|want|that|one)\b|\b(take|like|love|want)\b.*\b(dress|cardigan|scarf|jacket)\b/i, told: { say: `Lovely choice, but that one is only an example here. In this demo only ${vendor.shop} has a contract, with the ${vendor.item}. Shall we look at that one?`, show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null } },
+  { when: /\b(dress|cardigan|scarf|jacket)\b.*\b(please|take|like|love|want|that|one)\b|\b(take|like|love|want)\b.*\b(dress|cardigan|scarf|jacket)\b/i, told: { say: `Lovely choice, but that one is only an example here. Of these, only the ${vendor.item} from ${vendor.shop} has an offer on the contract. Shall we look at that one?`, show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null } },
   { when: /\b(linen|shirt|first|red one|medium)\b/i, told: { say: `Good pick. That's ${vendor.shop}. You've never bought there, so they know nothing about you. What may they check?`, show: ['linen-shirt'], chosen: 'linen-shirt' } },
   { when: /\b(light|cheap|expensive|either|options?|show|few)\b(?!.*\bmoved\b)/i, told: { say: 'Okay, here are three I like.', show: ['linen-shirt', 'cotton-dress', 'cardigan'], chosen: null } },
 ]
+/** For a visitor's own first sentence, which may say anything. */
+export const preparedHello: Told = { say: 'Hello! What are you thinking, a dress, a shirt?', show: [], chosen: null }
+/** For Ana's own first sentence, in the played example. */
 export const preparedStart: Told = { say: `Welcome to Chiang Mai! Red for ${occasion}, lovely. What are you thinking, a dress, a shirt?`, show: [], chosen: null }
