@@ -163,7 +163,7 @@ export class Lake {
       g.save(); g.translate(x, y); g.scale(dir * z1, z1); g.rotate(clamp(Math.atan2(vy, Math.abs(vx) + 1), -1.1, 1.1)); pic(q.c, -q.w / 2, -q.h / 2, q.w, q.h); g.restore()
     }
     // Every shop holds what it was given: everything, or one word.
-    const type = phone ? 14.5 * lerp(1, Math.min(1.25, 0.74 / less), this.small) : 23; g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const type = Math.max(phone ? 14.5 : 23, (phone ? 10.5 : 11.5) / z); g.font = `700 ${type}px 'Bai Jamjuree', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
     this.list.forEach((p, i) => {
       const q = s[`shop${i}`], full = got[i] / Math.max(1, all[i]), much = clamp(full * 2.2 - 0.3) * (out ? 1 : clamp(1 - t * 1.4)), one = this.lit[i], word = one > 0.02 ? p.word : 'everything', pop = one > 0.02 ? away(one) : much; if (pop < 0.02) return
       const next = p.from === 3 && one > 0.02, b = phone ? 2 : 3.5, h = type * 1.75, more = next ? type * 2.35 : 0, own = g.measureText(word).width + type * 1.2, wide = own + more, edge = W / 2 / z - wide / 2 - 5, x = clamp(p.at[phone * 2], -edge, edge), y = p.at[phone * 2 + 1] - q.h - h * 0.62
