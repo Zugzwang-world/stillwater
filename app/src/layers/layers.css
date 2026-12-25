@@ -1,7 +1,7 @@
 .layers {
   --l-sky-1: color-mix(in oklab, var(--sky-hour) 72%, var(--sky-first)); --l-sky-2: color-mix(in oklab, var(--sky-hour) 46%, var(--sky-first)); --l-sky-3: color-mix(in oklab, var(--sky-hour) 20%, var(--sky-first));
   --l-far: color-mix(in oklab, var(--sky-hour) 62%, var(--sky-first)); --l-city: color-mix(in oklab, var(--water) 78%, var(--sky-first)); --l-mirror: color-mix(in oklab, var(--water) 82%, var(--on-water)); --l-mirror-2: color-mix(in oklab, var(--water-2) 86%, var(--on-water));
-  --l-skin: color-mix(in oklab, var(--sky-sun) 62%, var(--fact-2)); --l-pink: color-mix(in oklab, var(--agent) 55%, var(--paper)); --l-celadon: color-mix(in oklab, var(--proof-2) 42%, var(--mist)); --l-bank: color-mix(in oklab, var(--ink) 82%, var(--on-water));
+  --l-skin: color-mix(in oklab, var(--sky-sun) 62%, var(--fact-2)); --l-pink: color-mix(in oklab, var(--agent) 55%, var(--paper)); --l-bank: color-mix(in oklab, var(--ink) 82%, var(--on-water));
   position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--water); color: var(--on-water); isolation: isolate; contain: layout paint;
   -webkit-tap-highlight-color: transparent; user-select: none;
 }
@@ -93,7 +93,7 @@ html[data-layers-tone='mist'] .top:not([data-bar=plate]) { color: var(--ink); }
 .l-built p { margin: 0; font-size: 17px; line-height: 1.45; }
 .l-built a { color: var(--on-water-soft); font-size: 15px; text-underline-offset: 3px; overflow-wrap: anywhere; user-select: text; }
 .l-source { margin: 28px 0 0; min-height: 108px; }
-.l-source pre { margin: 0; padding: 16px 20px; background: var(--deep); border-left: 4px solid var(--proof); font: 400 15px/1.6 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; overflow-x: auto; user-select: text; tab-size: 4; }
+.l-source pre { margin: 0; padding: 16px 20px; background: var(--deep); border-left: 4px solid var(--on-water-soft); font: 400 15px/1.6 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; overflow-x: auto; user-select: text; tab-size: 4; }
 .l-source span { display: block; } .l-source [data-note] { color: var(--on-water-soft); }
 [data-room-open='agent'] .l-source pre { white-space: pre-wrap; }
 .l-source figcaption { margin-top: 10px; }

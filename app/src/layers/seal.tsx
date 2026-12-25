@@ -1,7 +1,7 @@
 // A seal is one hash. Here its bits choose the weave, so two different seals never look alike.
 import type { CSSProperties } from 'react'
 
-const tones = ['var(--on-water)', 'var(--on-water-soft)', 'var(--sky-hour)', 'var(--sky-first)']
+const tones = ['var(--on-water)', 'var(--on-water-soft)', 'var(--sky-hour)', 'color-mix(in oklab, var(--on-water-soft) 50%, var(--water))']
 /** A woven diamond, `r` units from its middle to a tip, drawn around 0,0 inside an svg. */
 export function Weave({ value, r = 100, n = 6, style, className }: { value: bigint; r?: number; n?: number; style?: CSSProperties; className?: string }) {
   const step = r / n, apart = Math.floor(252 / (n * n))

@@ -6,7 +6,7 @@ import { useId, type CSSProperties, type ReactNode } from 'react'
 import './art.css'
 
 const mix = (a: string, share: number, b: string) => `color-mix(in oklab, var(--${a}) ${share}%, var(--${b}))`
-export const tint = { skin: mix('sky-sun', 62, 'fact-2'), pink: mix('agent', 55, 'paper'), celadon: mix('proof-2', 42, 'mist'), glass: mix('water-2', 86, 'on-water') }
+export const tint = { skin: mix('sky-sun', 62, 'fact-2'), pink: mix('agent', 55, 'paper'), glass: mix('water-2', 86, 'on-water') }
 
 const bars = [[0, 32], [35, 28], [66, 25], [95, 22], [120.5, 19], [143, 17], [163.5, 14], [181, 11]] // the slices of a reflection, as in the logo
 /** Whatever stands on the water, seen in it: upside down, in slices that drift. */
@@ -116,7 +116,7 @@ export function Sala({ plain, coin, seals = [] }: { plain?: boolean; coin?: Reac
       <path d="M-146 -124 L-88 -168 H88 L146 -124 L126 -122 H-126 Z" fill={c.low} />
       <path d="M-98 -156 L0 -232 L98 -156 L80 -152 H-80 Z" fill={c.roof} />
       <Kalae y={-234} c={c.roof} />
-      {!plain && <path d="M0 -205 L15 -188 L0 -171 L-15 -188 Z" fill="var(--sky-first)" />}
+      {!plain && <path d="M0 -205 L15 -188 L0 -171 L-15 -188 Z" fill="var(--on-water-soft)" />}
       <rect x="-122" y="-34" width="244" height="13" fill={c.deck} />
       {seals.map((f, i) => <path key={i} d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" transform={`translate(${(i - (seals.length - 1) / 2) * 15} -27.5)`} fill={f} />)}
       {coin}
