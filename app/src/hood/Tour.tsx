@@ -50,5 +50,5 @@ function Scene({ at, runs }: { at: number; runs: Runs }) {
 }
 export function Tour({ runs }: { runs: Runs }) {
   const beats = useMemo(() => beatsFrom(runs), [runs])
-  return <Walk id="hood" title="One shirt, from question to refund" beats={beats} scene={(i) => <Scene at={i} runs={runs} />} end={<button type="button" className="walk-key" onClick={() => document.querySelector('.hood')?.scrollIntoView({ behavior: 'smooth' })}>Now look inside</button>} />
+  return <Walk id="hood" title="One shirt, from question to refund" beats={beats} scene={(i) => <Scene at={i} runs={runs} />} end={<button type="button" className="walk-key" onClick={() => document.querySelector('.hood')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>Now look inside</button>} />
 }

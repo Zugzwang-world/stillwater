@@ -62,7 +62,7 @@ function ProofView({ proof, accepted }: { proof?: Proof; accepted: boolean }) {
 function Transaction({ run, busy }: { run?: RunStage; busy: boolean }) {
   if (!run) return <Empty busy={busy} />
   const items = run.items.filter((i: Item): i is Tx | Call => i.kind === 'tx' || (i.kind === 'call' && !i.ok))
-  if (!items.length) return <p className="h-empty">This step sends nothing to the chain.</p>
+  if (!items.length) return <p className="h-empty">{run.id === 'root' ? 'It happened inside join(), one step earlier.' : 'This step sends nothing to the chain.'}</p>
   return <div className="h-cols">{items.slice(0, 4).map((t) => <section key={t.id}>
     <h3>{t.contract}.{t.fn}(){!t.ok && <b> refused: {t.error}</b>}</h3>
     <dl>{t.kind === 'tx' && <><Row k="hash" v={t.hash} /><Row k="block" v={t.block.toLocaleString('en')} /><Row k="gas" v={t.gas.toLocaleString('en')} />{t.events.slice(-1).map((e) => <Row key={e.name} k={`event ${e.name}`} v={e.args.map((a) => `${a.name} ${short(a.value, 6)}`).join(', ')} mark="good" />)}</>}
@@ -74,7 +74,7 @@ function Transaction({ run, busy }: { run?: RunStage; busy: boolean }) {
 export function Hood({ first, order }: { first?: BoxId; order: Order }) {
   const { runs, addresses, trouble, busy, start } = order
   const [at, setAt] = useState(-1), [playing, setPlaying] = useState(false), [picked, setPicked] = useState<BoxId | null>(first ?? null), [tab, setTab] = useState<Tab>('Code'), [over, setOver] = useState(false)
-  const scroller = useRef<HTMLDivElement>(null), root = useRef<HTMLElement>(null)
+  const row = useRef<HTMLOListElement>(null), scroller = useRef<HTMLDivElement>(null), root = useRef<HTMLElement>(null)
   const stage = at >= 0 ? stages[at] : null, runOf = (all: Runs) => stage && all[stage.id === 'verify' ? 'pay' : stage.id]
   const go = useCallback((i: number) => { if (i >= stages.length) { setOver(true); setPlaying(false); return } setAt(i); setPicked(null); setTab(opens[stages[i].id] ?? 'Code') }, [])
   const run = !picked ? runOf(runs) ?? undefined : undefined, waits = Boolean(stage) && busy && !run
@@ -89,6 +89,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
     s.scrollTo({ left: ((box.x + BOX.w / 2) / W) * s.scrollWidth - s.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [box])
   useEffect(() => { if (first) { setPicked(first); setTab('Code'); root.current?.scrollIntoView() } }, [first])
+  useEffect(() => { const o = row.current, li = o?.children[at]; if (o && li && o.scrollWidth > o.clientWidth) o.scrollBy({ left: li.getBoundingClientRect().left - o.getBoundingClientRect().left - (o.clientWidth - li.clientWidth) / 2 }) }, [at])
   const proof = runs.prove?.items.find((i): i is Proof => i.kind === 'proof' && i.ok), address = addresses[addressOf[focus] ?? '']
   return (
     <section className="hood" ref={root} data-guide="hood" data-done={over || undefined}>
@@ -96,7 +97,7 @@ export function Hood({ first, order }: { first?: BoxId; order: Order }) {
         <div className="h-play"><button type="button" onClick={() => jump(at - 1)} disabled={at < 1}>Back</button>
           <button type="button" className="go" data-guide="hood-play" onClick={play}>{playing ? 'Pause' : at < 0 ? 'Run one order' : over || trouble ? 'Run again' : 'Play'}</button>
           <button type="button" onClick={() => jump(at + 1)} disabled={at >= stages.length - 1}>Next</button></div></div>
-      <ol className="h-steps">{stages.map((s, i) => <li key={s.id}><button type="button" aria-current={i === at ? 'step' : undefined} data-past={i < at || undefined} data-bad={s.id === 'cheat' || undefined} onClick={() => jump(i)}>{s.short}<small>{s.tech}</small></button></li>)}</ol>
+      <ol className="h-steps" ref={row}>{stages.map((s, i) => <li key={s.id}><button type="button" aria-current={i === at ? 'step' : undefined} data-past={i < at || undefined} data-bad={s.id === 'cheat' || undefined} onClick={() => jump(i)}>{s.short}<small>{s.tech}</small></button></li>)}</ol>
       <div className="h-scroll" ref={scroller} tabIndex={0} aria-label="Architecture diagram"><svg className="h-map" viewBox={`0 0 ${W} ${H}`}><Diagram on={picked || stage ? focus : null} bad={bad} busy={picked ? [] : stage?.path} turn={at} pick={pick} /></svg></div>
       <div className="h-look" onClickCapture={() => setPlaying(false)}>
         <header><div aria-live="polite"><h3>{plain ? box.name : stage.name}</h3><p>{plain ? box.what : stage.line}</p>{!plain && <p className="h-terms">{stage.terms.map((t) => <Term key={t} id={t as TermId} />)}</p>}{plain && address && <code>{address}</code>}{trouble && <code data-bad>{trouble}</code>}</div>

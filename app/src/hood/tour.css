@@ -31,7 +31,7 @@
   .hw-cam { transform-origin: 460px -160px; animation: hw-cam-a 2.2s var(--ease) both; } .hw-cam[data-cam='1'] { animation-name: hw-cam-b; }
 }
 @media (prefers-reduced-motion: no-preference) { .hw[data-end][data-tall] .hw-pan { animation: hw-pan 5.5s 1.4s ease-in-out both; } }
-@keyframes hw-pan { from { transform: none; } to { transform: translateX(-860px); } }
+@keyframes hw-pan { from { transform: none; } to { transform: translateX(-912px); } }
 @keyframes hw-cam-a { from { transform: scale(1.22); } } @keyframes hw-cam-b { from { transform: scale(1.22); } }
 /* The top bar stands on the pale sky here: dark letters where the sky is. */
 body:has([data-walk='hood'] .hw:not([data-end])) .top[data-door='layers']:not([data-bar='plate']) :is(.home, .made) { color: var(--ink); }
