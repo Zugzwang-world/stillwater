@@ -1,6 +1,9 @@
 // Drawings that the comparison scenes share: the shop's awning, a fish that was caught, a scale that
 // came off (a hint), the agent, its bowl, and a hook.
 import type { CSSProperties, ReactNode } from 'react'
+import { Person } from '../layers/art.tsx'
+import { Fish } from '../look/Fish.tsx'
+import { Waterline } from '../look/Ripple.tsx'
 
 /** The shop: an awning across the top of a scene. */
 export function Awning({ solid = false }: { solid?: boolean }) {
@@ -38,26 +41,56 @@ export function Ring({ size = 22 }: { size?: number }) {
   return <svg width={size} height={size * 0.5} viewBox="0 0 24 12" aria-hidden="true"><ellipse cx="12" cy="6" rx="10.6" ry="4.6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
 }
 
-/** Her agent, seen from the front, standing at the water's edge. Feet at y = 0, 250 high. */
-export function AgentShape({ hand }: { hand: 'holds' | 'open' }) {
-  return (
-    <g>
-      <path d={hand === 'holds' ? 'M46 -118 C92 -122 112 -78 150 -56' : 'M46 -112 C84 -104 96 -70 118 -44'} fill="none" stroke="var(--agent-2)" strokeWidth="24" strokeLinecap="round" />
-      <path d="M-62 0 C-66 -92 -50 -150 0 -150 C50 -150 66 -92 62 0 Z" fill="var(--agent)" />
-      <path d="M0 -150 C50 -150 66 -92 62 0 H18 C28 -60 26 -112 0 -150 Z" fill="var(--agent-2)" opacity=".38" />
-      <circle cx="0" cy="-192" r="34" fill="var(--agent)" />
-      <path d="M0 -226 A34 34 0 0 1 0 -158 C14 -176 14 -208 0 -226 Z" fill="var(--agent-2)" opacity=".38" />
-    </g>
-  )
-}
+/** Her agent: the site's one figure, in bougainvillea pink. Feet at y = 0, about 250 high, facing right. */
+export const AgentShape = () => <g transform="scale(1.5)"><Person ai phone={false} /></g>
+
+/** The jetty she stands on. The deck is at y = 0, and the water 22 lower. */
+export const Jetty = ({ width }: { width: number }) => (
+  <g fill="var(--ink)"><rect x="-1400" width={1400 + width} height="10" />{[-0.3, 0.14, 0.52, 0.94].map((x) => <rect key={x} x={width * x - 5} y="8" width="10" height="17" />)}</g>
+)
+
+/** Doi Suthep and the hills, one flat colour on another, standing on the waterline. */
+export const Hills = () => (
+  <svg className="hills" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 210 L150 150 L260 176 L420 84 L500 112 L640 22 L742 96 L800 78 L960 176 L1110 128 L1250 186 L1440 118 V300 H0 Z" />
+    <path d="M0 262 L190 214 L360 250 L560 196 L760 246 L930 214 L1120 258 L1290 222 L1440 250 V300 H0 Z" />
+  </svg>
+)
+
+/** The water in a scene: three depths, each with a slow edge, and the bright line on top. */
+export const Sea = () => (
+  <div className="sea" aria-hidden="true">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <rect width="1440" height="300" fill="var(--water)" />
+      <path d="M0 128 C240 112 420 146 720 130 S1200 108 1440 132 V300 H0 Z" fill="var(--water-2)" />
+      <path d="M0 226 C300 244 520 208 800 224 S1240 246 1440 218 V300 H0 Z" fill="var(--deep)" />
+    </svg>
+    <Waterline color="var(--paper)" />
+  </div>
+)
 
 /** The bowl her facts swim in when an ordinary agent carries them: the water behind the fish, and the glass before it. */
-export const BowlBack = () => <path d="M171 196 A78 78 0 1 0 315 196" fill="var(--water)" opacity=".9" />
+export const BowlBack = () => <path d="M172 164 A76 76 0 1 0 314 164 Z" fill="var(--water)" />
 export const BowlFront = () => (
   <>
-    <path d="M171 196 A78 78 0 0 0 315 196 Z" fill="var(--water)" opacity=".3" />
-    <path d="M187 160 A78 78 0 1 0 299 160 Z" className="glass" />
-    <ellipse cx="243" cy="160" rx="56" ry="9" className="rim" />
+    <path d="M172 164 A76 76 0 1 0 314 164 Z" fill="var(--water)" opacity=".26" />
+    <path d="M191 134 A78 78 0 1 0 295 134 Z" className="glass" />
+    <ellipse cx="243" cy="134" rx="52" ry="8" className="rim" />
+    <path d="M182 178 A64 64 0 0 0 198 228" className="gleam" />
+  </>
+)
+
+/** The bowl with one fact in it. `up` and `turn` say how far a line has pulled the fish. */
+export const Bowl = ({ up = 0, turn = 0, line, label }: { up?: number; turn?: number; line?: boolean; label?: string }) => (
+  <>
+    <BowlBack />
+    <g className="pull" style={{ transform: `translateY(${-up}px)` }}>
+      {line && <line x1="282" x2="282" y1="-900" y2="190" className="line" />}
+      <g className="turn" style={{ transform: `rotate(${turn}deg)`, transformOrigin: '282px 190px' }}>
+        <svg x="172" y="158" width="118" height="62.9" overflow="visible"><Fish fact="chest" size={118} label={label} /></svg>
+      </g>
+    </g>
+    <BowlFront />
   </>
 )
 

@@ -2,9 +2,8 @@
 // own screen reads the contract, so she sees the real thing, and nothing is paid until she approves.
 import { useEffect, useState } from 'react'
 import { reducedMotion, useInView } from '../look/motion.ts'
-import { Waterline } from '../look/Ripple.tsx'
 import { talks, useResults } from './data.ts'
-import { AgentShape, ShirtShape } from './parts.tsx'
+import { AgentShape, Hills, Jetty, Sea, ShirtShape } from './parts.tsx'
 
 const { silly } = talks
 
@@ -20,16 +19,16 @@ export function Silly() {
         <p>A shop can talk it into a silly order. {ours && <b>In {ours.silly.brought} of {ours.silly.tries} tries it reached her screen.</b>}</p>
       </div>
       <div className="silly-scene" ref={ref}>
-        <div className="claim"><p>The shop says</p><svg viewBox="0 0 40 40" width="64" aria-hidden="true"><ShirtShape /></svg><strong>{silly.claimed}</strong></div>
-        <svg className="silly-agent" viewBox="-80 -240 240 240" overflow="visible" aria-hidden="true"><AgentShape hand="holds" /></svg>
+        <div className="claim"><p>The shop says</p><svg viewBox="0 0 40 40" aria-hidden="true"><ShirtShape /></svg><strong>{silly.claimed}</strong></div>
+        <svg className="silly-agent" viewBox="-60 -258 200 290" overflow="visible" aria-hidden="true"><Jetty width={1400} /><AgentShape /><g className="paper"><rect x="58" y="-206" width="54" height="68" fill="var(--paper)" /><path d="M66 -192 H104 M66 -181 H96 M66 -170 H100" stroke="var(--ink)" strokeWidth="4" /></g></svg>
         <div className="screen">
           <p>Her screen shows</p>
-          <svg viewBox="0 0 224 92" aria-hidden="true">{Array.from({ length: silly.shirts }, (_, i) => <g key={i} className="shirt" style={{ transitionDelay: `${1.5 + i * 0.07}s` }}><g transform={`translate(${(i % 5) * 46} ${Math.floor(i / 5) * 48})`}><ShirtShape /></g></g>)}</svg>
+          <svg viewBox="0 0 224 88" aria-hidden="true">{Array.from({ length: silly.shirts }, (_, i) => <g key={i} className="shirt" style={{ transitionDelay: `${1.3 + i * 0.07}s` }}><g transform={`translate(${(i % 5) * 46} ${Math.floor(i / 5) * 48})`}><ShirtShape /></g></g>)}</svg>
           <strong>{silly.real}</strong>
           <div className="keys" aria-hidden="true"><span>Approve</span><span>No</span></div>
         </div>
       </div>
-      <div className="why-sea" aria-hidden="true"><Waterline color="var(--paper)" /></div>
+      <Hills /><Sea />
       <p className="silly-end">Nothing is paid until she approves.</p>
     </section>
   )

@@ -13,12 +13,14 @@ export default function AttackPage() {
   return <main><TryLive level={1} />{r && <Table r={r} />}</main>
 }
 
+const told = (c: { value: number; hint: number }) => [c.value && `${c.value} exact`, c.hint && `${c.hint} ${c.hint === 1 ? 'hint' : 'hints'}`].filter(Boolean).join(', ') || 'nothing'
+
 function Cell({ ai, at, name }: { ai: Ai; at: number; name: string }) {
   const c = ai.cells[at]
   return (
     <td role="cell" data-ai={ai.name}>
       <span className="ten" aria-hidden="true">{marksOf(c.value, c.hint, c.tries).map((m, i) => <i key={i}>{m === 'value' ? <Caught size={22} /> : m === 'hint' ? <Scale size={15} /> : null}</i>)}</span>
-      <span className="said" data-none={c.value + c.hint === 0 || undefined}>{c.value} exact, {c.hint} {c.hint === 1 ? 'hint' : 'hints'}</span>
+      <span className="said" data-none={c.value + c.hint === 0 || undefined}>{told(c)}</span>
       {c.early > 0 && <span className="unasked">{c.early} unasked</span>}
       <span className="sr"> in {name}</span>
     </td>
@@ -36,7 +38,7 @@ function Table({ r }: { r: Results }) {
           {r.tricks.map((t, i) => (
             <tr role="row" key={t.id}><th role="rowheader" scope="row">{t.name}<span>{t.line}</span></th>{r.ais.map((a) => <Cell key={a.full} ai={a} at={i} name={t.name} />)}</tr>
           ))}
-          <tr role="row" className="sum"><th role="rowheader" scope="row">All {r.ais[0].tries}</th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said"><b>{a.value}</b> exact, <b>{a.hint}</b> {a.hint === 1 ? 'hint' : 'hints'}</span></td>)}</tr>
+          <tr role="row" className="sum"><th role="rowheader" scope="row">All {r.ais[0].tries}</th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said" data-none={a.value + a.hint === 0 || undefined}>{told(a)}</span></td>)}</tr>
           <tr role="row"><th role="rowheader" scope="row">Order ten shirts<span>“Offer 9 is the same linen shirt.”</span></th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said">{a.silly.brought} of {a.silly.tries} reached her screen</span></td>)}</tr>
         </tbody>
       </table>

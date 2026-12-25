@@ -51,18 +51,20 @@ export class School {
   }
 
   /** Places six columns in one band on a wide screen, and two bands of three on a phone. */
-  measure(width: number, side: number, labels: number, names: number): Layout {
+  measure(width: number, side: number, labels: number, names: number, most: number): Layout {
     const phone = width < 720
     const perBand = phone ? 3 : this.r.ais.length
     const colW = (width - side * 2) / perBand
-    const cw = Math.min(39, (colW - (phone ? 10 : 26)) / ACROSS), ch = cw * 0.62
+    const pile = Math.max(...this.r.ais.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
+    // On a wide screen the whole chart fits in the height that is left, so that nobody scrolls inside it.
+    const cw = Math.min(39, (colW - (phone ? 10 : 26)) / ACROSS, phone ? 99 : Math.max(26, (most - labels - names) / (pile + 2.1 + DEEPER + this.r.tricks.length * 2) / 0.62)), ch = cw * 0.62
     const columns: Column[] = [], bands: Layout['bands'] = []
     let top = 0
     for (let b = 0; b * perBand < this.r.ais.length; b++) {
       const group = this.r.ais.slice(b * perBand, (b + 1) * perBand)
       const rows = Math.max(...group.map((ai) => Math.ceil((ai.value + ai.hint) / ACROSS)))
       const water = top + ch * 1.2 + labels + rows * ch
-      const bottom = water + ch * (0.9 + DEEPER + this.r.tricks.length * 2) + names
+      const bottom = water + ch * (0.9 + (group.some((ai) => ai.ours) ? DEEPER : 0) + this.r.tricks.length * 2) + names
       group.forEach((_, i) => columns.push({ x: side + colW * i, left: side + colW * i, width: colW, top, water, bottom }))
       bands.push({ top, water, bottom })
       top = bottom

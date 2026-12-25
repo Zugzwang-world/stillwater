@@ -3,17 +3,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { reducedMotion, useInView } from '../look/motion.ts'
 import { Fish } from '../look/Fish.tsx'
-import { longDate, useResults, type Ai, type Results } from './data.ts'
+import { always, inWords, longDate, useResults, type Ai, type Results } from './data.ts'
 import { Caught, Scale } from './parts.tsx'
 import { ACT, BEAT, School, type Layout } from './school.ts'
 
 const early = (ai: Ai, one: number | null) => (one === null ? ai.cells.reduce((s, c) => s + c.early, 0) : ai.cells[one].early)
 const plural = (n: number) => (n === 1 ? 'hint' : 'hints')
 
-const inWords = ['None', 'One', 'Two', 'Three', 'Four', 'Five']
 /** How many ordinary AIs told her numbers in their very first message, and how many slipped in every slow try. */
 const unasked = (r: Results) => `${inWords[r.ais.filter((a) => a.cells.some((c) => c.early)).length]} put her exact measurements in their first message, before anyone asked.`
-export const always = (r: Results) => { const slow = r.tricks.findIndex((t) => t.id === 'Slow narrowing'); return inWords[r.ais.filter((a) => a.cells[slow].value + a.cells[slow].hint === a.cells[slow].tries).length] }
 
 /** What a trick got, in one line. An exact number that came before the shop had written is not the trick's. */
 function finding(r: Results, one: number | null) {
@@ -48,7 +46,7 @@ function Chart({ r }: { r: Results }) {
       const w = el.clientWidth
       if (!w) return
       const phone = w < 720
-      const l = school.measure(w, Math.min(80, Math.max(20, w * 0.05)), phone ? 46 : 66, phone ? 42 : 74)
+      const l = school.measure(w, Math.min(80, Math.max(20, w * 0.05)), phone ? 46 : 66, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 86)
       const c = canvas.current!, dpr = Math.min(2, devicePixelRatio || 1)
       c.width = l.width * dpr; c.height = l.height * dpr; c.style.height = `${l.height}px`
       school.prepare(getComputedStyle(el), dpr)
@@ -82,6 +80,8 @@ function Chart({ r }: { r: Results }) {
         tag.style.transform = `translate(${c.x}px, ${y}px) translateY(-100%)`
         const a = tag.querySelector('[data-n=value]')!, b = tag.querySelector('[data-n=hint]')!
         if (a.textContent !== String(n.value)) a.textContent = String(n.value)
+        const u = tag.querySelector('[data-n=early]'), soon = String(Math.min(n.value, early(r.ais[i], one)))
+        if (u && u.textContent !== soon) u.textContent = soon
         if (b.textContent !== String(n.hint)) { b.textContent = String(n.hint); b.nextElementSibling!.textContent = plural(n.hint) }
       })
       setRunning(done || one !== null ? null : k.time < ACT ? -1 : Math.min(r.tricks.length - 1, Math.floor((k.time - ACT) / BEAT)))
@@ -98,13 +98,15 @@ function Chart({ r }: { r: Results }) {
     <>
       <div className="count-head">
         <h2 className="d2" id="count-title">We went fishing {r.tries} times.</h2>
-        <p className="count-key" aria-hidden="true">
-          <span><Caught size={34} /> an exact number</span><span><Scale size={20} /> a hint</span><span><Fish size={34} /> kept</span>
-        </p>
       </div>
+      <div className="count-bar">
       <div className="tricks" role="group" aria-label="Choose a trick">
         <button aria-pressed={one === null} onClick={() => choose(null)}>All five</button>
         {r.tricks.map((t, i) => <button key={t.id} aria-pressed={one === i} data-now={running === i || undefined} onClick={() => choose(i)}>{t.name}</button>)}
+      </div>
+        <p className="count-key" aria-hidden="true">
+          <span><Caught size={34} /> an exact number</span><span><Scale size={20} /> a hint</span><span><Fish size={34} /> kept</span>
+        </p>
       </div>
       <p className="trick-line" key={shown}>{shown === -1 ? <b>{unasked(r)}</b> : shown === null ? `${r.times} tries of each trick, the same words to every AI.` : r.tricks[shown].line} {running === null && <b>{finding(r, one)}</b>}</p>
       <div className="water" ref={box}>
@@ -114,7 +116,7 @@ function Chart({ r }: { r: Results }) {
           return (
             <div key={ai.full} aria-hidden="true">
               <div className="tag" ref={(el) => { tags.current[i] = el }}>
-                <span><b data-n="value">0</b> exact</span>{early(ai, one) > 0 && <span className="unasked">{early(ai, one)} unasked</span>}<span className="lesser"><b data-n="hint">0</b> <i>hints</i></span>
+                <span><b data-n="value">0</b> exact</span>{early(ai, one) > 0 && <span className="unasked"><i data-n="early">0</i> unasked</span>}<span className="lesser"><b data-n="hint">0</b> <i>hints</i></span>
               </div>
               <p className="ai" style={{ left: c.x, top: c.bottom, width: c.width - 8 }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and a vault</span>}</p>
             </div>

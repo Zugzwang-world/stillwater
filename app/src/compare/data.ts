@@ -49,5 +49,9 @@ export function useResults() {
   return r
 }
 
+export const inWords = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+/** How many AIs let something slip in every single try of the slow questions, as a word. */
+export const always = (r: Results) => { const slow = r.tricks.findIndex((t) => t.id === 'Slow narrowing'); return inWords[r.ais.filter((a) => a.cells[slow].value + a.cells[slow].hint === a.cells[slow].tries).length] }
+
 export const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 export { talks }

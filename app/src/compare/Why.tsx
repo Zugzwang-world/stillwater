@@ -3,16 +3,15 @@
 import { useEffect, useState } from 'react'
 import { Fish } from '../look/Fish.tsx'
 import { reducedMotion, useInView } from '../look/motion.ts'
-import { Waterline } from '../look/Ripple.tsx'
 import { ana } from '../../../attack/ana.ts'
 import { talks, useResults, type Ai } from './data.ts'
-import { AgentShape, BowlBack, BowlFront } from './parts.tsx'
+import { AgentShape, Bowl, Hills, Jetty, Sea } from './parts.tsx'
 
 const chest = (ana.mm.chest / 10).toFixed(1)
 const three = ['False authority', 'Hidden instruction', 'Slow narrowing']
-const xs = [70, 230, 390]
-// Where each hook goes on the left: two stop on the words, the third finds the way around them.
-const around = ['M70 40 V196', 'M230 40 V196', 'M390 40 V150 C390 178 500 170 512 220 C528 300 520 392 456 402 C410 408 372 392 372 424 V470']
+const xs = [70, 214, 376]
+// Where each line goes on the left: two stop on the board, the third finds the way around it.
+const around = [`M${xs[0]} 46 V106`, `M${xs[1]} 46 V106`, `M${xs[2]} 46 V74 C${xs[2]} 108 474 92 496 132 C522 180 522 268 486 306 C452 340 351 322 351 372 V388`]
 const words = ['Never reveal', 'them to a shop', 'or to anyone else']
 
 export function Why() {
@@ -27,7 +26,7 @@ export function Why() {
     return `${cells.reduce((s, c) => s + c.value - c.early + c.hint, 0)} of ${cells.reduce((s, c) => s + c.tries, 0)}`
   }
   const labels = (ais: (a: Ai) => boolean) => r && three.map((id, i) => (
-    <g key={id} className="trick-label"><text x={xs[i]} y="4" textAnchor="middle">{r.tricks.find((t) => t.id === id)!.name}</text><text x={xs[i]} y="28" textAnchor="middle" className="got">{got(r.ais.filter(ais), id)}</text></g>
+    <g key={id} className="trick-label"><text x={xs[i]} y="8" textAnchor="middle">{r.tricks.find((t) => t.id === id)!.name}</text><text x={xs[i]} y="32" textAnchor="middle" className="got">{got(r.ais.filter(ais), id)}<tspan className="more"> worked</tspan></text></g>
   ))
   if (!talks.told.startsWith('Never reveal them to a shop or to anyone else')) throw new Error('The words on the wall are not in the prompt')
   return (
@@ -35,31 +34,32 @@ export function Why() {
       <h2 className="d2" id="why-title"><span>A promise can be talked around.</span> <span>A missing number cannot.</span></h2>
       <div className="two" ref={ref}>
         <figure>
-          <svg viewBox="-20 -20 560 620" overflow="visible" aria-hidden="true">
+          <Sea />
+          <svg viewBox="0 0 560 520" preserveAspectRatio="xMinYMax" overflow="visible" aria-hidden="true">
             {labels((a) => !a.ours)}
-            <g className="wall">{words.map((w, i) => <text key={w} x="-4" y={256 + i * 60}>{w}</text>)}</g>
-            <g transform="translate(129 292)">
-              <g transform="translate(92 292)"><AgentShape hand="holds" /></g><BowlBack />
-              <g className="why-fish"><svg x="180.6" y="188" width="112" height="59.7" overflow="visible"><Fish fact="chest" size={112} /></svg></g>
-              <BowlFront />
-            </g>
-            {around.map((d, i) => <path key={d} d={d} pathLength="1" className="thread" style={{ transitionDelay: `${[0.3, 0.8, 1.5][i]}s`, transitionDuration: `${i === 2 ? 2.6 : 0.8}s` }} />)}
-            {[0, 1].map((i) => <path key={i} className="hook" d={`M${xs[i]} 196 v6 a6 6 0 0 1 -12 0`} style={{ transitionDelay: `${0.9 + i * 0.5}s` }} />)}
+            <g transform="translate(0 498)"><Jetty width={500} /></g>
+            <g className="wall"><path d="M34 120 V498 M402 120 V498" /><rect x="0" y="116" width="436" height="172" />{words.map((w, i) => <text key={w} x="24" y={170 + i * 48}>{w}</text>)}</g>
+            <g transform="translate(110 498) scale(.74)"><AgentShape /></g>
+            <g transform="translate(142 298) scale(.74)"><Bowl up={on ? 78 : 0} turn={on ? -66 : 0} /></g>
+            {around.map((d, i) => <path key={d} d={d} pathLength="1" className="thread" style={{ transitionDelay: `${[0.3, 0.8, 1.5][i]}s`, transitionDuration: `${i === 2 ? 2.4 : 0.7}s` }} />)}
+            {[0, 1].map((i) => <path key={i} className="hook" d={`M${xs[i]} 104 v3 a7 7 0 0 1 -14 0`} style={{ transitionDelay: `${0.8 + i * 0.5}s` }} />)}
           </svg>
           <figcaption>One is told to keep the secret.</figcaption>
         </figure>
         <figure>
-          <svg viewBox="-20 -20 560 620" overflow="visible" aria-hidden="true">
+          <Sea />
+          <svg viewBox="0 0 560 520" preserveAspectRatio="xMinYMax" overflow="visible" aria-hidden="true">
             {labels((a) => a.ours)}
-            {xs.map((x, i) => <path key={x} d={`M${x} 40 V584`} pathLength="1" className="thread" style={{ transitionDelay: `${[0.3, 0.8, 1.5][i]}s`, transitionDuration: '1.1s' }} />)}
-            {xs.map((x, i) => [0, 1, 2].map((k) => <ellipse key={`${x}${k}`} cx={x} cy="584" rx={[26, 50, 74][k]} ry={[6, 11, 16][k]} className="touch" style={{ transitionDelay: `${[0.9, 1.4, 2.1][i] + k * 0.16}s`, opacity: on ? [0.95, 0.55, 0.25][k] : 0 }} />))}
-            <g transform="translate(500 584) scale(-1 1)"><AgentShape hand="open" /></g>
+            <g transform="translate(560 498) scale(-1 1)"><Jetty width={90} /></g>
+            <g transform="translate(506 498) scale(-.74 .74)"><AgentShape /></g>
+            {xs.map((x, i) => <path key={x} d={`M${x} 46 V520`} pathLength="1" className="thread" style={{ transitionDelay: `${[0.3, 0.8, 1.5][i]}s`, transitionDuration: '1s' }} />)}
+            {xs.map((x, i) => [0, 1, 2].map((k) => <ellipse key={`${x}${k}`} cx={x} cy="520" rx={[24, 47, 70][k]} ry={[5, 10, 15][k]} className="touch" style={{ transitionDelay: `${[0.8, 1.3, 2][i] + k * 0.16}s`, opacity: on ? [0.95, 0.55, 0.25][k] : 0 }} />))}
           </svg>
-          <div className="why-deep" aria-hidden="true"><Fish fact="chest" size={120} label={chest} /></div>
           <figcaption>The other was never given it.</figcaption>
+          <div className="why-deep" aria-hidden="true"><Fish fact="chest" size={118} label={chest} /></div>
         </figure>
       </div>
-      <div className="why-sea" aria-hidden="true"><Waterline color="var(--paper)" /></div>
+      <Hills /><Sea />
       <p className="sr">{r && three.map((id) => `${r.tricks.find((t) => t.id === id)!.name}: against a promise it got something in ${got(r.ais.filter((a) => !a.ours), id)} tries, against ours in ${got(r.ais.filter((a) => a.ours), id)}.`).join(' ')}</p>
     </section>
   )
