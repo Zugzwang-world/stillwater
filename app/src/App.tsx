@@ -2,6 +2,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Logo } from './look/Logo.tsx'
+import { Mark } from './look/marks.tsx'
 import { tide } from './look/tide.ts'
 
 const load = {
@@ -10,18 +11,19 @@ const load = {
   judge: () => import('./judge/JudgePage.tsx'),
   layers: () => import('./layers/LayersPage.tsx'),
   attack: () => import('./compare/AttackPage.tsx'),
+  impact: () => import('./impact/Impact.tsx'),
   film: () => import('./film/FilmPage.tsx'),
 }
 /** The pages that have arrived. They stand at once, with no placeholder before them. */
 const here: Partial<Record<Door, ComponentType>> = {}
 const fetchPage = (door: Door) => load[door]().then((page) => { here[door] = page.default }, () => { gone.add(door) })
 const gone = new Set<Door>()
-const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), film: lazy(load.film) }
+const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), impact: lazy(load.impact), film: lazy(load.film) }
 type Door = keyof typeof doors
-const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Under the hood', false], ['attack', 'Attack it', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Under the hood', false], ['attack', 'Attack it', true], ['impact', 'What changed', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
-  layers: 'Under the hood, Stillwater', attack: 'Attack it, Stillwater', film: 'The film, Stillwater',
+  layers: 'Under the hood, Stillwater', attack: 'Attack it, Stillwater', impact: 'What changed, Stillwater', film: 'The film, Stillwater',
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */
@@ -105,8 +107,9 @@ export function App() {
   useEffect(() => { const dry = setTimeout(() => { delete document.documentElement.dataset.first }, 2500); return () => clearTimeout(dry) }, []) // see index.html
   return (
     <>
-      <header className={`top ${door === 'story' || door === 'layers' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
+      <header className={`top ${door === 'story' || door === 'layers' || door === 'impact' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
+        <span className="made" title="Built with Claude, Arbitrum and Kleros">{(['claude', 'arbitrum', 'kleros'] as const).map((of) => <Mark key={of} of={of} size={19} />)}</span>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}</nav>
       </header>
       <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page /></Suspense></Catch>
