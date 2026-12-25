@@ -87,7 +87,8 @@ export const layers: Layer[] = [
       { text: 'Her exact measurements never reach the court. The ranges she fits are on the public record.', file: 'practice/endings.ts' },
       { text: 'On the practice copy the votes are simulated, inside the real Kleros contracts.', file: 'practice/jurors.ts' },
       { text: "Whoever opens a case pays the jurors' fee, and the contract passes on exactly that.", file: 'contracts/src/Deal.sol' },
-      { text: 'A ruling can be appealed. The money moves when the loser accepts, or when the time is over.', file: 'contracts/src/Deal.sol' },
+      { text: "Cases go to Kleros' Agentic Commerce Court, where AI jurors rule. A ruling can be appealed.", file: 'practice/clients.ts' },
+      { text: 'The money moves when the loser accepts the ruling, or when the time is over.', file: 'contracts/src/Deal.sol' },
     ],
   },
 ]
