@@ -113,7 +113,7 @@ export const hookShot: Shot = {
     put('shark', (v.tall ? 420 : 700) * come1(2.7) - 16 * (raw - 5.5), 10 * wave(now, 6)); swim(beasts.shark, 26, 1.9, -1, z0); beasts.shark.tag.put({ x: 40 * z0, y: -150 * z0 })
     put('whale', (v.tall ? -260 : -520) * come1(3) + 9 * (raw - 5.5), 8 * wave(now, 9)); swim(beasts.whale, 16, 0.9, 1, v.tall ? 0.46 : 0.96); beasts.whale.tag.put({ x: v.tall ? -10 : 120, y: v.tall ? -8 : 40, a: 0.9 })
     put('ray', (v.tall ? 160 : 320) * come1(3.1) - 12 * (raw - 5.5), 12 * wave(now, 5, 0.3)); swim(beasts.ray, 14, 2.2, -1, v.tall ? 0.42 : 0.84); beasts.ray.tag.put({ x: 0, y: v.tall ? -50 : -94, sx: 1, sy: 1 })
-    put('pod', (v.tall ? -200 : -380) * come1(2.9) + 14 * (raw - 5.5), 8 * wave(now, 4.6)); beasts.pod.tag.put({ x: v.tall ? 24 : 0, y: v.tall ? -72 : -104 })
+    put('pod', (v.tall ? -200 : -380) * come1(2.9) + 14 * (raw - 5.5), 8 * wave(now, 4.6)); beasts.pod.tag.put({ x: v.tall ? 33 : 0, y: v.tall ? -72 : -104 })
     pod.forEach((f, i) => { const s = v.tall ? 0.7 : 1; f.put({ x: pods[i][1] * s * 1.15 + 5 * wave(now, 3.6, i * 0.2), y: pods[i][2] * s * 1.15 + 4 * wave(now, 3, i * 0.27), sx: s, sy: s }); f.swim(now, 1) })
     put('coins', (v.tall ? 200 : 420) * come1(3.2), 6 * wave(now, 5.2, 0.6)); beasts.coins.tag.put({ x: 0, y: v.tall ? -46 : -72 })
     purse.forEach((c, i) => { const s = (v.tall ? 0.3 : 0.46) * (1 - 0.055 * i), step = v.tall ? 22 : 40; c.put({ x: (i - 4) * step, y: (v.tall ? 12 : 22) * Math.sin(now * 2.1 - i * 0.75), sx: s, sy: s }) })

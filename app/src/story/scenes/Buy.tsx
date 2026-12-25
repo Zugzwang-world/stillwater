@@ -2,9 +2,9 @@
 import { palm, quay, yang } from '../art/city.ts'
 import { day, linenShop } from '../art/shops.ts'
 import { chartBoard, coin, parcel, raft, lid } from '../art/things.ts'
-import { fish, hue, nameSign, person, QUAY, type FishPiece, type Person } from '../cast.ts'
+import { display, fish, hue, nameSign, person, QUAY, type FishPiece, type Person } from '../cast.ts'
 import { art, line, mix, path, rect, tone } from '../paint.ts'
-import type { Shot, View } from '../stage.ts'
+import type { Kit, Shot, View } from '../stage.ts'
 import { arc, clamp, go, lerp, on, wave } from '../time.ts'
 import { Say, show } from '../words.tsx'
 import { Piece } from '../world.ts'
@@ -16,7 +16,12 @@ const plan = (v: View) => {
   const far = g.door - 104 * g.k // the edge of the quay on the shop's side
   return { ...g, line: 0.66, far, mid: (g.edge + far) / 2 }
 }
-let she: Person, agent: Person, f: FishPiece, board: Piece, cord: Piece, ok: Piece, boat: Piece, money: Piece, box: Piece, ferry: Piece, shop: Piece, left: Piece, right: Piece, tree: Piece[], name: Piece, arm: Piece
+// Her four measurements swim together, and one ring answers for all of them.
+const four = [['chest', 58, 22], ['waist', -32, 36], ['shoulders', 36, -36], ['sleeve', -62, -20]] as const
+/** What a proof says: a paper tag with a jade edge. */
+const says = (k: Kit, rows: string[]) => { const wide = 44 + Math.max(...rows.map((r) => r.length)) * 15.5, high = 26 + rows.length * 36; return new Piece({ z: 47, ay: 1, tex: k.words(`says-${rows[0]}`, wide, high, (c, w, h) => { c.fillStyle = tone('proof'); c.fillRect(0, 0, w, h); c.fillStyle = mix('paper', 'mist', 0.2); c.fillRect(5, 5, w - 10, h - 10); c.fillStyle = mix('ink', 'water', 0.06); c.font = display(30); c.textAlign = 'center'; c.textBaseline = 'middle'; rows.forEach((r, i) => c.fillText(r, w / 2, h / 2 + 2 + (i - (rows.length - 1) / 2) * 34)) }, 1.2) }) }
+let fits: Piece, allowed: Piece, pod: FishPiece[]
+let she: Person, agent: Person, f: Piece, board: Piece, cord: Piece, ok: Piece, boat: Piece, money: Piece, box: Piece, ferry: Piece, shop: Piece, left: Piece, right: Piece, tree: Piece[], name: Piece, arm: Piece
 const ARM = 292 // on a phone the chart hangs from an arm on the shop, so that its cord stays clear of the words
 
 /** A small wooden boat for the parcel. Box 260 by 60. */
@@ -32,14 +37,14 @@ export const buyShot: Shot = {
     name = nameSign(k, false, { z: -7.5 }, k.tall ? 1 : 1.8)
     tree = [k.piece('yang-day', () => yang(a, b), { z: -10, y: QUAY }), k.piece('palm-day', () => palm(a, b), { z: -10, y: QUAY })]
     she = person(k, 'ana', 'reach', { y: QUAY, z: 10, seen: 'above', sx: -0.74 }); agent = person(k, 'agent', 'reach', { y: QUAY, z: 10, seen: 'mirror', sx: -0.74 })
-    f = fish(k, 'chest', null, { z: 40 }, 170)
+    pod = four.map(([n, x, y]) => fish(k, n, null, { x, y }, 112)); f = new Piece({ z: 40, under: true }).add(...pod); fits = says(k, ['size M fits']); allowed = says(k, ['allowed,', 'for this order only'])
     cord = k.piece('cord', () => art(6, 900, line('M3 0 V900', mix('water', 'sky-hour', 0.2), 2.4)), { ay: 0, z: 4 })
     board = k.piece('chart', () => chartBoard(), { ay: 0, z: 5 })
     ok = k.piece('ok', () => art(60, 60, path('M30 2 L58 30 L30 58 L2 30 Z', tone('proof')) + line('M18 30 L27 40 L43 21', mix('paper', 'mist', 0.1), 6)), { ay: 0.5, z: 6 })
     boat = k.piece('raft', () => raft(), { z: 12, ay: 0.32 }); money = k.piece('coin', () => coin(), { z: 13, ay: 0 })
     box = new Piece({ z: 14 }).add(k.piece('parcel', () => parcel()), k.piece('lid', () => lid(), { y: 84 })); ferry = k.piece('boat', boatArt, { z: 13.5, ay: 0.3 })
     arm = k.piece('arm', () => art(74, 40, `${rect(0, 4, 74, 6, mix('water', 'water-2', 0.4))}${line('M70 34 L40 8', mix('water', 'water-2', 0.4), 4)}`), { y: ARM, z: -7, ax: 1, ay: 0.82 })
-    w.add(left, right, shop, name, arm, ...tree, she, agent, f, cord, board, ok, boat, money, ferry, box)
+    w.add(left, right, shop, name, arm, ...tree, she, agent, f, cord, board, ok, boat, money, ferry, box, fits, allowed)
   },
   act({ t, v, w, el, now, come, leave, hit }) {
     const g = plan(v), X = BUY, mid = X + g.mid, s = g.s, L = g.load, sx = X + g.door + 122 * g.k
@@ -54,15 +59,18 @@ export const buyShot: Shot = {
     board.put({ x: mid, y: by, sx: s * 1.15, sy: s * 1.15, r: 0.02 * wave(now, 4), a: v.tall ? on(ask, 0, 0.3) * (1 - on(back, 0.7, 0.3)) : ask > 0.01 && back < 0.99 ? 1 : 0 }); cord.put({ x: mid, y: by + 170 * s, a: board.a, top: v.tall ? clamp(1 - (ARM - by - 170 * s) / 900) : 0 }); ok.put({ x: mid + 52 * s, y: by + 150 * s, sx: s * on(t, 3, 0.5), sy: s * on(t, 3, 0.5), a: board.a * on(t, 3, 0.4) })
     // Ring: the fish touches the surface from below. It stays in the water.
     const up = go(t, 1.5, 1.3), down = go(t, 3.7, 1.8), deep = v.tall ? -164 : -236
-    f.put({ x: mid + 5 * wave(now, 5), y: lerp(deep, v.tall ? -40 : -52, up - down) + 5 * wave(now, 4.4), sx: s, sy: s, a: on(come, 0.3, 0.6) * (1 - on(leave, 0, 0.5)) * lerp(0.75, 1, up - down), r: 0.3 * (go(t, 1.5, 0.7) - go(t, 2.2, 0.8)) }); f.swim(now, 1)
+    f.put({ x: mid + 5 * wave(now, 5), y: lerp(deep, v.tall ? -40 : -52, up - down) + 5 * wave(now, 4.4), sx: s, sy: s, a: on(come, 0.3, 0.6) * (1 - on(leave, 0, 0.5)) * lerp(0.75, 1, up - down), r: 0.14 * (go(t, 1.5, 0.7) - go(t, 2.2, 0.8)) }); pod.forEach((o, i) => { o.x = four[i][1] + 4 * wave(now, 3.6, i * 0.2); o.y = four[i][2] + 4 * wave(now, 3, i * 0.27); o.swim(now, 1) })
     if (hit(2.7)) { w.ring(mid, 34, v.tall ? 170 : 300, hue('proof'), 1.9, 4.4); w.ring(mid, 34, v.tall ? 100 : 180, hue('proof'), 1.5, 3.4) }
+    // Two proofs: the size fits, and she allowed this payment. The contract pays only with the second one.
+    const tx = mid + (v.tall ? 0 : 74), ty = v.tall ? -86 : -134, ts = v.tall ? 0.78 : 1, one = on(t, 2.75, 0.45) * (1 - on(t, 4.1, 0.4)), two = on(t, 5.55, 0.45) * (1 - on(t, 8.3, 0.5)), calm = 1 - on(leave, 0, 0.3)
+    fits.put({ x: tx, y: ty, sx: ts * lerp(0.9, 1, one), sy: ts * lerp(0.9, 1, one), a: one * calm }); allowed.put({ x: tx + (v.tall ? 0 : 96), y: ty + (v.tall ? 24 : 40), sx: ts * lerp(0.9, 1, two), sy: ts * lerp(0.9, 1, two), a: two * calm })
     // The money waits on a raft between the two sides.
     const drift = go(t, 4.1, 1.1), paid = go(t, 8.4, 1.3), bx = lerp(X + g.edge + 30 * L, mid, drift) + paid * (right.x - mid - 100 * g.raft), bob = 3 * wave(now, 3.2)
     boat.put({ x: bx, y: 4 + bob, sx: g.raft, sy: g.raft, a: on(t, 4, 0.5) })
     const drop = go(t, 4.7, 0.8), take = go(t, 9.6, 0.8), hand: [number, number] = [X + g.she + 119 * g.who, QUAY + 481 * g.who], deck: [number, number] = [bx, 26 * g.raft + bob], till: [number, number] = [X + g.door, QUAY + 46 * g.k]
     const [mx, my] = take > 0 ? arc(deck, till, take, 90 * g.raft) : arc(hand, deck, drop, 70)
     money.put({ x: mx, y: my, sx: L, sy: L, a: on(t, 0.55, 0.35) * (1 - on(t, 10.2, 0.4)), r: drop > 0 && drop < 1 ? drop * 6.28 : 0 })
-    if (hit(5.45)) w.ring(bx, 14, 150 * g.raft + 30, hue('on-water'), 1, 3)
+    if (hit(5.45)) { w.ring(bx, 14, 150 * g.raft + 90, hue('proof'), 1.9, 4.2); w.ring(bx, 14, 150 * g.raft + 10, hue('proof'), 1.5, 3.2) }
     // The parcel crosses the water. Then the money moves on.
     const sail = go(t, 6, 1.9), home = go(t, 7.8, 0.7), px = lerp(right.x - 90 * L, X + g.edge + 130 * L, sail)
     ferry.put({ x: px, y: 2 + bob, sx: L, sy: L, a: on(t, 5.8, 0.4) * (1 - on(t, 8.6, 0.6)) })
@@ -85,8 +93,8 @@ export const BuyLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-buy" id="s-buy" aria-label="One shirt, from question to payment">
     <Say isTall={tall} as="h2" wide={['One shirt,', 'from question', 'to payment.']} />
     <a className="btn light w-go" href="#/shop">Open the shop</a>
-    <p className="w-note">The proof shows that her own rule allowed this very question, for this shop and this order.</p>
-    <p className="w-sr">The shop shows its size chart. Her fish touches the surface from below, and a ring says that the size fits. Her money waits on a raft between them. The parcel arrives, and the money moves on to the shop.</p>
+    <p className="w-note">The proof shows that her own rule allowed this very question, for this shop and this order. The payment itself is public.</p>
+    <p className="w-sr">The shop shows its size chart. Her four measurements touch the surface from below, and a ring says that size M fits. Her money waits on a raft between them, with a proof that she allowed it, for this order only. The parcel arrives, and the money moves on to the shop.</p>
     <a className="w-door" href="#/shop" tabIndex={-1} aria-hidden="true" />
   </section>
 )
