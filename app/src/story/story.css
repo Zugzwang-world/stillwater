@@ -37,7 +37,7 @@ html[data-sky] { background: var(--deep); }
 /* What this is, and the two ways in: there from the first second, under everything the water shows. */
 .w-start { text-wrap: pretty; position: absolute; left: var(--side); right: var(--side); bottom: clamp(12px, 2.6vh, 28px); display: grid; gap: clamp(8px, 1.4vh, 14px); font-size: clamp(15px, 2vh, 18px); font-weight: 500; line-height: 1.35; }
 .w-start .btn { padding: clamp(9px, 1.4vh, 13px) 20px; }
-.story[data-tall] .w-start p:not(.w-ways) { text-shadow: 0 0 3px color-mix(in srgb, var(--water-2) 80%, transparent), 0 0 12px var(--water-2); } /* her pale reflection passes behind these lines */
+.story[data-tall] .w-start p:not(.w-ways) { text-shadow: 0 0 3px color-mix(in srgb, var(--deep) 60%, transparent), 0 0 10px color-mix(in srgb, var(--deep) 75%, transparent); } /* her pale reflection passes behind these lines */
 .w-world:not([data-began]) #s-hook a { pointer-events: auto; }
 
 /* 2. The problem */
