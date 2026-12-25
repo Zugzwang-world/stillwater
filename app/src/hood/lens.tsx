@@ -25,7 +25,7 @@ const Vault = ({ runs }: { runs: Runs }) => { const seal = BigInt(runs.seal?.val
       <g transform={`translate(212 ${y})`}><g className="out" style={d(at)}>{chip}</g></g><Fly path={`M212 ${y} C270 ${y} 300 236 344 236`} at={at} take={0.9}>{chip}</Fly></g> })}
   <g transform="translate(344 216)"><g className="pop" style={d(2.9)}><Lock s={2.4} hole="var(--deep)" /></g></g><g className="in" style={d(5.1)}><T x={344} y={318} s={22} mid>numbers stay</T></g>
   <path className="draw" style={d(5.1)} pathLength={100} d="M406 236 H446 M433 223 L447 236 L433 249" fill="none" stroke="var(--on-water-soft)" strokeWidth="5" /><g transform="translate(560 216)"><g className="pop" style={d(5.5)}><Weave value={seal} r={98} /></g></g>
-  <g className="in" style={d(6)}><T x={560} y={352} s={24} mono mid>{hexOf(seal)}</T><T x={560} y={386} s={22} mid>goes on the chain</T></g>
+  <g className="in" style={d(6)}><T x={560} y={352} s={24} mono mid>{hexOf(seal)}</T><T x={560} y={386} s={22} mid>this code is public</T></g>
 </g> }
 const Rules = () => <g className="hw-s" data-on>
   <rect x="28" y="98" width="644" height="48" rx="4" fill="var(--paper)" /><text x="44" y="131" className="hw-l" style={{ fontSize: 26, fill: 'var(--ink)' }}>{`Does ${size} fit?`}</text><g transform="translate(630 122)"><Switch at={3.1} /></g>

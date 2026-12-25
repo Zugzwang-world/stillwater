@@ -89,7 +89,7 @@ const Wrong = () => <>
 const Court = () => <>
   <g transform="translate(330 0) scale(1.7)"><Scales tilt={-9} left={<g transform="translate(0 -26) scale(.74)"><Shirt fill={vendor.tint} /></g>} right={<Chart />} jurors={false} />
     {[-66, 0, 66].map((x, i) => <g key={x} transform={`translate(${x} -24) scale(1.05)`}><Juror tone={i === 1 ? 'var(--sky-hour)' : 'var(--water)'} head="var(--on-water-soft)"><path d="M0 -64 V-73" stroke="var(--ink)" strokeWidth="2.500" /><circle cy="-74" r="3" fill="var(--ink)" /><rect x="-14" y="-65" width="28" height="23" rx="5" fill="var(--on-water-soft)" /><path d="M-6 -57 V-50 M6 -57 V-50" stroke="var(--ink)" strokeWidth="4" /></Juror><g transform="translate(0 -7) scale(.85)"><g className="pop" style={d(2 + i * 0.8)}><Ballot vote={2} /></g></g></g>)}</g>
-  <text x="167" y="-436" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>What arrived</text><text x="493" y="-436" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>The shop's promise</text>
+  <text x="138" y="-138" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>Arrived</text><text x="488" y="-194" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>Promised</text>
   <Pier from={590} to={790} /><path d="M576 -190 V0" stroke="var(--ink)" strokeWidth="4" strokeDasharray="10 8" />
   <g transform="translate(690 0)"><rect x="-66" y="-100" width="132" height="88" rx="4" fill="var(--water-2)" /><g transform="translate(0 -58)"><Lock s={1.35} /></g><text y="-150" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>Ana's numbers</text><text y="-118" textAnchor="middle" className="hw-t" style={{ fontSize: 27 }}>stay outside</text></g>
 </>

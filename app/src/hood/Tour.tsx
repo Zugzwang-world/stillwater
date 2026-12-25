@@ -15,16 +15,16 @@ export const word = ({ S: 'small', M: 'medium', L: 'large' } as Record<string, s
 const beatsFrom = (runs: Runs): Beat[] => {
   const proof = runs.prove?.items.find((i) => i.kind === 'proof')
   return [
-    { id: 'lock', ms: 9500, say: 'Ana keeps her measurements in a vault on her phone.', real: runs.seal ? `Of her sizes, only a scrambled code is public: ${hexOf(runs.seal.values.factsSeal)}. A secret is mixed in, so nobody can turn it back.` : 'Of her sizes, only a scrambled code is public. A secret is mixed in, so nobody can turn it back.' },
-    { id: 'choose', ms: 8500, say: `She decides what this shop may check: does ${word} fit?`, real: 'Her rule is sealed too. Every proof has to obey it.' },
-    { id: 'ask', ms: 8500, say: `The shop asks: does ${word} fit her?`, real: `${['No', 'One', 'Two', 'Three', 'Four'][QUESTIONS] ?? QUESTIONS} ranges from its size chart, fixed in the contract before she buys.` },
+    { id: 'lock', ms: 7500, say: 'Ana keeps her measurements in a vault on her phone.', real: runs.seal ? `Of her sizes, only a scrambled code is public: ${hexOf(runs.seal.values.factsSeal)}. A secret is mixed in, so nobody can turn it back.` : 'Of her sizes, only a scrambled code is public. A secret is mixed in, so nobody can turn it back.' },
+    { id: 'choose', ms: 6500, say: `She decides what this shop may check: does ${word} fit?`, real: 'Her rule is sealed too. Every proof has to obey it.' },
+    { id: 'ask', ms: 6500, say: `The shop asks: does ${word} fit her?`, real: `${['No', 'One', 'Two', 'Three', 'Four'][QUESTIONS] ?? QUESTIONS} ranges from its size chart, fixed in the contract before she buys.` },
     { id: 'prove', ms: 11000, say: 'Her phone answers yes. It gives no number.', real: `The contract can check this yes without seeing her sizes: a zero-knowledge proof, ${PROOF_BYTES} bytes${proof?.kind === 'proof' ? `, made here in ${(proof.ms / 1000).toFixed(1)} s` : ''}.` },
     { id: 'cheat', ms: 9000, say: 'Someone tries to use her yes for another order.', real: 'The proof is tied to one shop, one question and one order. Refused.' },
     { id: 'pay', ms: 10000, say: 'She approves. The contract holds the money, not the shop.', real: `Her yes and ${price} USDC, digital dollars, go in together, or not at all.` },
     { id: 'wrong', ms: 9000, say: `The label says ${size}. The tape says something else.`, real: 'No proof can look at a shirt. So Ana opens a case at Kleros, an online court.' },
     { id: 'court', ms: 9500, say: "The jurors compare the shirt with the shop's chart.", real: 'They see the four ranges, never her exact measurements. Practice run, simulated jurors.' },
     { id: 'refund', ms: 8000, say: 'It does not match, so Ana gets her money back.', real: 'The shop accepts the ruling, and the contract pays by it. Practice run, simulated jurors.' },
-    { id: 'whole', ms: 7000, say: 'That was the whole journey.', real: 'Below is the same order in real code. Open any part.' },
+    { id: 'whole', ms: 7000, say: 'That was the whole journey.', real: 'Every part is open code. Look inside any of them.' },
   ]
 }
 
