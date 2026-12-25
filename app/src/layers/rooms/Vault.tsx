@@ -24,8 +24,8 @@ function View({ w, h, tall, on }: RoomProps) {
   return (
     <>
       <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <rect width={w} height={h} fill="var(--deep)" />
-        <path d={`M${at.x - r * 2.1} 0 H${at.x + r * 2.1} L${at.x} ${at.y + r * 1.72} Z`} fill="var(--water-2)" />
+        <rect x={-2 * w} y={-2 * h} width={w * 5} height={h * 5} fill="var(--deep)" />
+        <path d={`M${at.x - r * 2.1 * (at.y + r * 1.72 + 2 * h) / (at.y + r * 1.72)} ${-2 * h} H${at.x + r * 2.1 * (at.y + r * 1.72 + 2 * h) / (at.y + r * 1.72)} L${at.x} ${at.y + r * 1.72} Z`} fill="var(--water-2)" />
         <g transform={`translate(${at.x} ${at.y})`}>
           <g className="r-seal" data-on={folded || undefined}><Weave value={seal} r={r} n={8} /></g>
           <g transform={`scale(${at.k})`}>

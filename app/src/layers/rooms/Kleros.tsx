@@ -33,7 +33,7 @@ function View({ w, h, tall, on }: RoomProps) {
   useEffect(() => { if (!all || opened) return; const t = setTimeout(() => { setOpened(true); setRound((r) => r + 1) }, 850); return () => clearTimeout(t) }, [all, opened, votes])
   const at = seat(w, h, tall), fits = Number(shirt) >= low && Number(shirt) <= high
   const ruling = opened && all ? count(votes as Vote[]) : null
-  const ana = tall ? { x: 34, y: at.y, k: 0.66 } : { x: w * 0.13, y: at.y, k: 1.12 }, shop = tall ? { x: w - 26, y: at.y, k: 0.42 } : { x: w * 0.925, y: at.y, k: 0.92 }
+  const ana = tall ? { x: 34, y: at.y, k: 0.66 } : { x: w * 0.23, y: at.y, k: 1.12 }, shop = tall ? { x: w - 26, y: at.y, k: 0.42 } : { x: w * 0.905, y: at.y, k: 0.86 }
   const jx = (i: number) => at.x + (i - 1) * (tall ? 62 : 226), jy = at.y + (tall ? 6 : 10), js = tall ? 1 : 1.42
   const home = (i: number) => `translate(${at.x + (i - 1) * 46 * at.k}px, ${at.y - 24 * at.k}px) scale(${0.92 * at.k})`
   const start: [number, number] = [at.x, at.y - 200 * at.k]
@@ -51,12 +51,13 @@ function View({ w, h, tall, on }: RoomProps) {
         <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><ShopHouse /></g>
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Scales jurors={false} tilt={fits ? 0 : -7} left={<PanShirt wrong={!fits} />} right={<Chart />} /></g>
         <Line w={w} y={at.y} />
-        {!tall && <g className="swim"><g transform={`translate(150 ${h * 0.865})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
+        {!tall && <g className="swim"><g transform={`translate(130 ${h * 0.868})`} opacity=".9"><OneFish name="chest" w={84} /></g></g>}
         {[0, 1, 2].map((i) => <g key={i} className="r-juror" style={{ transform: apart ? `translate(${jx(i)}px, ${jy}px) scale(${js})` : home(i), transitionDelay: `${i * 70}ms` }}>
           <ellipse cy="1" rx="34" ry="5" fill="var(--ink)" opacity={apart ? 1 : 0} />
           <Juror tone={['var(--sky-hour)', 'var(--l-celadon)', 'var(--sky-hour)'][i]} head="var(--mist)" />
           <g className="r-vote" data-in={votes[i] !== null || undefined} data-open={opened || undefined}>
-            <path d="M0 -21 L21 0 L0 21 L-21 0 Z" fill={opened ? 'var(--paper)' : 'var(--fact)'} />
+            <path d="M0 -21 L21 0 L0 21 L-21 0 Z" fill={opened ? 'var(--paper)' : 'var(--water)'} stroke={opened ? 'none' : 'var(--paper)'} strokeWidth="4" />
+            {!opened && <path d="M-7 0 V9 H7 V0 Z M-4 0 V-4 a4 4 0 0 1 8 0 V0" fill="var(--paper)" stroke="var(--paper)" strokeWidth="2.4" fillOpacity="0" />}
             {opened && <path d={votes[i] === 1 ? 'M-9 0 L-2 7 L10 -7' : votes[i] === 2 ? 'M-7 -7 L7 7 M7 -7 L-7 7' : 'M-8 0 H8'} stroke={votes[i] === 2 ? 'var(--leak)' : 'var(--proof-2)'} strokeWidth="5" fill="none" />}
           </g>
         </g>)}
@@ -70,9 +71,9 @@ function View({ w, h, tall, on }: RoomProps) {
       <div className="r-court" style={tall ? { left: 22, right: 22, top: h * 0.72 } : { left: 80, top: at.y + 48, width: 400 }}>
         <p className="r-big on" key={`${ruling}${round}`} aria-live="polite">{ruling === null ? (votes.some((v) => v !== null) ? 'The votes are sealed.' : 'Vote as all three jurors.') : rulings[ruling]}</p>
         <Pick<'99' | '108'> label="The delivered shirt" value={shirt} onPick={setShirt} options={[['99', 'It measures 99 cm'], ['108', 'It measures 108 cm']]} />
-        <p className="r-note">The chart says {low} to {high} cm. {tall ? '' : 'On the practice copy the jurors are simulated.'}</p>
+        <p className="r-note">The chart says {low} to {high} cm. {tall ? 'These jurors are simulated.' : 'On the practice copy the jurors are simulated.'}</p>
       </div>
-      {!tall && <p className="r-note r-below" style={{ left: 212, top: h * 0.865 }}>Her exact measurements stay below.</p>}
+      {!tall && <p className="r-note r-below" style={{ left: 196, top: h * 0.852 }}>Her exact measurements stay below.</p>}
     </>
   )
 }

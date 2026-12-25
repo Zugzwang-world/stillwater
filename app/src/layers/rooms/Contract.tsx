@@ -37,7 +37,7 @@ function View({ w, h, tall, on }: RoomProps) {
     return () => { clearTimeout(first); clearInterval(loop) }
   })
   const at = seat(w, h, tall), hall = { x: at.x, y: at.y - 92 * at.k }
-  const ana = tall ? { x: 42, y: at.y, k: 0.78 } : { x: w * 0.13, y: at.y, k: 1.2 }, shop = tall ? { x: w - 34, y: at.y, k: 0.5 } : { x: w * 0.88, y: at.y, k: 1.12 }
+  const ana = tall ? { x: 42, y: at.y, k: 0.78 } : { x: w * 0.245, y: at.y, k: 1.2 }, shop = tall ? { x: w - 34, y: at.y, k: 0.5 } : { x: w * 0.88, y: at.y, k: 1.12 }
   const end = pick === null ? null : endings[pick], r = tall ? 30 : 32 * at.k
   const goals: Record<'ana' | 'shop', [number, number]> = { ana: [ana.x + 20 * ana.k, ana.y - 210 * ana.k], shop: [shop.x - (tall ? 26 : 30), shop.y - 250 * shop.k] }
   const fly = (to: 'ana' | 'shop', text: string, small?: boolean) => (
@@ -48,7 +48,7 @@ function View({ w, h, tall, on }: RoomProps) {
     <>
       <svg className="room-svg" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         <Back w={w} h={h} line={at.y} />
-        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Mirror depth={tall ? 60 : 84}><Sala plain /></Mirror></g>
+        <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Mirror depth={tall ? 26 : 30}><Sala plain /></Mirror></g>
         <rect x={-40} y={ana.y - 15 * ana.k} width={ana.x + 60 * ana.k + 40} height={9 * ana.k} fill="var(--ink)" />
         <g transform={`translate(${ana.x} ${ana.y - 12 * ana.k}) scale(${ana.k})`} className="r-glad" data-on={end && end[1] !== 'shop' ? '' : undefined}><Person /></g>
         <g transform={`translate(${shop.x} ${shop.y}) scale(${shop.k})`}><ShopHouse /></g>

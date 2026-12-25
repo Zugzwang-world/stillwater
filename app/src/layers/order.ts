@@ -44,7 +44,7 @@ export function during(step: Step, time: number) {
 
 /** What stands where at this moment: the money in the pavilion, and the shirt on the scales. */
 export function standing(step: number, leg: number, landed: boolean) {
-  if (step < 0) return { coin: true, shirt: 'fine' as const }
+  if (step < 0) return { coin: true, shirt: 'wrong' as const } // at rest the picture tells the whole story
   const coin = (step === 3 && landed) || step === 4 || step === 5 || (step === 6 && leg === 0)
   const shirt = (step === 5 && landed) || step === 6 ? ('wrong' as const) : null
   return { coin, shirt }

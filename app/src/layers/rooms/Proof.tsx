@@ -96,7 +96,7 @@ function View({ w, h, tall, on }: RoomProps) {
           return <path key={`${run.current}-${i}`} className="r-private" d="M0 -7 L7 0 L0 7 L-7 0 Z" fill="var(--fact)" style={{ '--i': i, '--x0': `${c + ((i * 7) % 5 - 2) * (tall ? 7 : 14)}px`, '--y0': `${bed + 10}px`, '--x1': `${c}px`, '--y1': `${reef}px`, '--x2': `${mouth.x}px`, '--y2': `${mouth.y}px` } as never} />
         })}
         <Line w={w} y={line} />
-        {good && <Rings x={at.x} y={at.y} r={tall ? 100 : 190} play={run.current} />}
+        {good && <Rings x={at.x} y={at.y} r={tall ? 84 : 130} play={run.current} />}
         {asks.map((q, i) => (
           <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i) + place(q, value(q))}px, ${good ? reef + thick / 2 + (tall ? 8 : 14) : bed}px) rotate(${good ? -90 : 0}deg) scale(${tall ? 0.42 : 0.72})`, transitionDelay: `${i * 60}ms` }}><OneFish name={names[i]} /></g>
         ))}

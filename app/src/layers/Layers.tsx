@@ -16,6 +16,14 @@ export interface Room { View: ComponentType<RoomProps>; /** where the shared dra
 const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true"><path d={d} /></svg>
 
 /** `open` and `onOpen` let a page keep the open layer in its address. Without them it remembers by itself. */
+let turning: ReturnType<typeof setTimeout> | undefined
+const tone = (mist: boolean, wait: number) => {
+  clearTimeout(turning)
+  const root = document.documentElement
+  if (mist && root.dataset.layersTone) return
+  turning = setTimeout(() => { if (mist) root.dataset.layersTone = 'mist'; else delete root.dataset.layersTone }, wait)
+}
+
 export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: LayerId | null; onOpen?: (id: LayerId | null) => void }) {
   const [own, setOwn] = useState<LayerId | null>(null)
   const now = open === undefined ? own : open
@@ -163,8 +171,8 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const light = Boolean(now && !layerOf(now).dark)
   useEffect(() => {
     if (!underTop || !light) return
-    document.documentElement.dataset.layersTone = 'mist'
-    return () => { delete document.documentElement.dataset.layersTone }
+    tone(true, reducedMotion() ? 0 : 560) // the header turns with the light, half way through the flight
+    return () => tone(false, 180)
   }, [underTop, light])
 
   const px = (x: number) => (x - view.x) * view.k, py = (y: number) => (y - view.y) * view.k

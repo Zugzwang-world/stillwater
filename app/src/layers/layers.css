@@ -12,8 +12,13 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 .l-world, .l-room { position: absolute; inset: 0; transform-origin: 0 0; }
 .l-world { will-change: transform; }
 .l-room { will-change: transform, opacity; }
-.l-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; }
-.world-svg, .room-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.l-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.world-svg, .room-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* in flight: the picture settles, the words wait until the camera has landed */
+.l-stage > :not(.room-svg) { transition: opacity .4s var(--ease); }
+.layers[data-flying] .l-stage > :not(.room-svg, .r-shirt) { opacity: 0 !important; transition-duration: .15s; }
+.layers:not([data-at='home']) :is(.traveller, .trail) { opacity: 0 !important; transition-duration: .15s; }
 
 /* the picture lives a little, and only while somebody looks */
 @media (prefers-reduced-motion: no-preference) {
@@ -30,7 +35,7 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 
 /* home: the names, the line and the player */
 .l-home { position: absolute; inset: 0; transition: opacity .35s var(--ease); }
-.layers:not([data-at='home']) .l-home { opacity: 0; pointer-events: none; transition-duration: .18s; }
+.layers:is(:not([data-at='home']), [data-flying]) .l-home { opacity: 0; pointer-events: none; transition-duration: .18s; }
 .l-head { position: absolute; left: var(--side); top: clamp(76px, 11%, 108px); font-size: clamp(30px, 3.4vw, 60px); white-space: nowrap; pointer-events: none; }
 .l-head .d2 { font-size: inherit; }
 .l-spot { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; font: 600 clamp(16px, 1.35vw, 21px)/1 var(--display); letter-spacing: -.01em; }
@@ -53,6 +58,7 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 /* a place that is lit stands up a little, from where it stands */
 .place { transition: transform .7s var(--ease); }
 .l-world[data-lit-shop] [data-place='shop'], .l-world[data-lit-agent] [data-place='agent'], .l-world[data-lit-rules] [data-place='rules'], .l-world[data-lit-vault] [data-place='vault'], .l-world[data-lit-proof] [data-place='proof'], .l-world[data-lit-contract] [data-place='contract'], .l-world[data-lit-kleros] [data-place='kleros'] { transform: scale(1.07); }
+.layers:not([data-at='home']) .l-world .place.place { transform: none; transition-duration: .3s; }
 .world-coin { opacity: 0; transform: scale(.7); transition: opacity .25s linear, transform .5s var(--ease); } .world-coin[data-on] { opacity: 1; transform: none; }
 .trail { opacity: 0; transition: opacity .4s linear; } .traveller { transition: opacity .3s linear; }
 
@@ -72,7 +78,7 @@ html[data-layers-tone='mist'] .top { color: var(--ink); }
 .l-nav[data-shown] { opacity: 1; pointer-events: auto; transition-delay: .35s; }
 .l-up, .l-how { height: 48px; padding: 0 20px 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 24px; background: var(--paper); color: var(--ink); font: 600 17px/1 var(--text); cursor: pointer; transition: transform .16s var(--ease), background .25s var(--ease); }
 .l-up, .l-how { white-space: nowrap; }
-.l-how { margin-left: auto; padding: 0 22px; background: none; color: var(--on-water); box-shadow: inset 0 0 0 2px currentColor; }
+.l-how { margin-left: auto; padding: 0 22px; background: var(--deep); color: var(--on-water); box-shadow: inset 0 0 0 2px currentColor; }
 @media (hover: hover) and (pointer: fine) { .l-round:hover:not(:disabled), .l-up:hover { background: var(--mist-2); } .l-how:hover { background: var(--water-2); } .l-step:hover { color: var(--on-water); } }
 /* "How it is built": the water rises */
 .l-built { position: absolute; inset: auto 0 0; padding: 40px var(--side) 108px; background: var(--bottom); color: var(--on-water); transform: translateY(102%); transition: transform .32s var(--ease), visibility 0s .32s; visibility: hidden; z-index: 2; }
