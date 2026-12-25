@@ -156,9 +156,11 @@ export const acts: Record<string, Act> = {
       await t.beat(1800)
       t.source('contract')
       await t.press('accept', { or: () => t.stage.shop.accept() })
+      t.hands(false)
       await t.must(() => t.flow().order?.order.state === 4, 15_000)
       await t.must(() => t.flow().step === 'end', 10_000)
-      t.hands(false)
+      await t.beat(900)
+      t.set({ say: show.refundLine(t.stage) })
     },
   },
   club: {

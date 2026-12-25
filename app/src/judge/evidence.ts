@@ -69,6 +69,12 @@ export const cheats = (stage: Stage): Evidence => ({
   rows: stage.shop.drive.get().cheats.map((c) => ({ k: tricks[c.cheat], v: c.stage === 'refused' ? 'Refused' : 'Being tried', code: c.answer && `${c.answer}()`, tone: 'leak' as const })),
   foot: 'Each proof was good a moment earlier. The names in small letters are the contract’s own.',
 })
+/** What a case costs, as the contract says it now. It depends on the number of jurors. */
+const caseCost = (stage: Stage) => `about ${Number((Number(stage.shop.drive.get().order!.fee) / 1e18).toPrecision(2))} ETH`
+export function refundLine(stage: Stage) {
+  const { order } = stage.shop.drive.get().order!
+  return `Her ${(Number(order.amount) / 1e6).toFixed(2)} USDC is back. The case cost her ${caseCost(stage)}.`
+}
 export function jurors(stage: Stage): Evidence {
   const text = stage.shop.drive.get().order?.caseText
   if (!text) return { title: 'No case yet', rows: [] }
