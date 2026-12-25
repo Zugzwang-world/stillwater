@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
+import { Mark } from '../look/marks.tsx'
 import { Ripple, Waterline } from '../look/Ripple.tsx'
 import { countLine } from './evidence.ts'
 import { attach, fit } from './hand.ts'
@@ -12,6 +13,8 @@ import './judge.css'
 
 const asked = () => location.hash.replace(/^#\/?judge\/?/, '')
 
+const present = () => void play('ask', { quick: false, present: true, anew: true })
+
 export default function Page() {
   // Inside the frame this page has one job: to open the stage. The app itself takes over from there.
   const inFrame = asked() === 'stage'
@@ -21,7 +24,7 @@ export default function Page() {
 
 function Guide() {
   const t = useTour()
-  const list = route(t.quick)
+  const list = route(t.quick, t.present)
   const now = list[t.at] ?? list[0]
   const running = t.phase !== 'start' && t.phase !== 'end'
   const views = useRef<(HTMLIFrameElement | null)[]>([])
@@ -37,11 +40,15 @@ function Guide() {
 
   // A link to one step starts there, and the "Judges" link in the bar goes back to the start.
   useEffect(() => {
-    const read = () => { const id = asked(); if (!location.hash.startsWith('#/judge')) return; if (id) void play(id, { quick: false, anew: true }); else leave() }
+    const read = () => { const id = asked(); if (!location.hash.startsWith('#/judge')) return; if (id === 'present') present(); else if (id) void play(id, { quick: false, present: false, anew: true }); else leave() }
     if (asked()) read()
     addEventListener('hashchange', read)
     return () => removeEventListener('hashchange', read)
   }, [])
+
+  // The presenter's path has the screen for itself.
+  const shows = t.present && running
+  useEffect(() => { document.documentElement.classList.toggle('presenting', shows); return () => document.documentElement.classList.remove('presenting') }, [shows])
 
   // Keys work on this page and inside the frame. A real press inside the frame means: I will drive.
   useEffect(() => {
@@ -53,7 +60,9 @@ function Guide() {
       const phase = document.querySelector('.judge')?.getAttribute('data-phase')
       const panel = document.querySelector('.j-panel')
       if (e.key === 'Escape') { if (panel) set({ open: undefined }); else if (phase !== 'start') leave(); return }
-      if (typing || panel || phase === 'start') return
+      if (typing || panel) return
+      if (e.key === 'p' || e.key === 'P') { e.preventDefault(); present(); return }
+      if (phase === 'start') return
       if (e.key === ' ' && !presses) { e.preventDefault(); if (phase === 'paused') resume(); else step(1) }
       else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
@@ -67,7 +76,7 @@ function Guide() {
   }, [])
 
   return (
-    <main className="judge" data-phase={t.phase} data-busy={t.busy || undefined} data-step={now.id}>
+    <main className="judge" data-phase={t.phase} data-busy={t.busy || undefined} data-present={shows || undefined} data-step={now.id}>
       <div className="j-air">
         <Start hidden={t.phase !== 'start'} />
         <div className="j-stage" inert={!running}>
@@ -108,6 +117,7 @@ function Start({ hidden }: { hidden: boolean }) {
     </div>
   )
 }
+const Built = () => <p className="j-built"><span>{start.built}</span>{(['claude', 'arbitrum', 'kleros', 'circom'] as const).map((of) => <Mark key={of} of={of} size={22} label />)}</p>
 type Rest = [FactName, x: number, y: number, size: number, flip?: boolean]
 const Shoal = ({ of, name = '' }: { of: Rest[]; name?: string }) => (
   <div className={`j-shoal ${name}`} aria-hidden="true">
@@ -137,7 +147,7 @@ const resting: Rest[] = [
   ['chest', 46, 60, 156], ['waist', 24, 80, 126, true], ['shoulders', 62, 84, 116], ['PIN', 36, 88, 84], ['sleeve', 9, 66, 104], ['birthday', 84, 88, 128, true],
 ]
 function StartWater() {
-  const { busy, quick } = useTour()
+  const t = useTour(), { busy, quick } = t
   const go = useRef<HTMLDivElement>(null)
   const near = (e: { target: EventTarget }) => gather((e.target as Element).closest('button, a'), go.current!)
   const away = () => gather(null, go.current!)
@@ -145,12 +155,14 @@ function StartWater() {
     <>
       <div className="j-go" ref={go} onPointerOver={near} onPointerLeave={away} onFocus={near} onBlur={away}>
         <div className="j-two">
-          <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
+          <button className="btn fact j-show" onClick={() => void play('ask', { quick: false, present: false, anew: true })} aria-busy={busy && !quick && !t.present}>{busy && !quick && !t.present ? start.opening : start.go}</button>
           <a className="btn light j-use" href="#/shop">{start.use}</a>
         </div>
-        <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
+        <button className="j-link" onClick={() => void play('rule', { quick: true, present: false, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
+        <button className="j-link" onClick={present} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
+        <Built />
       </div>
       <Shoal of={resting} />
     </>
@@ -162,7 +174,7 @@ function StartWater() {
 /** The waterline is the map. Each step is a float on it, and one of her facts swims along below. */
 function Map() {
   const t = useTour()
-  const list = route(t.quick)
+  const list = route(t.quick, t.present)
   const at = (i: number) => ((i + 0.5) / list.length) * 100
   const now = list[t.at]
   // The fish leaps from mark to mark, and lands with a splash.
@@ -183,17 +195,19 @@ function Map() {
 
 function Desk({ say }: { say: string }) {
   const t = useTour()
-  const now = route(t.quick)[t.at]
+  const now = route(t.quick, t.present)[t.at]
   const paused = t.phase === 'paused'
   const lost = t.phase === 'stuck'
   return (
     <div className="j-desk">
-      <p className="d2 j-say" key={t.again ? 'again' : paused || lost ? t.phase : say} aria-live="polite">{t.again ? stuck.once : lost ? stuck.say : paused ? (t.took ? 'You are driving.' : 'Paused.') : say}</p>
+      <p className="d2 j-say" data-long={say.length > 44 || undefined} key={t.again ? 'again' : paused || lost ? t.phase : say} aria-live="polite">{t.again ? stuck.once : lost ? stuck.say : paused ? (t.took ? 'You are driving.' : 'Paused.') : say}</p>
       <div className="j-hands">
         {lost
           ? <><button className="btn fact" autoFocus onClick={() => decide(false)}>{stuck.again}</button><button className="btn plain" onClick={() => decide(true)}>{stuck.skip}</button></>
           : paused
           ? <button className="btn fact" autoFocus onClick={resume}>Continue</button>
+          : t.waits && t.present ? <button className="btn fact j-next" onClick={() => step(1)}>Next</button>
+          : now.proof === '' ? null
           : <button className="btn plain j-open" disabled={!t.evidence} onClick={() => set({ open: 'evidence' })}>{now.proof || 'Evidence'}</button>}
         <div className="j-steps">
           <button aria-label="Back" disabled={t.at === 0} onClick={() => step(-1)}><svg viewBox="0 0 24 24"><path d="M16 4 L7 12 L16 20 Z" /></svg></button>
@@ -277,8 +291,9 @@ function End() {
       <nav aria-label="Look further">
         {end.links.map(([to, name]) => <a key={to} href={to} {...(to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{name}</a>)}
       </nav>
+      <Built />
       <div className="j-last">
-        <button className="btn fact" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy}>{busy ? start.opening : end.again}</button>
+        <button className="btn fact" onClick={() => void play('ask', { quick: false, present: false, anew: true })} aria-busy={busy}>{busy ? start.opening : end.again}</button>
         <a className="btn plain" href="#/shop">{end.drive}</a>
       </div>
     </div>

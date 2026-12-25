@@ -42,6 +42,22 @@ async function patient<V>(stage: Stage, work: Promise<V>, most: number): Promise
   }
 }
 
+/** The walkthrough on the page in the frame, if it has one (look/Walk.tsx). */
+const walkIn = (stage?: Stage) => stage?.window.document.querySelector<HTMLElement>('[data-walk]')
+const order = (stage: Stage, order: 'play' | 'pause' | 'go', beat = 0) => {
+  const { CustomEvent } = stage.window as any
+  stage.window.dispatchEvent(new CustomEvent('walk', { detail: { id: walkIn(stage)!.dataset.walk, order, beat } }))
+}
+/** For the presenter, Next goes through the beats of a walkthrough before it leaves the page. */
+function onward(by: number) {
+  const stage = stageNow(), w = walkIn(stage)
+  if (!stage || !w || get().busy) return false
+  const to = Number(w.dataset.at) + by
+  if (to < 0 || to >= w.querySelectorAll('.walk-steps li').length) return false
+  order(stage, 'go', to)
+  return true
+}
+
 export type Tour = ReturnType<typeof tour>
 function tour(mine: number, stage: Stage) {
   const alive = () => { if (mine !== round) throw new Stopped() }
@@ -141,7 +157,16 @@ function tour(mine: number, stage: Stage) {
   const seen = (name: string) => Boolean(find(name, stage.window.document, document))
   /** The shop's offer waits for her tap. */
   const offered = () => { const f = flow(); return seen('approve') || (f.step === 'buy' && !f.busy && f.lines.length > 0 && !f.error && f.lines.at(-1)?.who !== 'app' && stage.waiting(f.net!, f.shop)) }
+  /** Moves the walkthrough on the page. Without a beat it plays by itself. */
+  const walk = async (beat?: number) => {
+    const w = await until(() => walkIn(stage), 4000)
+    if (!w) return false
+    w.scrollIntoView({ block: 'start' })
+    order(stage, beat === undefined ? 'play' : 'go', beat)
+    return true
+  }
   return {
+    walk, present: get().present,
     narrow: stage.window.innerWidth < 760, stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
@@ -223,15 +248,16 @@ let choose: ((skip: boolean) => void) | undefined
 export const decide = (skip: boolean) => choose?.(skip)
 const askJudge = () => new Promise<boolean>((done) => { const timer = setTimeout(() => done(true), 12_000); choose = (skip) => { clearTimeout(timer); done(skip) } })
 
+const impact = Object.keys(import.meta.glob('../impact/Impact.tsx')).length > 0
 const PLAYING = ['play', 'paused', 'stuck']
-export async function play(id: string, { quick = get().quick, anew = false } = {}) {
+export async function play(id: string, { quick = get().quick, present = get().present, anew = false } = {}) {
   const mine = ++round
-  const list = route(quick)
+  const list = route(quick, present)
   const first = Math.max(0, list.findIndex((s) => s.id === id))
   const phase = PLAYING.includes(get().phase) ? 'play' : get().phase // the old picture stays until the new one is there
   driving(false)
   hand.show(false)
-  fresh({ phase, busy: true, front, quick, at: first, passed: list.slice(0, first).map((s) => s.id) })
+  fresh({ phase, busy: true, front, quick, present, at: first, passed: list.slice(0, first).map((s) => s.id) })
   if (anew) times.length = 0
   let stage: Stage | undefined
   if (phase !== 'end') {
@@ -246,6 +272,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
     const act = acts[id]
     history.replaceState(null, '', `#/judge/${id}`)
     set({ at: i, say: undefined, evidence: undefined, source: undefined, took: false, open: undefined })
+    if (!act && !quick && impact) { hand.show(false); location.hash = '#/impact'; return } // it ends on what changed, in full size
     if (!act) { hand.show(false); set({ phase: 'end', busy: false, passed: [...get().passed, id] }); return }
     let began = performance.now()
     for (let tries = 0; ; tries++) {
@@ -261,6 +288,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
         hand.stand(act.tall)
         await act.play(tour(mine, stage), quick)
         set({ passed: [...new Set([...get().passed, id])] })
+        if (present) { hand.show(false); set({ waits: true }); return }
         await tour(mine, stage).beat((quick && act.short) || (act.rest ?? 1600))
         break
       } catch (error) {
@@ -286,7 +314,8 @@ const driving = (on: boolean) => stageNow()?.window.document.documentElement.cla
 export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hand.show(false); driving(took); if (took) void hand.focus(null) } }
 export const resume = () => { if (get().phase === 'paused') { driving(false); set({ phase: 'play', took: false, open: undefined }) } }
 export function step(by: number) {
-  const list = route(get().quick)
+  if (get().present && onward(by)) return
+  const list = route(get().quick, get().present)
   const to = get().at + by
   if (to < 0 || to >= list.length || !PLAYING.includes(get().phase)) return
   void play(list[to].id)

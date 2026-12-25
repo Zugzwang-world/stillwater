@@ -8,15 +8,26 @@ export interface StepWords {
   proof: string // the name of the evidence that can be opened
 }
 export const steps: StepWords[] = [
+  { id: 'ask', say: 'Ana is new in Chiang Mai. She asks her AI for clothes.', lens: 'privacy', proof: '' },
   { id: 'facts', say: 'Her facts stay on her device.', lens: 'privacy', proof: 'What left her device' },
   { id: 'rule', say: 'Every new shop starts at Never. She allows one question.', lens: 'privacy', proof: 'What her AI is told' },
   { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'The practice chain checks the proof and holds the money.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'hood', say: 'The same steps under the hood: circuit, proof, contract, court.', lens: 'both', proof: 'The code that runs' },
-  { id: 'cheat', say: 'Now we cheat. Every try is refused.', lens: 'privacy', proof: 'The refusals, as they came back' },
+  { id: 'cheat', say: 'Now we cheat. The contract refuses both tries.', lens: 'privacy', proof: 'The refusals, as they came back' },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
   { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
   { id: 'attack', say: 'Same questions, two AIs. One was never given the secret.', lens: 'privacy', proof: 'The counted test' },
+  { id: 'end', say: 'We never gave it the secret.', lens: 'both', proof: '' },
+]
+/** The presenter's path. It waits after every step, so the lines can be short: somebody is speaking. */
+export const talk: StepWords[] = [
+  { id: 'ask', say: 'Ana talks to her AI.', lens: 'privacy', proof: '' },
+  { id: 'deal', say: 'Two AIs make the deal. She approves.', lens: 'privacy', proof: 'Search every request' },
+  { id: 'proof', say: 'A proof goes out, not her numbers.', lens: 'privacy', proof: 'The five public numbers' },
+  { id: 'court', say: 'The wrong shirt arrives. Kleros rules.', lens: 'kleros', proof: 'What the jurors read' },
+  { id: 'hood', say: 'The same order, under the hood.', lens: 'both', proof: 'The code that runs' },
+  { id: 'attack', say: 'Now somebody attacks.', lens: 'privacy', proof: 'The counted test' },
   { id: 'end', say: 'We never gave it the secret.', lens: 'both', proof: '' },
 ]
 /** The short version, about a minute: the rule, the proof, the court. The counted test is a line on the last screen. */
@@ -29,6 +40,7 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 export const start = {
   title: 'See it all work in three minutes.',
   go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
+  present: 'Present it, step by step', built: 'Built with',
   proto: 'A working prototype, on a practice chain.', use: 'Use it yourself',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }

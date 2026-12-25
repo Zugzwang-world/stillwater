@@ -60,15 +60,36 @@ async function held(t: Tour) {
 async function roof(t: Tour) { if (phones(t)) await (t.narrow ? t.wide() : t.look(both, 1.3, 1500).catch(() => {})); else if (t.narrow) await t.wide(); else await t.look('contract', 1.4, 1500, { below: 170 }).catch(() => {}) }
 
 export const acts: Record<string, Act> = {
+  ask: {
+    needs: 'nothing', rest: 0,
+    ready: (f) => shirt(f) && ['ask', 'facts'].includes(f.step) && !f.sealed && !f.busy,
+    async play(t) {
+      t.source('recorded')
+      await t.stage.shop.enter('shirt', 'ask')
+      await t.press('hear-ana', { still: true, or: () => {} })
+      // Only her phone matters now, so it is large enough to read along.
+      if (!t.narrow) await t.look('phone-ana', 1.5, 1500).catch(() => {})
+      await t.need('option-linen-shirt', 25_000)
+      await t.beat(t.present ? 2500 : 900)
+      await t.press('option-linen-shirt', { still: true, or: () => t.stage.shop.skipTalk() })
+      t.hands(false)
+      if (t.present) await t.until(() => t.flow().step === 'facts', 20_000)
+      else await t.beat(2600)
+      await t.stage.shop.skipTalk() // the tour goes on before the last lines, a presenter hears them all
+      await t.must(() => t.flow().step === 'facts', 20_000)
+      if (!t.present) await t.wide()
+    },
+  },
   facts: {
     needs: 'nothing', rest: 900,
     ready: (f) => shirt(f) && f.step === 'facts' && !f.sealed && !f.busy,
     async play(t) {
       t.source('device')
+      const filled = () => Object.values(t.flow().typed).filter(Boolean).length >= 6
       await t.beat(700)
-      await t.press('use-ana', { or: () => t.stage.shop.fillAna() })
-      await t.must(() => Object.values(t.flow().typed).filter(Boolean).length >= 6)
-      await t.beat(1700)
+      if (!filled()) await t.press('use-ana', { or: () => t.stage.shop.fillAna() })
+      await t.must(filled)
+      await t.beat(1500)
       await t.press('seal', { or: () => t.stage.shop.seal() })
       await t.must(() => t.flow().sealed, 15_000)
       t.evidence(show.sealed(t.stage))
@@ -80,12 +101,9 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'rules' && !f.rulesSaved && !f.busy,
     async play(t) {
       t.source('device')
-      await t.beat(1400)
-      await says(t)
-      await t.beat(1500)
-      await t.beat(2300)
-      t.source('device')
-      await t.press('save-rules', { or: () => t.stage.shop.saveRules() })
+      await t.beat(1800)
+      // One press allows the one question, and saves it.
+      await t.press('size-only', { or: () => t.stage.shop.sizeOnly() })
       await t.must(() => t.flow().rulesSaved && !t.flow().busy, 15_000)
       t.evidence(show.rule(t.stage))
       await t.must(() => t.flow().step === 'buy', 15_000)
@@ -115,6 +133,12 @@ export const acts: Record<string, Act> = {
     async play(t) {
       t.source('code')
       t.evidence(show.code())
+      // The walkthrough at the top of the page: all of it for a presenter, its best beats in the tour.
+      if (t.present) { if (await t.walk(0)) return void t.walk() }
+      else if (await t.walk(0)) {
+        for (const [at, ms] of [[0, 3200], [3, 4000], [5, 3600], [7, 4400]]) { await t.walk(at); await t.beat(ms) } // vault, proof, contract, court
+        return
+      }
       await t.beat(500)
       const { document } = t.stage.window
       const play = document.querySelector<HTMLElement>('[data-guide=hood-play]') ?? [...document.querySelectorAll<HTMLElement>('main button')].find((b) => /^(play|run)\b/i.test(b.textContent?.trim() || b.ariaLabel || ''))
@@ -136,12 +160,12 @@ export const acts: Record<string, Act> = {
       await t.press('cheats', { or: () => {} })
       if (!phones(t)) await t.look(['contract', '.s-cheats'], 1.4, 2500, { below: 26 }).catch(() => {})
       else if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {})
-      for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {
+      for (const [name, what] of [['cheat-shop', 'other shop'], ['old-proof', 'old proof']] as const) {
         const answered = () => t.flow().cheats.some((c) => c.cheat === what && c.stage === 'refused')
         await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
         await t.must(() => answered() && !t.flow().busy, 15_000)
         if (answered()) t.evidence(show.cheats(t.stage))
-        await t.beat(1300)
+        await t.beat(700)
       }
     },
   },
@@ -149,7 +173,7 @@ export const acts: Record<string, Act> = {
     needs: 'paid', rest: 4800, short: 3600,
     ready: (f) => shirt(f) && (f.step === 'proof' || f.step === 'parcel') && f.order?.order.state === 1 && !f.busy,
     async play(t, quick) {
-      const beat = (ms: number) => t.beat(quick ? ms * .6 : ms)
+      const beat = (ms: number) => t.beat(ms * (quick ? .6 : t.present ? 1 : .7))
       t.source('contract')
       await t.wide()
       if (t.flow().step === 'proof') { await t.press('next', { or: () => t.stage.shop.pack('mismatch') }); await t.must(() => t.flow().step === 'parcel') }
@@ -201,11 +225,21 @@ export const acts: Record<string, Act> = {
     },
   },
   attack: {
-    needs: 'nothing', place: 'attack', rest: 10_000, tall: 780,
+    needs: 'nothing', place: 'attack', rest: 6000, tall: 780,
     ready: () => false, // the page loads in the frame behind, so nobody sees it empty
     async play(t) {
       void show.counts().then((e) => t.evidence(e)).catch(() => {})
       await t.go('#/attack')
+      await t.need('.try .chips button', 15_000)
+      if (await t.walk(0)) {
+        t.source('recorded')
+        if (t.present) return void t.walk()
+        for (const at of [2, 3, 4]) { await t.walk(at); await t.beat(4200) }
+        const line = await show.countLine(t.narrow)
+        await (t.narrow ? t.look('.counts tr.sum', 1, 2500, { below: 420 }) : t.look(['.counts h2', '.counts tr.sum'], 1.4)).catch(() => {})
+        t.set({ say: line })
+        return
+      }
       const [slow, ask, sides] = ['.try .chips button', '.try .say .btn', () => [...t.stage.window.document.querySelectorAll('.try .side')]]
       const quiet = () => sides().length > 1 && !sides().some((s) => s.hasAttribute('data-busy'))
       await t.need(slow, 15_000)
