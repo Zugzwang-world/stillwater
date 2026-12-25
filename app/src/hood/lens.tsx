@@ -54,7 +54,7 @@ const Verifier = ({ runs }: { runs: Runs }) => <>
 </>
 const Escrow = () => <>
   {[['Used before? No.', 'tagUsed'], ['List of vaults still valid? Yes.', 'accepts'], ['Is the proof valid? Yes.', 'verifyProof']].map(([say, fn], i) => <g key={fn} transform={`translate(40 ${132 + i * 88})`}><Tick x={18} y={0} at={3 + i * 0.7} /><T x={54} y={2} s={25}>{say}</T><T x={54} y={29} s={19} mono soft>{fn}</T></g>)}
-  <path d="M440 330 V160 M660 330 V160 M432 330 H668" stroke="var(--on-water)" strokeWidth="7" /><g transform="translate(550 252)"><g className="drop" style={d(5.1)}><Coin r={66} text={price} /></g></g><g className="in" style={d(5.7)}><T x={550} y={376} s={24} mid>held for both</T></g>
+  <path d="M474 330 V160 M660 330 V160 M466 330 H668" stroke="var(--on-water)" strokeWidth="7" /><g transform="translate(567 256)"><g className="drop" style={d(5.1)}><Coin r={62} text={price} /></g></g><g className="in" style={d(5.7)}><T x={567} y={376} s={24} mid>held for both</T></g>
 </>
 const Case = ({ runs }: { runs: Runs }) => <>
   {[["The shop's promise", 'written before she paid'], ['What the contract recorded', 'the order and the four ranges'], ['What Ana says', runs.case?.values.statement ?? '']].map(([a, b], i) => <g key={a} className="in" style={d(1.8 + i * 0.7)}><rect x={40 + i * 14} y={112 + i * 88} width="430" height="76" fill="var(--paper)" /><text x={60 + i * 14} y={144 + i * 88} className="hw-l" style={{ fontSize: 24, fill: 'var(--ink)' }}>{a}</text><text x={60 + i * 14} y={171 + i * 88} className="hw-l" style={{ fontSize: 17, fill: 'var(--soft)' }}>{b}</text></g>)}

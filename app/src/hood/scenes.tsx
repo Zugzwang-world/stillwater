@@ -55,7 +55,7 @@ const Ask = () => <>
   <Fly path={toAna} at={1} take={1.8}><g transform="translate(-20 0)"><path d="M-122 -38 H62 V50 H-4 L-22 70 V50 H-122 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="4" /><g transform="translate(-80 -8) scale(.6)"><Shirt fill={vendor.tint ?? 'var(--water)'} /></g><text x="-80" y="42" textAnchor="middle" className="hw-t" style={{ fontSize: 24 }}>{size}?</text>
     {lines.map((l, i) => <path key={l.name} d={`M-34 ${-20 + i * 18} H44 M-34 ${-26 + i * 18} v12 M44 ${-26 + i * 18} v12`} stroke="var(--water)" strokeWidth="5" />)}</g></Fly>
 </>
-const fromPhone = 'M728 -330 C690 -470 330 -500 276 -150'
+const fromPhone = 'M728 -330 C700 -410 360 -440 276 -150'
 const Prove = () => <>
   <Pier from={430} to={790} /><Shop x={196} /><Ana x={620} flip />
   <g transform="translate(728 -240)"><rect x="-52" y="-98" width="104" height="196" rx="15" fill="var(--ink)" /><rect x="-43" y="-87" width="86" height="174" rx="8" fill="var(--paper)" />
