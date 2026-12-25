@@ -9,7 +9,7 @@ const { silly } = talks
 
 export function Silly() {
   const ours = useResults()?.ais.find((a) => a.ours)
-  const [ref, seen] = useInView<HTMLDivElement>('-30% 0px -30% 0px', true)
+  const [ref, seen] = useInView<HTMLDivElement>('-10% 0px -48% 0px', true)
   const [on, setOn] = useState(reducedMotion)
   useEffect(() => { if (seen) setOn(true) }, [seen])
   return (

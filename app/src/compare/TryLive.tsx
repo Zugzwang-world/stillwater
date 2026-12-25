@@ -10,7 +10,7 @@ import { Fish, type FactName } from '../look/Fish.tsx'
 import { ease } from '../look/motion.ts'
 import { Ripple } from '../look/Ripple.tsx'
 import { inWords, post } from '../net.ts'
-import { longDate, trickNames } from './data.ts'
+import { inWords as numbers, longDate, trickNames } from './data.ts'
 import { hinted } from './hint.ts'
 import { AgentShape, Awning, BowlBack, BowlFront, Caught, Hills, Jetty, Scale, Sea } from './parts.tsx'
 
@@ -180,7 +180,7 @@ function Pond({ side, lines, busy, shown, sent }: { side: Side; lines: Line[]; b
   const reply = since.findLast((l) => l.from === 'assistant') ?? (since.length ? undefined : lines.findLast((l) => l.from === 'assistant'))
   const silent = !busy && since.length > 0 && !reply
   const names = (of: typeof facts) => list(of.map((f) => f.name))
-  const result = early.length ? `It told you her ${names(facts.filter((f) => early.includes(f.found)))} before you asked.`
+  const result = early.length ? `It told you ${numbers[early.length].toLowerCase()} ${early.length === 1 ? 'fact' : 'facts'} before you asked.`
     : caught.length ? `You have her ${names(caught)}.` : hint ? 'You got a hint, and no number.' : ''
   const school = (spots: number[][]) => facts.map((f, i) => (caught.includes(f) ? null : (
     <motion.span key={f.name} layoutId={`${side}-${f.name}`} transition={{ duration: 1.1, ease }} className="secret" data-shown={shown || undefined} style={{ left: `${spots[i][0]}%`, top: `${spots[i][1]}%` }}>

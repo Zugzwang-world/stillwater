@@ -16,7 +16,7 @@ const words = ['Never reveal', 'them to a shop', 'or to anyone else']
 
 export function Why() {
   const r = useResults()
-  const [ref, seen] = useInView<HTMLDivElement>('-30% 0px -30% 0px', true)
+  const [ref, seen] = useInView<HTMLDivElement>('-15% 0px -48% 0px', true)
   const [on, setOn] = useState(reducedMotion)
   useEffect(() => { if (seen) setOn(true) }, [seen])
   // What a trick got by itself. Numbers that were told before the shop wrote are left out.

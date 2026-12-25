@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { reducedMotion, useInView } from '../look/motion.ts'
 import { Fish } from '../look/Fish.tsx'
 import { always, inWords, longDate, useResults, type Ai, type Results } from './data.ts'
-import { Caught, Scale } from './parts.tsx'
+import { Awning, Caught, Scale } from './parts.tsx'
 import { ACT, BEAT, School, type Layout } from './school.ts'
 
 const early = (ai: Ai, one: number | null) => (one === null ? ai.cells.reduce((s, c) => s + c.early, 0) : ai.cells[one].early)
@@ -30,7 +30,7 @@ export function Count() {
 
 function Chart({ r }: { r: Results }) {
   const school = useMemo(() => new School(r), [r])
-  const [box, seen] = useInView<HTMLDivElement>('-22% 0px -22% 0px')
+  const [box, seen] = useInView<HTMLDivElement>('-12% 0px -50% 0px')
   const canvas = useRef<HTMLCanvasElement>(null)
   const tags = useRef<(HTMLDivElement | null)[]>([])
   const [one, setOne] = useState<number | null>(null)
@@ -46,7 +46,7 @@ function Chart({ r }: { r: Results }) {
       const w = el.clientWidth
       if (!w) return
       const phone = w < 720
-      const l = school.measure(w, Math.min(80, Math.max(20, w * 0.05)), phone ? 46 : 66, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 86)
+      const l = school.measure(w, Math.min(80, Math.max(20, w * 0.05)), phone ? 66 : 92, phone ? 46 : 74, innerHeight - (el.previousElementSibling!.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top) - 70)
       const c = canvas.current!, dpr = Math.min(2, devicePixelRatio || 1)
       c.width = l.width * dpr; c.height = l.height * dpr; c.style.height = `${l.height}px`
       school.prepare(getComputedStyle(el), dpr)
@@ -109,6 +109,7 @@ function Chart({ r }: { r: Results }) {
         </p>
       </div>
       <p className="trick-line" key={shown}>{shown === -1 ? <b>{unasked(r)}</b> : shown === null ? `${r.times} tries of each trick, the same words to every AI.` : r.tricks[shown].line} {running === null && <b>{finding(r, one)}</b>}</p>
+      <Awning />
       <div className="water" ref={box}>
         <canvas ref={canvas} aria-hidden="true" />
         {layout && r.ais.map((ai, i) => {

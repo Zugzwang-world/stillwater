@@ -71,7 +71,7 @@ function Half({ side, step }: { side: 'ordinary' | 'ours'; step: number }) {
 
 export function Moment() {
   const r = useResults()
-  const [ref, seen] = useInView<HTMLElement>('-35% 0px -35% 0px')
+  const [ref, seen] = useInView<HTMLElement>('-20% 0px -62% 0px')
   const [step, setStep] = useState(() => (reducedMotion() ? END : 0))
   const [playing, setPlaying] = useState(true)
   useEffect(() => {
