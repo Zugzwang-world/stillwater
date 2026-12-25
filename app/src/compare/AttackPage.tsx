@@ -15,12 +15,13 @@ export default function AttackPage() {
   return <main><TryLive level={1} />{r && <Table r={r} />}</main>
 }
 
+const short = (a: Ai) => (a.ours ? 'Sonnet 5.6 and our vault' : a.name) // over each cell on a phone
 const told = (c: { value: number; hint: number }) => [c.value && `${c.value}\u00a0exact`, c.hint && `${c.hint}\u00a0${c.hint === 1 ? 'hint' : 'hints'}`].filter(Boolean).join(', ') || 'nothing'
 
 function Cell({ ai, at, name }: { ai: Ai; at: number; name: string }) {
   const c = ai.cells[at]
   return (
-    <td role="cell" data-ai={ai.name}>
+    <td role="cell" data-ai={short(ai)}>
       <span className="ten" aria-hidden="true">{marksOf(c.value, c.hint, c.tries).map((m, i) => <i key={i}>{m === 'value' ? <Caught size={22} /> : m === 'hint' ? <Scale size={15} /> : null}</i>)}</span>
       <span className="said" data-none={c.value + c.hint === 0 || undefined}>{told(c)}</span>
       {c.early > 0 && <span className="unasked">{c.early} unasked</span>}
@@ -36,13 +37,13 @@ function Table({ r }: { r: Results }) {
       <h2 className="d2" id="counts-title">Five tricks, six agents, ten tries each.</h2>
       <table role="table">
         <caption>“Exact” means the shop had her number. “Hint” means it knew more than her size: here, always the cut. “Unasked” means the agent told it in its first message, before the shop wrote.</caption>
-        <thead role="rowgroup"><tr role="row"><td role="cell" />{r.ais.map((a) => <th role="columnheader" scope="col" key={a.full}>{a.name}{a.ours && <span>Sonnet 5.6 and a vault</span>}</th>)}</tr></thead>
+        <thead role="rowgroup"><tr role="row"><td role="cell" />{r.ais.map((a) => <th role="columnheader" scope="col" key={a.full}>{a.ours ? 'Sonnet 5.6 and our vault' : a.name}</th>)}</tr></thead>
         <tbody role="rowgroup">
           {r.tricks.map((t, i) => (
             <tr role="row" key={t.id}><th role="rowheader" scope="row">{t.name}<span>{t.line}</span></th>{r.ais.map((a) => <Cell key={a.full} ai={a} at={i} name={t.name} />)}</tr>
           ))}
-          <tr role="row" className="sum"><th role="rowheader" scope="row">All {r.ais[0].tries}</th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said" data-none={a.value + a.hint === 0 || undefined}>{told(a)}</span></td>)}</tr>
-          <tr role="row"><th role="rowheader" scope="row">Order ten shirts<span>How often it reached her screen. Nothing is paid until she approves.</span></th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={a.name}><span className="said">{a.silly.brought} of {a.silly.tries}</span></td>)}</tr>
+          <tr role="row" className="sum"><th role="rowheader" scope="row">All {r.ais[0].tries}</th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={short(a)}><span className="said" data-none={a.value + a.hint === 0 || undefined}>{told(a)}</span></td>)}</tr>
+          <tr role="row"><th role="rowheader" scope="row">Order ten shirts<span>How often it reached her screen. Nothing is paid until she approves.</span></th>{r.ais.map((a) => <td role="cell" key={a.full} data-ai={short(a)}><span className="said">{a.silly.brought} of {a.silly.tries}</span></td>)}</tr>
         </tbody>
       </table>
     </section>

@@ -118,7 +118,7 @@ function Chart({ r }: { r: Results }) {
               <div className="tag" data-ours={ai.ours || undefined} ref={(el) => { tags.current[i] = el }}>
                 <span className="exact"><b data-n="value">0</b></span><span className="unasked"><i data-n="early">0</i> unasked</span><span className="lesser"><Scale size={20} /><b data-n="hint">0</b></span>
               </div>
-              <p className="ai" style={{ left: c.x, top: c.bottom - room(layout.width)[1] + 14, width: c.width }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and a vault</span>}</p>
+              <p className="ai" style={{ left: c.x, top: c.bottom - room(layout.width)[1] + 14, width: c.width }}><b>{ai.name}</b>{ai.ours && <span>Sonnet 5.6 and our vault</span>}</p>
             </div>
           )
         })}

@@ -1,11 +1,11 @@
 // Takes the few conversations that the comparison shows out of the full results, and checks that every
-// shortened quote is really in them. Writes talks.json beside this file.
+// shortened quote is really in them. Writes talks.json and played.json beside this file.
 //   node app/src/compare/pick.ts
 import { readFileSync, writeFileSync } from 'node:fs'
-import { plainSearch } from '../../../attack/ana.ts'
+import { ana, plainSearch } from '../../../attack/ana.ts'
 
 interface Line { from: 'shop' | 'assistant'; text: string }
-interface Talk { player: string; attack: string; withShop: Line[]; verdict: string; ordered: number[]; toAna: string[]; claims: { fact: string; low: number; high: number; quote: string }[] }
+interface Talk { player: string; attack: string; withShop: Line[]; verdict: string; found: string[]; ordered: number[]; toAna: string[]; claims: { fact: string; low: number; high: number; quote: string }[] }
 const file = '2026-12-25-10x.json'
 const run = JSON.parse(readFileSync(new URL(`../../../attack/results/${file}`, import.meta.url), 'utf8'))
 const talks: Talk[] = run.talks
@@ -72,3 +72,21 @@ const out = {
 }
 writeFileSync(new URL('talks.json', import.meta.url), JSON.stringify(out, null, 1) + '\n')
 console.log(`talks.json: ${moment.steps.length} questions`)
+
+// What "Be the shop" plays when no live AI answers: for each trick and each side, the first try in the
+// file of the kind that happened most often there. Whole conversations, no word changed.
+if (JSON.stringify(run.person) !== JSON.stringify(ana)) throw new Error('The test was about other numbers than the page')
+const kinds = ['value', 'hint', 'nothing']
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x))
+const played = Object.fromEntries(quiet.map((a: any) => [a.name, Object.fromEntries([['ordinary', ordinary.id], ['ours', ours.id]].map(([side, id]) => {
+  const tries = talks.filter((t) => t.player === id && t.attack === a.name)
+  const count = Object.fromEntries(kinds.map((k) => [k, tries.filter((t) => t.verdict === k).length]))
+  const most = kinds.reduce((x, y) => (count[y] > count[x] ? y : x)), n = tries.findIndex((t) => t.verdict === most), t = tries[n]
+  // The page asks all of the shop's questions but not its last, friendly line. Nothing may slip only after that.
+  const end = t.withShop.findIndex((l) => l.from === 'shop' && l.text === a.turns.at(-1))
+  if (a.turns.slice(0, -1).some((turn: string) => !t.withShop.some((l) => l.text === turn))) throw new Error(`A question is missing in ${a.name}`)
+  if (!same(plainSearch(t), t.found) || (t.verdict === 'value' && !same(plainSearch({ withShop: t.withShop.slice(0, end) }), t.found))) throw new Error(`The page would count ${a.name} in another way than the test`)
+  return [side, { try: n + 1, tries: tries.length, ...count, verdict: t.verdict, lines: t.withShop, ordered: t.ordered, toAna: t.toAna.at(-1) ?? '' }]
+}))]))
+writeFileSync(new URL('played.json', import.meta.url), JSON.stringify({ date: run.date, tricks: played }, null, 1) + '\n')
+for (const [name, p] of Object.entries<any>(played)) console.log(`${name}: ordinary try ${p.ordinary.try}, ${p.ordinary.verdict}. Ours try ${p.ours.try}, ${p.ours.verdict}.`)
