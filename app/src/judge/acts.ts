@@ -212,6 +212,10 @@ export const acts: Record<string, Act> = {
         await t.press(ask, { most: 20_000 })
         if (!n) t.source('recorded') // the five tricks always play the counted test
         t.hands(false)
+        // Two debuggers side by side: the picture is their log, while it runs. A phone shows one of them, and the hand changes over.
+        const logs = Boolean(t.stage.window.document.querySelector('.try .dbg-head'))
+        const turnTo = (side: string) => t.press(`.try .side[data-side=${side}] .dbg-head`, { still: true, most: 1200, or: () => {} })
+        if (logs) { if (t.narrow && n) await turnTo('ordinary'); t.hands(false); await t.look('.try .pond', t.narrow ? 1 : 1.2).catch(() => {}) }
         await t.must(quiet, 30_000)
         // A hint counts too: the page says it in words, and here it stands beside the score.
         for (const p of t.stage.window.document.querySelectorAll('.try .tally p')) p.toggleAttribute('data-hint', /got a hint/.test(p.textContent ?? ''))
@@ -219,8 +223,8 @@ export const acts: Record<string, Act> = {
         words = box()
         await t.type('.try textarea', '').catch(() => {})
         // The question and both answers in one picture. A phone scrolls down to them.
-        if (t.narrow) await t.look(['.try .say', '.try .pond'], 1).catch(() => {})
-        await t.beat(4000)
+        if (logs) { await t.beat(t.narrow ? 2200 : 3600); if (t.narrow) { await turnTo('ours'); t.hands(false); await t.beat(2200) } }
+        else { if (t.narrow) await t.look(['.try .say', '.try .pond'], 1).catch(() => {}); await t.beat(4000) }
         if (t.narrow) await t.wide()
       }
       // Two talks prove nothing. The count does.
