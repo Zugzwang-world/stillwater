@@ -15,7 +15,7 @@ let she: Person, agent: Person, box: Piece, top: Piece, wrong: Piece, right: Pie
 const vote = () => art(56, 56, `${path('M28 1 L55 28 L28 55 L1 28 Z', mix('paper', 'mist', 0.12))}${path('M28 1 L55 28 L28 55 Z', mix('mist', 'mist-2', 0.4))}${line('M19 19 L37 37 M37 19 L19 37', tone('leak'), 7)}`)
 const falls = [6.5, 7, 7.5]
 export const courtShot: Shot = {
-  id: 'court', move: 0.8, hold: 0.9, length: 11.5, rest: 5,
+  id: 'court', move: 0.8, hold: 1.4, length: 11.5, rest: 5,
   cam: (v, p) => ({ x: COURT + p * 14, line: plan(v).line, light: 3, wind: 0.5 }),
   build(k) {
     const w = k.w

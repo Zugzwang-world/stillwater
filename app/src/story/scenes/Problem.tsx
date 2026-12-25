@@ -34,14 +34,14 @@ export const walkShot: Shot = {
     glass = bowl(k, { x: -112, y: 366, sx: 0.98, sy: 0.98 }); agent.add(glass)
     inside = [fish(k, 'chest', null, { x: 18, y: 88, under: false }, 74), fish(k, 'birthday', null, { x: -26, y: 62, under: false }, 70), fish(k, 'address', null, { x: 20, y: 35, under: false }, 66)]
     glass.inside.add(...inside)
-    /** A slip of paper with words, its corner towards whoever speaks. */
-    const slip = (name: string, w1: number, h1: number, rows: string[], fill: string, px: number, tail: 1 | -1) => k.words(name, w1, h1, (c) => {
+    /** A slip of paper with words, its corner towards whoever speaks. `tip` is how far the corner's point is from that side. */
+    const slip = (name: string, w1: number, h1: number, rows: string[], fill: string, px: number, tail: 1 | -1, tip = 28) => k.words(name, w1, h1, (c) => {
       const x = (v: number) => (tail < 0 ? v : w1 - v)
-      c.fillStyle = fill; c.fillRect(0, 0, w1, h1 - 18); c.beginPath(); c.moveTo(x(22), h1 - 19); c.lineTo(x(28), h1); c.lineTo(x(46), h1 - 19); c.closePath(); c.fill()
+      c.fillStyle = fill; c.fillRect(0, 0, w1, h1 - 18); c.beginPath(); c.moveTo(x(22), h1 - 19); c.lineTo(x(tip), h1); c.lineTo(x(46), h1 - 19); c.closePath(); c.fill()
       c.fillStyle = mix('ink', 'water', 0.08); c.font = display(px); c.textBaseline = 'middle'; c.textAlign = 'center'; rows.forEach((r, i) => c.fillText(r, w1 / 2, (h1 - 18) / 2 + (i - (rows.length - 1) / 2) * px * 1.04 + 2))
     }, 1.1)
     card = new Piece({ tex: slip('ask-cut', 316, 128, ['Slim cut or', 'regular cut?'], mix('paper', 'mist', 0.25), 45, -1), ay: 1, z: 15 })
-    reply = new Piece({ tex: slip('reply', 280, 84, ['Regular, please.'], mix('agent', 'paper', 0.1), 32, 1), ax: 1, ay: 0, z: 20 })
+    reply = new Piece({ tex: slip('reply', 280, 84, ['Regular, please.'], mix('agent', 'paper', 0.1), 32, 1, k.tall ? 28 : 3), ax: 1, ay: 0, z: 20 })
     // The ruler of everything her chest could measure, in two halves. The right one also in red.
     const half = (name: string, from: number, back: string, ink: string) => k.words(name, 170, 62, (c) => {
       c.strokeStyle = mix('on-water', 'sky-hour', 0.25); c.lineWidth = 2; c.beginPath(); c.moveTo(from ? 140 : 30, 0); c.lineTo(from ? 140 : 30, 20); c.stroke()
@@ -65,16 +65,16 @@ export const walkShot: Shot = {
     glass.level(0.95); glass.r = 0.02 * Math.sin(x * 0.058) * moving
     inside.forEach((f, i) => { f.swim(now, 0.9); f.look(i === 1 ? -1 : 1); f.x = [18, -26, 20][i] + 4 * wave(now, 4 + i, i * 0.3) })
     // The question comes down with a ruler under it. The answer cuts the ruler in half, and what is left stays.
-    const late = v.tall ? 0.3 : 0, size = v.tall ? 0.64 : 1, down = on(t, ASK + late, 0.95), cx = v.tall ? START + 66 + v.half - 12 - 158 * size + (1 - down) * 320 : START + 312, y = v.tall ? 540 : lerp(1100, 612, down)
+    const late = v.tall ? 0.3 : 0, size = v.tall ? 0.64 : 1, down = on(t, ASK + late, 0.95), cx = v.tall ? START + 66 + v.half - 12 - 158 * size + (1 - down) * 320 : START + 372, y = v.tall ? 540 : lerp(1100, 612, down)
     card.put({ x: cx, y, sx: size, sy: size, a: down > 0 ? 1 : 0, r: 0.012 * wave(now, 3.6) }); thread.put({ x: cx, y: y - 22 * size, sx: size, sy: size, a: card.a })
     const roll = on(t, ASK + late + 0.45, 0.7), fall = clamp((t - CUT) / 0.5), red = on(t, CUT + 0.12, 0.4), ry = y - (110 - 46 * (1 - roll)) * size
     tapes.forEach((p, i) => p.put({ x: cx + (i ? 1 : -1), y: ry, sx: size, sy: size, a: roll > 0.02 ? (i === 2 ? red : 1) : 0 }))
     tapes[0].put({ x: cx - 1 - 26 * fall * size, y: ry - 120 * fall * fall * size, r: 0.42 * fall * fall, a: roll > 0.02 ? 1 - fall ** 3 : 0 })
-    const r = on(t, REPLY, 0.5); reply.put({ x: START + (v.tall ? 30 : -46), y: (v.tall ? 442 : 408) - (1 - r) * 14, sx: size * (v.tall ? 0.98 : 1), sy: size * (v.tall ? 0.98 : 1), a: r })
+    const r = on(t, REPLY, 0.5); reply.put({ x: START + (v.tall ? 30 : -46), y: (v.tall ? 442 : 380) - (1 - r) * 14, sx: size * (v.tall ? 0.98 : 1), sy: size * (v.tall ? 0.98 : 1), a: r })
     if (v.tall) for (const p of [card, thread, reply, ...tapes]) p.a *= 1 - on(leave, 0, 0.16) // on a phone she would walk through them
     glow.forEach((b, i) => (b.a = 0.72 + 0.28 * wave(now, 3.1, i * 0.5)))
     const gone = 1 - on(leave, 0, 0.3), say = el.querySelectorAll<HTMLElement>('.w-say')
-    show(say[0], on(come, 0.6, 0.4) * gone * beat(t, { in: -2, out: v.tall ? 2.3 : 3.1 })); show(say[1], gone * beat(t, { in: SAY, out: 99 }))
+    show(say[0], on(come, 0.6, 0.4) * gone * beat(t, { in: -2, out: 2.3 })); show(say[1], gone * beat(t, { in: SAY, out: 99 }))
   },
 }
 

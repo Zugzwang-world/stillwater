@@ -92,7 +92,8 @@ export const hue = rgb
 export function nameSign(k: Kit, dark: boolean, p: Partial<Piece>, size: number): Piece {
   const name = vendor.shop, wide = Math.min(k.tall ? 212 : 300, 34 + name.length * 13.4) // a long name gets smaller letters, not a longer sign
   const tex = k.words(`sign-${dark}-${name}-${Math.round(wide)}`, wide, 34, (c, w, h) => {
-    c.fillStyle = dark ? mix('sky-sun', 'paper', 0.3) : mix('water', 'water-2', 0.35); c.fillRect(0, 0, w, h); c.fillStyle = dark ? mix('ink', 'deep', 0.3) : mix('paper', 'mist', 0.15)
+    const e = dark ? 0 : 3 // by day the wall is white too, so the plate gets a frame
+    c.fillStyle = mix('water', 'water-2', 0.35); c.fillRect(0, 0, w, h); c.fillStyle = mix('paper', 'mist', 0.12); c.fillRect(e, e, w - 2 * e, h - 2 * e); c.fillStyle = mix('ink', 'water', 0.06)
     let px = 23; do c.font = display(px); while (c.measureText(name).width > w - 24 && --px > 10)
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, w / 2, h / 2 + 1.5)
   }, 1.6 * size)

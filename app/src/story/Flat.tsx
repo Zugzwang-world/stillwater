@@ -22,7 +22,7 @@ const person = (who: keyof typeof dress, arms: 'phone' | 'empty' | 'out') => {
 }
 /** Words in the picture. Here they can be real text. */
 const type = (words: string, x: number, y: number, px: number, fill: string) => `<text x="${x}" y="${-y}" fill="${fill}" text-anchor="middle" dominant-baseline="central" style="font:700 ${px}px var(--display)">${words.replace(/[&<]/g, (c) => (c === '&' ? '&amp;' : '&lt;'))}</text>`
-const sign = (x: number, y: number, s: number, dark = false) => { const w = (34 + vendor.shop.length * 13.4) * s; return rect(x - w / 2, -y - 17 * s, w, 34 * s, dark ? mix('sky-sun', 'paper', 0.3) : mix('water', 'water-2', 0.35)) + type(vendor.shop, x, y, 23 * s, dark ? mix('ink', 'deep', 0.3) : mix('paper', 'mist', 0.15)) }
+const sign = (x: number, y: number, s: number, dark = false) => { const w = (34 + vendor.shop.length * 13.4) * s; const e = dark ? 0 : 3 * s; return rect(x - w / 2, -y - 17 * s, w, 34 * s, mix('water', 'water-2', 0.35)) + rect(x - w / 2 + e, -y - 17 * s + e, w - 2 * e, 34 * s - 2 * e, mix('paper', 'mist', 0.12)) + type(vendor.shop, x, y, 23 * s, mix('ink', 'water', 0.06)) }
 const mirror = (inner: string, a = 0.42) => `<g transform="scale(1 -1)" opacity="${a}">${inner}</g>`
 
 const pictures: Record<string, () => string> = {

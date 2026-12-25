@@ -28,7 +28,7 @@ export const rulesShot: Shot = {
     const w = k.w, d = day(), a = mix('proof-2', 'water', 0.5), b = mix('proof-2', 'sky-first', 0.35)
     ground = k.piece('quay-day', () => quay(1400, mix('paper', 'mist', 0.3), mix('mist-2', 'sky-hour', 0.24), mix('mist-2', 'sky-hour', 0.5)), { x: HOME, y: 0, z: -2, ax: 0 })
     shopPiece = k.piece('linen-day', () => linenShop(d), { x: HOME, y: QUAY - 2, z: -8 })
-    who = k.piece('keeper', () => keeper({ hair: mix('ink', 'water', 0.1), skin: mix('sky-sun', 'fact-2', 0.5), skinDark: mix('sky-sun', 'leak-2', 0.34), top: mix('proof-2', 'sky-first', 0.2), topDark: mix('proof-2', 'water', 0.3) }, 0), { z: -7, ay: 0, ax: 0.5 })
+    who = k.piece('keeper', () => keeper({ hair: mix('ink', 'water', 0.1), skin: mix('sky-sun', 'fact-2', 0.5), skinDark: mix('sky-sun', 'leak-2', 0.34), top: mix('water', 'sky-hour', 0.5), topDark: mix('water', 'water-2', 0.3) }, 0), { z: -7, ay: 0, ax: 0.5 })
     trees = [k.piece('yang-day', () => yang(a, b), { z: -10, sx: 1.3, sy: 1.3 }), k.piece('rain-day', () => rainTree(a, b), { z: -11, sx: 1.3, sy: 1.6 }), k.piece('palm-day', () => palm(a, b), { z: -10, sx: 1.2, sy: 1.2 })]
     const ink = mix('ink', 'water', 0.06), paper = mix('paper', 'mist', 0.2)
     const board = (name: string, text: string, mark: string) => new Piece({ z: -6, ay: 0.5, tex: k.words(name, 300, 104, (c) => {
