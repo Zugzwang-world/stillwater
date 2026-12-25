@@ -103,7 +103,7 @@ export const World = memo(function World({ plan, view, traveller, trail, coin, s
       <path d={wave(line, 3, 90).replace(/ V3000.*$/, '')} fill="none" stroke="var(--on-water)" strokeWidth="2.5" opacity=".85" className="topline" />
       <path ref={trail} className="trail" fill="none" stroke="var(--paper)" strokeWidth="3.5" strokeLinecap="round" pathLength={1} />
       <g ref={traveller} className="traveller" style={{ opacity: 0 }}>
-        <g data-token="word"><path d="M-30 -24 H30 V14 H-6 L-18 28 V14 H-30 Z" fill="var(--agent)" /><path d="M-18 -12 H18 M-18 -1 H8" stroke="var(--paper)" strokeWidth="4" /></g>
+        <g data-token="word"><path d="M-30 -24 H30 V14 H-6 L-18 28 V14 H-30 Z" fill="var(--paper)" /><path d="M-18 -12 H18 M-18 -1 H8" stroke="var(--agent)" strokeWidth="4" /></g>
         <g data-token="ask"><path d="M-34 -22 H34 V22 H-34 Z" fill="var(--paper)" /><path d="M-22 -8 H22 M-22 6 H4" stroke="var(--ink)" strokeWidth="4" /><circle cx="17" cy="7" r="6" fill="none" stroke="var(--water)" strokeWidth="4" /></g>
         <g data-token="proof"><circle r="26" fill="none" stroke="var(--proof)" strokeWidth="6" /><path d="M0 -13 L13 0 L0 13 L-13 0 Z" fill="var(--proof)" /></g>
         <g data-token="coin"><Coin text={price} r={30} /></g>

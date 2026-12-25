@@ -1,9 +1,11 @@
-.film { min-height: 100svh; background: linear-gradient(var(--mist) 56%, var(--water) 56% 78%, var(--water-2) 78% 90%, var(--deep) 90%); display: grid; grid-template-rows: 1fr auto; gap: 24px; padding: 92px var(--side) 36px; position: relative; }
-.f-screen { position: relative; z-index: 1; align-self: center; justify-self: center; width: min(100%, calc((100svh - 220px) * 16 / 9)); aspect-ratio: 16 / 9; background: var(--deep); border-radius: 4px; overflow: hidden; box-shadow: 0 18px 0 -6px rgb(13 20 64 / .28); }
+.film { min-height: 100svh; background: var(--mist); overflow: clip; display: grid; grid-template-rows: 1fr auto; gap: 24px; padding: 92px var(--side) 36px; position: relative; }
+.f-stage { position: relative; align-self: center; justify-self: center; width: min(100%, calc((100svh - 220px) * 16 / 9)); }
+.f-screen { position: relative; aspect-ratio: 16 / 9; background: var(--deep); border-radius: 4px; overflow: hidden; box-shadow: 0 18px 0 -6px rgb(13 20 64 / .28); }
 .f-screen video { display: block; width: 100%; height: 100%; }
-.f-play { position: absolute; inset: 0; margin: auto; width: 104px; height: 104px; border: 0; border-radius: 50%; background: var(--fact); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
+.f-play { position: absolute; left: 32px; bottom: 32px; width: 92px; height: 92px; border: 0; border-radius: 50%; background: var(--fact); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
 .f-play svg { transform: translateX(3px); }
 .f-play:hover { transform: scale(1.06); } .f-play:active { transform: scale(.97); }
-.f-water { position: absolute; left: 0; right: 0; top: 56%; pointer-events: none; }
+.f-water { position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: 56.1%; height: 100vh; background: linear-gradient(var(--water) 24vh, var(--water-2) 24vh 36vh, var(--deep) 36vh); pointer-events: none; }
+.f-water .waterline { position: absolute; left: 0; top: -6px; }
 .f-next { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 0; }
-@media (max-width: 720px) { .f-play { width: 72px; height: 72px; } .f-play svg { width: 32px; } }
+@media (max-width: 720px) { .f-stage { width: 100vw; margin: 0 calc(-1 * var(--side)); } .f-screen { border-radius: 0; box-shadow: none; } .f-play { left: 16px; bottom: 16px; width: 64px; height: 64px; } .f-play svg { width: 28px; } }
