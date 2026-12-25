@@ -2,6 +2,7 @@
 // connection to send, and whoever runs the connection signs (the practice chain, or the Mac's signer).
 import { createPublicClient, createWalletClient, custom, defineChain, http, type Address, type Transport } from 'viem'
 import type { PracticeSteps, StepInputs, StepName } from '../../practice/steps.ts'
+import { replayAna, replayShop, replaySuggest } from './recorded/replay.ts'
 import { takeFromChain } from './shops.ts'
 import { calls, type Addresses, type Stillwater } from './stillwater.ts'
 
@@ -72,11 +73,24 @@ export async function resetChain(net: Net): Promise<Net> {
 export const postedOffers = (deployment: Deployment, s: Stillwater) => Promise.all(Object.entries(deployment.offers).flatMap(([shopId, sizes]) =>
   Object.entries(sizes).map(async ([key, id]) => ({ shopId, name: deployment.names?.[shopId], key, terms: await s.terms(BigInt(id)) }))))
 
-export async function post(path: string, body: unknown): Promise<any> {
-  const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+class NoWayThrough extends Error {}
+async function send(path: string, body: unknown): Promise<any> {
+  const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(45_000) })
+    .catch(() => { throw new NoWayThrough('There is no way through to the assistants.') })
   const data = await response.json().catch(() => ({ error: `No answer (${response.status})` }))
-  if (!response.ok) throw new Error(data.error ?? `No answer (${response.status})`)
-  return data
+  if (response.ok) return data
+  throw new (response.status >= 500 || response.status === 404 || response.status === 405 ? NoWayThrough : Error)(data.error ?? `No answer (${response.status})`)
+}
+/** Asks our server. When the connection or the server is gone, a recorded conversation goes on, and the
+ *  screen says "Recorded". The live try has its own way of doing this. */
+export async function post(path: string, body: any): Promise<any> {
+  try { return await send(path, body) } catch (error) {
+    if (!(error instanceof NoWayThrough)) throw error
+    const spoken = path === '/api/ana' ? replayAna(body.shopId, body.allowed, body.messages) : path === '/api/shop' ? replayShop(body.shopId, body.offers, body.messages) : path === '/api/suggest' ? replaySuggest(body.shopId, body.says) : null
+    if (!spoken) throw error
+    await new Promise((done) => setTimeout(done, 900)) // so that the talk can be followed
+    return spoken
+  }
 }
 
 /** The contract's reasons, in words. */

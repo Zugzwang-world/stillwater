@@ -19,7 +19,8 @@ export async function serveBuilt(port: number, folder: string, api = process.env
       let text = ''
       for await (const part of request) text += part
       if (api) {
-        const reply = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })
+        const reply = await fetch(api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text }).catch(() => null)
+        if (!reply) return response.writeHead(502, { 'content-type': 'application/json' }).end('{"error":"The assistants are not there."}')
         return response.writeHead(reply.status, { 'content-type': 'application/json' }).end(await reply.text())
       }
       const { status, body } = await handle(path, JSON.parse(text || 'null'), { visitor: visitorOf(request.socket.remoteAddress), purse, pace: Number(process.env.PACE ?? TALKING_PACE) })
