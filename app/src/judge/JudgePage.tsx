@@ -76,7 +76,6 @@ function Guide() {
           </div>
           <div className="j-frame" ref={frame}>
             {[0, 1].map((i) => <iframe key={i} ref={(e) => { views.current[i] = e }} data-front={t.front === i || undefined} inert={t.front !== i} title={t.front === i ? 'The Stillwater app' : 'The next step'} />)}
-            {t.said && <p className="j-said" key={t.said.text} data-who={t.said.who}>{brief(t.said.text)}</p>}
           </div>
         </div>
         {t.phase === 'end' && <p className="d1 j-end-above">{end.above}</p>}
@@ -96,9 +95,6 @@ function Guide() {
     </main>
   )
 }
-
-/** The beginning of a message, as much as can be read in two seconds. */
-const brief = (text: string) => { const words = text.replace(/\s+/g, ' ').trim(); return words.length < 96 ? words : `${words.slice(0, 92).replace(/\s+\S*$/, '')} …` }
 
 // ---------------------------------------------------------------- the start
 

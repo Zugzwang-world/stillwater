@@ -27,12 +27,7 @@ async function buyAndApprove(t: Tour) {
   t.hands(false)
   // The two who talk fill the picture, with room for what the shop says above it, and her AI below the water.
   if (!t.narrow) await t.look(['.s-actor[data-who=agent]', '.s-actor[data-who=shop]'], 1.35, 1500, { above: 100, below: 230, beside: 70 }).catch(() => {})
-  await t.until(() => {
-    const last = t.flow().lines.at(-1)
-    if (t.narrow && last && (last.who === 'to-shop' || last.who === 'shop') && last.text !== t.said()?.text) t.set({ said: { who: last.who === 'shop' ? 'shop' : 'agent', text: last.text } })
-    return t.offered()
-  }, 60_000)
-  t.set({ said: undefined })
+  await t.until(() => t.offered(), 60_000)
   if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
   await t.beat(200)

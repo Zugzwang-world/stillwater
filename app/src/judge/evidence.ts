@@ -65,7 +65,7 @@ export function proof(stage: Stage): Evidence {
 }
 const tricks = { 'old proof': 'She changed a rule, then the old proof was sent', 'other shop': 'The same proof at another shop', 'other size': 'The same proof for another question' }
 export const cheats = (stage: Stage): Evidence => ({
-  title: 'The contract said no, live',
+  title: 'The practice contract said no',
   rows: stage.shop.drive.get().cheats.map((c) => ({ k: tricks[c.cheat], v: c.stage === 'refused' ? 'Refused' : 'Being tried', code: c.answer && `${c.answer}()`, tone: 'leak' as const })),
   foot: 'Each proof was good a moment earlier. The names in small letters are the contract’s own.',
 })
