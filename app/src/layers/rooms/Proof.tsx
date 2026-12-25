@@ -34,7 +34,7 @@ async function accepted(a: Answer, use: Use, chest: number) {
   return snarkjs.groth16.verify(await key, shown.map(String), a.raw)
 }
 
-const lineOf = (h: number, tall: boolean) => h * (tall ? 0.31 : 0.37)
+const lineOf = (h: number, tall: boolean) => h * (tall ? 0.29 : 0.37)
 const seat = (w: number, h: number, tall: boolean) => (tall ? { x: w / 2, y: lineOf(h, tall) + 3, k: 0.44 } : { x: w * 0.68, y: lineOf(h, tall) + 5, k: 1.12 })
 
 function View({ w, h, tall, on }: RoomProps) {
@@ -75,7 +75,7 @@ function View({ w, h, tall, on }: RoomProps) {
   const unit = tall ? 44 : 88 // the width of an opening
   const x = (i: number) => (tall ? 51 + i * ((w - 102) / 3) : w * 0.435 + i * w * 0.163)
   const place = (q: Ask, v: number) => ((v - (q.low + q.high) / 2) / (q.high - q.low)) * unit
-  const reef = tall ? h * 0.44 : h * 0.665, bed = tall ? h * 0.525 : h * 0.79
+  const reef = tall ? h * 0.42 : h * 0.665, bed = tall ? h * 0.5 : h * 0.79
   const value = (q: Ask) => (q.fact === CHEST ? chest : anasFacts[q.fact])
   const good = state === 'proof', mouth = { x: at.x, y: at.y + 150 * at.k }
   const thick = tall ? 13 : 24
@@ -109,7 +109,7 @@ function View({ w, h, tall, on }: RoomProps) {
         })}
         {asks.map((q, i) => <g key={q.fact} className="r-fish" style={{ transform: `translate(${x(i)}px, ${good ? reef + (tall ? 46 : 92) : bed + (tall ? 32 : 58)}px)`, transitionDelay: `${i * 60}ms` }}><text textAnchor="middle" className="r-t on" style={{ fontSize: tall ? 14 : 19 }}>{facts[q.fact].name}</text>{!tall && <text y="24" textAnchor="middle" className="r-t2 on">{between(q.fact, list[i].low, list[i].high)}</text>}</g>)}
       </svg>
-      <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.572 } : { left: 80, top: line + 44, width: 380 }}>
+      <div className="r-panel" style={tall ? { left: 22, right: 22, top: h * 0.546 } : { left: 80, top: line + 44, width: 380 }}>
         <label className="r-slide"><span>Her chest<b>{facts[CHEST].show(chest)}</b></span>
           <input type="range" min={920} max={1040} value={chest} onChange={(e) => setChest(Number(e.target.value))} /></label>
         <Pick<'chart' | 'narrow'> label="What the shop asks" value={ask} onPick={setAsk} options={[['chart', `Asks ${between(CHEST, asks[0].low, asks[0].high)}`], ['narrow', `Asks ${between(CHEST, narrow[0].low, narrow[0].high)}`]]} />

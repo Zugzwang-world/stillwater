@@ -31,9 +31,11 @@ function View({ w, h, tall, on }: RoomProps) {
   const deep = tall ? { x: w * 0.6, y: h * 0.572 } : { x: w * 0.5, y: h * 0.88 }
   const to: Record<string, [number, number]> = {
     ask_shop: [shop.x - 20 * shop.k, shop.y - 60 * shop.k], place_order: [at.x + 38 * at.k, at.y - 116 * at.k], send_delivery_details: [deep.x, deep.y - 16],
-    read: [deep.x + 10, deep.y - (tall ? 30 : 60)], rule: [at.x - 70 * at.k, at.y + 6], pay: [at.x + 80 * at.k, at.y + 6],
+    read: [deep.x, deep.y], rule: [at.x - 70 * at.k, at.y + 6], pay: [at.x + 80 * at.k, at.y + 6],
   }
   const goal = act && to[act.key]
+  const apart = (i: number) => (i ? 1 : -1) * (tall ? 44 : 80) * (act?.key === 'read' ? 2.1 : 1) // it reaches between the facts, and the facts are not there for it
+  const door = [shop.x + 50 * shop.k, shop.y - 58 * shop.k]
   const list = (can: boolean) => (
     <div className="r-acts" data-can={can || undefined} style={tall ? { [can ? 'left' : 'right']: 22, top: h * 0.68, width: (w - 56) / 2 } : { [can ? 'left' : 'right']: 80, top: at.y + 64, width: 280 }}>
       <p>{can ? 'It can' : 'It cannot'}</p>
@@ -49,8 +51,8 @@ function View({ w, h, tall, on }: RoomProps) {
         <g transform={`translate(${at.x} ${at.y}) scale(${at.k})`}><Mirror depth={172} squash={1}><Person ai /></Mirror><g transform="translate(0 -12)"><Person /></g></g>
         <Line w={w} y={at.y} />
         {(['name', 'address'] as const).map((n, i) => (
-          <g key={n + (act?.key === 'send_delivery_details' ? round : '')} className={act?.key === 'send_delivery_details' ? 'r-leap' : 'swim'} style={{ '--i': i, '--dx': `${shop.x - deep.x - 30 + i * 40}px`, '--dy': `${shop.y - deep.y - 70 * shop.k}px` } as never}>
-            <g transform={`translate(${deep.x - (tall ? 44 : 80) + i * (tall ? 88 : 160)} ${deep.y})`}><OneFish name={n} w={tall ? 66 : 112} /></g>
+          <g key={n + (act?.key === 'send_delivery_details' ? round : '')} className={act?.key === 'send_delivery_details' ? 'r-leap' : 'swim'} style={{ '--i': i, '--dx': `${door[0] - deep.x - apart(i)}px`, '--dy': `${door[1] - deep.y}px` } as never}>
+            <g className="r-fish" style={{ transform: `translate(${deep.x + apart(i)}px, ${deep.y}px)` }}><OneFish name={n} w={tall ? 66 : 112} /></g>
           </g>
         ))}
         {act && goal && <g key={round} className={act.can ? 'r-reach' : 'r-miss'} style={{ '--x0': `${hand.x}px`, '--y0': `${hand.y}px`, '--x1': `${goal[0]}px`, '--y1': `${goal[1]}px` } as never}>

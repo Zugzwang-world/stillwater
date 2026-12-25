@@ -97,16 +97,20 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     if (inEl) all.push(inEl.animate(cams.map((c, i) => ({ transform: roomCss(c, to), opacity: fade(i / N, 0.34, 0.66) })), opts))
     if (outEl && shown) { const old = camOf(shown); all.push(outEl.animate(cams.map((c, i) => ({ transform: roomCss(c, old), opacity: 1 - fade(i / N, 0.12, 0.42) })), opts)) }
     const start = performance.now()
-    flight.current = { camAt: () => go(Math.min(1, (performance.now() - start) / ms)), stop: () => all.forEach((a) => a.cancel()) }
-    all[0].onfinish = () => { settle(); all.forEach((a) => a.cancel()) }
+    const land = () => { clearTimeout(late); settle(); all.forEach((a) => a.cancel()) }
+    const late = setTimeout(land, ms + 500) // a busy browser may never say that it finished
+    flight.current = { camAt: () => go(Math.min(1, (performance.now() - start) / ms)), stop: () => { clearTimeout(late); all.forEach((a) => a.cancel()) } }
+    all[0].onfinish = land
   }, [now, camOf]) // eslint-disable-line
   useEffect(() => {
     if (!seen || !W || begun.current || !world.current) return
     begun.current = true
     const N = 72, ms = 2300, way = path(close, HOME, W, H), start = performance.now() + 250
     const pull = world.current.animate(Array.from({ length: N + 1 }, (_, i) => ({ transform: css(way(i / N)) })), { duration: ms, delay: 250, easing: 'linear', fill: 'both' })
-    flight.current = { camAt: () => way(Math.min(1, Math.max(0, (performance.now() - start) / ms))), stop: () => pull.cancel() }
-    pull.onfinish = () => { flight.current = null; rest.current = HOME; if (world.current) world.current.style.transform = css(HOME); setFresh(false); pull.cancel() }
+    const late = setTimeout(land, ms + 750)
+    flight.current = { camAt: () => way(Math.min(1, Math.max(0, (performance.now() - start) / ms))), stop: () => { clearTimeout(late); pull.cancel() } }
+    pull.onfinish = land
+    function land() { clearTimeout(late); flight.current = null; rest.current = HOME; if (world.current) world.current.style.transform = css(HOME); setFresh(false); pull.cancel() }
   }, [seen, W]) // eslint-disable-line
 
   const mounted = [...new Set([shown, now].filter(Boolean))] as LayerId[]
@@ -193,7 +197,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
 
   const px = (x: number) => (x - view.x) * view.k, py = (y: number) => (y - view.y) * view.k
   const layer = now ? layerOf(now) : null
-  const said = hover ? layerOf(hover).line : step >= 0 ? steps[step].words : 'Press any place in the picture to go inside.'
+  const said = hover ? layerOf(hover).line : step >= 0 ? steps[step].words : 'Press any place to go inside.'
   const title = useId()
   return (
     <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || fresh || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}

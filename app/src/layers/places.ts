@@ -20,12 +20,12 @@ export const wide: Plan = {
   sign: { shop: [205, 640], agent: [452, 660], rules: [664, 560], vault: [800, 884], proof: [944, 524], contract: [1098, 650], kleros: [1408, 650] },
 }
 export const tall: Plan = {
-  w: 780, h: 1380, line: 800, lineAt: 0.485,
+  w: 780, h: 1380, line: 800, lineAt: 0.506,
   shop: { x: 150, y: 604, k: 1.06 }, ana: { x: 118, y: 800, k: 1 }, sala: { x: 500, y: 800, k: 0.78 }, scales: { x: 688, y: 800, k: 0.7 },
   shoal: { x: 390, y: 1130, k: 0.98 }, rise: { x: 384, y: 806, k: 0.72, h: 180 }, touch: { x: 252, y: 838, k: 0.7 }, leap: { x: 250, y: 716, k: 0.6 },
   peak: { x: 390, k: 18 },
   hit: { shop: [10, 364, 282, 246], agent: [40, 620, 150, 350], rules: [196, 672, 150, 236], vault: [190, 980, 400, 330], proof: [312, 814, 130, 190], contract: [416, 604, 176, 300], kleros: [596, 604, 182, 300] },
-  sign: { shop: [216, 636], agent: [118, 988], rules: [250, 926], vault: [390, 1330], proof: [508, 962], contract: [524, 890], kleros: [690, 892] },
+  sign: { shop: [372, 582], agent: [118, 988], rules: [250, 926], vault: [592, 1262], proof: [508, 966], contract: [524, 886], kleros: [694, 938] },
 }
 export const planFor = (isTall: boolean) => (isTall ? tall : wide)
 /** The part of the picture that fills a screen of this size. */

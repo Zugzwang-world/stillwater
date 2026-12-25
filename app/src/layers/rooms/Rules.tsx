@@ -26,6 +26,7 @@ function View({ w, h, tall }: RoomProps) {
   const depth: Record<Switch, number> = { share: line - (tall ? 62 : 96), prove: seat(w, h, tall).y, never: tall ? h * 0.565 : h * 0.79 }
   const turn: Record<Switch, number> = { share: -48, prove: -34, never: 0 }
   const S = tall ? { x: w * 0.7, y: h * 0.735, r: 60 } : { x: w * 0.86, y: h * 0.66, r: 118 }
+  const spent = tall ? 'var(--on-water-soft)' : 'var(--sky-hour)' // a proof that no longer counts loses its colour, and its ring is broken
   const P = tall ? { x: w * 0.22, y: h * 0.735 } : { x: S.x, y: line - 104 }
   return (
     <>
@@ -37,7 +38,7 @@ function View({ w, h, tall }: RoomProps) {
         {names.map((n, i) => <g key={n} className="r-fish" style={{ transform: `translate(${col(i, w, tall)}px, ${depth[rules[i + 1]]}px) rotate(${turn[rules[i + 1]]}deg) scale(${k})` }}><OneFish name={n} /></g>)}
         <g transform={`translate(${S.x} ${S.y})`}><Weave value={seal} r={S.r} n={6} /></g>
         <g transform={`translate(${P.x} ${P.y})`}><g key={old ? `old${round}` : 'new'} className={old ? 'r-bounce' : 'r-fits'} style={{ '--dx': `${S.x - P.x}px`, '--dy': `${S.y - P.y}px`, '--r': `${S.r}px` } as never} data-tall={tall || undefined}>
-          <circle r={tall ? 24 : 40} fill="none" stroke={old ? 'var(--on-water-soft)' : 'var(--proof)'} strokeWidth={tall ? 6 : 9} /><path d="M0 -16 L16 0 L0 16 L-16 0 Z" transform={`scale(${tall ? 0.7 : 1.1})`} fill={old ? 'var(--on-water-soft)' : 'var(--proof)'} />
+          <circle r={tall ? 24 : 40} fill="none" stroke={old ? spent : 'var(--proof)'} strokeWidth={tall ? 6 : 9} pathLength={12} strokeDasharray={old ? '3 1' : undefined} /><path d="M0 -16 L16 0 L0 16 L-16 0 Z" transform={`scale(${tall ? 0.7 : 1.1})`} fill={old ? spent : 'var(--proof)'} />
         </g></g>
       </svg>
       {levels.map(([key, words]) => <span key={key} className="r-level" data-air={key === 'share' || undefined} style={{ right: w - col(0, w, tall) + (tall ? 38 : 86), top: depth[key] }}>{words}</span>)}
