@@ -11,23 +11,23 @@ export const steps: StepWords[] = [
   { id: 'facts', say: 'Her facts stay on her device.', lens: 'privacy', proof: 'What left her device' },
   { id: 'rule', say: 'Every new shop starts at Never. She allows one question.', lens: 'privacy', proof: 'What her AI is told' },
   { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', lens: 'privacy', proof: 'Search every request' },
-  { id: 'proof', say: 'The proof passes on chain. The contract holds the money.', lens: 'privacy', proof: 'The five public numbers' },
+  { id: 'proof', say: 'The practice chain checks the proof and holds the money.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'cheat', say: 'Now we cheat. The contract refuses every try.', lens: 'privacy', proof: "The contract's own answers" },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
   { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
   { id: 'attack', say: 'Same questions, two AIs. One was never given the secret.', lens: 'privacy', proof: 'The counted test' },
   { id: 'end', say: 'We never gave it the secret.', lens: 'both', proof: '' },
 ]
-/** The 60 second version: the rule, the proof, the attack. */
+/** The short version, about a minute: the rule, the proof, the court. The counted test is a line on the last screen. */
 export const short: Record<string, string> = {
   rule: 'She allows one question, and nothing else.',
-  proof: 'The proof passes on chain. No measurement leaves her device.',
+  proof: 'A proof goes out, not her numbers. The practice chain checks it.',
 }
 export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros', both: 'Privacy, data sovereignty, Kleros' }
 
 export const start = {
   title: 'See it all work in three minutes.',
-  go: 'Show me', quick: 'I have 60 seconds', film: 'Watch the film',
+  go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
   drive: 'I will drive',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }

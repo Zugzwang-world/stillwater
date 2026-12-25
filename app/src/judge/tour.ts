@@ -257,7 +257,7 @@ export async function play(id: string, { quick = get().quick, anew = false } = {
         hand.stand(act.tall)
         await act.play(tour(mine, stage), quick)
         set({ passed: [...new Set([...get().passed, id])] })
-        await tour(mine, stage).beat(act.rest ?? 1600)
+        await tour(mine, stage).beat((quick && act.short) || (act.rest ?? 1600))
         break
       } catch (error) {
         if (error instanceof Stopped || mine !== round) return

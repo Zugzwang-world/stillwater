@@ -29,9 +29,10 @@ quiet.textContent = `.in-guide .top { display: none !important } .in-guide { scr
 /* the card comes when the camera is ready for it; it then stands in front of both, and their names and words would float beside it */
 .in-guide:not(.driving, .card) .s-approve { visibility: hidden; animation-name: none }
 .in-guide :is(.s-actor .s-name, .s-bubble) { transition: opacity .35s } .in-guide.card:not(.driving) .shop:has(.s-approve) :is(.s-actor .s-name, .s-bubble) { opacity: 0 }
-@media (max-width: 759px) { .in-guide:not(.driving) .s-approve { bottom: 12px } .in-guide:not(.driving) .s-wait { margin-bottom: 18px } .in-guide:not(.driving) .s-guide { display: none } .in-guide .s-say .s-mark { width: max-content }
+@media (max-width: 759px) { .in-guide:not(.driving) .s-approve { bottom: 12px } .in-guide:not(.driving) .s-wait { margin-bottom: 18px } .in-guide:not(.driving) .try textarea:placeholder-shown { max-height: none; min-height: 0; font-size: 14px; padding-bottom: 8px } .in-guide .counts td[data-ai=Ours]::before { content: 'Sonnet 5.6 and our vault' } .in-guide:not(.driving) .s-guide { display: none } .in-guide .s-say .s-mark { width: max-content }
 .in-guide .s-cheats { top: calc(var(--waterline, 55vh) + 24px) !important; bottom: auto !important } .in-guide .s-cheats code, .in-guide .shop:has(.s-cheats) .s-actor .s-name { display: none } }`
 quiet.textContent += `\n.in-guide .tally p[data-hint]::after { content: ', 1 hint'; color: var(--leak-2); font-weight: 700 }
 /* the count, without its small print: that is one press away, in the evidence */
-.in-guide:not(.driving) .counts :is(caption, th span, .unasked) { display: none }`
+.in-guide:not(.driving) .counts :is(caption, tbody th span, .unasked) { display: none }
+.in-guide:not(.driving) .try textarea::placeholder { color: var(--ink) }`
 document.head.append(quiet)

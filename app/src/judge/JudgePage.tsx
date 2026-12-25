@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
 import { Waterline } from '../look/Ripple.tsx'
+import { countLine } from './evidence.ts'
 import { attach, fit } from './hand.ts'
 import { route, set, useTour } from './store.ts'
 import { begin, close, decide, leave, pause, play, resume, step } from './tour.ts'
@@ -228,7 +229,10 @@ const kept: Rest[] = [
   ['chest', 62, 33, 132], ['waist', 92, 42, 112, true], ['shoulders', 69, 65, 106], ['birthday', 91.5, 78, 122, true], ['PIN', 80.4, 87, 76], ['sleeve', 57, 86, 96],
 ]
 function End() {
-  const { busy } = useTour()
+  const { busy, quick } = useTour()
+  // The short version leaves the attack out, so its count stands here.
+  const [count, setCount] = useState('')
+  useEffect(() => { if (quick) void countLine().then(setCount, () => {}) }, [quick])
   return (
     <>
     <Shoal of={kept} name="j-kept" />
@@ -238,8 +242,9 @@ function End() {
       <g transform="translate(0 -10)"><Person /></g>
       <rect x="-36" y="-14" width="72" height="8" fill="var(--ink)" />
     </svg>
-    <div className="j-end">
+    <div className="j-end" data-counted={quick || undefined}>
       <p className="d1">{end.below}</p>
+      {count && <p className="j-count">{count}</p>}
       <nav aria-label="Look further">
         {end.links.map(([to, name]) => <a key={to} href={to} {...(to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{name}</a>)}
       </nav>

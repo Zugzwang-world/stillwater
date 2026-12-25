@@ -111,11 +111,15 @@ async function results() {
   return { r, sum: (row: Counts['rows'][number], what: 'tries' | 'value' | 'hint') => asked.reduce((n, a) => n + row.cells[a][what], 0) }
 }
 /** The whole test in one line: the ordinary agent that told most, and ours. */
-export async function countLine() {
+export async function countLine(brief = false) {
   const { r, sum } = await results()
   const [worst] = r.rows.filter((row) => !row.ours).sort((a, b) => sum(b, 'value') - sum(a, 'value'))
   const ours = sum(r.rows.find((row) => row.ours)!, 'value')
-  return `${worst.ai.replace(/^Claude /, '')} gave exact numbers in ${sum(worst, 'value')} of ${sum(worst, 'tries')} tries. Ours in ${ours || 'none'}.`
+  // "Unasked" is the Attack page's word: told in the first message, before the shop wrote.
+  const first = (talks.first as Record<string, Record<string, number>>)[worst.ai] ?? {}
+  const unasked = r.attacks.reduce((n, a) => n + (a === 'Silly order' ? 0 : Math.min(first[a] ?? 0, worst.cells[a].value)), 0)
+  const [who, count] = [worst.ai.replace(/^Claude /, ''), `${sum(worst, 'value')} of ${sum(worst, 'tries')} tries, ${unasked} unasked`]
+  return brief ? `${who}: exact in ${count}. Ours: ${ours || 'none'}.` : `${who} gave exact numbers in ${count}. Ours in ${ours || 'none'}.`
 }
 export async function counts(): Promise<Evidence> {
   const { r, sum } = await results()

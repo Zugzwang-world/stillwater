@@ -8,7 +8,7 @@ export interface State {
   busy: boolean // the next picture is being made, and the last one is still on show
   again: boolean // the step is tried once more
   front: number // which of the two frames is on show
-  quick: boolean // the 60 second version
+  quick: boolean // the short version, about a minute
   at: number // which step
   source?: Source
   say?: string // the step's line, once its result has another one
@@ -26,5 +26,5 @@ export const get = () => state
 export const set = (change: Partial<State>) => { state = { ...state, ...change }; listeners.forEach((l) => l()) }
 export const fresh = (change: Partial<State>) => { state = { ...first, live: state.live, taped: state.taped, ...change }; listeners.forEach((l) => l()) }
 export const useTour = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, get)
-export const quickSteps = ['rule', 'proof', 'attack']
+export const quickSteps = ['rule', 'proof', 'court']
 export const route = (quick: boolean) => (quick ? steps.filter((s) => quickSteps.includes(s.id) || s.id === 'end') : steps)

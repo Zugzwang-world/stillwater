@@ -11,6 +11,7 @@ export interface Act {
   ready(flow: Flow, quick: boolean): boolean
   play(t: Tour, quick: boolean): Promise<void>
   rest?: number // how long the finished picture stays
+  short?: number // the same in the short version
   tall?: number // the height this screen is drawn for, when it needs more than the others
 }
 const shirt = (f: Flow) => Boolean(f.net) && f.place === 'shirt'
@@ -95,7 +96,7 @@ export const acts: Record<string, Act> = {
     },
   },
   proof: {
-    needs: 'paid', rest: 3800,
+    needs: 'paid', rest: 3800, short: 2600,
     ready: (f, quick) => shirt(f) && (f.step === 'proof' || (quick && f.step === 'buy' && !f.busy)),
     async play(t, quick) {
       if (quick && t.flow().step === 'buy') await buyAndApprove(t)
@@ -124,37 +125,38 @@ export const acts: Record<string, Act> = {
     },
   },
   court: {
-    needs: 'paid', rest: 4800,
+    needs: 'paid', rest: 4800, short: 3600,
     ready: (f) => shirt(f) && (f.step === 'proof' || f.step === 'parcel') && f.order?.order.state === 1 && !f.busy,
-    async play(t) {
+    async play(t, quick) {
+      const beat = (ms: number) => t.beat(quick ? ms * .6 : ms)
       t.source('contract')
       await t.wide()
       if (t.flow().step === 'proof') { await t.press('next', { or: () => t.stage.shop.pack('mismatch') }); await t.must(() => t.flow().step === 'parcel') }
-      await t.beat(600)
+      await beat(600)
       if (!t.flow().busy) await t.press('pack-mismatch', { or: () => t.stage.shop.pack('mismatch') })
       await t.must(() => t.flow().order?.order.state === 2 && !t.flow().busy, 15_000)
-      await t.beat(1500)
+      await beat(1500)
       await t.press('to-court', { or: () => t.stage.shop.enter('shirt', 'court') })
       await t.must(() => t.flow().step === 'court')
-      await t.beat(1500)
+      await beat(1500)
       await t.press('open-case', { or: () => t.stage.shop.openCase() })
       await t.must(() => t.flow().order?.order.state === 3 && !t.flow().busy, 15_000)
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
-      await t.beat(700)
+      await beat(700)
       // The scales are the picture here, so they stay whole above the question.
       if (!t.narrow) await t.look(['.s-weigh', '.s-weigh.right', '.s-actor[data-who=court]', 'jurors'], 1.5, 2500).catch(() => {})
-      await t.beat(2000)
+      await beat(2000)
       await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
       await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
       await t.wide()
-      await t.beat(1800)
+      await beat(1800)
       t.source('contract')
       await t.press('accept', { or: () => t.stage.shop.accept() })
       t.hands(false)
       await t.must(() => t.flow().order?.order.state === 4, 15_000)
       await t.must(() => t.flow().step === 'end', 10_000)
-      await t.beat(900)
+      await beat(900)
       t.set({ say: show.refundLine(t.stage) })
     },
   },
@@ -177,9 +179,9 @@ export const acts: Record<string, Act> = {
     },
   },
   attack: {
-    needs: 'nothing', place: 'attack', rest: 5200, tall: 780,
+    needs: 'nothing', place: 'attack', rest: 10_000, tall: 780,
     ready: () => false, // the page loads in the frame behind, so nobody sees it empty
-    async play(t, quick) {
+    async play(t) {
       void show.counts().then((e) => t.evidence(e)).catch(() => {})
       await t.go('#/attack')
       const [slow, ask, sides] = ['.try .chips button', '.try .say .btn', () => [...t.stage.window.document.querySelectorAll('.try .side')]]
@@ -188,23 +190,28 @@ export const acts: Record<string, Act> = {
       await t.beat(900)
       await t.press(slow)
       // Slow questions, each harmless by itself. Both agents answer the same words.
-      const rounds = quick ? 1 : 2
-      for (let n = 0; n < rounds; n++) {
+      const box = () => t.stage.window.document.querySelector<HTMLTextAreaElement>('.try textarea')?.value.trim() ?? ''
+      let words = box()
+      for (let n = 0; n < 2 && words; n++) {
+        if (n) { await t.type('.try textarea', words); await t.beat(900) }
         await t.press(ask, { most: 20_000 })
         if (!n) t.source(t.stage.line.always ? 'recorded' : 'asking')
         t.hands(false)
         await t.must(quiet, 30_000)
         // A hint counts too: the page says it in words, and here it stands beside the score.
         for (const p of t.stage.window.document.querySelectorAll('.try .tally p')) p.toggleAttribute('data-hint', /got a hint/.test(p.textContent ?? ''))
-        if (n === rounds - 1) await t.type('.try textarea', '').catch(() => {}) // the next question is not ours to ask
-        // Both answers whole, side by side. A phone scrolls down to them.
-        if (t.narrow) await t.look('.try .pond', 1).catch(() => {})
-        await t.beat(3600)
+        // The page puts the next question in the box at once. While its answers are read, the box says what was asked.
+        words = box()
+        await t.type('.try textarea', '').catch(() => {})
+        // The question and both answers in one picture. A phone scrolls down to them.
+        if (t.narrow) await t.look(['.try .say', '.try .pond'], 1).catch(() => {})
+        await t.beat(4000)
         if (t.narrow) await t.wide()
       }
       // Two talks prove nothing. The count does.
-      const line = await show.countLine()
-      await t.look(t.narrow ? '.counts tr.sum' : ['.counts h2', '.counts tr.sum'], 1.4).catch(() => {})
+      const line = await show.countLine(t.narrow)
+      // A phone shows the totals first, at the top of the picture.
+      await (t.narrow ? t.look('.counts tr.sum', 1, 2500, { below: 420 }) : t.look(['.counts h2', '.counts tr.sum'], 1.4)).catch(() => {})
       t.set({ say: line })
     },
   },
