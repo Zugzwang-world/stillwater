@@ -1,0 +1,132 @@
+// The director. Scrolling moves the camera from shot to shot; time plays what happens in each shot.
+import { reducedMotion } from '../look/motion.ts'
+import { lights, lightAt } from './light.ts'
+import type { Art } from './paint.ts'
+import { clamp, glide, lerp } from './time.ts'
+import { Piece, World, type Light, type Tex } from './world.ts'
+
+export interface View { W: number; H: number; U: number; half: number; tall: boolean }
+export interface Cam { x: number; line: number; zoom?: number; light: number; wind?: number }
+export interface Act {
+  t: number // seconds since the shot came up, at most its length
+  p: number // how far its stretch of scroll has gone, 0 to 1
+  come: number; leave: number // 0 to 1 on the way in and on the way out
+  v: View; w: World; k: Kit; el: HTMLElement; still: boolean; dt: number; now: number
+  /** True on the one frame in which the clock passes `at`. In a still picture it is true once. */
+  hit(at: number): boolean
+}
+export interface Shot {
+  id: string
+  move: number // screens of scroll to get here
+  hold: number // screens of scroll while it plays
+  length: number // seconds until it rests
+  rest?: number // seconds of rest before it plays again; without it, it plays once
+  cam(v: View, p: number, t: number): Cam
+  build(k: Kit): void
+  act(a: Act): void
+}
+
+/** Drawings by name, so that two scenes can share one. */
+export class Kit {
+  private have = new Map<string, Tex>()
+  tall = false
+  constructor(readonly w: World) {}
+  tex(name: string, make: () => Art, zoom = 1) { let t = this.have.get(name); if (!t) this.have.set(name, (t = this.w.tex(make(), zoom))); return t }
+  /** Words in the fonts of the page, as a drawing. */
+  words(name: string, w: number, h: number, paint: (c: CanvasRenderingContext2D, w: number, h: number) => void, zoom = 1) {
+    let t = this.have.get(name); if (!t) this.have.set(name, (t = this.w.pen(w, h, paint, zoom))); return t
+  }
+  piece(name: string, make: () => Art, p: Partial<Piece> = {}, zoom = 1) { return new Piece({ tex: this.tex(name, make, zoom), ...p }) }
+}
+
+interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; first: number }
+
+export class Stage {
+  world: World; kit: Kit; stops: Stop[] = []; total = 0
+  private lights: Light[]; private frame = 0; private then = 0; private on = false; private slow = 0; private count = 0
+  private y = 0; private seenY = -1; readonly still = reducedMotion()
+  view: View = { W: 1, H: 1, U: 1, half: 1, tall: false }
+  extra?: (a: { screens: number; light: number; cam: Cam }) => void
+  hold: { id: string; t: number } | null = null // for looking at one moment while drawing
+
+  constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { film: number; y: number; on: boolean }) {
+    this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights()
+    let at = 0
+    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), first: 1 }); at += shot.hold }
+    this.total = at
+    this.world.onReady = () => { if (this.still || !this.on) this.ask() }
+  }
+  start() {
+    this.resize()
+    this.backdrop.build(this.kit)
+    for (const s of this.shots) { this.world.owner = s.id; s.build(this.kit) }
+    this.world.owner = ''
+    this.on = true; this.ask()
+  }
+  resize = () => {
+    const c = this.world.canvas, W = c.clientWidth, H = c.clientHeight
+    if (!W || !H) return
+    this.world.size(W, H)
+    this.view = { W, H, U: H / 1000, half: W / 2 / (H / 1000), tall: W / H < 0.9 }
+    this.kit.tall = this.view.tall
+    for (const s of this.stops) s.el.style.setProperty('--line', `${(s.shot.cam(this.view, 0, 0).line * 100).toFixed(2)}%`)
+    this.seenY = -1; this.ask()
+  }
+  ask = () => { this.frame ||= requestAnimationFrame(this.tick) }
+  private tick = (now: number) => {
+    this.frame = 0
+    const { y, on } = this.where()
+    const dt = this.then ? Math.min(0.05, (now - this.then) / 1000) : 0.016
+    const raw = this.then ? now - this.then : 16
+    this.then = now
+    if (!on || document.hidden) { this.then = 0; this.on = false; return }
+    this.on = true
+    // The camera follows the page softly, so that a mouse wheel does not make it jump.
+    this.y = this.seenY < 0 || this.still || Math.abs(y - this.y) > 2.5 ? y : this.y + (y - this.y) * (1 - Math.exp(-dt * 9))
+    this.seenY = y
+    this.play(this.y, this.still ? 0 : dt)
+    // A slow phone gets fewer pixels before it gets fewer frames.
+    if (!this.still && ++this.count > 40) { this.slow = this.slow * 0.92 + raw * 0.08; if (this.slow > 24 && this.world.sharp > 1) { this.world.sharp = Math.max(1, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
+    if (!this.still) this.ask()
+  }
+  private play(y: number, dt: number) {
+    const { stops, view: v, world: w } = this
+    let i = 0
+    while (i < stops.length - 1 && y > (stops[i].to + stops[i + 1].from) / 2) i++
+    // Between two stops the camera is on its way from `a` to `b`.
+    const j = y > stops[i].to && i < stops.length - 1 ? i : y < stops[i].from && i > 0 ? i - 1 : -1
+    const q = j >= 0 ? glide((y - stops[j].to) / (stops[j + 1].from - stops[j].to)) : 0
+    stops.forEach((s, n) => {
+      const live = this.hold ? this.hold.id === s.shot.id : n === i
+      const near = n === i || (j >= 0 && (n === j || n === j + 1))
+      const p = clamp((y - s.from) / Math.max(0.001, s.shot.hold))
+      const end = s.shot.length
+      let was = s.t
+      if (this.hold && live) { was = s.last; s.t = this.hold.t }
+      else if (this.still) s.t = end
+      else if (live) {
+        s.t = Math.min(end, s.t + dt)
+        if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
+      } else if (!near) { s.t = 0; s.idle = 0; s.last = -1; s.fired.clear() }
+      s.el.toggleAttribute('data-live', live); s.el.toggleAttribute('data-near', near || live)
+      if (near || live) w.stage.add(s.shot.id); else { w.stage.delete(s.shot.id); return }
+      w.owner = s.shot.id
+      const t = s.t
+      s.shot.act({
+        t, p, v, w, k: this.kit, el: s.el, still: this.still, dt, now: w.time,
+        come: j >= 0 && n === j + 1 ? q : n > i ? 0 : 1, leave: j >= 0 && n === j ? q : n < i ? 1 : 0,
+        hit: (at) => { if (this.still) { if (s.fired.has(at)) return false; s.fired.add(at); return true } return was < at && t >= at },
+      })
+      s.last = t
+    })
+    w.owner = ''
+    const cam = (n: number): Required<Cam> => { const s = stops[n]; const c = s.shot.cam(v, clamp((y - s.from) / Math.max(0.001, s.shot.hold)), s.t); return { zoom: 1, wind: 1, ...c } }
+    let c = cam(i)
+    if (j >= 0) { const a = cam(j), b = cam(j + 1); c = { x: lerp(a.x, b.x, q), line: lerp(a.line, b.line, q), zoom: lerp(a.zoom, b.zoom, q), light: lerp(a.light, b.light, q), wind: lerp(a.wind, b.wind, q) } }
+    w.cam = { x: c.x, line: c.line, zoom: c.zoom }; w.wind = c.wind; w.light = lightAt(this.lights, c.light)
+    this.backdrop.act(w, v, c.light)
+    this.extra?.({ screens: y, light: c.light, cam: c })
+    w.render(dt)
+  }
+  end() { cancelAnimationFrame(this.frame); this.frame = -1; this.world.end() }
+}

@@ -1,1 +1,92 @@
-export default function Page() { return <main style={{ padding: '140px var(--side)' }}><h1 className="d1">The story</h1></main> }
+// The opening of the site: one world, seen on one long scroll, from the blue hour to the sunrise.
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useInView } from '../look/motion.ts'
+import { backdrop } from './backdrop.ts'
+import { BowlsLines, bowlsShot, WalkLines, walkShot } from './scenes/Problem.tsx'
+import { BuyLines, buyShot } from './scenes/Buy.tsx'
+import { CloseLines, closeShot } from './scenes/Close.tsx'
+import { CourtLines, courtShot, deepShot } from './scenes/Court.tsx'
+import { HookLines, hookShot } from './scenes/Hook.tsx'
+import { OthersLines, othersShot } from './scenes/Others.tsx'
+import { RulesLines, rulesShot } from './scenes/Rules.tsx'
+import { Stage } from './stage.ts'
+import { hue } from './cast.ts'
+import './story.css'
+
+const Layers = lazy(() => import('../layers/Layers.tsx').then((m) => ({ default: m.Layers })))
+const Compare = lazy(() => import('../compare/Compare.tsx').then((m) => ({ default: m.Compare })))
+const TryLive = lazy(() => import('../compare/TryLive.tsx').then((m) => ({ default: m.TryLive })))
+
+const shots = [hookShot, walkShot, bowlsShot, rulesShot, buyShot, courtShot, deepShot, othersShot, closeShot]
+const from = (id: string) => { let at = 0; for (const s of shots) { at += s.move; if (s.id === id) return at; at += s.hold } return at }
+const DEEP = from('deep'), END = from('close') + closeShot.hold
+
+const useTall = () => {
+  const [tall, set] = useState(() => innerWidth / innerHeight < 0.9)
+  useEffect(() => { const on = () => set(innerWidth / innerHeight < 0.9); addEventListener('resize', on); return () => removeEventListener('resize', on) }, [])
+  return tall
+}
+/** A part that another folder builds. It loads when the visitor comes near and holds its place until then. */
+function Slot({ children, className }: { children: ReactNode; className: string }) {
+  const [ref, near] = useInView<HTMLDivElement>('150% 0px', true)
+  return <div ref={ref} className={`w-slot ${className}`}>{near && <Suspense fallback={null}>{children}</Suspense>}</div>
+}
+
+export default function Story() {
+  const tall = useTall()
+  const root = useRef<HTMLElement>(null), paper = useRef<HTMLDivElement>(null), one = useRef<HTMLDivElement>(null), two = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false), [flat, setFlat] = useState(false)
+
+  useEffect(() => {
+    let stage: Stage | null = null, gone = false
+    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); paper.current!.prepend(canvas)
+    const html = document.documentElement
+    const where = () => {
+      const h = paper.current!.clientHeight || innerHeight, a = one.current!.getBoundingClientRect(), b = two.current!.getBoundingClientRect()
+      const inA = a.bottom > 0, inB = b.top < h && b.bottom > 0
+      return { film: inA ? 0 : 1, y: inA || !inB ? Math.min(DEEP, Math.max(0, -a.top / h)) : DEEP + Math.max(0, -b.top / h), on: inA || inB }
+    }
+    const boot = async () => {
+      await Promise.race([Promise.all(['700 40px "Bai Jamjuree"', '600 40px "Bai Jamjuree"', '500 20px "Anuphan Variable"'].map((f) => document.fonts.load(f, 'Aก'))), new Promise((r) => setTimeout(r, 1500))])
+      if (gone) return
+      try { stage = new Stage(canvas, shots, (id) => document.getElementById(`s-${id}`) ?? document.createElement('div'), backdrop, where) } catch { setFlat(true); return }
+      stage.extra = ({ light, cam }) => { const day = light > 1.55 && cam.line > 0.06 ? 'day' : 'dark'; if (html.dataset.sky !== day) html.dataset.sky = day }
+      stage.start(); setReady(true)
+      if (location.hostname === 'localhost') (window as unknown as { story: Stage }).story = stage // to look at one moment while drawing
+    }
+    void boot()
+    const wake = () => stage?.ask(), size = () => stage?.resize()
+    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); document.addEventListener('visibilitychange', wake)
+    // The water answers the pointer.
+    let last = { x: 0, y: 0, at: 0 }
+    const touch = (e: PointerEvent) => {
+      const w = stage?.world
+      if (!w || stage?.still) return
+      const far = Math.hypot(e.clientX - last.x, e.clientY - last.y), down = e.type === 'pointerdown', d = (e.clientY - w.cam.line * w.H) / w.U
+      if (d < 4 || (!down && (far < 54 || e.timeStamp - last.at < 90))) return
+      last = { x: e.clientX, y: e.clientY, at: e.timeStamp }
+      w.ring(w.cam.x + (e.clientX - w.W / 2) / w.U / w.cam.zoom, d / w.cam.zoom, (down ? 230 : 84) * (0.55 + d / 600), hue('on-water'), down ? 1.1 : 0.55, down ? 3.6 : 2.2)
+    }
+    const el = paper.current!
+    el.addEventListener('pointermove', touch); el.addEventListener('pointerdown', touch)
+    return () => { gone = true; stage?.end(); canvas.remove(); setReady(false); delete html.dataset.sky; removeEventListener('scroll', wake); removeEventListener('resize', size); document.removeEventListener('visibilitychange', wake); el.removeEventListener('pointermove', touch); el.removeEventListener('pointerdown', touch) }
+  }, [])
+
+  return (
+    <main className="story" ref={root} data-tall={tall || undefined}>
+      <div className="w-world" ref={paper} data-ready={ready || undefined} data-flat={flat || undefined}>
+        <HookLines tall={tall} /><WalkLines tall={tall} /><BowlsLines tall={tall} /><RulesLines tall={tall} /><BuyLines /><CourtLines tall={tall} /><OthersLines tall={tall} /><CloseLines tall={tall} />
+      </div>
+      <div className="w-film" ref={one} style={{ height: `calc(${(DEEP + 1).toFixed(3)} * 100lvh)` }} />
+      <section className="w-part w-inside" aria-label="Inside"><Slot className="w-layers"><Layers /></Slot></section>
+      <section className="w-part w-compare" aria-label="The comparison"><Slot className="w-moments"><Compare /></Slot></section>
+      <div className="w-film" ref={two} style={{ height: `calc(${(END - DEEP + 1).toFixed(3)} * 100lvh)` }} />
+      <section className="w-part w-try" aria-label="Be the shop"><Slot className="w-live"><TryLive /></Slot></section>
+      <footer className="w-foot">
+        <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b><span>Still water runs deep. What looks calm on top can hold a lot below.</span></p>
+        <p className="w-real">Real here: the proofs, the contracts, the assistants and our test. Simulated: the chain, the jurors, the ID office and the money.</p>
+        <a href="https://github.com/Zugzwang-world/stillwater">Stillwater on GitHub</a>
+      </footer>
+    </main>
+  )
+}
