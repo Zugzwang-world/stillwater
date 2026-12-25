@@ -64,9 +64,14 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const flight = useRef<{ camAt(): Cam; stop(): void } | null>(null)
   const rest = useRef<Cam>(HOME)
   const leaving = flying && shown !== now ? shown : null
+  const begun = useRef(now !== null || reducedMotion()) // the first sight of the picture is a pull back from Ana and her reflection
+  const [fresh, setFresh] = useState(!begun.current)
+  const close = useMemo((): Cam => { const k = tall ? 2 : 2.5; return { k, x: W * 0.5 - k * (plan.ana.x - view.x) * view.k, y: H * 0.5 - k * (plan.line - view.y) * view.k } }, [W, H, plan, view, tall])
 
   useLayoutEffect(() => {
     if (!W || !world.current) return
+    if (!begun.current && !now) { rest.current = close; world.current.style.transform = css(close); return }
+    begun.current = true; setFresh(false)
     const to = camOf(now)
     const from = flight.current?.camAt() ?? rest.current
     flight.current?.stop(); flight.current = null
@@ -91,10 +96,18 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
     const fade = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
     if (inEl) all.push(inEl.animate(cams.map((c, i) => ({ transform: roomCss(c, to), opacity: fade(i / N, 0.34, 0.66) })), opts))
     if (outEl && shown) { const old = camOf(shown); all.push(outEl.animate(cams.map((c, i) => ({ transform: roomCss(c, old), opacity: 1 - fade(i / N, 0.12, 0.42) })), opts)) }
-    const begun = performance.now()
-    flight.current = { camAt: () => go(Math.min(1, (performance.now() - begun) / ms)), stop: () => all.forEach((a) => a.cancel()) }
+    const start = performance.now()
+    flight.current = { camAt: () => go(Math.min(1, (performance.now() - start) / ms)), stop: () => all.forEach((a) => a.cancel()) }
     all[0].onfinish = () => { settle(); all.forEach((a) => a.cancel()) }
   }, [now, camOf]) // eslint-disable-line
+  useEffect(() => {
+    if (!seen || !W || begun.current || !world.current) return
+    begun.current = true
+    const N = 72, ms = 2300, way = path(close, HOME, W, H), start = performance.now() + 250
+    const pull = world.current.animate(Array.from({ length: N + 1 }, (_, i) => ({ transform: css(way(i / N)) })), { duration: ms, delay: 250, easing: 'linear', fill: 'both' })
+    flight.current = { camAt: () => way(Math.min(1, Math.max(0, (performance.now() - start) / ms))), stop: () => pull.cancel() }
+    pull.onfinish = () => { flight.current = null; rest.current = HOME; if (world.current) world.current.style.transform = css(HOME); setFresh(false); pull.cancel() }
+  }, [seen, W]) // eslint-disable-line
 
   const mounted = [...new Set([shown, now].filter(Boolean))] as LayerId[]
   const arrived = !flying && shown === now
@@ -143,13 +156,15 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const jump = (i: number, play = true) => { clock.current = 0; setStep(i); draw(i, reducedMotion() ? lengthOf(steps[i]) : 0); setPlaying(play && !reducedMotion()) }
   useEffect(() => { // plays by itself once, the first time somebody sees it
     if (!seen || once.current || now || reducedMotion() || !W) return
+    if (fresh) return
     const t = setTimeout(() => { once.current = true; setStep(0); setPlaying(true) }, 1400)
     return () => clearTimeout(t)
-  }, [seen, now, W])
+  }, [seen, now, W, fresh])
 
   // ---------------------------------------------------------------- keys, focus and the header's colour
   const [built, setBuilt] = useState(false)
   const upButton = useRef<HTMLButtonElement>(null)
+  const swipe = useRef<[number, number] | null>(null)
   const spotEls = useRef<Partial<Record<LayerId, HTMLButtonElement | null>>>({})
   const last = useRef<LayerId | null>(null)
   useEffect(() => {
@@ -181,7 +196,13 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   const said = hover ? layerOf(hover).line : step >= 0 ? steps[step].words : 'Press any place in the picture to go inside.'
   const title = useId()
   return (
-    <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}>
+    <section ref={root} className="layers" data-full={full || undefined} data-tall={tall || undefined} data-at={now ?? 'home'} data-tone={light ? 'mist' : 'deep'} data-flying={flying || fresh || undefined} data-rest={(!seen || undefined)} aria-labelledby={title}
+      onPointerDown={(e) => { swipe.current = now && e.pointerType === 'touch' && !(e.target instanceof HTMLInputElement) ? [e.clientX, e.clientY] : null }}
+      onPointerUp={(e) => {
+        if (!swipe.current || !now || built) return
+        const [dx, dy] = [e.clientX - swipe.current[0], e.clientY - swipe.current[1]], next = place + (dx < 0 ? 1 : -1)
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && ids[next]) dive(ids[next])
+      }}>
       <div ref={top} className="l-top" />
       <h2 id={title} className="l-sr">The seven layers of Stillwater</h2>
       <div ref={world} className="l-world" style={{ visibility: now && arrived ? 'hidden' : undefined }}

@@ -1,6 +1,6 @@
 // The visitor votes as three jurors. Votes stay sealed until all three are in, the most votes decide,
 // a tie means that the jurors refuse to rule, and the contract moves the money by the ruling.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Chart, Coin, Juror, Mirror, PanShirt, Person, Scales, ShopHouse } from '../art.tsx'
 import { M, price } from '../data.ts'
 import type { Room, RoomProps } from '../Layers.tsx'
@@ -9,7 +9,7 @@ import { Back, Line, Pick, useArrival } from './parts.tsx'
 
 type Vote = 0 | 1 | 2 // as in Deal.sol: refuses, the shop kept its promise, it did not
 const words: Record<Vote, string> = { 1: 'It matches', 2: 'It does not', 0: 'Refuse' }
-const rulings: Record<Vote, string> = { 1: `The shirt matches. The shop gets ${price} USDC.`, 2: `The shirt does not match. Ana gets ${price} USDC back.`, 0: 'The jurors refuse to rule. Each side gets half.' }
+const rulings: Record<Vote, string> = { 1: `The shirt matches. The shop gets ${price} USDC.`, 2: `The shirt does not match. Ana gets ${price} USDC back.`, 0: 'No clear ruling. Each side gets half.' }
 const [low, high] = M.offer.pledge.match(/chest (\d+) to (\d+) cm/)!.slice(1).map(Number)
 const count = (votes: Vote[]): Vote => {
   const many = ([0, 1, 2] as Vote[]).map((v) => votes.filter((x) => x === v).length), most = Math.max(...many)
@@ -26,9 +26,15 @@ function View({ w, h, tall, on }: RoomProps) {
   const [apart, setApart] = useState(false)
   const all = votes.every((v) => v !== null)
   const cast = (i: number, v: Vote) => { setOpened(false); setVotes((old) => old.map((x, j) => (j === i ? v : x))) }
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const hush = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  /** Three simulated jurors look at the shirt on the scales, and vote on what it measures. */
+  const hear = (cm: '99' | '108', wait: number) => { hush(); timers.current = [0, 1, 2].map((i) => setTimeout(() => cast(i, Number(cm) >= low && Number(cm) <= high ? 1 : 2), wait + i * 420)) }
+  const bring = (cm: '99' | '108') => { if (cm === shirt) return; setShirt(cm); setOpened(false); setVotes([null, null, null]); hear(cm, 1100) } // a new shirt is a new case
   useArrival(on, () => {
-    const t = [setTimeout(() => setApart(true), 250), ...(all ? [] : [0, 1, 2].map((i) => setTimeout(() => cast(i, 2), 1500 + i * 420)))]
-    return () => t.forEach(clearTimeout)
+    const t = setTimeout(() => setApart(true), 250)
+    if (!all) hear(shirt, 1500)
+    return () => { clearTimeout(t); hush() }
   })
   useEffect(() => { if (!all || opened) return; const t = setTimeout(() => { setOpened(true); setRound((r) => r + 1) }, 850); return () => clearTimeout(t) }, [all, opened, votes])
   const at = seat(w, h, tall), fits = Number(shirt) >= low && Number(shirt) <= high
@@ -66,12 +72,12 @@ function View({ w, h, tall, on }: RoomProps) {
       </svg>
       {[0, 1, 2].map((i) => (
         <div key={i} className="r-ballot" role="radiogroup" aria-label={`Juror ${i + 1}`} data-on={apart || undefined} style={{ left: tall ? w / 6 + (i * w) / 3 + (1 - i) * 5 : jx(i), top: jy + (tall ? 18 : 30), width: tall ? w / 3 - 18 : 206 }}>
-          {([1, 2, 0] as Vote[]).map((v) => <button key={v} type="button" role="radio" aria-checked={votes[i] === v} onClick={() => cast(i, v)}>{words[v]}</button>)}
+          {([1, 2, 0] as Vote[]).map((v) => <button key={v} type="button" role="radio" aria-checked={votes[i] === v} onClick={() => { hush(); cast(i, v) }}>{words[v]}</button>)}
         </div>
       ))}
       <div className="r-court" style={tall ? { left: 22, right: 22, top: h * 0.72 } : { left: 80, top: at.y + 48, width: 400 }}>
         <p className="r-big on" key={`${ruling}${round}`} aria-live="polite">{ruling === null ? (votes.some((v) => v !== null) ? 'The votes are sealed.' : 'Vote as all three jurors.') : rulings[ruling]}</p>
-        <Pick<'99' | '108'> label="The delivered shirt" value={shirt} onPick={setShirt} options={[['99', 'It measures 99 cm'], ['108', 'It measures 108 cm']]} />
+        <Pick<'99' | '108'> label="The delivered shirt" value={shirt} onPick={bring} options={[['99', 'It measures 99 cm'], ['108', 'It measures 108 cm']]} />
         <p className="r-note">The chart says {low} to {high} cm. {tall ? 'Simulated jurors.' : 'On the practice copy the jurors are simulated.'}</p>
       </div>
       {!tall && <p className="r-note r-below" style={{ left: at.x - 138, top: below - 13 }}>Her exact measurements stay below.</p>}
