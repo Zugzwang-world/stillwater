@@ -186,7 +186,7 @@ function Proof({ f }: P) {
   return (
     <>
       {!(held && testing) && <div className="p-scene" aria-hidden="true"><div style={{ width: world.w, height: world.h }}><Scene f={f} z={world} /></div></div>}
-      {f.phase !== 'shut' && <ul className="p-checks" data-done={held || undefined}>{asked(choice, givenIn(f)).map((q, i) => <li key={q} style={{ animationDelay: `${1.1 + i * .4}s` }}><span>{q}</span><b>yes</b></li>)}</ul>}
+      {f.phase !== 'shut' && <ul className="p-checks" data-done={held || undefined}>{asked(choice, givenIn(f)).map((q, i) => <li key={q} style={{ animationDelay: `${1.1 + i * .4}s` }}><span>{q}</span>{(f.asked || held) && <b>yes</b>}</li>)}</ul>}
       {f.asked && f.phase !== 'shut' && <p className="p-note" data-guide="proof-time">Proved in {(f.asked.ms / 1000).toFixed(1)} s, on this device. 256 bytes.</p>}
       {!held && <Wait>{f.phase === 'rising' ? 'Making the proof' : f.phase === 'shut' ? 'It did not go through' : 'The contract checks it'}</Wait>}
       {held && f.order && !testing && <>
