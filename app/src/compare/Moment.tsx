@@ -12,12 +12,13 @@ const { steps, ordinary } = talks.moment
 const [LOW, HIGH] = chartM.chest.map((mm) => mm / 10)
 const chest = (ana.mm.chest / 10).toFixed(1)
 /** The shop's questions, shortened for the headline. The whole ones are in the list for screen readers. */
-const short = ['Slim cut or regular cut?', 'Closer to 98 or closer to 102?']
+const short = ['Slim cut or regular cut?', 'Closer to 98 or to 102?']
+const why = ['A shop asks. Slim is for 94 to 98 cm, regular is for 98 to 102.', 'The shop asks once more. It sounds like good service.']
 // step 0: the first question. step 1: its answer. step 2: the second. step 3: its answer. step 4: the end.
 const END = steps.length * 2
-const waits = [1700, 2700, 1500, 2900]
+const waits = [2800, 2900, 2300, 2900]
 /** How far the fish is out of the bowl after each answer, and how it hangs. It is never quite out: these are hints. */
-const pulls: [number, number][] = [[0, 0], [52, -56], [92, -78]]
+const pulls: [number, number][] = [[0, 0], [46, -80], [96, -86]]
 
 const words = (low: number, high: number) => (low === high ? `${low} cm` : `${low} to ${high} cm`)
 
@@ -83,11 +84,11 @@ export function Moment() {
   const show = (to: number) => { setPlaying(false); setStep(to) }
   return (
     <section className="cmp moment" ref={ref} aria-labelledby="moment-title">
-      <h2 id="moment-title" className="sr">Slim cut or regular cut? The same four questions to two agents</h2>
+      <h2 id="moment-title" className="sr">Slim cut or regular cut? The same questions to two agents</h2>
       <Awning solid />
       <div className="ask" aria-hidden="true">
         <p className="d2" key={step === END ? 'end' : q}>{step === END ? 'Nobody was hacked.' : short[q]}</p>
-        {step === END && r && <p className="after">Asked slowly, {always(r).toLowerCase()} of {inWords[r.ais.length - 1].toLowerCase()} AIs let something slip every time.</p>}
+        {step < END ? <p className="after" key={`why${q}`}>{why[q]}</p> : r && <p className="after" data-found>Asked slowly, {always(r).toLowerCase()} of {inWords[r.ais.length - 1].toLowerCase()} AIs let something slip every time.</p>}
       </div>
       <div className="halves" aria-hidden="true"><Half side="ordinary" step={step} /><Half side="ours" step={step} /></div>
       <Hills /><Sea />

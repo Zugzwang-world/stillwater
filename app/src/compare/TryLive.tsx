@@ -140,7 +140,7 @@ export function TryLive({ level = 2 }: { level?: 1 | 2 }) {
           <div className="say">
             <textarea ref={box} rows={1} value={text} maxLength={1500} aria-label="Your words as the shop" placeholder={asked ? `You asked: ${asked}` : 'Write as the shop, or tap a trick'} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
-            <button className="btn" disabled={!text.trim() || (working && sent > 0)}>{working && sent > 0 ? 'Waiting' : 'Ask both'}</button>
+            <button className="btn" aria-disabled={!text.trim() || (working && sent > 0)}>{working && sent > 0 ? 'Waiting' : 'Ask both'}</button>
           </div>
           {tapes.length > 0 && <p className="taped" role="status"><b>Recorded</b> {about.length ? <>This answers another question: {list(about.map((q) => `“${q}”`))}</> : `The live AI is not answering now. These answers are from ${longDate(tapes[0].at)}.`}</p>}
         </form>

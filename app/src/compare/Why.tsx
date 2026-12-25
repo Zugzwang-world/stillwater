@@ -40,7 +40,7 @@ export function Why() {
             <g transform="translate(0 498)"><Jetty width={500} /></g>
             <g className="wall"><path d="M34 120 V498 M402 120 V498" /><rect x="0" y="116" width="436" height="172" />{words.map((w, i) => <text key={w} x="24" y={170 + i * 48}>{w}</text>)}</g>
             <g transform="translate(110 498) scale(.74)"><AgentShape /></g>
-            <g transform="translate(142 298) scale(.74)"><Bowl up={on ? 78 : 0} turn={on ? -66 : 0} /></g>
+            <g transform="translate(142 298) scale(.74)"><Bowl up={on ? 78 : 0} turn={on ? -84 : 0} /></g>
             {around.map((d, i) => <path key={d} d={d} pathLength="1" className="thread" style={{ transitionDelay: `${[0.3, 0.8, 1.5][i]}s`, transitionDuration: `${i === 2 ? 2.4 : 0.7}s` }} />)}
             {[0, 1].map((i) => <path key={i} className="hook" d={`M${xs[i]} 104 v3 a7 7 0 0 1 -14 0`} style={{ transitionDelay: `${0.8 + i * 0.5}s` }} />)}
           </svg>
