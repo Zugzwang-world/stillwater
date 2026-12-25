@@ -111,7 +111,7 @@ export function Scene({ f, z, grab, onGrab, bare }: { f: Flow; z: Size; bare?: b
   )
 }
 /** The sun climbs with the steps. Across, then how high of the sky. */
-const sun: Record<StepId, [number, number]> = { facts: [.74, .34], rules: [.6, .3], buy: [.52, .5], proof: [.71, .42], parcel: [.62, .5], court: [.94, .6], end: [.74, .56] }
+const sun: Record<StepId, [number, number]> = { ask: [.8, .3], facts: [.74, .34], rules: [.6, .3], buy: [.52, .5], proof: [.71, .42], parcel: [.62, .5], court: [.94, .6], end: [.74, .56] }
 
 const short = (n: number, value: string) => (factLines.includes(n) && facts[n].read(value) !== null && n >= 8 ? (n === 8 ? value.slice(0, 4) : value) : value)
 

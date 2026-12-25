@@ -51,7 +51,8 @@ export function title(f: Flow): string {
   const { shop, step } = f
   // Until the coin has landed and the votes have fallen, the headline waits.
   const order = f.order, state = f.paying ? (step === 'court' ? 3 : f.packed ? 2 : 1) : order?.order.state
-  if (step === 'facts') return 'Your facts live below the surface.'
+  if (step === 'ask') return 'Just talk to your AI.'
+  if (step === 'facts') return 'Your numbers stay in your vault.'
   if (step === 'rules') return `How much may ${shop.name} know?`
   if (step === 'buy') return f.order ? 'Your AI did the talking.' : 'Your AI does the talking.'
   if (step === 'proof') {
@@ -108,6 +109,7 @@ export function guide(f: Flow): [line: string, at?: Guide] {
   const { step, order } = f
   if (f.error) return ['That did not work. Here is a way on.']
   if (!f.net) return ['Getting the shop ready.']
+  if (step === 'ask') return ['Press the button and talk, or hear Ana ask.', 'mic']
   if (step === 'facts') {
     if (f.busy === 'sealing') return ['Sealing them on this device.']
     if (wrongFacts().length) return ['One value looks wrong. Please check it.', 'fish']

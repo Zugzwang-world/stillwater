@@ -9,12 +9,16 @@ import type { Choice } from '../../shops.ts'
 import { choiceOf, fits, open, rulesFor, useVault } from '../../vaultStore.ts'
 import { Parcel, Shirt, Ticket } from '../art.tsx'
 import type { Guide } from '../drive.ts'
-import { accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, givenIn, goTo, hitch, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules, seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, turnBack, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing } from '../flow.ts'
+import { sizeOnly, accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, givenIn, goTo, hitch, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules, seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, turnBack, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing } from '../flow.ts'
 import { depthOf, fishName, movable, school, shortName, type FishId } from '../layout.ts'
 import { Scene } from '../Scene.tsx'
 import { B, Recorded } from '../steps.tsx'
+import { AI, ClaudeMark } from '../../look/marks.tsx'
+import { Ask, AskFoot } from './Ask.tsx'
+import { speak } from './talk.ts'
 import { complaint, counted, ending, fitWords, given, goods, isShirt, measured, needsDelivery, rulingWords, shopKnows, why } from '../words.ts'
 import { hashOf, lastTx, useFeed } from './live.ts'
+import { vendor } from '../../vendor/vendor.ts'
 
 type P = { f: Flow }
 const Wait = ({ children }: { children: ReactNode }) => <p className="p-wait"><i /><i /><i /><span>{children}</span></p>
@@ -22,11 +26,12 @@ const Wait = ({ children }: { children: ReactNode }) => <p className="p-wait"><i
 /** Whose turn it is. On a small screen that phone comes to the front. */
 export const turnOf = (f: Flow): 'ana' | 'shop' => (f.step === 'parcel' && f.order?.order.state === 1) || (f.step === 'court' && f.busy !== 'waiting' && mustAccept(f)[0] === 'shop') ? 'shop' : 'ana'
 
-function Phone({ who, name, app, on, turn, children, foot }: { who: 'ana' | 'shop'; name: string; app: string; on: boolean; turn: boolean; children: ReactNode; foot?: ReactNode }) {
+function Phone({ who, name, app, on, turn, children, foot, over, shakes, step }: { step: string; over?: ReactNode; shakes?: string; who: 'ana' | 'shop'; name: string; app: string; on: boolean; turn: boolean; children: ReactNode; foot?: ReactNode }) {
   return (
-    <section className="p-phone" data-who={who} data-on={on || undefined} data-turn={turn || undefined} data-guide={`phone-${who}`} aria-label={name}>
-      <header><i aria-hidden="true" /><b>{app}</b><span>{name}</span></header>
-      <div className="p-body">{children}</div>
+    <section className="p-phone" data-who={who} data-on={on || undefined} data-turn={turn || undefined} data-shakes={shakes} data-guide={`phone-${who}`} aria-label={name}>
+      <header><AI of={who} size={34} /><b>{app}</b><span>{name}</span></header>
+      <div className="p-body" key={step}>{children}</div>
+      {over}
       {foot && <footer>{foot}</footer>}
     </section>
   )
@@ -38,11 +43,11 @@ export function Phones({ f, middle }: P & { middle: ReactNode }) {
   return (
     <div className="p-main">
       <div className="p-switch" role="tablist" aria-label="Which phone">
-        {(['ana', 'shop'] as const).map((w) => <button key={w} type="button" role="tab" aria-selected={front === w} onClick={() => setFront(w)}>{w === 'ana' ? 'Ana' : f.shop.name}</button>)}
+        {(['ana', 'shop'] as const).map((w) => <button key={w} type="button" role="tab" aria-selected={front === w} data-news={(w === 'shop' && news(f)) || undefined} onClick={() => setFront(w)}>{w === 'ana' ? 'Ana' : f.shop.name}</button>)}
       </div>
-      <Phone who="ana" name="Ana's phone" app="Stillwater" on={front === 'ana'} turn={turn === 'ana'} foot={foot}>{body}</Phone>
+      <Phone step={f.step} who="ana" name="Ana's phone" app="Stillwater" on={front === 'ana'} turn={turn === 'ana'} foot={foot}>{body}</Phone>
       {middle}
-      <Phone who="shop" name={isShirt(f) ? "The seller's phone" : "The club's phone"} app={f.shop.name} on={front === 'shop'} turn={turn === 'shop'} foot={below}>{theirs}</Phone>
+      <Phone step={f.step} who="shop" name={isShirt(f) ? "The seller's phone" : "The club's phone"} app={f.shop.name} on={front === 'shop'} turn={turn === 'shop'} foot={below} over={<Notice f={f} />} shakes={news(f)}>{theirs}</Phone>
     </div>
   )
 }
@@ -51,6 +56,7 @@ export function Phones({ f, middle }: P & { middle: ReactNode }) {
 
 function ana(f: Flow): [ReactNode, ReactNode?] {
   if (!f.net) return [<Wait>Connecting</Wait>]
+  if (f.step === 'ask') return [<Ask f={f} />, <AskFoot f={f} />]
   if (f.step === 'facts') return [<Facts f={f} />, f.sealed && f.busy !== 'sealing'
     ? <><B kind="quiet" go={startFresh}>Forget everything</B><B at="seal" go={() => goTo('rules')}>Set the rules</B></>
     : <><B kind="plain" at="use-ana" off={f.busy !== ''} go={fillAna}>Use Ana</B><B at="seal" off={f.busy !== '' || !Object.values(f.typed).some(Boolean) || wrongFacts().length > 0} go={seal}>{f.busy === 'sealing' ? 'Sealing' : 'Seal on this device'}</B></>]
@@ -95,6 +101,7 @@ function Rules({ f }: P) {
   return (
     <>
       <h2>What may {shop.name} know?</h2>
+      {isShirt(f) && !f.rulesSaved && <button type="button" className="p-one" data-guide="size-only" disabled={f.busy !== '' || !fits(vault, shop, choiceOf(shop, rules.choice))} onClick={() => void sizeOnly()}><b>Only that size {rules.choice} fits</b><span>Nothing else, no number</span></button>}
       <form className="p-say" data-guide="say-rules" onSubmit={(e) => { e.preventDefault(); if (says.trim()) void sayRules(says.trim()) }}>
         <textarea rows={2} value={says} aria-label="Your rule in your own words" maxLength={300} disabled={f.busy !== ''} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
@@ -123,7 +130,7 @@ function Bubbles({ f, side }: P & { side: 'ana' | 'shop' }) {
   const name = (l: Line) => side === 'shop' ? (l.who === 'shop' ? 'Your AI' : "A buyer's AI") : l.who === 'shop' ? `${f.shop.name}'s AI` : l.who === 'assistant' ? 'Your AI' : ''
   return <>{lines.map((l, i) => side === 'ana' && l.who === 'to-shop'
     ? <details key={i} className="p-tool"><summary>Asks {f.shop.name}</summary><p>{l.text}</p></details>
-    : <div key={i} className="p-line" data-mine={(side === 'ana' ? l.who === 'ana' : l.who === 'shop') || undefined} data-who={l.who}>{name(l) && <b>{name(l)}</b>}<p>{l.text}</p></div>)}</>
+    : <div key={i} className="p-line" data-mine={(side === 'ana' ? l.who === 'ana' : l.who === 'shop') || undefined} data-who={l.who}>{name(l) && <b>{l.who === 'assistant' || l.who === 'shop' || (side === 'shop' && l.who === 'to-shop') ? <ClaudeMark size={14} /> : null} {name(l)}</b>}<p>{l.text}</p></div>)}</>
 }
 /** Keeps the last line in view, inside the phones only. */
 const useEndInView = (key: unknown, on = true) => { useEffect(() => { if (on) document.querySelectorAll<HTMLElement>('.p-body').forEach((b) => b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' })) }, [key, on]) }
@@ -281,8 +288,24 @@ function End({ f }: P) {
 
 // ---------------------------------------------------------------- the seller
 
+/** What the owner is told, as it comes in. The order waits here until she opens it. */
+export const news = (f: Flow): 'asking' | 'order' | undefined => (f.step === 'buy' && f.lines.length > 0 && !f.order ? 'asking' : f.step === 'proof' && f.phase === 'held' && f.order?.order.state === 1 ? 'order' : undefined)
+const red = `${vendor.colour ?? ''} ${vendor.item}`.trim()
+function Notice({ f }: P) {
+  const what = news(f), shirt = isShirt(f)
+  if (!what) return null
+  if (what === 'asking') return <aside className="p-notice" data-guide="notice" key="asking" role="status"><b>A buyer's AI is asking</b><p>About the {shirt ? red : goods()}. Your AI is answering.</p></aside>
+  const o = f.order!, open = () => { if (f.picked) void speak(`A new order! ${red}, ${o.choice.name}. The money is in the contract, and the fit is proven. I never had to ask for her measurements.`, 'shop'); return toParcel() }
+  return (
+    <aside className="p-notice" data-guide="notice" data-order key="order" role="status">
+      <header>{shirt ? <Shirt size={66} mark={o.choice.key} /> : <Ticket size={90} />}<div><b>New order</b><p>{o.choice.offer.title}</p></div></header>
+      <dl><div><dt>{money(o.order.amount)}</dt><dd>held by the contract</dd></div><div><dt>{fitWords(f)}</dt><dd>proven</dd></div><div><dt>{shirt ? 'Her measurements' : 'The birthday'}</dt><dd>not shown</dd></div></dl>
+      <B at="open-order" off={f.busy !== ''} go={open}>{shirt ? 'Pack it' : 'Answer it'}</B>
+    </aside>
+  )
+}
 function seller(f: Flow): [ReactNode, ReactNode?] {
-  if (f.step === 'facts' || f.step === 'rules' || (f.step === 'buy' && !f.lines.length)) return [<Store f={f} />]
+  if (f.step === 'ask' || f.step === 'facts' || f.step === 'rules' || (f.step === 'buy' && !f.lines.length)) return [<Store f={f} />]
   if (!f.order || (f.step === 'proof' && f.phase !== 'held')) return [<><h2>A question came in</h2><Bubbles f={f} side="shop" /><Wait>{f.step === 'proof' ? 'Waiting for the proof' : f.lines.at(-1)?.who === 'to-shop' ? 'Your AI answers' : 'Waiting for the buyer'}</Wait></>]
   const state = f.order.order.state
   const foot = f.busy ? undefined

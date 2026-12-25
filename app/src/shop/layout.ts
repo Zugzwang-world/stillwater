@@ -41,6 +41,7 @@ type Table = Record<Stage, { line: number } & Spots>
 const parcel = { line: .64, contract: [.195, .84], agent: [.065, .8], shop: [.85, .86] } as { line: number } & Spots
 /** A window 900 px high, and under it a laptop with little room, 700. */
 const wide: Table = {
+  ask: { line: .3 },
   facts: { line: .3, shop: [.84, .5] },
   rules: { line: .46, shop: [.82, .98] },
   buy: { line: .62, agent: [.19, 1.14], shop: [.77, 1.04] },
@@ -51,6 +52,7 @@ const wide: Table = {
 }
 const parcelLow = { line: .64, contract: [.195, .84], agent: [.065, .8], shop: [.85, .86] } as { line: number } & Spots
 const wideLow: Table = {
+  ask: { line: .3 },
   facts: { line: .3, shop: [.84, .4] },
   rules: { line: .46, shop: [.82, .84] },
   buy: { line: .62, agent: [.18, 1.1], shop: [.78, 1] },
@@ -61,6 +63,7 @@ const wideLow: Table = {
 }
 /** A phone with nothing around the page, 844 px high, and a phone with its browser bars, 640. */
 const phone: Table = {
+  ask: { line: .3 },
   facts: { line: .215, shop: [.82, .3] },
   rules: { line: .475 },
   buy: { line: .56, agent: [.17, .66], shop: [.68, .62] },
@@ -70,6 +73,7 @@ const phone: Table = {
   end: { line: .47, agent: [.13, .46], shop: [.375, .25], court: [.63, .34], contract: [.87, .3] },
 }
 const short: Table = {
+  ask: { line: .3 },
   facts: { line: .27, shop: [.82, .3] },
   rules: { line: .457 },
   buy: { line: .56, agent: [.17, .56], shop: [.68, .5] },

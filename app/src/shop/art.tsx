@@ -2,13 +2,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Ballot, Coin as Money, Juror as Robe, Person, Sala, Scales as Beam } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
+import { vendor } from '../vendor/vendor.ts'
 
 const c = { paper: 'var(--paper)', mist: 'var(--mist)', mist2: 'var(--mist-2)', line: 'var(--line)', ink: 'var(--ink)', water: 'var(--water)', water2: 'var(--water-2)', deep: 'var(--deep)', sun: 'var(--sky-sun)', proof: 'var(--proof)', proof2: 'var(--proof-2)', leak: 'var(--leak)', agent: 'var(--agent)', agent2: 'var(--agent-2)', soft: 'var(--soft)', lilac: 'var(--on-water-soft)' }
 
-/** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow, and one
- *  that is known to be `wrong` is red wherever it hangs. */
-export function Shirt({ mark, cut = 1, tape, bad, wrong, size = 120, stroke = c.ink }: { mark?: string; cut?: number; tape?: string; bad?: boolean; wrong?: boolean; size?: number; stroke?: string }) {
-  const [cloth, fold, collar] = wrong ? [c.leak, 'color-mix(in oklab, var(--leak) 84%, var(--ink))', 'color-mix(in oklab, var(--leak) 70%, var(--ink))'] : [c.paper, c.mist, c.mist2]
+/** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow, in the
+ *  colour of the vendor's shirt. */
+export function Shirt({ mark, cut = 1, tape, bad, wrong, tint = vendor.tint, size = 120, stroke = c.ink }: { tint?: string; mark?: string; cut?: number; tape?: string; bad?: boolean; wrong?: boolean; size?: number; stroke?: string }) {
+  const [cloth, fold, collar] = tint ? [tint, `color-mix(in oklab, ${tint} 84%, var(--ink))`, `color-mix(in oklab, ${tint} 70%, var(--ink))`] : wrong ? [c.leak, 'color-mix(in oklab, var(--leak) 84%, var(--ink))', 'color-mix(in oklab, var(--leak) 70%, var(--ink))'] : [c.paper, c.mist, c.mist2]
   return (
     <svg width={size} height={size * .96} viewBox="0 0 150 144" aria-hidden="true" style={{ overflow: 'visible' }}>
       <g transform={`translate(75 0) scale(${cut} 1) translate(-75 0)`}>
@@ -19,7 +20,7 @@ export function Shirt({ mark, cut = 1, tape, bad, wrong, size = 120, stroke = c.
         {[34, 48, 62].map((y) => <circle key={y} cx="75" cy={y} r="2.600" fill={stroke} />)}
       </g>
       {mark && <g><rect x="84" y="92" width={mark.length > 1 ? 32 : 24} height="24" fill={c.water} /><text x={mark.length > 1 ? 100 : 96} y="110" textAnchor="middle" fill={c.paper} style={{ font: '700 17px var(--display)' }}>{mark}</text></g>}
-      {tape && <Tape text={tape} bad={bad && !wrong} />}
+      {tape && <Tape text={tape} bad={bad} />}
     </svg>
   )
 }

@@ -5,9 +5,10 @@ import { useFeed as items } from '../../chain/feed.ts'
 export type Item = Record<string, any>
 export const useFeed = items as unknown as () => Item[]
 
-export const isTx = (i: Item) => Boolean(i.hash)
-export const isProof = (i: Item) => 'publicSignals' in i || 'constraints' in i || i.ok === false
-export const isRefusal = (i: Item) => !isTx(i) && !isProof(i) && Boolean(i.error)
+export const isTx = (i: Item) => i.kind === 'tx'
+export const isProof = (i: Item) => i.kind === 'proof'
+/** Only what the contract says to a cheat. A question before the payment is approved also fails, with a good proof. */
+export const isRefusal = (i: Item) => i.kind === 'call' && !i.ok && ['OldProof', 'ProofRefused', 'AnswerAlreadyUsed', 'ProofNeeded'].includes(i.error)
 export const fnOf = (i: Item) => String(i.fn ?? '').split('(')[0].split('.').at(-1)!
 export const hashOf = (h: unknown) => { const t = String(h); return t.length > 14 ? `${t.slice(0, 6)}…${t.slice(-4)}` : t }
 export const lastTx = (all: Item[], ...names: string[]) => [...all].reverse().find((i) => isTx(i) && names.includes(fnOf(i)))

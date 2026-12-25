@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRoute } from '../App.tsx'
 import { Dragonfly } from './art.tsx'
-import { again, canOpen, enter, goTo, retry, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
+import { again, canOpen, enter, goTo, retry, skipProof, startFresh, STEPS, stepsOf, useFlow, type Flow, type StepId } from './flow.ts'
 import { useSize } from './layout.ts'
 import { Feed } from './phones/Feed.tsx'
 import { Phones } from './phones/Phones.tsx'
@@ -15,7 +15,7 @@ import { guide, isShirt } from './words.ts'
 import './shop.css'
 import './phones/phones.css'
 
-const names = (f: Flow): Record<StepId, string> => ({ facts: 'Facts', rules: 'Rules', buy: 'Buy', proof: 'Proof', parcel: isShirt(f) ? 'Parcel' : 'Ticket', court: 'Court', end: 'End' })
+const names = (f: Flow): Record<StepId, string> => ({ ask: 'Ask', facts: 'Vault', rules: 'Rules', buy: 'Buy', proof: 'Proof', parcel: isShirt(f) ? 'Parcel' : 'Ticket', court: 'Court', end: 'End' })
 
 export default function ShopPage() {
   const route = useRoute()
@@ -39,15 +39,15 @@ export default function ShopPage() {
 }
 
 function Rail({ f }: { f: Flow }) {
-  const at = STEPS.indexOf(f.step)
+  const steps = stepsOf(f.place), at = steps.indexOf(f.step)
   const label = names(f)
   return (
     <nav className="s-rail" aria-label="Steps" data-guide="rail">
       <ol>
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={s} data-done={f.done.includes(s) || undefined}>
-            <button type="button" aria-label={`${label[s]}, step ${i + 1} of ${STEPS.length}`} aria-current={s === f.step ? 'step' : undefined} disabled={!canOpen(s) || (f.busy !== '' && f.busy !== 'talking')} onClick={() => goTo(s)}><i aria-hidden="true" /><span>{label[s]}</span></button>
-            {i < STEPS.length - 1 && <b aria-hidden="true" data-on={i < at || f.done.includes(STEPS[i + 1]) || undefined} />}
+            <button type="button" aria-label={`${label[s]}, step ${i + 1} of ${steps.length}`} aria-current={s === f.step ? 'step' : undefined} disabled={!canOpen(s) || (f.busy !== '' && f.busy !== 'talking')} onClick={() => goTo(s)}><i aria-hidden="true" /><span>{label[s]}</span></button>
+            {i < steps.length - 1 && <b aria-hidden="true" data-on={i < at || f.done.includes(steps[i + 1]) || undefined} />}
           </li>
         ))}
       </ol>

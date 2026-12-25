@@ -16,7 +16,7 @@
 // To point at something on screen: document.querySelector('[data-guide="approve"]'), names in `Guide`.
 export {
   drive, useFlow, enter, goTo, startFresh, again, canOpen,
-  fillAna, seal, sayRules, setRules, chooseSize, saveRules,
+  skipTalk, sizeOnly, fillAna, seal, sayRules, setRules, chooseSize, saveRules,
   buy, say, approve, decline,
   openSheet, closeSheet, cheat, tryOldProof,
   pack, arrived, refund, waitThreeDays,
@@ -28,6 +28,8 @@ export type { Flow, StepId, Place, Preset, Packing, JurorAnswer, Sheet, Phase, B
 /** Values of `data-guide` on the elements worth pointing at. */
 export type Guide =
   | 'rail' // the steps along the top
+  | 'to-vault' | 'mic' | 'hear-ana' | 'say-number' | 'say-text' | 'vault-drop' | 'options' | `option-${string}` | 'size-only' // 0 the talk
+  | 'phone-ana' | 'phone-shop' | 'feed' | 'story' | 'notice' | 'open-order' // the two phones and what stands between them
   | 'fish' | 'use-ana' | 'seal' // 1 facts
   | 'say-rules' | 'sizes' | 'depths' | 'learns' | 'save-rules' // 2 rules
   | `size-${string}` | `rule-${string}-${'never' | 'prove' | 'share'}` // size-M, rule-chest-prove, rule-birthday-never
