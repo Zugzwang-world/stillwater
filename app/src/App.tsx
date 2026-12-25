@@ -102,6 +102,7 @@ export function App() {
   const door = doorOf(parts), second = parts[1]
   const Page = useMemo(() => here[door] ?? doors[door], [door])
   useEffect(() => { document.title = titles[door] }, [door])
+  useEffect(() => { const dry = setTimeout(() => { delete document.documentElement.dataset.first }, 2500); return () => clearTimeout(dry) }, []) // see index.html
   return (
     <>
       <header className={`top ${door === 'story' || door === 'layers' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
