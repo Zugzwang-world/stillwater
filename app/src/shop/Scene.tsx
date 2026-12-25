@@ -29,8 +29,9 @@ function Standing({ z, step, who, w, h, name, above, children, reflection, front
 }
 
 export interface Grab { id: FishId; dy: number }
-export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; onGrab?: (e: PointerEvent<HTMLElement>, id: FishId) => void }) {
-  const line = lineY(z, f.step), phone = isPhone(z)
+/** `bare`: only the sky, the hills and the water, for behind the phones. */
+export function Scene({ f, z, grab, onGrab, bare }: { f: Flow; z: Size; bare?: boolean; grab?: Grab; onGrab?: (e: PointerEvent<HTMLElement>, id: FishId) => void }) {
+  const line = bare ? Math.round(z.h * .56) : lineY(z, f.step), phone = isPhone(z)
   const o = f.order
   const settled = o?.order.state === 4
   const lit = Boolean(o) && !settled && f.phase === 'held' && !(['buy', 'rules', 'facts'] as StepId[]).includes(f.step)
@@ -58,6 +59,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
         {f.step === 'proof' && <span className="s-veil deep" data-on={dusk || undefined} />}
       </div>
 
+      {!bare && <>
       <Standing z={z} step={stage(f)} who="shop" w={360} h={300}>{front}</Standing>
       <Standing z={z} step={stage(f)} who="agent" w={140} h={200} reflection={<Figure ai busy={f.busy === 'talking'} />} away={f.step === 'buy' && f.busy === 'talking' ? reach(z) : 0}
         name={f.step === 'buy' || f.step === 'proof' ? 'Your AI' : undefined} above={f.step === 'end' || (phone && f.step === 'parcel') ? undefined : 'You'}>
@@ -104,6 +106,7 @@ export function Scene({ f, z, grab, onGrab }: { f: Flow; z: Size; grab?: Grab; o
       ))}
 
       {f.step === 'proof' && f.phase && <Sealing f={f} z={z} />}
+      </>}
     </div>
   )
 }
