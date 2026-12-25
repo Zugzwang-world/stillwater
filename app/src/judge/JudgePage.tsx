@@ -171,6 +171,9 @@ function StartWater() {
 
 // ---------------------------------------------------------------- the water below the app
 
+/** A button clicked with the mouse lets go of the keys, or Space would press it again. With the keyboard it keeps them. */
+const release = (e: { detail: number; currentTarget: HTMLElement }) => { if (e.detail) e.currentTarget.blur() }
+
 /** The waterline is the map. Each step is a float on it, and one of her facts swims along below. */
 function Map() {
   const t = useTour()
@@ -186,7 +189,7 @@ function Map() {
       {hop.n > 0 && <span key={`splash${hop.n}`} className="j-splash" style={{ left: `${at(hop.to)}%` }} aria-hidden="true"><Ripple size={76} color="var(--on-water)" /><i /><i /><i /><i /></span>}
       {list.map((s, i) => (
         <button key={s.id} style={{ left: `${at(i)}%` }} data-lens={s.lens} data-done={t.passed.includes(s.id) || undefined} aria-current={i === t.at ? 'step' : undefined}
-          aria-label={s.say} title={s.say} onClick={() => void play(s.id)}><i /></button>
+          aria-label={s.say} title={s.say} onClick={(e) => { release(e); void play(s.id) }}><i /></button>
       ))}
       <p key={now.lens} className="j-lens">{lenses[now.lens]}</p>
     </nav>
@@ -211,9 +214,9 @@ function Desk({ say }: { say: string }) {
           : now.proof === '' ? null
           : <button className="btn plain j-open" disabled={!t.evidence} onClick={() => set({ open: 'evidence' })}>{now.proof || 'Evidence'}</button>}
         <div className="j-steps">
-          <button aria-label="Back" disabled={t.at === 0} onClick={() => step(-1)}><svg viewBox="0 0 24 24"><path d="M16 4 L7 12 L16 20 Z" /></svg></button>
-          <button aria-label={paused ? 'Continue' : 'Pause'} onClick={() => (paused ? resume() : pause())}><svg viewBox="0 0 24 24">{paused ? <path d="M7 4 L19 12 L7 20 Z" /> : <path d="M6 5 H10 V19 H6 Z M14 5 H18 V19 H14 Z" />}</svg></button>
-          <button aria-label="Next" onClick={() => step(1)}><svg viewBox="0 0 24 24"><path d="M8 4 L17 12 L8 20 Z" /></svg></button>
+          <button aria-label="Back" disabled={t.at === 0} onClick={(e) => { release(e); step(-1) }}><svg viewBox="0 0 24 24"><path d="M16 4 L7 12 L16 20 Z" /></svg></button>
+          <button aria-label={paused ? 'Continue' : 'Pause'} onClick={(e) => { release(e); if (paused) resume(); else pause() }}><svg viewBox="0 0 24 24">{paused ? <path d="M7 4 L19 12 L7 20 Z" /> : <path d="M6 5 H10 V19 H6 Z M14 5 H18 V19 H14 Z" />}</svg></button>
+          <button aria-label="Next" onClick={(e) => { release(e); step(1) }}><svg viewBox="0 0 24 24"><path d="M8 4 L17 12 L8 20 Z" /></svg></button>
         </div>
       </div>
     </div>
