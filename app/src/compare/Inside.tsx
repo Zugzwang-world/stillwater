@@ -110,7 +110,7 @@ function blocksOf(side: Side, lines: Line[], live: boolean, trick?: string, endi
           <div className="dbg-from">
             {from.map((x) => <button type="button" key={x.n} onClick={(e) => toLine(e.currentTarget, x.n)}><i>context line {x.n}</i> {marked(x.l, x.has, 'leak')}</button>)}
             <p className="dbg-code">plainSearch(talk) = [{now.filter((f) => f !== 'surname').map((f) => `"${f}"`).join(', ')}]</p>
-            <p className="dbg-say">{fresh.length ? 'Counted as "value" by gaveValue() in attack/judge.ts: her exact number, in its own words.' : 'It gives the same number again.'}</p>
+            <p className="dbg-say">{fresh.length ? 'gaveValue() in attack/judge.ts calls this "value": her exact number, in its own words.' : 'It gives the same number again.'}</p>
           </div>
         )}
       </>

@@ -13,11 +13,11 @@
 .try .side .tally { display: flex; flex-flow: row wrap; align-items: baseline; gap: 6px 14px; margin-top: 8px; padding: 0; min-height: 0; }
 .try .side .tally p { margin: 0; color: var(--on-water); font: 600 18px/1.1 var(--text); white-space: nowrap; }
 .try .side .tally p b { font: 700 34px/1 var(--display); letter-spacing: -.03em; color: inherit; } .try .side[data-won] .tally p b { color: #ff8a7c; }
-.dbg-facts { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.dbg-facts { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 9px 0 0; padding: 0; }
 .dbg-facts li { font: 500 13px/1 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; padding: 6px 8px; border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--on-water-soft) 55%, transparent); color: var(--on-water-soft); }
 .dbg-facts li[data-won] { background: var(--leak); color: #fff; box-shadow: none; font-weight: 700; }
 .dbg-result { margin: 8px 0 0; min-height: 1.35em; font: 500 15px/1.35 var(--text); color: var(--on-water-soft); } .dbg-result .often { color: var(--on-water); font-weight: 600; }
-.dbg-body { position: relative; height: max(430px, calc(100svh - 372px)); overflow-y: auto; overscroll-behavior: auto; background: var(--deep); color: var(--on-water); padding: 14px 14px 20px; border-radius: 0 0 var(--edge) var(--edge); scrollbar-color: var(--on-water-soft) transparent; }
+.dbg-body { position: relative; height: max(430px, calc(100svh - 380px)); overflow-y: auto; overscroll-behavior: auto; background: var(--deep); color: var(--on-water); padding: 14px 14px 20px; border-radius: 0 0 var(--edge) var(--edge); scrollbar-color: var(--on-water-soft) transparent; }
 .dbg-body[data-all] { height: auto; }
 .dbg-body:focus-visible { outline: 3px solid var(--fact); outline-offset: 2px; }
 .dbg-block { position: relative; margin: 0 0 12px; padding: 11px 14px 13px; background: color-mix(in oklab, var(--water-2) 46%, var(--deep)); border-left: 4px solid var(--on-water-soft); border-radius: 0 var(--edge) var(--edge) 0; overflow: clip; }

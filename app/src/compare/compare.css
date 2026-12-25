@@ -177,7 +177,7 @@
 .say textarea { flex: 1; field-sizing: content; min-height: 50px; max-height: 73px; min-width: 0; resize: none; font: 500 17px/1.35 var(--text); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: var(--edge); padding: 9px 14px; }
 .say textarea::placeholder { color: var(--soft); }
 .say .btn { min-width: 128px; justify-content: center; } .say .btn[aria-disabled=true] { opacity: .5; cursor: default; }
-.taped { padding-top: 9px; font-size: 16px; line-height: 1.35; text-wrap: pretty; } .under-it .often { font-weight: 600; color: var(--on-water); } .taped strong { font-weight: 600; } .taped b[data-live] { background: var(--proof); } .taped b { background: var(--fact); padding: 2px 9px; margin-right: 6px; border-radius: var(--edge); font-weight: 600; }
+.taped { padding-top: 9px; font-size: 16px; line-height: 1.35; text-wrap: pretty; } .under-it .often { font-weight: 600; color: var(--on-water); } .taped strong { font-weight: 600; } .taped b[data-live] { background: var(--ink); color: var(--paper); } .taped b { background: var(--fact); padding: 2px 9px; margin-right: 6px; border-radius: var(--edge); font-weight: 600; }
 .pond { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(16px, 7vw, 110px); padding: 14px var(--in) 0; position: relative; z-index: 2; }
 .side { min-width: 0; display: flex; flex-direction: column; }
 .side { --h: clamp(186px, 27.5svh, 330px); } .tally { display: flex; align-items: center; gap: 18px; position: relative; z-index: 3; }
