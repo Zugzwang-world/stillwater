@@ -246,7 +246,7 @@ function giveBack() {
   before = null
 }
 
-const isReady = (stage: Stage, act: Act, quick: boolean) => { try { return act.ready(stage.shop.drive.get(), quick) } catch { return false } }
+const isReady = (stage: Stage, act: Act, quick: boolean) => { try { return act.ready(stage.shop.drive.get(), quick || get().present) } catch { return false } }
 
 /** Nothing helped. The picture stays, and the judge chooses. An untouched tour goes on by itself. */
 let choose: ((skip: boolean) => void) | undefined
@@ -330,8 +330,8 @@ export async function play(id: string, { quick = get().quick, present = get().pr
 const driving = (on: boolean) => stageNow()?.window.document.documentElement.classList.toggle('driving', on)
 export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hand.show(false); driving(took); if (took) void hand.focus(null) } }
 export const resume = () => { if (get().phase === 'paused') { driving(false); set({ phase: 'play', took: false, open: undefined }) } }
-export function step(by: number) {
-  if (get().present && onward(by)) return
+export function step(by: number, past = false) {
+  if (get().present && !past && onward(by)) return
   const list = route(get().quick, get().present)
   const to = get().at + by
   if (to < 0 || to >= list.length || !PLAYING.includes(get().phase)) return

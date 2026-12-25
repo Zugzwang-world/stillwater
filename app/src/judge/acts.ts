@@ -24,7 +24,8 @@ async function says(t: Tour) {
 const phones = (t: Tour) => t.seen('phone-ana') || t.seen('phone-shop')
 const both = ['phone-ana', 'phone-shop']
 
-async function buyAndApprove(t: Tour) {
+/** Up to the card with the real price, which waits for her. */
+async function offer(t: Tour) {
   const { classList } = t.stage.window.document.documentElement
   classList.remove('card')
   await t.press('buy', { or: () => t.stage.shop.buy() })
@@ -43,9 +44,12 @@ async function buyAndApprove(t: Tour) {
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
   await t.need('question', 1200).then((e) => t.point(e, true)).catch(() => {})
   await t.beat(1200)
+}
+async function approves(t: Tour) {
   await t.press('approve', { still: true, or: () => t.stage.shop.approve() })
   t.hands(false)
 }
+async function buyAndApprove(t: Tour) { await offer(t); await approves(t) }
 async function held(t: Tour) {
   t.source('device')
   await t.wide()
@@ -73,7 +77,6 @@ export const acts: Record<string, Act> = {
         await near()
         await t.cued(() => t.flow().step !== 'ask' || t.seen('option-linen-shirt'))
         if (t.flow().step !== 'ask') return
-        t.set({ say: 'Ana talks to her AI.' })
       }
       if (!t.seen('option-linen-shirt')) { t.source('example'); await t.press('hear-ana', { still: true, or: () => {} }) }
       await near()
@@ -81,7 +84,7 @@ export const acts: Record<string, Act> = {
       await t.beat(t.present ? 2500 : 900)
       await t.press('option-linen-shirt', { still: true, or: () => t.stage.shop.skipTalk() })
       t.hands(false)
-      if (t.present) await t.until(() => t.flow().step === 'facts', 60_000)
+      if (t.present) { await t.until(() => t.flow().step === 'facts', 60_000); t.set({ say: 'Her facts stay on her phone.' }) }
       else await t.beat(2600)
       await t.stage.shop.skipTalk() // the tour goes on before the last lines, a presenter hears them all
       await t.must(() => t.flow().step === 'facts', 20_000)
@@ -122,6 +125,7 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'buy' && !f.lines.length && !f.busy,
     async play(t) {
       await t.beat(400)
+      if (t.present) return offer(t) // her approval and the proof belong together: the next step begins with them
       await buyAndApprove(t)
       await t.must(() => t.flow().step === 'proof', 15_000) // on a slow machine this takes a moment
     },
@@ -130,7 +134,8 @@ export const acts: Record<string, Act> = {
     needs: 'paid', rest: 3800, short: 2600,
     ready: (f, quick) => shirt(f) && (f.step === 'proof' || (quick && f.step === 'buy' && !f.busy)),
     async play(t, quick) {
-      if (quick && t.flow().step === 'buy') await buyAndApprove(t)
+      if (t.present && t.offered()) await approves(t)
+      else if ((quick || t.present) && t.flow().step === 'buy') await buyAndApprove(t)
       await held(t)
       await roof(t)
     },
@@ -188,6 +193,7 @@ export const acts: Record<string, Act> = {
       await beat(600)
       if (!t.flow().busy) await t.press('pack-mismatch', { or: () => t.stage.shop.pack('mismatch') })
       await t.must(() => t.flow().order?.order.state === 2 && !t.flow().busy, 15_000)
+      t.set({ say: 'The label says M. The tape disagrees.' })
       await beat(1500)
       await t.press('to-court', { or: () => t.stage.shop.enter('shirt', 'court') })
       await t.must(() => t.flow().step === 'court')
@@ -196,6 +202,7 @@ export const acts: Record<string, Act> = {
       await t.must(() => t.flow().order?.order.state === 3 && !t.flow().busy, 15_000)
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
+      t.set({ say: 'Simulated jurors compare the shirt and the chart.' })
       await beat(700)
       // The scales are the picture here, so they stay whole above the question.
       if (phones(t)) { if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {}) }

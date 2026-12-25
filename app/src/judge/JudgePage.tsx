@@ -63,9 +63,10 @@ function Guide() {
       if (typing || panel) return
       if (e.key === 'p' || e.key === 'P') { e.preventDefault(); present(); return }
       if (phase === 'start') return
-      if (e.key === ' ' && !presses) { e.preventDefault(); if (phase === 'paused') resume(); else step(1) }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+      if (e.key === ' ' && !presses) { e.preventDefault(); if (phase === 'paused' && !document.querySelector('.judge[data-present]')) resume(); else step(1) }
+      else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); step(1, true) } // straight to the next stop, past the rest of a walkthrough
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); step(1) } // a hand-held clicker sends PageDown
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1) }
     }
     const onPress = (e: Event) => { if (e.isTrusted) pause(true) }
     const inside = (e: Event) => { const w = (e.currentTarget as HTMLIFrameElement).contentWindow; w?.addEventListener('keydown', onKey, true); w?.addEventListener('pointerdown', onPress, true) }
@@ -203,9 +204,10 @@ function Desk({ say }: { say: string }) {
       <div className="j-hands">
         {lost
           ? <><button className="btn fact" autoFocus onClick={() => decide(false)}>{stuck.again}</button><button className="btn plain" onClick={() => decide(true)}>{stuck.skip}</button></>
+          : (t.waits || t.took) && t.present ? <button className="btn fact j-next" onClick={() => step(1)}>Next</button>
           : paused
           ? <button className="btn fact" autoFocus onClick={resume}>Continue</button>
-          : t.waits && t.present ? <button className="btn fact j-next" onClick={() => step(1)}>Next</button>
+          : t.present && now.id === 'ask' && !t.source && !t.busy ? <button className="btn fact j-next" onClick={() => step(1)}>{start.example}</button>
           : now.proof === '' ? null
           : <button className="btn plain j-open" disabled={!t.evidence} onClick={() => set({ open: 'evidence' })}>{now.proof || 'Evidence'}</button>}
         <div className="j-steps">
