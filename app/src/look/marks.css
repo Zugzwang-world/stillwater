@@ -1,0 +1,6 @@
+.mark { display: inline-flex; align-items: center; gap: .45em; vertical-align: middle; white-space: nowrap; }
+.mark svg { flex: none; overflow: visible; }
+.mark code { font: 600 1em/1 Menlo, 'SF Mono', ui-monospace, Consolas, monospace; letter-spacing: -.02em; }
+/* The two AIs: pink for hers, a light blue for the shop's, so that both read on ink, on paper and on mist. */
+.ai { --body: var(--agent); --on: var(--ink); } .ai[data-of=shop] { --body: #5468ea; --on: var(--paper); }
+.ai-fill { fill: var(--body); } .ai-hat { fill: var(--sky-sun); stroke: var(--body); stroke-width: 1.2; } .ai-claude { fill: var(--on); }
