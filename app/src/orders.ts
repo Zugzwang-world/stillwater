@@ -36,10 +36,9 @@ export async function pay(net: Net, shop: Shop, choice: Choice, onStep: (step: S
     onStep('proof')
     const asked = await ask(net, shop, choice)
     onStep('approve', asked)
-    await net.s.approve(ana, (await net.s.terms(asked.termsId)).price) // this price and nothing more
-    onStep('pay', asked)
+    const { price } = await net.s.terms(asked.termsId)
     try {
-      const receipt = await net.s.payWithProof(ana, asked.termsId, asked.answer, asked.keep, asked.number)
+      const receipt = await net.s.approveAndPay(ana, price, asked.termsId, asked.answer, asked.keep, asked.number, () => onStep('pay', asked))
       return { orderId: net.s.paidOrder(receipt), asked }
     } catch (error) {
       // Somebody else changed a rule on the shared list in between. A fresh answer settles it.

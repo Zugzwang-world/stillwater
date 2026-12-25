@@ -10,6 +10,7 @@
     "circuit": "./zk/setup.sh",
     "types": "tsc --noEmit",
     "endings": "npm run -s build:contracts && node practice/endings.ts",
+    "demo": "node practice/demo.ts",
     "practice": "npm run -s build:contracts && node practice/serve.ts",
     "snapshot": "npm run -s build:contracts && node practice/snapshot.ts",
     "page-check": "node practice/page-check.ts",

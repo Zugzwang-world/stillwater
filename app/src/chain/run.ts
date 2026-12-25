@@ -90,8 +90,7 @@ export async function runOrder(onStage: (stage: Stage) => void, next: () => Prom
   })
   const before = await s.usdcOf(ana)
   const paid = await stage('pay', async (v) => {
-    await s.approve(ana, choice.offer.price)
-    const receipt = await s.payWithProof(ana, termsId, answer, keep, number)
+    const receipt = await s.approveAndPay(ana, choice.offer.price, termsId, answer, keep, number)
     const id = s.paidOrder(receipt)
     Object.assign(v, { orderId: String(id), price: usdc(choice.offer.price), anaBefore: usdc(before), anaAfter: usdc(await s.usdcOf(ana)) })
     return { id, block: receipt.blockNumber }

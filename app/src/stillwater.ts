@@ -90,6 +90,18 @@ export function calls(net: { pub: PublicClient; wallet: WalletClient }, addresse
     },
     payWithProof: (buyer: Signer, termsId: bigint, answer: Answer, keep = 15, number = 0n) =>
       deal.send(buyer, 'payWithProof', [termsId, keep, number, answer.tag, { root: answer.shown[1], ...answer.proof }]),
+    /** Allows this price and nothing more, then pays. On a shared practice chain every visitor is Ana with
+     *  the same wallet, so another one can use up the allowance in between. Then it is given once more. */
+    approveAndPay: async function (buyer: Signer, price: bigint, termsId: bigint, answer: Answer, keep = 15, number = 0n, onPay = () => {}) {
+      for (let tries = 0; ; tries++) {
+        await this.approve(buyer, price)
+        if (!tries) onPay()
+        try { return await this.payWithProof(buyer, termsId, answer, keep, number) } catch (error) {
+          if (tries === 7 || !/exceeds allowance/.test(String(error))) throw error
+          await new Promise((r) => setTimeout(r, Math.random() * 150 * (tries + 1)))
+        }
+      }
+    },
     /** Whether the contract would take this answer now. Asks only, and pays nothing. */
     refusal: async (buyer: Address, termsId: bigint, answer: Answer, keep = 15, number = 0n): Promise<string | null> => {
       const args = [termsId, keep, number, answer.tag, { root: answer.shown[1], ...answer.proof }]
