@@ -5,7 +5,7 @@
 // every movement is smooth. While a proof is computed both run at normal speed: the seconds on the
 // screen are the real ones. Every click is a click on the real page. The pointer is not in the picture.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -112,10 +112,11 @@ async function film(chrome: any, name: string, clip: Clip) {
     const inPage = (at: number) => speeds.reduce((sum, s, i) => sum + Math.max(0, Math.min(at, speeds[i + 1]?.at ?? Infinity) - s.at) * s.speed, 0)
     const list = frames.flatMap((f, i) => [`file '${f.file}'`, `duration ${Math.max(0.0005, inPage(frames[i + 1]?.at ?? end) - inPage(f.at)).toFixed(5)}`])
     writeFileSync(join(folder, 'list.txt'), [...list, `file '${frames.at(-1)!.file}'`].join('\n'))
-    const file = join(out, `${name}.mp4`)
+    const file = join(out, `${name}.mp4`), half = join(out, `.${name}.mp4`)
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(folder, 'list.txt'),
       '-vf', `fps=60,scale=${w}:${h}:flags=lanczos:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`,
-      '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', file])
+      '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', half])
+    renameSync(half, file) // a clip is there whole or not at all
     const long = inPage(end) - inPage(frames[0].at)
     const gaps = frames.slice(1).map((f, i) => inPage(f.at) - inPage(frames[i].at)).sort((a, b) => a - b)
     console.log(`${name}: ${long.toFixed(1)} s, ${Math.round(frames.length / long)} pictures a second filmed, 95 of 100 gaps under ${(gaps[Math.floor(gaps.length * 0.95)] * 1000).toFixed(0)} ms, ${(statSync(file).size / 1e6).toFixed(1)} MB${wrong.length ? `. THE PAGE COMPLAINED: ${[...new Set(wrong)].join('; ')}` : ''}`)
