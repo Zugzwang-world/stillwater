@@ -66,14 +66,23 @@ export const acts: Record<string, Act> = {
     async play(t) {
       t.source('recorded')
       await t.stage.shop.enter('shirt', 'ask')
-      await t.press('hear-ana', { still: true, or: () => {} })
       // Only her phone matters now, so it is large enough to read along.
-      if (!t.narrow) await t.look('phone-ana', 1.5, 1500).catch(() => {})
-      await t.need('option-linen-shirt', 25_000)
+      const near = async () => { if (!t.narrow) await t.look('phone-ana', 1.5, 1500).catch(() => {}) }
+      if (t.present) {
+        // The presenter may talk to her AI themselves. Next plays the example.
+        t.stage.window.document.documentElement.classList.add('aloud')
+        await near()
+        await t.cued(() => t.flow().step !== 'ask' || t.seen('option-linen-shirt'))
+        if (t.flow().step !== 'ask') return
+        t.set({ say: 'Ana talks to her AI.' })
+      }
+      if (!t.seen('option-linen-shirt')) await t.press('hear-ana', { still: true, or: () => {} })
+      await near()
+      await t.need('option-linen-shirt', t.present ? 60_000 : 25_000)
       await t.beat(t.present ? 2500 : 900)
       await t.press('option-linen-shirt', { still: true, or: () => t.stage.shop.skipTalk() })
       t.hands(false)
-      if (t.present) await t.until(() => t.flow().step === 'facts', 20_000)
+      if (t.present) await t.until(() => t.flow().step === 'facts', 60_000)
       else await t.beat(2600)
       await t.stage.shop.skipTalk() // the tour goes on before the last lines, a presenter hears them all
       await t.must(() => t.flow().step === 'facts', 20_000)

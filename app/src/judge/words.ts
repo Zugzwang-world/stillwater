@@ -22,7 +22,7 @@ export const steps: StepWords[] = [
 ]
 /** The presenter's path. It waits after every step, so the lines can be short: somebody is speaking. */
 export const talk: StepWords[] = [
-  { id: 'ask', say: 'Ana talks to her AI.', lens: 'privacy', proof: '' },
+  { id: 'ask', say: 'Talk to her AI. Space plays an example.', lens: 'privacy', proof: '' },
   { id: 'deal', say: 'Two AIs make the deal. She approves.', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'A proof goes out, not her numbers.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules.', lens: 'kleros', proof: 'What the jurors read' },

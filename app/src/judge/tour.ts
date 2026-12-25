@@ -49,7 +49,9 @@ const order = (stage: Stage, order: 'play' | 'pause' | 'go', beat = 0) => {
   stage.window.dispatchEvent(new CustomEvent('walk', { detail: { id: walkIn(stage)!.dataset.walk, order, beat } }))
 }
 /** For the presenter, Next goes through the beats of a walkthrough before it leaves the page. */
+let cue: (() => void) | undefined
 function onward(by: number) {
+  if (cue && by > 0) { cue(); cue = undefined; return true }
   const stage = stageNow(), w = walkIn(stage)
   if (!stage || !w || get().busy) return false
   const to = Number(w.dataset.at) + by
@@ -165,8 +167,10 @@ function tour(mine: number, stage: Stage) {
     order(stage, beat === undefined ? 'play' : 'go', beat)
     return true
   }
+  /** Waits until the presenter presses Next, or until something else has happened. */
+  const cued = async (or: () => boolean) => { let go = false; cue = () => { go = true }; await until(() => go || or(), 3_600_000); cue = undefined }
   return {
-    walk, present: get().present,
+    walk, cued, present: get().present,
     narrow: stage.window.innerWidth < 760, stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
@@ -248,10 +252,22 @@ let choose: ((skip: boolean) => void) | undefined
 export const decide = (skip: boolean) => choose?.(skip)
 const askJudge = () => new Promise<boolean>((done) => { const timer = setTimeout(() => done(true), 12_000); choose = (skip) => { clearTimeout(timer); done(skip) } })
 
+/** The last scene has a page of its own. For a presenter the menu stays away there, and the same keys go on. */
+function stayPresenting() {
+  const { classList } = document.documentElement
+  const on = (e: KeyboardEvent) => {
+    const w = document.querySelector<HTMLElement>('[data-walk]')
+    if (e.key === 'Escape') { e.preventDefault(); location.hash = '#/judge' }
+    else if (w && (e.key === ' ' || e.key === 'PageDown')) { e.preventDefault(); dispatchEvent(new CustomEvent('walk', { detail: { id: w.dataset.walk, order: 'go', beat: Number(w.dataset.at) + 1 } })) }
+  }
+  const left = () => { if (location.hash.startsWith('#/impact')) return; classList.remove('showing'); removeEventListener('keydown', on, true); removeEventListener('hashchange', left) }
+  classList.add('showing'); addEventListener('keydown', on, true); addEventListener('hashchange', left)
+}
 const impact = Object.keys(import.meta.glob('../impact/Impact.tsx')).length > 0
 const PLAYING = ['play', 'paused', 'stuck']
 export async function play(id: string, { quick = get().quick, present = get().present, anew = false } = {}) {
   const mine = ++round
+  cue = undefined
   const list = route(quick, present)
   const first = Math.max(0, list.findIndex((s) => s.id === id))
   const phase = PLAYING.includes(get().phase) ? 'play' : get().phase // the old picture stays until the new one is there
@@ -272,7 +288,7 @@ export async function play(id: string, { quick = get().quick, present = get().pr
     const act = acts[id]
     history.replaceState(null, '', `#/judge/${id}`)
     set({ at: i, say: undefined, evidence: undefined, source: undefined, took: false, open: undefined })
-    if (!act && !quick && impact) { hand.show(false); location.hash = '#/impact'; return } // it ends on what changed, in full size
+    if (!act && !quick && impact) { hand.show(false); if (present) stayPresenting(); location.hash = '#/impact'; return } // it ends on what changed, in full size
     if (!act) { hand.show(false); set({ phase: 'end', busy: false, passed: [...get().passed, id] }); return }
     let began = performance.now()
     for (let tries = 0; ; tries++) {

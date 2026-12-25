@@ -76,7 +76,7 @@ function Guide() {
   }, [])
 
   return (
-    <main className="judge" data-phase={t.phase} data-busy={t.busy || undefined} data-present={shows || undefined} data-step={now.id}>
+    <main className="judge" data-phase={t.phase} data-busy={t.busy || undefined} data-present={shows || undefined} data-walks={(shows && ['hood', 'attack'].includes(now.id)) || undefined} data-step={now.id}>
       <div className="j-air">
         <Start hidden={t.phase !== 'start'} />
         <div className="j-stage" inert={!running}>
@@ -159,7 +159,7 @@ function StartWater() {
           <a className="btn light j-use" href="#/shop">{start.use}</a>
         </div>
         <button className="j-link" onClick={() => void play('rule', { quick: true, present: false, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
-        <button className="j-link" onClick={present} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
+        <button className="j-link j-wide" onClick={present} aria-busy={busy && t.present}>{busy && t.present ? start.opening : start.present}</button>
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
         <Built />
