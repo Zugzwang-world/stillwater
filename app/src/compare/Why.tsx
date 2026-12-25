@@ -31,7 +31,7 @@ export function Why() {
   return (
     <section className="cmp why" data-on={on || undefined} aria-labelledby="why-title">
       <Swell />
-      <h2 className="d2" id="why-title"><span>A promise can be talked around.</span> <span>A missing number cannot.</span></h2>
+      <h2 className="d2" id="why-title"><span>A promise can slip.</span> <span>A missing number cannot.</span></h2>
       <div className="pair" ref={ref}>
         <figure>
           <Sea />

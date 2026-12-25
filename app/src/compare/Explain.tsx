@@ -198,7 +198,7 @@ function Talk({ g, row }: { g: Place; row: 0 | 1 }) {
 function Carried({ g }: { g: Place }) {
   const small = g.W < 500, k = small ? 1 : 1.3, y = small ? -151 : -226, to = small ? g.shop - 16 : g.shop, value = rows[0][1], w = value.length * 10.9 + 14
   const by = (x: number, up: number) => [`${(x - to) / k}px`, `${(up - y) / k}px`]
-  const [sheet, agent, over] = small ? [by(311, -95), by(200, -100), by(130, -118)] : [by(g.back - 19, -186.5), by(g.ai + 6, -256), by(g.shop + 268, -316)]
+  const [sheet, agent, over] = small ? [by(311, -95), by(200, -100), by(130, -118)] : [by(g.back - 19, -186.5), by(g.ai + 6, -302), by(g.shop + 268, -316)]
   return (
     <At x={to} y={footOf(g, 0) + y} k={k}>
       <g className="exp-chip" style={{ '--sx': sheet[0], '--sy': sheet[1], '--ax': agent[0], '--ay': agent[1], '--ox': over[0], '--oy': over[1], '--s': (small ? 0.885 : 1) / k } as CSSProperties}>
