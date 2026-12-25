@@ -85,7 +85,7 @@ html[data-sky] { background: var(--deep); }
 .w-place { position: absolute; left: -204px; width: 408px; display: grid; justify-items: center; gap: 8px; text-align: center; opacity: 0; }
 .w-place b { font: 700 28px/1.1 var(--display); letter-spacing: -.02em; }
 .w-place span { font-size: 18px; line-height: 1.35; text-wrap: balance; }
-.w-place em { font-style: normal; font-weight: 400; font-size: 17px; line-height: 1; padding: 10px 0; color: var(--on-water-soft); }
+.w-place em { font-style: normal; font-weight: 400; font-size: 17px; line-height: 1; padding: 10px 0; color: color-mix(in srgb, var(--on-water-soft) 45%, var(--on-water)); }
 .w-place .btn { padding: 12px 18px; }
 
 /* 9. The close */
