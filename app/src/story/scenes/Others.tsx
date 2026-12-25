@@ -40,10 +40,10 @@ export const othersShot: Shot = {
       boards[i].put({ x, y: by }); lit[i].put({ x, y: by, a: yes })
       fishes[i].put({ x: fx - (v.tall ? 142 * (1 - up + down) : 0) + 6 * wave(now, 6, i * 0.3), y: lerp(v.tall ? -124 : -146, -56, up - down) + 5 * wave(now, 5, i * 0.2), a: here * gone, r: 0.22 * (go(t, s0 + 0.7, 0.6) - go(t, s0 + 1.3, 0.8)) }); fishes[i].swim(now, 1)
       if (hit(s0 + 1.75)) { w.ring(fx, 34, 230, hue('proof'), 1.8, 4); w.ring(fx, 34, 140, hue('proof'), 1.4, 3.2) }
-      const give = on(t, s0 + 2.7, 1), gx = x + (i === 0 ? 40 : i === 1 ? -66 : -196)
+      const give = on(t, s0 + 2.7, 1), gx = x + (i === 0 ? 40 : i === 1 ? -66 : v.tall ? -150 : -196)
       gifts[i].put({ x: gx, y: lerp(QUAY + 60, QUAY + (i === 1 ? 128 : 176), give) + 4 * wave(now, 3.6, i * 0.3), a: give, sx: 0.96, sy: 0.96 })
     })
-    pass.put({ x: OTHER + GAP + (v.tall ? 128 : 196) + 5 * wave(now, 7), y: (v.tall ? -176 : -196) + 5 * wave(now, 6), r: 0.14 + 0.04 * wave(now, 6.2), a: here * gone * 0.9, sx: 0.86, sy: 0.86 })
+    pass.put({ x: OTHER + GAP + (v.tall ? 158 : 196) + 5 * wave(now, 7), y: (v.tall ? -84 : -196) + 5 * wave(now, 6), r: 0.14 + 0.04 * wave(now, 6.2), a: here * gone * 0.9, sx: 0.86, sy: 0.86 })
     show(el.querySelector<HTMLElement>('.w-say'), on(come, 0.6, 0.4) * gone)
     el.querySelectorAll<HTMLElement>('.w-place').forEach((n, i) => { const px = `${Math.round((OTHER + places[i].x - w.cam.x) * v.U + v.W / 2)}px`; n.style.transform = `translate3d(${px}, 0, 0)`; n.style.opacity = String(on(come, 0.6, 0.4) * gone) })
     void tone; void bikes

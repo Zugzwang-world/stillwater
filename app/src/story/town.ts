@@ -21,7 +21,8 @@ export function town(k: Kit, x: number, stones: { name: string; top: string; fac
   at(`landing-${s.name}`, () => landing(s.top, s.face, s.joint), { x: 256, y: 0, z: 0, ax: 0 }); at(`quay-${s.name}`, () => quay(1400, s.top, s.face, s.joint), { x: 950, y: 14, z: -1, ax: 0 })
   const truck = at('songthaew', () => songthaew(), { x: 700, y: 11, z: -29.5, sx: 0.6, sy: 0.6 })
   const lamps = ([0, 1, 2] as const).map((i) => at(`bulbs-${i}`, () => bulbs(560, 4, i), { x: 700, y: 214, z: -26, ay: 1, sx: 1.1 }))
-  const live = (now: number, lit = 1) => {
+  const live = (now: number, lit = 1, traffic = true) => {
+    truck.a = traffic ? 1 : 0
     const way = (now * 40 + 470) % 1500, back = way > 750 // it turns around behind the chedi
     truck.x = x + (back ? 186 + (way - 750) : 936 - way); truck.sx = back ? -0.6 : 0.6
     lamps[0].a = lit * (0.72 + 0.28 * wave(now, 3.4)); lamps[1].a = lit * (0.72 - 0.28 * wave(now, 3.4)); lamps[2].a = lit

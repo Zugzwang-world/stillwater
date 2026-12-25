@@ -62,7 +62,9 @@ export const buyShot: Shot = {
     const way = el.querySelector<HTMLElement>('.w-door')
     if (way) {
       const U = v.U, dw = 108 * g.k * U, dh = 128 * g.k * U
-      way.style.width = `${dw.toFixed(1)}px`; way.style.height = `${dh.toFixed(1)}px`; way.style.left = `${((X + g.door - w.cam.x) * U + v.W / 2 - dw / 2).toFixed(1)}px`; way.style.top = `${(g.line * v.H - (QUAY - 2 + 128 * g.k) * U).toFixed(1)}px`
+      const x = (X + g.door - w.cam.x) * U + v.W / 2 - dw / 2, y = g.line * v.H - (QUAY - 2 + 128 * g.k) * U, box = `${dw.toFixed(1)}px`
+      if (way.style.width !== box) { way.style.width = box; way.style.height = `${dh.toFixed(1)}px` }
+      way.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       show(way, on(come, 0.75, 0.25) * (1 - on(leave, 0, 0.25)), 0)
     }
     void still; void clamp

@@ -40,7 +40,7 @@ export class Kit {
   piece(name: string, make: () => Art, p: Partial<Piece> = {}, zoom = 1) { return new Piece({ tex: this.tex(name, make, zoom), ...p }) }
 }
 
-interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; first: number; owed: number }
+interface Stop { shot: Shot; from: number; to: number; t: number; el: HTMLElement; last: number; idle: number; fired: Set<number>; built: boolean; owed: number }
 
 export class Stage {
   world: World; kit: Kit; stops: Stop[] = []; total = 0
@@ -53,17 +53,20 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement, readonly shots: Shot[], find: (id: string) => HTMLElement, readonly backdrop: { build(k: Kit): void; act(w: World, v: View, light: number): void }, readonly where: () => { film: number; y: number; on: boolean }) {
     this.world = new World(canvas); this.kit = new Kit(this.world); this.lights = lights(false)
     let at = 0
-    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), first: 1, owed: 0 }); at += shot.hold }
+    for (const shot of shots) { at += shot.move; this.stops.push({ shot, from: at, to: at + shot.hold, t: 0, el: find(shot.id), last: -1, idle: 0, fired: new Set(), built: false, owed: 0 }); at += shot.hold }
     this.total = at
     this.world.onReady = () => { if (this.still || !this.on) this.ask() }
   }
   start() {
     this.resize()
     this.backdrop.build(this.kit)
-    for (const s of this.shots) { this.world.owner = s.id; s.build(this.kit) }
-    this.world.owner = ''
     this.on = true; this.ask()
   }
+  /** The first picture comes first. The other scenes are drawn one by one while it plays. */
+  private make(s: Stop) { if (s.built) return; s.built = true; this.world.owner = s.shot.id; s.shot.build(this.kit); this.world.owner = '' }
+  /** How far each scene has played, so that a new stage can go on where an old one stopped. */
+  get clock() { return Object.fromEntries(this.stops.map((s) => [s.shot.id, s.t])) }
+  set clock(c: Record<string, number>) { for (const s of this.stops) if (c[s.shot.id]) s.t = s.last = c[s.shot.id] }
   resize = () => {
     const c = this.world.canvas, W = c.clientWidth, H = c.clientHeight
     if (!W || !H) return
@@ -88,7 +91,8 @@ export class Stage {
     this.seenY = y
     this.play(this.y, this.still ? 0 : dt, Math.max(0, Math.min(0.5, this.y - before)))
     // A slow phone gets fewer pixels before it gets fewer frames.
-    if (!this.still && ++this.count > 40) { this.slow = this.slow * 0.92 + raw * 0.08; if (this.slow > 24 && this.world.sharp > 1) { this.world.sharp = Math.max(1, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
+    if (!this.still && ++this.count % 5 === 0) { const next = this.stops.find((s) => !s.built); if (next) this.make(next) }
+    if (!this.still && this.count > 60) { this.slow = this.slow * 0.95 + Math.min(raw, 60) * 0.05; if (this.slow > 25 && this.world.sharp > 1) { this.world.sharp = Math.max(1, this.world.sharp - 0.5); this.slow = 0; this.count = 0; this.resize() } }
     if (!this.still) this.ask()
   }
   private play(y: number, dt: number, moved = 0) {
@@ -115,7 +119,7 @@ export class Stage {
         if (s.t >= end && s.shot.rest !== undefined) { s.idle += dt; if (s.idle > s.shot.rest) { s.idle = 0; s.t = 0; was = -1; s.fired.clear() } }
       } else if (!near) { s.t = 0; s.idle = 0; s.owed = 0; s.last = -1; s.fired.clear() }
       s.el.toggleAttribute('data-live', live); s.el.toggleAttribute('data-near', near || live)
-      if (near || live) w.stage.add(s.shot.id); else { w.stage.delete(s.shot.id); return }
+      if (near || live) { this.make(s); w.stage.add(s.shot.id) } else { w.stage.delete(s.shot.id); return }
       w.owner = s.shot.id
       const t = s.t
       s.shot.act({

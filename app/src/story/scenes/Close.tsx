@@ -25,7 +25,7 @@ export const closeShot: Shot = {
     k.w.add(she, agent, ...school)
   },
   act({ t, v, el, now, leave, come }) {
-    she.breathe(now); agent.breathe(now); place.live(now, 0.5)
+    she.breathe(now); agent.breathe(now); place.live(now, 0.5, !v.tall)
     const gone = 1 - on(leave, 0, 0.3), say = el.querySelectorAll('.w-say'), here = on(come, 0.6, 0.4)
     lift(say[0], on(t, 0, 1) * here * gone); lift(say[1], on(t, 1.3, 1) * here * gone, true)
     school.forEach((f, i) => { const [wx, wy, tx, ty] = rest[i]; f.put({ x: CLOSE + (v.tall ? tx : wx) + 14 * wave(now, 9 + i, i * 0.23), y: (v.tall ? ty : wy) + 6 * wave(now, 6.5, i * 0.21), a: 0.92 * on(come, 0.4, 0.6), sx: v.tall ? 0.7 : 0.92, sy: v.tall ? 0.7 : 0.92 }); f.swim(now, 0.6); f.body.tint = [...hue(mix('water', 'water-2', 0.4)), 0.3] })

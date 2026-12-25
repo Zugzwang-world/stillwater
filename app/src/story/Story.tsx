@@ -49,10 +49,12 @@ const Swell = ({ down = false }: { down?: boolean }) => (
 export default function Story() {
   const tall = useTall()
   const root = useRef<HTMLElement>(null), paper = useRef<HTMLDivElement>(null), one = useRef<HTMLDivElement>(null), two = useRef<HTMLDivElement>(null)
-  const [ready, setReady] = useState(false), [flat, setFlat] = useState(false)
+  const [ready, setReady] = useState(false), [began, setBegan] = useState(false), [flat, setFlat] = useState(false)
+  const [life, setLife] = useState(0), clock = useRef<Record<string, number>>({})
 
   useEffect(() => {
-    let stage: Stage | null = null, gone = false
+    if (life > 3) { setFlat(true); return } // the graphics card gave up again and again
+    let stage: Stage | null = null, gone = false, lost = false
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); paper.current!.prepend(canvas)
     const html = document.documentElement
     const where = () => {
@@ -65,17 +67,22 @@ export default function Story() {
       if (gone) return
       try { stage = new Stage(canvas, shots, (id) => document.getElementById(`s-${id}`) ?? document.createElement('div'), backdrop, where) } catch { setFlat(true); return }
       stage.extra = ({ light }) => { const day = light > 1.55 ? 'day' : 'dark'; if (html.dataset.sky !== day) html.dataset.sky = day }
-      stage.start(); setReady(true)
+      if (life) { stage.clock = clock.current; stage.world.sharp = Math.max(1, 2 - life * 0.5) }
+      stage.start(); setReady(true); setBegan(true)
       if (location.hostname === 'localhost') (window as unknown as { story: Stage }).story = stage // to look at one moment while drawing
     }
     void boot()
-    const wake = () => stage?.ask(), size = () => stage?.resize()
+    // A phone may take the graphics card away from a page in the background. Then a new stage goes on where this one stopped.
+    const again = () => { if (lost && !gone && !document.hidden) setLife((n) => n + 1) }
+    const drop = (e: Event) => { e.preventDefault(); if (gone || lost) return; lost = true; clock.current = stage?.clock ?? {}; stage?.end(); setReady(false); setTimeout(again, 700) }
+    canvas.addEventListener('webglcontextlost', drop); canvas.addEventListener('webglcontextrestored', again)
+    const wake = () => (lost ? again() : stage?.ask()), size = () => { if (!lost) stage?.resize() }
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); document.addEventListener('visibilitychange', wake)
     // The water answers the pointer.
     let last = { x: 0, y: 0, at: 0 }
     const touch = (e: PointerEvent) => {
       const w = stage?.world
-      if (!w || stage?.still) return
+      if (!w || lost || stage?.still) return
       const far = Math.hypot(e.clientX - last.x, e.clientY - last.y), down = e.type === 'pointerdown', d = (e.clientY - w.cam.line * w.H) / w.U
       if (d < 4 || (!down && (far < 54 || e.timeStamp - last.at < 90))) return
       last = { x: e.clientX, y: e.clientY, at: e.timeStamp }
@@ -84,11 +91,11 @@ export default function Story() {
     const el = paper.current!
     el.addEventListener('pointermove', touch); el.addEventListener('pointerdown', touch)
     return () => { gone = true; stage?.end(); canvas.remove(); setReady(false); delete html.dataset.sky; removeEventListener('scroll', wake); removeEventListener('resize', size); document.removeEventListener('visibilitychange', wake); el.removeEventListener('pointermove', touch); el.removeEventListener('pointerdown', touch) }
-  }, [])
+  }, [life])
 
   return (
-    <main className="story" ref={root} data-tall={tall || undefined}>
-      <div className="w-world" ref={paper} data-ready={ready || undefined} data-flat={flat || undefined}>
+    <main className="story" ref={root} data-tall={tall || undefined} data-flat={flat || undefined}>
+      <div className="w-world" ref={paper} data-ready={ready || undefined} data-began={began || undefined}>
         <HookLines tall={tall} /><WalkLines tall={tall} /><BowlsLines tall={tall} /><RulesLines tall={tall} /><BuyLines /><CourtLines tall={tall} /><OthersLines tall={tall} /><CloseLines tall={tall} />
       </div>
       <div className="w-film" ref={one} style={{ height: `calc(${(ONE + 1).toFixed(3)} * 100lvh)` }} />
