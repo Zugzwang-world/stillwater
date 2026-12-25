@@ -66,8 +66,9 @@ export const courtShot: Shot = {
 }
 export const CourtLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-court" id="s-court" aria-label="The wrong shirt and the court">
-    <div className="w-above"><Say isTall={tall} as="h2" wide={['The shirt gets', 'measured,']} /></div>
-    <div className="w-below"><Say isTall={tall} wide={['not the person.']} /></div>
+    <h2 className="w-sr">The shirt gets measured, not the person.</h2>
+    <div className="w-above" aria-hidden="true"><Say isTall={tall} wide={['The shirt gets', 'measured,']} /></div>
+    <div className="w-below" aria-hidden="true"><Say isTall={tall} wide={['not the person.']} /></div>
     <p className="w-note">Kleros rules on the shirt. Her exact measurements never reach the court. The jurors here are simulated.</p>
     <p className="w-sr">The parcel holds a shirt that does not match the chart. Scales rise from the water and weigh the shirt against the chart and the tape. Three simulated jurors vote that it does not match. The ruling sends the money back to her.</p>
   </section>

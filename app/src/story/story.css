@@ -14,7 +14,7 @@ html[data-sky] { background: var(--deep); }
 .w-hook { --line: 52%; }
 .story[data-tall] .w-hook { --line: 55.5%; }
 .w-world:not([data-began]) #s-hook { opacity: 1; }
-.w-world:not([data-began]) #s-hook .w-say:not(h1) { visibility: hidden; }
+.w-world:not([data-began]) #s-hook .w-say:not(.w-above > :first-child) { visibility: hidden; }
 .w-shot p, .w-shot h1, .w-shot h2 { margin: 0; }
 .w-shot[data-live] a, .w-shot[data-live] button, .w-shot[data-live] .w-grab { pointer-events: auto; }
 .w-shot a[data-off], .w-shot [data-off] a, .w-shot [data-off] button { pointer-events: none !important; } /* what cannot be seen cannot be clicked */

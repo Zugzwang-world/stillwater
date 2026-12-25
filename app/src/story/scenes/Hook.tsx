@@ -72,14 +72,17 @@ export const hookShot: Shot = {
 
 export const HookLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-hook" id="s-hook" aria-label="Your AI is a reflection of you">
-    <div className="w-above">
-      <Say as="h1" isTall={tall} wide={['Your AI is', 'a reflection', 'of you.']} />
+    {/* The moving lines come and go, so a screen reader gets the whole text once, in order. */}
+    <h1 className="w-sr">Your AI is a reflection of you.</h1>
+    <p className="w-sr">To act like you, it has to know you. And anyone can ask it. Still water reflects you. It keeps what lies beneath. Your AI deals. Your secrets stay still.</p>
+    <div className="w-above" aria-hidden="true">
+      <Say isTall={tall} wide={['Your AI is', 'a reflection', 'of you.']} />
       <Say isTall={tall} wide={['To act like you,', 'it has to', 'know you.']} tall={['To act', 'like you,', 'it has to', 'know you.']} />
       <Say isTall={tall} wide={['And anyone', 'can ask it.']} tall={['And', 'anyone', 'can ask it.']} />
       <Say isTall={tall} wide={['Still water', 'reflects you.']} />
       <Say isTall={tall} wide={['Your AI deals.']} tall={['Your AI', 'deals.']} />
     </div>
-    <div className="w-below">
+    <div className="w-below" aria-hidden="true">
       <Say isTall={tall} wide={['It keeps what', 'lies beneath.']} />
       <Say isTall={tall} wide={['Your secrets', 'stay still.']} />
     </div>
