@@ -32,7 +32,7 @@ export function OrdersScreen({ net }: { net: Net }) {
       <h1>Orders</h1>
       <p className="lead">The money waits in the contract until one of these endings.</p>
       {!orders.length && <p className="note">No orders yet. Ask your assistant to buy something.</p>}
-      {orders.map((o) => <OrderCard key={`${o.id}`} net={net} seen={o} reload={load} />)}
+      {orders.filter((o) => offerNumber(net, Number(o.order.termsId))).map((o) => <OrderCard key={`${o.id}`} net={net} seen={o} reload={load} />)}
     </section>
   )
 }
@@ -41,6 +41,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
   const { id, order, terms, court, ending, caseText } = seen
   const { s, deployment } = net
   const { ana } = deployment.people
+  const practice = deployment.network === 'practice'
   const place = offerNumber(net, Number(order.termsId))!
   const other = place.shop.choices.find((c) => c.key !== place.choice.key)
   const [busy, setBusy] = useState(false)
@@ -63,7 +64,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
 
   const status = [
     '', 'Paid. The contract holds the money until the shop packs.', 'Packed and on its way.',
-    court && court.period >= 3 ? `Kleros case ${order.disputeId}. Simulated ruling: ${rulings[Number(court.ruling)]}.` : `Kleros case ${order.disputeId}. Jurors are being heard.`,
+    court && court.period >= 3 ? `Kleros case ${order.disputeId}. ${practice ? 'Simulated ruling' : 'The ruling'}: ${rulings[Number(court.ruling)]}.` : `Kleros case ${order.disputeId}. Jurors are being heard.`,
     ending ? `Settled: ${ending.reason}. You got ${usdc(ending.toBuyer)}, the shop got ${usdc(ending.toShop)}.` : 'Settled.',
   ][order.state]
   const ruled = court && court.period >= 3
@@ -88,7 +89,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
             {ruled && court.ruling !== 2n && <B go={as(ana, 'acceptRuling')}>Accept the ruling</B>}
           </div>
           <div>
-            <h3>{place.shop.name}<small>practice: you play the shop too</small></h3>
+            <h3>{place.shop.name}<small>{practice ? 'practice: you play the shop too' : 'our team plays both sides'}</small></h3>
             {order.state === 1 && <B go={as(terms.shop, 'pack', [id, order.termsId])}>Pack {place.choice.name}</B>}
             {order.state === 1 && other && <B go={as(terms.shop, 'pack', [id, BigInt(deployment.offers[place.shop.id][other.key])])}>Pack {other.name} by mistake</B>}
             {order.state <= 2 && <B go={as(terms.shop, 'refund')}>Give the money back</B>}
@@ -96,7 +97,7 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
           </div>
         </div>
       )}
-      {order.state === 3 && !ruled && (
+      {order.state === 3 && !ruled && practice && (
         <div className="simulated">
           <h3>Simulated jurors</h3>
           <p className="note">This is a practice copy, so nobody is watching this case. The case runs in Kleros' real contracts, and you choose what the jurors answer to: “{terms.jurorQuestion}”</p>
@@ -106,15 +107,16 @@ function OrderCard({ net, seen, reload }: { net: Net; seen: Seen; reload: () => 
       {ruled && (
         <div className="simulated">
           <p className="note">Nobody accepts? Then the ruling becomes final when the time to appeal is over.</p>
-          <B go={act(async () => { await post('/practice/wait', { seconds: 37 * 3600 }); await s.deal.send(ana, 'settleByRuling', [id]) })}>Skip ahead 37 hours and settle</B>
+          {practice && <B go={act(async () => { await post('/practice/wait', { seconds: 37 * 3600 }); await s.deal.send(ana, 'settleByRuling', [id]) })}>Skip ahead 37 hours and settle</B>}
         </div>
       )}
       {(order.state === 1 || order.state === 2) && (
         <details><summary>What if somebody goes silent?</summary>
           <p className="note">{order.state === 1 ? 'If the shop has not packed in 3 days, you get the money back.' : 'If you say nothing for 3 days, the shop gets the money.'}</p>
-          <B go={act(async () => { await post('/practice/wait', { seconds: 3 * DAY + 60 }); await s.deal.send(terms.shop, 'settleByTime', [id]) })}>Skip ahead 3 days</B>
+          {practice && <B go={act(async () => { await post('/practice/wait', { seconds: 3 * DAY + 60 }); await s.deal.send(terms.shop, 'settleByTime', [id]) })}>Skip ahead 3 days</B>}
         </details>
       )}
+      {!practice && order.disputeId > 0n && <p><a href={`https://v2.kleros.builders/#/cases/${order.disputeId}/overview`} target="_blank" rel="noreferrer">See case {String(order.disputeId)} at Kleros</a></p>}
       {parcel && parcel.lines.length > 0 && (
         <details><summary>What the vault sent to {place.shop.name}</summary>
           <dl>{parcel.lines.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

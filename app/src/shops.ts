@@ -1,8 +1,8 @@
 // A counterparty is only settings. The proof, the contract, the assistants and the screens are the
 // same for all of them, so a new one starts here and nowhere else.
 import { BIRTHDAY, CHEST, SHOULDERS, SLEEVE, WAIST, dayNumber } from './facts.ts'
-import type { Offer } from './stillwater.ts'
-import { atMost, type Ask } from '../../zk/vault.ts'
+import type { Offer, Terms } from './stillwater.ts'
+import { atMost, unpackQuestion, type Ask } from '../../zk/vault.ts'
 
 export interface Choice {
   key: string
@@ -41,7 +41,7 @@ export const shirtOffer = (size: Size, price = 12_500_000n): Offer => ({
 
 export const linenHouse: Shop = {
   id: 'linen-house', name: 'Linen House', what: 'A clothing shop in Chiang Mai', item: 'linen shirt',
-  about: `One shirt: 100% linen, off-white, made in Chiang Mai. Sizes S, M and L, 12.50 USDC each, delivery in Chiang Mai included. Each size has a chart that cannot change once an offer is posted. Size M: ${chart.M.shirt}.`,
+  about: `One shirt: 100% linen, off-white, made in Chiang Mai. Sizes S, M and L, 12.50 USDC each. Delivery in Chiang Mai is included and takes two to three days. If the shirt does not match the chart, the buyer gets the money back. The chart of a size has two parts, and neither can change once an offer is posted. One part is the body it is made for, which the buyer's vault is asked about. The other part is the shirt itself, which is larger so that there is room to move. The shirt in size M measures: ${chart.M.shirt}.`,
   list: 'list', asks: ranges, neverLearns: 'your measurements', delivers: true,
   choices: sizes.map((size) => ({ key: size, name: `size ${size}`, learns: `size ${size} fits`, offer: shirtOffer(size) })),
 }
@@ -65,3 +65,22 @@ export const riverClub: Shop = {
 }
 
 export const shops: Shop[] = [linenHouse, riverClub]
+
+/** On the real network a shop sells what stands on the contract, such as a vendor's own shirt and
+ *  chart. This puts that in place of the settings above. A shop with no offer there is left out. */
+export function takeFromChain(posted: { shopId: string; name?: string; key: string; terms: Terms }[]) {
+  const all = [linenHouse, riverClub].filter((shop) => posted.some((p) => p.shopId === shop.id))
+  for (const shop of all) {
+    const mine = posted.filter((p) => p.shopId === shop.id)
+    shop.name = mine.at(-1)!.name ?? shop.name
+    if (shop === riverClub) continue
+    shop.choices = mine.map(({ key, terms }) => ({
+      key, name: `size ${key}`, learns: `size ${key} fits`,
+      offer: { price: terms.price, title: terms.title, pledge: terms.pledge, jurorQuestion: terms.jurorQuestion, asks: unpackQuestion(terms.asks) },
+    }))
+    shop.asks = [...new Set(shop.choices.flatMap((c) => c.offer.asks.map((q) => q.fact)))]
+    shop.item = mine.at(-1)!.terms.title.split(',')[0].toLowerCase()
+    shop.about = mine.map(({ key, terms }) => `Size ${key}: ${terms.pledge}`).join(' ')
+  }
+  shops.splice(0, shops.length, ...all)
+}

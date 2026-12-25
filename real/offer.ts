@@ -15,7 +15,7 @@ const parts: Record<string, number> = { chest: CHEST, waist: WAIST, shoulders: S
 const example = new URL('offer.example.json', import.meta.url)
 
 /** Reads the vendor's file. Collects every mistake, so one look is enough to fix them all. */
-export function readOffer(json: string): { offer: Offer; size: string } {
+export function readOffer(json: string): { offer: Offer; size: string; shop: string } {
   let given: any
   try { given = JSON.parse(json) } catch { throw new Refused('The offer file is not readable. Compare the commas, quotes and brackets with real/offer.example.json.') }
   const wrong: string[] = []
@@ -51,7 +51,7 @@ export function readOffer(json: string): { offer: Offer; size: string } {
   for (const key of Object.keys(given)) if (!['shop', 'item', 'size', 'price', 'body', 'garment'].includes(key)) wrong.push(`"${key}" is not known here. Is it a typing mistake?`)
   if (wrong.length) throw new Refused(`The offer file needs a correction. Nothing was sent.\n${wrong.map((w) => `  - ${w}`).join('\n')}`)
 
-  return { size, offer: {
+  return { size, shop, offer: {
     price: parseUnits(price.toFixed(2), 6),
     title: `${item[0].toUpperCase()}${item.slice(1)}, size ${size}`,
     pledge: `A new ${item} from ${shop} that matches the shop's chart for size ${size}. The garment itself measures: ${garment}. ${DEMONSTRATION}`,
@@ -64,7 +64,7 @@ if (import.meta.main) await command(async (net, [path]) => {
   const file = path ? resolve(path) : new URL('offer.json', import.meta.url)
   let json = ''
   try { json = readFileSync(file, 'utf8') } catch { throw new Refused(`There is no offer file at ${path ?? 'real/offer.json'}. Copy real/offer.example.json to real/offer.json and put the vendor's numbers in.`) }
-  const { offer, size } = readOffer(json)
+  const { offer, size, shop } = readOffer(json)
   if (!net.practice && isDeepStrictEqual(JSON.parse(json).shop, JSON.parse(readFileSync(example, 'utf8')).shop)) throw new Refused("This is still the made-up example. Put the vendor's own shop name and numbers in real/offer.json.")
 
   const s = net.stillwater()
@@ -74,7 +74,7 @@ if (import.meta.main) await command(async (net, [path]) => {
   const at = posted.findIndex((t) => t.shop === garment && t.price === offer.price && t.title === offer.title && t.pledge === offer.pledge)
   const remember = (termsId: number) => {
     const d = net.deployed()
-    net.save(net.deploymentFile, { ...d, offers: { ...d.offers, 'linen-house': { ...d.offers['linen-house'], [size]: termsId } } })
+    net.save(net.deploymentFile, { ...d, names: { ...d.names, 'linen-house': shop }, offers: { ...d.offers, 'linen-house': { ...d.offers['linen-house'], [size]: termsId } } })
   }
   if (at >= 0) { remember(at); return console.log(`Already done. This is offer ${at}: ${offer.title}, ${usdc(offer.price)}.`) }
 

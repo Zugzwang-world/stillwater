@@ -7,11 +7,11 @@ export type Turn = Anthropic.Beta.BetaMessageParam
 
 let client: Anthropic | undefined // made at the first call, so that loading this file needs no key
 
-export async function askClaude(system: string, messages: Turn[], tools?: Anthropic.Tool[]) {
+export async function askClaude(system: string, messages: Turn[], { tools, format }: { tools?: Anthropic.Tool[]; format?: Anthropic.Beta.BetaJSONOutputFormat } = {}) {
   client ??= new Anthropic({ timeout: 90_000, maxRetries: 3 })
   // This object is the whole request. The app shows it as the log, so nothing is added after this line.
   const sent = {
-    model: MODEL, max_tokens: 8000, output_config: { effort: EFFORT },
+    model: MODEL, max_tokens: 8000, output_config: { effort: EFFORT, ...(format && { format }) },
     cache_control: { type: 'ephemeral' as const },
     fallbacks: 'default' as const, // if a safety check stops the answer by mistake, another Claude model tries
     system, ...(tools && { tools }), messages,

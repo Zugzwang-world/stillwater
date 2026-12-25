@@ -65,7 +65,7 @@ const page = (net: Net, shop: Shop, rules: Rules): RulesPage => ({
   shop: net.deployment.people.shops[shop.id],
   switches: Object.fromEntries(shop.asks.map((n) => [n, rules.switches[n] ?? 'never'])),
   // "Prove" allows this one exact question and no other, so a shop cannot close in on her number.
-  questions: choiceOf(shop, rules.choice).offer.asks.filter((q) => rules.switches[q.fact] === 'prove'),
+  questions: choiceOf(shop, rules.choice).offer.asks.filter((q) => (rules.switches[q.fact] ?? 'never') !== 'never'),
 })
 /** Her rules for a shop as the assistant hears them: a size at most, and never a number. */
 export const allowedNow = (net: Net, shop: Shop) => allowedWords(shop, page(net, shop, rulesFor(saved, shop)))
@@ -83,7 +83,11 @@ async function seal(net: Net, next: Saved, list: Shop['list']) {
   const { relayer } = net.deployment.people
   const at = placeOn(net, next, list)
   if (at !== undefined) { await net.s.reseal(relayer, at, vault, net.s[list]); return set(next) }
-  if (list === 'checkedList') await post('/practice/vouch', { seal: String(factsSeal(vault)) })
+  if (list === 'checkedList') {
+    // Simulated ID office. On the real network our own relayer plays it, and the screen says so.
+    if (net.deployment.network === 'practice') await post('/practice/vouch', { seal: String(factsSeal(vault)) })
+    else await net.s.checkedList.send(relayer, 'vouch', [factsSeal(vault)])
+  }
   const { entry } = await net.s.join(relayer, vault, net.s[list])
   set({ ...next, places: { ...next.places, [placeKey(net, list)]: entry } })
 }
@@ -113,6 +117,7 @@ export async function saveFacts(net: Net, changed: Record<number, number | undef
 
 /** An older vault can meet a new practice copy, which has never seen it. */
 export async function settleIn(net: Net) {
+  if (net.deployment.network !== 'practice') return // on the real network nothing is sent without a press of a button
   const v = withPages(net, saved)
   if (Object.keys(v.own.facts).length && placeOn(net, v, 'list') === undefined) await seal(net, v, 'list')
   if (Object.keys(v.card.facts).length && placeOn(net, getVault(), 'checkedList') === undefined) await seal(net, withPages(net, getVault()), 'checkedList')

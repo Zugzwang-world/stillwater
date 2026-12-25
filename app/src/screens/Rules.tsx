@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { facts, PIN } from '../facts.ts'
-import { inWords, type Net } from '../net.ts'
+import { inWords, post, type Net } from '../net.ts'
 import { ask, list, outcome, rangeOnly, type Asked } from '../orders.ts'
 import type { Shop } from '../shops.ts'
 import { choiceOf, factOf, fits, rulesFor, saveRules, useVault, words, type Rules, type Word } from '../vaultStore.ts'
@@ -27,6 +27,8 @@ export function RulesScreen({ net, shop, asked, onAsked }: { net: Net; shop: Sho
   })
   const [busy, setBusy] = useState<'' | 'save' | 'ask' | 'old'>('')
   const [note, setNote] = useState('')
+  const [says, setSays] = useState('')
+  const [heard, setHeard] = useState('')
   const [answer, setAnswer] = useState<{ good: boolean; text: string } | null>(null)
   const choice = choiceOf(shop, rules.choice)
   const changed = JSON.stringify(rules) !== JSON.stringify(saved) || !vault.rules[shop.id]
@@ -34,6 +36,15 @@ export function RulesScreen({ net, shop, asked, onAsked }: { net: Net; shop: Sho
   const missing = shop.asks.filter((n) => factOf(vault, n) === undefined)
   const flip = (n: number, to: Switch) => setRules((r) => ({ ...r, switches: { ...r.switches, [n]: to } }))
 
+  async function suggest() {
+    setBusy('ask'); setNote('')
+    try {
+      const s = await post('/api/suggest', { shopId: shop.id, says })
+      setRules((r) => ({ ...r, switches: s.switches, words: s.words }))
+      setHeard(s.note)
+    } catch (e) { setHeard(inWords(e)) }
+    setBusy('')
+  }
   async function save() {
     setBusy('save'); setNote(''); setAnswer(null)
     try { await saveRules(net, shop, rules); setNote('Saved. It counts from now on, and older answers have stopped working.') } catch (e) { setNote(inWords(e)) }
@@ -62,6 +73,12 @@ export function RulesScreen({ net, shop, asked, onAsked }: { net: Net; shop: Sho
       <h1>{shop.name}</h1>
       <p className="lead">{shop.what}. Choose what it may know. Only you can change this, and only here.</p>
       {missing.length > 0 && <p className="note bad">Your vault has no {missing.map((n) => facts[n].name.toLowerCase()).join(', ')} yet, so nothing can be proven.</p>}
+
+      <form className="say" onSubmit={(e) => { e.preventDefault(); if (says.trim()) void suggest() }}>
+        <input value={says} aria-label="Your rules in your own words" placeholder={shop.delivers ? 'Let this shop check my size, nothing else' : 'Let them check my age, nothing else'} onChange={(e) => setSays(e.target.value)} />
+        <button disabled={busy !== '' || !says.trim()}>Fill in</button>
+      </form>
+      <p className="note" role="status">{heard ? `${heard} Check the switches below, then save.` : 'Or set the switches yourself. What you type here goes to the AI, so leave out your numbers.'}</p>
 
       {shop.choices.length > 1 && (
         <fieldset>

@@ -7,9 +7,9 @@
   "deploy Verifier": 479811,
   "deploy Deal": 3636066,
   "postTerms": 656976,
-  "join": 823673,
+  "join": 823661,
   "approve": 55437,
-  "payWithProof": 431024,
+  "payWithProof": 431012,
   "pack": 37915,
   "openCase": 930345,
   "addEvidence": 86234,
@@ -23,7 +23,7 @@
  },
  "wallets": {
   "deployer": {
-   "gas": 10504037,
+   "gas": 10504025,
    "bytes": 34040,
    "count": 14
   },
@@ -33,7 +33,7 @@
    "count": 6
   },
   "customer": {
-   "gas": 3124467,
+   "gas": 3124383,
    "bytes": 2728,
    "count": 11
   }

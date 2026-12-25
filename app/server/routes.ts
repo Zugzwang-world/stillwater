@@ -3,13 +3,14 @@
 import { anaPrompt, anaTools } from './ana.ts'
 import { askClaude, plainError, type Turn } from './model.ts'
 import { shopPrompt } from './shop.ts'
+import { readSuggestion, suggestFormat, suggestPrompt, type Suggestion } from './suggest.ts'
 import { allAllowedWords, type AnaReply, type Block, type PostedOffer, type ShopReply } from '../src/assistant.ts'
 import { shops, type Shop } from '../src/shops.ts'
 
 const MOST_MESSAGES = 40
 const MOST_BYTES = 60_000
 
-export interface Answer { status: number; body: AnaReply | ShopReply | { error: string } }
+export interface Answer { status: number; body: AnaReply | ShopReply | Suggestion | { error: string } }
 
 class Refused extends Error {
   readonly status: number
@@ -20,7 +21,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 
 export async function handle(path: string, body: unknown): Promise<Answer> {
   try {
-    const route = path === '/api/ana' ? ana : path === '/api/shop' ? shop : null
+    const route = path === '/api/ana' ? ana : path === '/api/shop' ? shop : path === '/api/suggest' ? suggest : null
     if (!route) throw new Refused(404, 'There is nothing here.')
     if (!isObject(body)) throw new Refused(400, 'The request is not readable.')
     need(new TextEncoder().encode(JSON.stringify(body)).length <= MOST_BYTES, 'This conversation is too long. Please start a new one.', 413)
@@ -37,7 +38,7 @@ export async function handle(path: string, body: unknown): Promise<Answer> {
 async function ana(at: Shop, { allowed, messages }: Record<string, unknown>): Promise<AnaReply> {
   // This sentence goes into the prompt, so only one that the app itself writes for this shop gets in.
   if (typeof allowed !== 'string' || !allAllowedWords(at).has(allowed)) throw new Refused(400, 'The sentence about what Ana allows is not one the app writes.')
-  const { content, stop_reason, sent, ms } = await askClaude(anaPrompt(at.name, allowed), turns(messages, ANAS), anaTools)
+  const { content, stop_reason, sent, ms } = await askClaude(anaPrompt(at.name, allowed), turns(messages, ANAS), { tools: anaTools })
   return { content: content as unknown as Block[], stop_reason: stop_reason ?? 'none', sent, ms }
 }
 
@@ -46,6 +47,14 @@ async function shop(at: Shop, { offers, messages }: Record<string, unknown>): Pr
   const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n').trim()
   // A stopped answer may be half a sentence, and an empty one would break the next turn.
   return { text: stop_reason === 'end_turn' && text ? text : 'Sorry, we cannot answer that.', ms }
+}
+
+async function suggest(at: Shop, { says }: Record<string, unknown>): Promise<Suggestion> {
+  if (typeof says !== 'string' || !says.trim() || says.length > 500) throw new Refused(400, 'Please say it in one or two sentences.')
+  const { content, stop_reason } = await askClaude(suggestPrompt(at), [{ role: 'user', content: says }], { format: suggestFormat(at) })
+  const text = content.find((block) => block.type === 'text')
+  if (stop_reason !== 'end_turn' || text?.type !== 'text') throw new Refused(502, 'That did not work. Please set the switches by hand.')
+  return readSuggestion(at, text.text)
 }
 
 /** The offers go into the shop's prompt, so each is a number, one of its own choices and a price. */

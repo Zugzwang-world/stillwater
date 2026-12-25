@@ -44,6 +44,9 @@ const slots = Array.from({ length: FACTS }, (_, i) => i + 1)
 export const packQuestion = (asks: Ask[]) =>
   pack(asks.map((a) => pack([a.fact], 4) | (BigInt(a.low) << 4n) | (BigInt(a.high) << 24n)), 44)
 
+export const unpackQuestion = (packed: bigint): Ask[] => [0n, 1n, 2n, 3n].map((i) => (packed >> (44n * i)) & ((1n << 44n) - 1n))
+  .filter((q) => q).map((q) => ({ fact: Number(q & 15n), low: Number((q >> 4n) & 0xfffffn), high: Number(q >> 24n) }))
+
 const packedPage = (page: RulesPage) => {
   const asked = slots.map((n) => page.questions?.find((q) => q.fact === n))
   return {

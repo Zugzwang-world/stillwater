@@ -22,8 +22,8 @@ export interface ShopReply { text: string; ms: number }
 
 const BODY: Record<number, string> = { [CHEST]: 'chest', [WAIST]: 'waist', [SHOULDERS]: 'shoulders', [SLEEVE]: 'sleeves' }
 const listed = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0])
-const allows = (page: RulesPage | undefined, ask: Ask) => page?.switches[ask.fact] === 'prove' &&
-  Boolean(page.questions?.some((q) => q.fact === ask.fact && q.low === ask.low && q.high === ask.high))
+const allows = (page: RulesPage | undefined, ask: Ask) => (page?.switches[ask.fact] ?? 'never') !== 'never' &&
+  Boolean(page?.questions?.some((q) => q.fact === ask.fact && q.low === ask.low && q.high === ask.high))
 
 /** What Ana allows this shop, in the words its prompt uses. It names a choice, never a number from the vault. */
 export function allowedWords(shop: Shop, page?: RulesPage): string {

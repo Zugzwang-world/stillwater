@@ -3,13 +3,10 @@
 import { isAddressEqual } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { facts } from '../app/src/facts.ts'
-import { newSecret, vaultKey, type Ask, type Vault } from '../zk/vault.ts'
+import { newSecret, unpackQuestion, vaultKey, type Vault } from '../zk/vault.ts'
 import { Refused, addressOf, clock, command, orderNumber, usdc, usdcAbi } from './shared.ts'
 import { USDC } from '../practice/chain.ts'
 
-/** The questions as the contract holds them, so that the customer's rule allows exactly these. */
-const unpack = (packed: bigint): Ask[] => [0n, 1n, 2n, 3n].map((i) => (packed >> (44n * i)) & ((1n << 44n) - 1n))
-  .filter((q) => q).map((q) => ({ fact: Number(q & 15n), low: Number((q >> 4n) & 0xfffffn), high: Number(q >> 24n) }))
 /** An invented measurement, never right on the edge of the range. */
 const between = (low: number, high: number) => low + 1 + crypto.getRandomValues(new Uint32Array(1))[0] % (high - low - 1)
 
@@ -27,7 +24,7 @@ await command(async (net, words) => {
   const termsId = posted.findLastIndex((t) => isAddressEqual(t.shop, garment)) // the garment shop's newest offer
   if (termsId < 0) throw new Refused('The garment shop has no offer yet. Run offer first.')
   const terms = posted[termsId]
-  const asks = unpack(terms.asks)
+  const asks = unpackQuestion(terms.asks) // as the contract holds them, so the customer's rule allows exactly these
 
   const go = await net.plan('customer', [
     `the deployer wallet adds the customer's sealed vault to the list, if it is not there yet (the customer's own wallet never touches the list)`,
