@@ -45,7 +45,7 @@ template Unpack(parts, size) {
 //   1. The facts and the rules are the ones sealed in an entry on the shared list. It does not say which entry.
 //   2. The owner's rules page for THIS shop allows a proof about every fact the shop asks for.
 //   3. The shop asks exactly the question the owner allowed. Asking again with other limits gets nothing,
-//      so nobody can close in on a number with many small questions.
+//      so this shop cannot close in on a number with many small questions.
 //   4. Every fact asked for lies inside the shop's range, ends included.
 //   5. The one-time tag belongs to this owner and this order, so the answer cannot be used again.
 template Answer(FACTS, ASKS, PAGES_DEPTH, LIST_DEPTH) {
