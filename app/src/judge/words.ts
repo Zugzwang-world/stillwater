@@ -60,7 +60,7 @@ export const sources = {
 } as const
 export type Source = keyof typeof sources
 export const end = {
-  above: 'Web2 asks your AI to keep your secret.', below: 'We never gave it the secret.',
+  above: 'Ordinary agents are asked to keep your secret.', below: 'We never gave ours the secret.',
   links: [['#/layers', 'Open the architecture'], [REPO, 'Read the code'], ['#/attack', 'See how we attacked it'], ['#/impact', 'What changed']] as [string, string][],
   again: 'Watch again', drive: 'Drive it yourself',
 }
