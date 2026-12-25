@@ -63,6 +63,7 @@ function onward(by: number) {
 export type Tour = ReturnType<typeof tour>
 function tour(mine: number, stage: Stage) {
   const alive = () => { if (mine !== round) throw new Stopped() }
+  stage.window.document.documentElement.classList.toggle('shown', get().present) // larger words, see stage.ts
   /** Waits, and the wait stands still while the judge drives or reads. */
   const beat = async (ms: number) => {
     let left = ms

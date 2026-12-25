@@ -36,6 +36,8 @@ quiet.textContent += `\n.in-guide .tally p[data-hint]::after { content: ', 1 hin
 .in-guide:not(.driving) .counts :is(caption, tbody th span, .unasked) { display: none }
 .in-guide:not(.driving) .try textarea::placeholder { color: var(--ink) }`
 quiet.textContent += `\n/* the guide has its own keys */\n.in-guide:not(.driving) .walk-keys { display: none }
+/* a walkthrough that is shown to a room */
+.shown .walk-say { font-size: clamp(30px, 3.6vw, 62px) } .shown .walk-real { font-size: clamp(19px, 1.7vw, 30px) }
 /* no menu stands above the phones here, so they take its room */
 .in-guide .p-main { top: 24px !important } @media (max-width: 899px) { .in-guide .p-main { top: 8px !important } }`
 document.head.append(quiet)

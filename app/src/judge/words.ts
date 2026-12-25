@@ -40,7 +40,7 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 export const start = {
   title: 'See it all work in three minutes.',
   go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
-  present: 'Present it, step by step',
+  present: 'Present it, step by step (P)',
   proto: 'A working prototype, on a practice chain.', use: 'Use it yourself',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }
