@@ -4,7 +4,6 @@ import type { Guide } from './drive.ts'
 import { mustAccept, money, wrongFacts, type Flow } from './flow.ts'
 import { outcome } from '../orders.ts'
 
-const usd = (f: Flow) => money(f.order?.order.amount)
 export const isShirt = (f: Flow) => f.shop.delivers
 /** "shirt", or whatever the vendor sells. */
 export const goods = () => vendor.item.split(' ').at(-1)!
@@ -28,7 +27,9 @@ export const rulingWords = (f: Flow) => {
 }
 
 export function title(f: Flow): string {
-  const { shop, order, step } = f
+  const { shop, step } = f
+  // Until the coin has landed and the votes have fallen, the headline waits.
+  const order = f.order, state = f.paying ? (step === 'court' ? 3 : f.packed ? 2 : 1) : order?.order.state
   if (step === 'facts') return 'Your facts live below the surface.'
   if (step === 'rules') return `How much may ${shop.name} know?`
   if (step === 'buy') return f.order ? 'Your AI did the talking.' : 'Your AI does the talking.'
@@ -37,13 +38,13 @@ export function title(f: Flow): string {
     return isShirt(f) ? 'It fits. The shop saw no number.' : 'Old enough. The club saw no birthday.'
   }
   if (step === 'parcel') {
-    if (order?.order.state === 4) return ending(f)
-    if (order?.order.state === 2 || order?.order.state === 3) return isShirt(f) ? (f.packed === 'mismatch' ? 'It arrived. The tape disagrees.' : 'The parcel is here.') : f.packed === 'mismatch' ? 'You have a ticket. The door stays shut.' : 'You have your ticket.'
+    if (state === 4) return ending(f)
+    if (state === 2 || state === 3) return isShirt(f) ? (f.packed === 'mismatch' ? 'It arrived. The tape disagrees.' : 'The parcel is here.') : f.packed === 'mismatch' ? 'You have a ticket. The door stays shut.' : 'You have your ticket.'
     return isShirt(f) ? 'Now you are the shop. What do you pack?' : 'Now you are the club. What do you do?'
   }
   if (step === 'court') {
-    if (order?.order.state === 4) return ending(f)
-    if (order?.ruling !== undefined) return rulingWords(f)
+    if (state === 4) return ending(f)
+    if (order?.ruling !== undefined && f.busy !== 'voting') return rulingWords(f)
     return isShirt(f) ? `The ${goods()} gets measured, not the person.` : 'The promise gets weighed, not the person.'
   }
   return 'What each side knows now.'
@@ -100,8 +101,9 @@ export function guide(f: Flow): [line: string, at?: Guide] {
     if (f.phase === 'rising') return ['Your device makes a proof.']
     if (f.phase === 'ring') return ['The contract checks the proof.', 'contract']
     if (f.cheats.length) return ['Refused by the contract. Try another, or go on.', 'next']
-    return [order?.order.state === 4 ? 'This proof is on the contract. Look inside.' : `The contract holds ${usd(f)}. Look inside, or go on.`, 'next']
+    return [order?.order.state === 4 ? 'This proof is on the contract. Look inside.' : 'The contract keeps the money for now. Look inside.', 'next']
   }
+  if (f.paying) return ['The contract moves the money.']
   if (step === 'parcel') {
     if (f.busy === 'packing') return [isShirt(f) ? 'The parcel is on its way.' : 'The ticket is on its way.']
     if (f.busy === 'waiting') return ['Three days go by.']

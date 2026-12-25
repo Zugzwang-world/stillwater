@@ -35,7 +35,7 @@ type Spots = Partial<Record<Actor, [x: number, s: number]>>
 type Stage = StepId | 'paid'
 export const stage = (f: Flow): Stage => (f.step === 'parcel' && f.order?.order.state === 4 ? 'paid' : f.step)
 type Table = Record<Stage, { line: number } & Spots>
-const parcel = { line: .64, contract: [.145, .84], shop: [.85, .86] } as { line: number } & Spots
+const parcel = { line: .64, contract: [.145, .84], agent: [.245, .8], shop: [.85, .86] } as { line: number } & Spots
 /** A window 900 px high, and under it a laptop with little room, 700. */
 const wide: Table = {
   facts: { line: .3, shop: [.84, .5] },
@@ -43,17 +43,17 @@ const wide: Table = {
   buy: { line: .62, agent: [.21, 1.14], shop: [.77, 1.04] },
   proof: { line: .6, agent: [.15, .92], contract: [.5, 1.32], shop: [.85, .86] },
   parcel, paid: parcel,
-  court: { line: .66, contract: [.145, .84], court: [.5, 1.42], shop: [.86, .72] },
+  court: { line: .66, contract: [.145, .84], agent: [.3, .84], court: [.5, 1.42], shop: [.86, .72] },
   end: { line: .54, agent: [.13, .98], shop: [.36, .74], court: [.62, .95], contract: [.86, .84] },
 }
-const parcelLow = { line: .64, contract: [.145, .84], shop: [.85, .86] } as { line: number } & Spots
+const parcelLow = { line: .64, contract: [.145, .84], agent: [.245, .8], shop: [.85, .86] } as { line: number } & Spots
 const wideLow: Table = {
   facts: { line: .3, shop: [.84, .4] },
   rules: { line: .46, shop: [.82, .84] },
   buy: { line: .62, agent: [.21, 1.1], shop: [.78, 1] },
   proof: { line: .52, agent: [.15, .86], contract: [.5, 1], shop: [.85, .76] },
   parcel: parcelLow, paid: parcelLow,
-  court: { line: .62, contract: [.145, .84], court: [.5, 1.34], shop: [.86, .72] },
+  court: { line: .62, contract: [.145, .84], agent: [.3, .84], court: [.5, 1.34], shop: [.86, .72] },
   end: { line: .5, agent: [.13, .82], shop: [.36, .64], court: [.62, .8], contract: [.86, .74] },
 }
 /** A phone with nothing around the page, 844 px high, and a phone with its browser bars, 640. */
@@ -62,18 +62,18 @@ const phone: Table = {
   rules: { line: .475 },
   buy: { line: .56, agent: [.17, .66], shop: [.68, .62] },
   proof: { line: .5, contract: [.5, .98] },
-  parcel: { line: .54 }, paid: { line: .54, contract: [.17, .38], shop: [.83, .3] },
-  court: { line: .56, contract: [.17, .36], court: [.5, .86], shop: [.86, .26] },
-  end: { line: .47, agent: [.13, .5], shop: [.375, .25], court: [.63, .34], contract: [.87, .3] },
+  parcel: { line: .54 }, paid: { line: .54, contract: [.13, .32], agent: [.33, .46], shop: [.9, .24] },
+  court: { line: .56, contract: [.13, .32], agent: [.325, .48], court: [.61, .64], shop: [.9, .22] },
+  end: { line: .47, agent: [.13, .46], shop: [.375, .25], court: [.63, .34], contract: [.87, .3] },
 }
 const short: Table = {
   facts: { line: .27, shop: [.82, .3] },
   rules: { line: .457 },
   buy: { line: .56, agent: [.17, .56], shop: [.68, .5] },
   proof: { line: .53, contract: [.5, .72] },
-  parcel: { line: .55 }, paid: { line: .55, contract: [.17, .38], shop: [.83, .3] },
-  court: { line: .57, contract: [.16, .32], court: [.5, .7], shop: [.86, .24] },
-  end: { line: .5, agent: [.13, .46], shop: [.375, .24], court: [.63, .32], contract: [.87, .28] },
+  parcel: { line: .55 }, paid: { line: .55, contract: [.13, .3], agent: [.33, .42], shop: [.9, .24] },
+  court: { line: .57, contract: [.13, .3], agent: [.325, .42], court: [.61, .6], shop: [.9, .22] },
+  end: { line: .5, agent: [.13, .4], shop: [.375, .24], court: [.63, .32], contract: [.87, .28] },
 }
 export const isPhone = (z: Size) => z.w < 900
 /** A length between the low and the high screen, on a phone or on a laptop. */
@@ -90,7 +90,12 @@ export function spot(z: Size, step: Stage, who: Actor): Spot {
   return { x: x * z.w, s: (small ? between(z, small[1], s) : s) * (isPhone(z) ? 1 : Math.min(1.12, Math.max(.72, z.h / 900))), on: Boolean(at) }
 }
 
-export interface Place { x: number; y: number; size: number; flip?: boolean; dim?: boolean; off?: boolean }
+/** How far her agent goes along the water towards the shop while the two talk. */
+export const reach = (z: Size) => (isPhone(z) ? 48 : 120)
+/** Where proven facts touch the surface, one after the other, and where their rings join. */
+export const touchAt = (z: Size, i: number, n: number) => z.w * (isPhone(z) ? .32 + (i - (n - 1) / 2) * .15 : .36 + (i - (n - 1) / 2) * .066)
+
+export interface Place { x: number; y: number; size: number; flip?: boolean; dim?: boolean; off?: boolean; after?: number }
 /** The part of the water that is free for the scene: above the dock with the guide and the buttons. */
 export const floor = (z: Size) => z.h - (isPhone(z) ? 142 : 116)
 
@@ -115,7 +120,7 @@ export function depths(z: Size) {
 export function column(z: Size, shop: Shop, id: FishId): { x: number; w: number } {
   const ids = [...movable(shop), PIN]
   const p = isPhone(z)
-  const from = p ? 12 : side(z) + 92, to = p ? z.w - 12 : z.w * .63
+  const from = p ? 12 : side(z) + 200, to = p ? z.w - 12 : z.w * .645
   const w = Math.min(p ? 96 : 150, (to - from) / ids.length)
   const i = ids.indexOf(id)
   return { x: from + ((to - from) - w * ids.length) * (p ? .5 : 0) + w * (i + .5), w }
@@ -135,9 +140,9 @@ export function fishAt(z: Size, f: Flow, id: FishId): Place {
   const asked = f.shop.asks.indexOf(id as number)
   const proven = asked >= 0 && depthOf(f, id) === 'prove'
   if (f.step === 'proof' && proven && f.phase !== 'held') {
-    // The proven ones rise together and touch the surface from below, under the contract.
-    const n = f.shop.asks.length
-    return { x: z.w * .5 + (asked - (n - 1) / 2) * (p ? 74 : 122), y: line + (p ? 24 : 38) + Math.abs(asked - (n - 1) / 2) * (p ? 8 : 16), size: p ? 70 : 112 }
+    // The proven ones rise one by one and touch the surface from below, on the way to the contract.
+    const size = p ? 56 : Math.min(96, z.w * .062)
+    return { x: touchAt(z, asked, f.shop.asks.length), y: line + size * .27 + 8, size, after: f.phase === 'rising' ? asked : 0 }
   }
   if (f.step === 'end') {
     if (depthOf(f, id) === 'share') { // she shared this one, so it is with the shop
@@ -158,13 +163,15 @@ export interface CoinPlace { x: number; y: number; size: number; half?: boolean;
 export function coinsAt(z: Size, f: Flow): [CoinPlace, CoinPlace] {
   const line = lineY(z, f.step), p = isPhone(z)
   const c = spot(z, stage(f), 'contract'), s = spot(z, stage(f), 'shop')
-  const hers = { x: p ? z.w * .5 : z.w * .36, y: line + (p ? (f.step === 'court' ? 112 : 60) : 90), size: p ? 54 : 84 }
+  // Hers lands above the hand that she holds out.
+  const a = spot(z, stage(f), 'agent'), k = a.s * 200 / 172, big = p ? 46 : 72
+  const hers = { x: a.x + 34 * k + big * .28, y: line - 136 * k - big * .5, size: big }
   const inside = { x: c.x, y: line - 79 * c.s, size: 50 * c.s }
   const sold = { x: s.x, y: line - 96 * s.s, size: p ? 46 : 72 }
   const o = f.order
   if (!o || f.step === 'end') return [{ ...(f.step === 'end' ? inside : hers), on: false }, { ...inside, on: false }]
   if (f.step === 'proof' || f.step === 'parcel' || f.step === 'court') {
-    if (o.order.state !== 4 || !o.ending) return [{ ...inside, on: f.phase === 'held' && c.on }, { ...inside, on: false }]
+    if (o.order.state !== 4 || !o.ending || f.paying === 'ready') return [{ ...inside, on: f.phase === 'held' && c.on }, { ...inside, on: false }]
     const { toBuyer, toShop } = o.ending
     if (toBuyer && toShop) return [{ ...hers, half: true, on: true }, { ...sold, half: true, on: true }]
     return [{ ...(toBuyer ? hers : sold), on: true }, { ...inside, on: false }]

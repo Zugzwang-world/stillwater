@@ -13,7 +13,7 @@ import {
   accept, again, approve, arrived, buy, cheat, chooseSize, decline, fillAna, goTo, juror, money, mustAccept, openCase, openSheet, otherSize, pack, refund, refusedBecause, saveRules, say, sayRules,
   seal, setSwitch, setWord, starter, startFresh, toCourt, toParcel, typeFact, typeStatement, typeWord, waitForFinalRuling, waitThreeDays, wrongFacts, type Cheat, type Flow, type Packing,
 } from './flow.ts'
-import { column, depthOf, depths, factCell, fishName, floor, isPhone, lineY, movable, school, shortName, side, spot, tall, type FishId, type Size } from './layout.ts'
+import { column, depthOf, depths, factCell, fishName, floor, isPhone, lineY, movable, reach, school, shortName, side, spot, tall, type FishId, type Size } from './layout.ts'
 import { complaint, ending, goods, isShirt, measured, needsDelivery, title, why } from './words.ts'
 
 export function B({ go, at, kind = '', off, children }: { go: () => unknown; at?: Guide; kind?: string; off?: boolean; children: ReactNode }) {
@@ -76,19 +76,21 @@ function Rules({ f, z }: P) {
   const send = (words: string) => { setSays(words); if (words.trim()) void sayRules(words.trim()) }
   const ids: FishId[] = [...movable(shop), PIN]
   const set = (id: FishId, to: 'never' | 'prove' | 'share') => (typeof id === 'number' ? setSwitch(id, to) : setWord(id, to === 'share' ? 'share' : 'never'))
+  const kept = needsDelivery(f) ? outcome(shop, { ...rules, words: { name: 'share', address: 'share' } }).not : not
+  const later = (['name', 'address'] as const).filter((w) => rules.words[w] !== 'share').map((w) => `your ${w}`)
   const gap = phone ? tall(z, 68, 74) : 96
   const line = lineY(z, 'rules')
   return (
     <>
       <form className="s-say" data-guide="say-rules" onSubmit={(e: FormEvent) => { e.preventDefault(); send(says) }}>
-        <input value={says} aria-label="Your rule in your own words" maxLength={300} onChange={(e) => setSays(e.target.value)} disabled={f.busy !== ''} />
+        <textarea rows={phone ? 2 : 1} value={says} aria-label="Your rule in your own words" maxLength={300} onChange={(e) => setSays(e.target.value.replace(/\n/g, ' '))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (!f.busy) send(says) } }} disabled={f.busy !== ''} />
         <button className="btn" disabled={f.busy !== '' || !says.trim()}>{f.busy === 'reading' ? 'Reading' : 'Set it'}</button>
-        {taps.filter((t) => t !== says).slice(0, 1).map((t) => <button key={t} type="button" className="s-quiet" disabled={f.busy !== ''} onClick={() => send(t)}>{t}</button>)}
+        {!phone && taps.filter((t) => t !== says).slice(0, 1).map((t) => <button key={t} type="button" className="s-quiet" disabled={f.busy !== ''} onClick={() => send(t)}>{t}</button>)}
         {f.heard && <Recorded f={f} />}
       </form>
 
       {shop.choices.length > 1 && (
-        <div className="s-sizes" role="radiogroup" aria-label="Size it may check" data-guide="sizes" style={phone ? { top: tall(z, 184, 226) } : { left: z.w * .67, width: z.w * .3, top: line + 34 }}>
+        <div className="s-sizes" role="radiogroup" aria-label="Size it may check" data-guide="sizes" style={phone ? { top: tall(z, 180, 196) } : { left: z.w * .67, width: z.w * .3, top: line + 34 }}>
           {shop.choices.map((c, i) => (
             <button key={c.key} type="button" role="radio" data-guide={`size-${c.key}`} aria-checked={rules.choice === c.key} aria-label={`${c.name}${fits(vault, shop, c) ? ', fits you' : ''}`} tabIndex={rules.choice === c.key ? 0 : -1} disabled={f.busy !== ''}
               onClick={() => chooseSize(c.key)} onKeyDown={(e) => arrows(e, shop.choices.length, i, (n) => chooseSize(shop.choices[n].key))}>
@@ -99,7 +101,7 @@ function Rules({ f, z }: P) {
       )}
 
       <div data-guide="depths">
-        {levels.map(([key, name, what]) => <p key={key} className="s-level" data-level={key} style={at(phone ? 12 : side(z), d[key] - (phone ? tall(z, 35, 42) : 24))}><b>{name}</b> <span>{what}</span></p>)}
+        {levels.map(([key, name, what]) => <p key={key} className="s-level" data-level={key} style={at(phone ? 12 : side(z), d[key] - (phone ? tall(z, 35, 42) : 13))}><b>{name}</b> <span>{what}</span></p>)}
         {ids.map((id) => {
           const { x, w } = column(z, shop, id)
           const now = depthOf(f, id)
@@ -119,7 +121,8 @@ function Rules({ f, z }: P) {
 
       <div className="s-learns" data-guide="learns" aria-live="polite" style={phone ? { top: floor(z) - tall(z, 60, 74) } : { left: z.w * .67, width: z.w * .3, top: line + 164 }}>
         <p><b>{shop.name} will learn</b> {learns.length ? list(learns) : 'nothing about you'}</p>
-        <p><b>It will not learn</b> {not}</p>
+        {needsDelivery(f) && <p><b>Only if you approve</b> {list(later)}</p>}
+        <p><b>It will not learn</b> {kept}</p>
         {f.place === 'club' && f.practice && <p className="s-small">A simulated ID office vouches for the birthday.</p>}
       </div>
     </>
@@ -156,6 +159,7 @@ function Buy({ f, z, net }: P & { net: Net }) {
   const last = lines.at(-1)
   const line = lineY(z, 'buy'), phone = isPhone(z)
   const a = spot(z, 'buy', 'agent'), s = spot(z, 'buy', 'shop')
+  const her = a.x + (f.busy === 'talking' ? reach(z) : 0) // her agent, in the water
   const talking = chat.working && !chat.approval
   const hers = [...lines].reverse().find(isAgents)
   const theirs = [...lines].reverse().find((l) => l.who === 'shop')
@@ -167,10 +171,10 @@ function Buy({ f, z, net }: P & { net: Net }) {
   return (
     <>
       <div className="s-talk" data-guide="talk" aria-live="polite">
-        {(phone ? !approval && !shopNext && isAgents(last) || talking && !shopNext : hers || talking) && <Bubble who="agent" x={phone ? 16 : a.x - 60} y={line - 212 * a.s} w={phone ? z.w * .62 : 330} text={hers?.text} wait={talking && !shopNext && !(last && isAgents(last))} />}
+        {!approval && (phone ? !shopNext && isAgents(last) || talking && !shopNext : hers || talking) && <Bubble who="agent" x={her + 44 * a.s} y={line + 196 * a.s} w={phone ? z.w - 14 - her - 44 * a.s : 340} text={hers?.text} wait={talking && !shopNext && !(last && isAgents(last))} />}
         {(phone ? !approval && (shopNext || last?.who === 'shop' && !talking) : theirs || shopNext) && <Bubble who="shop" right x={phone ? z.w - 16 : Math.min(z.w - side(z), s.x + 190)} y={line - (phone ? 338 : 330) * s.s} w={phone ? z.w * .66 : 360} text={theirs?.text} wait={shopNext} />}
-        {talking && lines.length > 0 && <span key={lines.length} className="s-note" data-back={!shopNext || undefined} style={{ '--from': `${a.x + 60 * a.s}px`, '--to': `${s.x - 190 * s.s}px`, '--y': `${line - (phone ? 40 : 90)}px` } as object} aria-hidden="true" />}
-        {lines.length > 0 && !approval && <p className="s-all" style={{ top: line + 24 }}><button type="button" className="s-quiet" onClick={() => openSheet('talk')}>Read every word</button> <Recorded f={f} /></p>}
+        {talking && lines.length > 0 && <span key={lines.length} className="s-note" data-back={!shopNext || undefined} style={{ '--from': `${a.x + reach(z) + 20}px`, '--to': `${s.x - 190 * s.s}px`, '--y': `${line - 20}px` } as object} aria-hidden="true" />}
+        {lines.length > 0 && !approval && <p className="s-all" style={{ top: phone ? line + 204 * a.s : line + 30 }}><button type="button" className="s-quiet" onClick={() => openSheet('talk')}>Read every word</button> <Recorded f={f} /></p>}
       </div>
       {approval && (
         <section className="s-approve" data-guide="approval" aria-label="Your approval">
@@ -218,7 +222,7 @@ function Proof({ f, z }: P) {
   const top = phone ? { top: line + tall(z, 72, 122) } : { top: line + tall(z, 134, 168) }
   return (
     <>
-      {f.asked && f.phase !== 'rising' && !(phone && (trying || f.cheats.length > 0)) && <p className="s-time" data-guide="proof-time" style={{ top: line + (phone ? tall(z, 42, 84) : tall(z, 88, 112)) }}>Proved in {(f.asked.ms / 1000).toFixed(1)} s, on this device</p>}
+      {f.asked && held && !(phone && (trying || f.cheats.length > 0)) && <p className="s-time" data-guide="proof-time" style={{ top: line + (phone ? tall(z, 42, 84) : tall(z, 88, 112)) }}>Proved in {(f.asked.ms / 1000).toFixed(1)} s, on this device</p>}
       {held && (trying || f.cheats.length > 0 || f.busy === 'testing' ? <Cheats f={f} top={phone ? { bottom: 150 } : top} back={() => setTrying(false)} /> : (
         <div className="s-doors" style={top}>
           <B kind="plain" at="received" go={() => openSheet('received')}>What the {isShirt(f) ? 'shop' : 'club'} received</B>
@@ -285,7 +289,7 @@ function ParcelStep({ f, z }: P) {
       </>
     )
   }
-  const picture = isShirt(f) ? <Shirt size={phone ? 150 : 230} mark={f.packed === 'wrong size' ? wrong?.key : key} cut={f.packed === 'mismatch' ? .84 : 1} tape={f.packed === 'wrong size' ? undefined : `${m.tape}`} bad={f.packed === 'mismatch'} /> : <Ticket size={phone ? 180 : 260} />
+  const picture = isShirt(f) ? <Shirt size={phone ? 150 : 230} mark={f.packed === 'wrong size' ? wrong?.key : key} cut={f.packed === 'mismatch' ? .84 : 1} tape={f.packed === 'wrong size' ? undefined : `${m.tape}`} bad={f.packed === 'mismatch'} wrong={f.packed === 'mismatch'} /> : <Ticket size={phone ? 180 : 260} />
   return (
     <>
       {moving && <span className="s-parcel" style={{ '--from': `${spot(z, 'parcel', 'shop').x - 40}px`, '--to': `${z.w / 2}px`, '--y': `${line}px` } as object} aria-hidden="true">{isShirt(f) ? <Parcel size={phone ? 74 : 110} /> : <Ticket size={phone ? 90 : 130} />}</span>}
@@ -295,7 +299,7 @@ function ParcelStep({ f, z }: P) {
         </div>
       )}
       {f.busy === 'waiting' && <Passing words={['Day 1', 'Day 2', 'Day 3']} top={line + 40} />}
-      {state === 4 && !f.busy && <p className="s-why" style={{ top: line + (phone ? 100 : 140) }}>{why(f)}</p>}
+      {state === 4 && !f.paying && !f.busy && <p className="s-why" style={{ top: line + (phone ? 100 : 140) }}>{why(f)}</p>}
       {state === 2 && !f.busy && (
         <p className="s-else" style={{ top: line + (phone ? 40 : 60) }}>
           {f.packed === 'mismatch' ? <B kind="quiet" at="arrived" go={arrived}>{isShirt(f) ? 'Keep it, all good' : 'I got in, all good'}</B> : <B kind="quiet" at="to-court" go={toCourt}>Something is wrong</B>}
@@ -324,13 +328,14 @@ function Court({ f, z }: P) {
   const o = f.order!
   const state = o.order.state
   const m = measured(f)
-  const high = (phone ? 236 : 212) * spot(z, 'court', 'court').s + (phone ? 44 : 0)
+  const court = spot(z, 'court', 'court'), voted = o.ruling !== undefined
+  const high = (phone ? 236 : 212) * court.s + (phone ? 44 : 0)
   useEffect(() => { if (state === 2 && !f.statement) typeStatement(complaint(f)) }, [state])
   return (
     <>
       {isShirt(f) && <>
-        <p className="s-weigh" data-bad={f.packed === 'mismatch' || undefined} style={at(z.w * .5 - (phone ? 18 : 232), line - high)}><b>{m.tape} cm</b>on the tape</p>
-        <p className="s-weigh right" style={at(z.w * .5 + (phone ? 18 : 232), line - high)}><b>{m.chart}</b>on the chart</p>
+        <p className="s-weigh" data-bad={f.packed === 'mismatch' || undefined} style={at(court.x - (phone ? 18 : 232), line - high)}><b>{m.tape} cm</b>on the tape</p>
+        <p className="s-weigh right" style={at(court.x + (phone ? 18 : 232), line - high)}><b>{m.chart}</b>on the chart</p>
       </>}
       {state === 2 && (
         <form className="s-case" style={{ top: line + (phone ? 20 : tall(z, 28, 46)) }} onSubmit={(e) => { e.preventDefault(); void openCase() }}>
@@ -340,7 +345,7 @@ function Court({ f, z }: P) {
       )}
       {(state === 3 || (state === 4 && o.ruling !== undefined)) && (
         <div className="s-jury" data-guide="jurors" style={{ top: line + (phone ? 20 : 34) }}>
-          <p className="s-small">{f.practice ? 'Simulated jurors, in the real contracts of Kleros' : `Case ${o.order.disputeId} at Kleros`}</p>
+          <p className="s-small" style={phone ? { translate: `${court.x - z.w / 2}px 0`, maxWidth: 206 } : undefined}>{f.practice ? 'Simulated jurors, in the real contracts of Kleros' : `Case ${o.order.disputeId} at Kleros`}</p>
           {o.ruling === undefined && f.practice && <>
             <p className="s-question">{o.terms.jurorQuestion}</p>
             <div className="s-row">
@@ -349,11 +354,10 @@ function Court({ f, z }: P) {
               <B kind="plain" at="juror-refuse" off={f.busy !== ''} go={() => juror('refuse')}>Refuse to rule</B>
             </div>
           </>}
-          {f.busy !== 'waiting' && <B kind="quiet" at="case-text" go={() => openSheet('case')}>What the jurors read</B>}
+          {f.busy !== 'waiting' && (state === 4 ? !f.paying : !voted) && <B kind="quiet" at="case-text" go={() => openSheet('case')}>What the jurors read</B>}
           {f.busy === 'waiting' && <Passing words={['12 hours', '24 hours', '37 hours']} top={64} />}
         </div>
       )}
-      {state === 4 && !(phone && z.h < 780) && <p className="s-why" style={{ top: line + (phone ? 160 : tall(z, 122, 160)) }}>{why(f)}</p>}
     </>
   )
 }
@@ -388,7 +392,8 @@ function End({ f, z }: P) {
   return (
     <div data-guide="end">
       <p className="s-money"><b>{ending(f)}</b> {why(f)}</p>
-      {knows.map(([who, name, what]) => <p key={who} className="s-knows" style={{ ...at(spot(z, 'end', who).x, line + (phone ? 16 : 26)), width: phone ? z.w * .245 : 240 }}><b>{name}</b>{what}</p>)}
+      {knows.map(([who, name, what]) => <p key={who} className="s-knows" data-who={who} style={who !== 'agent' ? { ...at(spot(z, 'end', who).x, line + (phone ? 16 : 26)), width: phone ? z.w * .245 : 240 }
+        : phone ? { ...at(spot(z, 'end', who).x, line + 200 * spot(z, 'end', who).s + 2), width: z.w * .245 } : { ...at(spot(z, 'end', who).x + 40 * spot(z, 'end', who).s, line + 40), width: 130 }}><b>{name}</b>{what}</p>)}
       <p className="s-nobody" style={{ top: phone ? Math.max(line + (z.w < 380 ? 102 : 96), floor(z) - 112) : floor(z) - tall(z, 124, 148) }}>{f.place === 'club' ? `${f.shop.name} got none of these.` : 'Nobody got these.'}</p>
     </div>
   )

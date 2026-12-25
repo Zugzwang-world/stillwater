@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useRoute } from '../App.tsx'
 import { Dragonfly } from './art.tsx'
-import { canOpen, enter, goTo, retry, setSwitch, setWord, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
+import { canOpen, enter, goTo, retry, setSwitch, setWord, skipProof, startFresh, STEPS, useFlow, type Flow, type StepId } from './flow.ts'
 import { depthOf, depths, useSize, type FishId, type Size } from './layout.ts'
 import { Scene, type Grab } from './Scene.tsx'
 import { Sheets } from './Sheets.tsx'
@@ -25,8 +25,8 @@ export default function ShopPage() {
   const [ref, z] = useSize<HTMLDivElement>()
   const [grab, pick] = useDrag(f, z)
   return (
-    <main className="shop" data-place={f.place} data-step={f.step} data-phase={f.phase || undefined} data-busy={f.busy || undefined} data-order={f.order && `${f.order.id}/${f.order.order.state}`}>
-      <div className="s-stage" ref={ref}>
+    <main className="shop" data-place={f.place} data-step={f.step} data-phase={f.phase || undefined} data-busy={f.busy || undefined} data-paying={f.paying || undefined} data-order={f.order && `${f.order.id}/${f.order.order.state}`}>
+      <div className="s-stage" ref={ref} onClick={skipProof}>
         <Scene f={f} z={z} grab={grab} onGrab={pick} />
         <Rail f={f} />
         <Title f={f} z={z} />

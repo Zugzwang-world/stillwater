@@ -61,6 +61,8 @@ export interface Flow {
   order?: OrderView
   packed?: Packing
   statement: string
+  paying: '' | 'ready' | 'flying' // the contract has decided, and the coin is on its way
+  hurry: boolean // a tap during the proof: no more pauses
   accepted: ('buyer' | 'shop')[] // after a refusal both sides have to accept
   sheet?: Sheet
 }
@@ -84,7 +86,7 @@ function start(place: Place): Flow {
     place, shop, net: null, practice: true, step: 'facts', done: [], busy: '', error: '', way: '',
     typed: typedNow(), words: { ...v.words }, sealed: hasFacts(),
     rules: v.rules[shop.id] ?? { ...noRules(shop), choice: best.key }, rulesSaved: Boolean(v.rules[shop.id]), heard: '', recorded: false,
-    lines: [], sent: [], phase: '', old: '', cheats: [], statement: '', accepted: [],
+    lines: [], sent: [], phase: '', old: '', cheats: [], statement: '', paying: '', hurry: false, accepted: [],
   }
 }
 let flow: Flow = start('shirt')
@@ -113,6 +115,12 @@ export const drive = {
 export const useFlow = () => useSyncExternalStore(drive.subscribe, drive.get)
 
 const beat = (ms: number) => new Promise<void>((r) => setTimeout(r, reducedMotion() ? Math.min(ms, 60) : ms))
+/** A pause to look at something. It is as long for people who want less movement. */
+const rest = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+/** The pauses of the proof, which a tap ends. */
+let ends: (() => void)[] = []
+const patient = (ms: number) => (flow.hurry ? Promise.resolve() : Promise.race([beat(ms), new Promise<void>((r) => { ends.push(r) })]))
+export const skipProof = () => { if (flow.step === 'proof' && (flow.phase === 'rising' || flow.phase === 'ring') && !flow.hurry) { set({ hurry: true }); ends.forEach((end) => end()); ends = [] } }
 /** Long enough for the scene to have moved to a new step. */
 const settled = () => beat(950)
 
@@ -212,7 +220,7 @@ export async function again() {
   set({ ...cleared, done: ['facts', 'rules'], step: 'buy' })
   await settled()
 }
-const cleared = { recorded: false, lines: [], sent: [], phase: '' as Phase, asked: undefined, old: '' as Flow['old'], cheats: [] as Attempt[], order: undefined, packed: undefined, statement: '', accepted: [], error: '', sheet: undefined, busy: '' as Busy }
+const cleared = { recorded: false, lines: [], sent: [], phase: '' as Phase, asked: undefined, old: '' as Flow['old'], cheats: [] as Attempt[], order: undefined, packed: undefined, statement: '', paying: '' as Flow['paying'], accepted: [], error: '', sheet: undefined, busy: '' as Busy }
 
 let again_: (() => unknown) | undefined
 /** Does the step that failed once more. */
@@ -334,11 +342,13 @@ export async function approve({ share = false } = {}) {
   const before = chat().paid.length
   try { if (share) await shareForDelivery() } catch (e) { return getVault().words.address && getVault().words.name ? fail(e, () => approve({ share })) : fail(e, () => goTo('facts'), 'Open my facts') }
   finish()
-  set({ step: 'proof', phase: 'rising', busy: 'proving', error: '', asked: undefined, old: '', cheats: [], order: undefined })
-  await beat(1300)
+  set({ step: 'proof', phase: 'rising', busy: 'proving', error: '', asked: undefined, old: '', cheats: [], order: undefined, paying: '', hurry: false })
+  // Her facts rise one by one while the device makes the proof.
+  const risen = patient(700 + 400 * (shop.asks.length - 1) + 400)
+  await patient(300)
   approval.decide(true)
   await untilChat(() => chat().step === 'pay' || chat().paid.length > before || (!chat().approval && !chat().step && chat().lines.at(-1)?.who === 'app'))
-  if (flow.asked) { set({ phase: 'ring' }); await beat(1500) }
+  if (flow.asked) { await risen; set({ phase: 'ring' }); await patient(1150) }
   await untilChat(() => chat().paid.length > before || (!chat().step && !chat().approval))
   const id = chat().paid.at(-1)
   if (chat().paid.length === before || id === undefined) {
@@ -426,7 +436,17 @@ export const money = (amount?: bigint) => (amount === undefined ? '' : usdc(amou
 
 const orderId = () => BigInt(flow.order!.id)
 /** Goes to the end picture once the money has moved, after a moment to see it move. */
-async function maybeEnd() { await reread(); if (flow.order?.order.state === 4) { set({ busy: '' }); await beat(2400); await next('end') } }
+async function maybeEnd() {
+  const order = await readOrder(flow.net!, flow.shop, flow.order!.id)
+  if (order.order.state !== 4) return set({ order })
+  set({ order, paying: 'ready' })
+  await beat(innerWidth < 900 ? 900 : 350)
+  set({ paying: 'flying' })
+  await beat(1150)
+  set({ paying: '', busy: '' }) // it has landed
+  await rest(2300)
+  if (flow.order?.id === order.id && (flow.step === 'parcel' || flow.step === 'court')) await next('end')
+}
 
 // ---------------------------------------------------------------- 5 parcel
 
@@ -471,7 +491,7 @@ export const openCase = (text = flow.statement) => run('opening', async (net) =>
 /** The simulated jurors, answered by the visitor. The case itself runs in Kleros' own contracts. */
 export const juror = (answer: JurorAnswer) => run('voting', async (net) => {
   await Promise.all([beat(2200), practise(net, 'jurors', { caseId: String(flow.order!.order.disputeId), answer: { yes: 1, no: 2, refuse: 0 }[answer] })])
-  await reread(); await beat(1300)
+  await reread(); await beat(3 * 450 + 500)
 }, () => juror(answer))
 
 /** Who still has to accept the ruling before the money moves. */

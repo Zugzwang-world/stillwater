@@ -17,7 +17,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-sun { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; background: var(--sky-sun); transition: transform 1.4s var(--ease); }
 .shop[data-place=club] .s-sun { background: var(--paper); width: 74px; height: 74px; left: -37px; top: -37px; }
 .shop[data-step=end]:not([data-place=club]) .s-sun { background: var(--paper); }
-.shop[data-step=end] .s-actor .s-reflection { opacity: 0; }
+.shop[data-step=end] .s-actor:not([data-who=agent]) .s-reflection, .shop[data-step=proof] .s-actor[data-who=contract] .s-reflection { opacity: 0; }
 .s-horizon { position: absolute; inset: 0 0 auto; height: 0; transition: transform var(--move); }
 .s-hills { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; width: max(100%, 860px); height: auto; aspect-ratio: 1200 / 180; transform-origin: 50% 100%; transition: transform var(--move); }
 .shop[data-step=facts] .s-horizon .s-hills { transform: scaleY(.62); }
@@ -37,13 +37,16 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-actor { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; opacity: 0; transition: transform var(--move), opacity .45s var(--ease); pointer-events: none; }
 .s-actor[data-on] { opacity: 1; }
 .s-actor > svg { position: relative; display: block; }
-.s-reflection { position: absolute; left: 0; top: 100%; width: 100%; height: 118px; overflow: hidden; opacity: .22; mask-image: linear-gradient(#000 0px 32px, #0000 32px 35px, #000 35px 63px, #0000 63px 66px, #000 66px 91px, #0000 91px 95px, #000 95px 117px, #0000 117px 121px, #000 121px 140px, #0000 140px 144px, #000 144px 161px, #0000 161px 165px, #000 165px 179px, #0000 179px 183px, #000 183px 194px, #0000 194px 198px, #000 198px 208px, #0000 208px); } /* seen in slices, as in the logo */
+.s-below { position: absolute; left: 0; top: 100%; width: 100%; transition: transform .9s var(--ease); }
+.s-reflection { width: 100%; transition: opacity .5s var(--ease); height: 118px; overflow: hidden; opacity: .22; mask-image: linear-gradient(#000 0px 32px, #0000 32px 35px, #000 35px 63px, #0000 63px 66px, #000 66px 91px, #0000 91px 95px, #000 95px 117px, #0000 117px 121px, #000 121px 140px, #0000 140px 144px, #000 144px 161px, #0000 161px 165px, #000 165px 179px, #0000 179px 183px, #000 183px 194px, #0000 194px 198px, #000 198px 208px, #0000 208px); } /* seen in slices, as in the logo */
 .s-reflection > svg { display: block; transform: scaleY(-1); }
 .s-actor[data-who=agent] .s-reflection { opacity: 1; height: 208px; } .s-actor[data-who=court] .s-reflection { height: 62px; }
+.s-reflection .s-figure.busy { animation: none; }
 .s-actor[data-who=agent] .s-reflection > svg { animation: s-shimmer 5s ease-in-out infinite alternate; }
 @keyframes s-shimmer { from { transform: scaleY(-1) translateX(-2px); } to { transform: scaleY(-1) translateX(3px); } }
-.s-name { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 14px); color: var(--on-water); font-weight: 600; white-space: nowrap; }
-.s-actor[data-who=agent] .s-name { left: 76%; transform: translate(0, 16px); } .s-actor .s-above { top: auto; bottom: 10px; color: var(--above); } .s-actor[data-who=agent] .s-above { transform: none; left: 82%; }
+.s-name { position: absolute; left: 50%; top: 0; transform: translate(-50%, 14px); color: var(--on-water); font-weight: 600; white-space: nowrap; }
+.s-actor[data-who=agent] .s-name { left: 74%; transform: translate(0, 14px); } .s-actor[data-who=agent] .s-above { top: auto; bottom: 20px; left: 84%; transform: none; color: var(--above); }
+.shop[data-step=court] .s-actor[data-who=agent] .s-reflection { height: 40px; }
 .s-guide-spot { position: absolute; inset: 20% 10% 20%; }
 .s-figure.busy { animation: s-nod 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes s-nod { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
@@ -52,13 +55,24 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-swing { transform-origin: 0 -124px; animation: s-swing 5s ease-in-out infinite alternate; }
 @keyframes s-swing { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 .s-fits { position: absolute; left: 0; right: 0; top: 91px; text-align: center; font: 700 27px/40px var(--display); letter-spacing: -.02em; color: var(--ink); animation: s-fade .6s .5s var(--ease) both; }
-.s-court .pan { transition: translate 1.6s var(--ease); } .s-court .beam { transition: rotate 1.6s var(--ease); }
+.s-court .pan { transition: translate .42s var(--ease); } .s-court .beam { transition: rotate .42s var(--ease); }
 .s-court[data-voting] .s-robe { animation: s-nod 1s ease-in-out infinite alternate; }
 .s-fact { position: relative; display: block; } .s-fact svg { position: absolute; left: 0; top: 0; overflow: visible; transition: opacity .5s var(--ease), scale .6s var(--ease); transition-delay: calc(var(--i, 0) * .09s); }
 .s-fact svg:first-child { opacity: 0; } .s-fact[data-empty] svg:first-child { opacity: 1; } .s-fact[data-empty] svg:last-child { opacity: 0; scale: .8; }
-.s-rest { position: absolute; left: 0; top: 0; width: min(560px, 80vw); height: min(150px, 21vw); translate: -50% -50%; border: 3px solid var(--proof); border-radius: 50%; animation: s-rest 2.4s var(--ease) both; }
-.s-rest::after { content: ''; position: absolute; inset: 16%; border: 3px solid var(--proof); border-radius: 50%; opacity: .6; }
-@keyframes s-rest { from { opacity: 0; transform: scale(.2); } to { opacity: .8; } }
+/* the proof: the sky steps back, one fact after the other touches the surface, and the rings become one */
+.s-veil { position: absolute; inset: 0 0 auto; background: var(--ink); opacity: 0; animation: s-veil 2.2s linear both; pointer-events: none; }
+@keyframes s-veil { 14%, 72% { opacity: .4; } from, to { opacity: 0; } }
+.s-rings { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 2; pointer-events: none; transition: opacity .6s var(--ease); }
+.s-rings[data-phase=held] { opacity: 0; }
+.s-rings > * { position: absolute; top: calc(var(--w) * -.15); width: var(--w); height: calc(var(--w) * .3); margin-left: calc(var(--w) / -2); border: 5px solid var(--proof); border-radius: 50%; }
+.s-rings > i { animation: s-open-ring .4s calc(.66s + var(--i) * .4s) var(--ease) both; }
+.s-rings[data-phase=ring] > i { animation: s-join .42s var(--ease) both; }
+.s-rings > b { animation: s-travel 1.15s cubic-bezier(.5, 0, .3, 1) both; }
+.shop .s-rings[data-hurry] > * { animation-duration: .2s; animation-delay: 0s; }
+@keyframes s-open-ring { from { transform: scale(.15); opacity: 0; } 40% { opacity: 1; } }
+@keyframes s-join { to { transform: translateX(var(--to)); opacity: 0; } }
+@keyframes s-travel { from { transform: scale(.7); opacity: 0; } 32% { transform: none; opacity: 1; } to { transform: translateX(var(--to)) scale(2.4, 1.9); } }
+.shop[data-step=proof][data-phase=held] .s-title { animation-delay: .35s; }
 .s-bed { position: absolute; left: 0; bottom: 0; width: 100%; height: 140px; z-index: 1; fill: color-mix(in oklab, var(--bottom) 76%, var(--water)); pointer-events: none; } .s-stones { fill: color-mix(in oklab, var(--bottom) 88%, var(--water)); }
 .s-reed { transform-box: fill-box; transform-origin: 50% 100%; animation: s-reed calc(5s + var(--i) * .4s) ease-in-out infinite alternate; } @keyframes s-reed { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
 .s-lamp { animation: s-lamp 3s ease-in-out infinite alternate; }
@@ -74,8 +88,10 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 @keyframes s-bob { from { transform: translate(-3px, 3px) rotate(-1.4deg); } to { transform: translate(4px, -4px) rotate(1.4deg); } }
 .s-coin { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; transition: transform 1.3s var(--ease), opacity .4s var(--ease); pointer-events: none; }
 .s-coin[data-on] { opacity: 1; }
-.s-at { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
-.s-at .ripple i { border-width: 5px; }
+.s-coin span { display: block; } .s-coin[data-flying] { transition: transform 1.1s cubic-bezier(.45, .1, .5, 1), opacity .3s; z-index: 5; } .s-coin[data-flying] span { animation: s-arc 1.1s both; }
+@keyframes s-arc { from { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 46% { transform: translateY(var(--arc)); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } to { transform: none; } }
+.s-landed { position: absolute; z-index: 1; width: var(--w); height: calc(var(--w) * .26); translate: -50% -50%; border: 4px solid var(--on-water); border-radius: 50%; pointer-events: none; animation: s-landed 1.5s var(--ease) both; }
+@keyframes s-landed { from { transform: scale(.3); opacity: 0; } 25% { opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 
 /* the steps along the top */
 .s-rail { position: absolute; z-index: 8; left: var(--side); right: var(--side); top: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -135,12 +151,12 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 
 /* 2 rules */
 .s-say { position: absolute; z-index: 6; left: var(--side); top: 196px; width: min(620px, 52vw); display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0; }
-.s-say input { flex: 1 0 70%; min-width: 0; font: 500 18px/1.2 var(--text); padding: 14px 16px; border: 2px solid var(--ink); border-radius: var(--edge); background: var(--paper); color: var(--ink); }
+.s-say input, .s-say textarea { flex: 1 0 70%; min-width: 0; resize: none; margin: 0; font: 500 18px/1.2 var(--text); padding: 14px 16px; border: 2px solid var(--ink); border-radius: var(--edge); background: var(--paper); color: var(--ink); }
 .s-say .s-quiet { flex: 0 0 auto; }
 .shop[data-step=rules] .s-title { max-width: 60vw; font-size: clamp(32px, 3.6vw, 54px); }
 .s-reply { position: static; width: min(520px, 80vw); } .s-reply input { border-color: transparent; }
-.s-level { position: absolute; left: 0; top: 0; margin: 0; font-size: 17px; line-height: 1.2; color: var(--on-water); width: 96px; }
-.s-level b { display: block; font: 700 21px/1.2 var(--display); } .s-level[data-level=share] { color: var(--above); }
+.s-level { position: absolute; left: 0; top: 0; margin: 0; font-size: 17px; line-height: 1.2; color: var(--on-water); white-space: nowrap; }
+.s-level b { font: 700 20px/1.2 var(--display); } .s-level[data-level=share] { color: var(--above); }
 .s-column button { position: absolute; left: 0; top: 0; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 8px; }
 .s-column button i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--on-water); opacity: .38; transition: opacity .2s, transform .2s var(--ease); }
 .s-column button[data-level=share] i { background: var(--above); }
@@ -159,7 +175,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-learns p:first-child b { color: var(--proof); }
 
 /* 3 buy */
-.s-bubble { position: absolute; left: 0; top: 0; pointer-events: auto; }
+.s-bubble { position: absolute; left: 0; top: 0; pointer-events: auto; transition: transform .9s var(--ease); }
 .s-bubble > div { position: absolute; left: 0; bottom: 0; max-width: 100%; background: var(--agent); color: var(--ink); padding: 14px 18px; border-radius: 18px 18px 18px 3px; font: 500 18px/1.35 var(--text); animation: s-say .45s var(--ease) both; transform-origin: 0 100%; }
 .s-bubble[data-right] { margin-left: 0; translate: -100% 0; } .s-bubble[data-right] > div { left: auto; right: 0; border-radius: 18px 18px 3px 18px; background: var(--paper); transform-origin: 100% 100%; }
 .s-bubble p { margin: 0; }
@@ -180,8 +196,8 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-approve .s-if { font-size: 16px; line-height: 1.4; } .s-approve .s-small { margin: 14px 0 0; color: var(--soft); }
 
 /* 4 proof */
-.s-time { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--proof); font: 700 24px/1.2 var(--display); animation: s-in .6s var(--ease) both; }
-.s-doors { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; color: var(--on-water); animation: s-in .7s .2s var(--ease) both; }
+.s-time { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--proof); font: 700 24px/1.2 var(--display); animation: s-in .6s .5s var(--ease) both; }
+.s-doors { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; color: var(--on-water); animation: s-in .6s .75s var(--ease) both; }
 .s-cheats { position: absolute; left: 50%; translate: -50% 0; width: min(980px, calc(100% - 2 * var(--side))); display: flex; justify-content: center; align-items: stretch; gap: 14px; color: var(--on-water); }
 .s-cheats > button:not(.s-quiet) { flex: 1; text-align: left; border: 2px solid var(--on-water-soft); border-radius: var(--edge); background: var(--deep); color: inherit; padding: 14px 16px; cursor: pointer; display: grid; gap: 4px; align-content: start; font: 500 16px/1.35 var(--text); transition: border-color .3s, transform .16s var(--ease); }
 .s-cheats b { font-weight: 700; } .s-cheats button:active:not(:disabled) { transform: scale(.985); } .s-cheats button:disabled { cursor: default; }
@@ -210,12 +226,13 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 .s-case label span { font: 700 21px/1.2 var(--display); }
 .s-case textarea { font: 500 19px/1.4 var(--text); padding: 0; margin: 0; border: 0; outline: none; resize: none; width: 100%; background: none; } .s-case textarea, .s-case textarea:disabled { color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; }
 .s-jury { position: absolute; left: 50%; translate: -50% 0; width: min(640px, calc(100% - 32px)); display: grid; justify-items: center; gap: 8px; color: var(--on-water); }
-.s-pebble { animation: s-drop .7s var(--ease) both; } @keyframes s-drop { from { transform: translateY(-46px); opacity: 0; } }
+.s-vote > g { animation: s-drop .4s var(--ease) both; } @keyframes s-drop { from { transform: translateY(-60px); opacity: 0; } 30% { opacity: 1; } }
 .s-question { margin: 0; font: 600 20px/1.3 var(--text); text-align: center; text-wrap: balance; }
 
 /* 7 end */
 .s-money { position: absolute; left: var(--side); top: 190px; margin: 0; font-size: 20px; } .s-money b { font-weight: 700; }
 .s-knows { position: absolute; left: 0; top: 0; margin: 0; translate: -50% 0; text-align: center; color: var(--on-water); font-size: 18px; line-height: 1.35; text-wrap: balance; } .s-knows b { display: block; font: 700 22px/1.25 var(--display); }
+@media (min-width: 900px) { .s-knows[data-who=agent] { translate: none; text-align: left; } }
 .s-nobody { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--on-water); font: 500 24px/1.2 var(--display); }
 
 /* what opens on a tap */
@@ -239,7 +256,7 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
 
 @media (min-width: 900px) and (max-height: 820px) { /* a laptop with little room: one line above the scene */
   .s-title, .shop[data-step=rules] .s-title { top: 108px; max-width: none; font-size: clamp(32px, min(3.3vw, 6.2vh), 46px); white-space: nowrap; }
-  .s-say:not(.s-reply) { top: 168px; } .s-money { top: 160px; } .s-learns p { margin-bottom: 8px; line-height: 1.3; } .s-dock { bottom: 20px; } .s-approve { bottom: 18px; padding: 18px 24px; } .s-approve .s-row { margin-top: 26px; }
+  .s-say:not(.s-reply) { top: 168px; } .s-money { top: 160px; } .s-learns p { margin-bottom: 7px; line-height: 1.3; font-size: 17px; } .s-learns b { display: inline; font-size: 18px; } .s-dock { bottom: 20px; } .s-approve { bottom: 18px; padding: 18px 24px; } .s-approve .s-row { margin-top: 26px; }
 }
 @media (min-width: 900px) and (max-height: 770px) { .s-say:not(.s-reply) .s-quiet { display: none; } }
 @media (max-width: 899px) {
@@ -251,11 +268,11 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-actions { padding: 0 16px; justify-content: center; gap: 8px 10px; } .s-actions .btn { flex: 1 1 auto; justify-content: center; padding: 16px 14px; white-space: nowrap; } .s-actions .s-quiet { padding: 8px 6px; }
   .s-guide, .shop[data-step=buy] .s-guide { max-width: none; background: var(--bottom); padding: 6px 8px 6px 60px; min-height: 52px; justify-content: space-between; } .s-guide[data-closed] { padding: 2px 16px; min-height: 0; background: none; } .s-guide p { font-size: 17px; flex: 1; text-wrap: balance; } .s-fly { left: 8px; }
   .s-tag { font-size: 15px; padding: 0 9px; } .s-tag input { font-size: 16px; padding: 7px 0 7px 7px; } .s-tag input[type=date] { font-size: 14px; } .s-tag input::-webkit-calendar-picker-indicator { display: none; }
-  .s-say { left: 16px; right: 16px; width: auto; top: 134px; } @media (max-height: 760px) { .s-say:not(.s-reply) .s-quiet { display: none; } .s-say:not(.s-reply) .s-mark { right: auto; left: 0; width: max-content; } .s-sizes { justify-content: flex-end; } } .s-say input { font-size: 16px; padding: 12px; } .s-say .btn { padding: 14px 14px; } .s-small { font-size: 15px; } .s-quiet { font-size: 16px; } .shop[data-step=proof] .s-dock .s-quiet { display: none; } .s-say .s-quiet { font-size: 15px; padding: 8px 2px; }
-  .s-reply { width: 100%; } .s-say:not(.s-reply) .s-mark { position: absolute; right: 0; top: 54px; }
-  .s-level { width: auto; white-space: nowrap; font-size: 14px; } .s-level b { display: inline; font-size: 16px; }
+  .s-say:not(.s-reply) { left: 16px; right: 16px; width: auto; top: 128px; gap: 5px 8px; } .s-say:not(.s-reply) textarea { flex: 1 0 100%; } .s-say input, .s-say textarea { font-size: 16px; padding: 12px; } .s-say textarea { padding: 5px 11px; line-height: 1.25; } .s-say .btn { padding: 14px; } .s-say:not(.s-reply) .btn { padding: 10px 18px; } .s-small { font-size: 15px; text-align: center; } .s-approve .s-small { text-align: left; } .s-quiet { font-size: 16px; } .shop[data-step=proof] .s-dock .s-quiet { display: none; }
+  .s-reply { width: 100%; }
+  .s-level { font-size: 14px; } .s-level b { font-size: 16px; }
   .s-under { font-size: 12px; } .s-touch i { left: -28px; width: 56px; top: -6px; height: 13px; }
-  .s-sizes { left: 16px; right: 16px; gap: 4px; color: var(--above); } .s-sizes button { min-width: 74px; font-size: 13px; gap: 3px; padding: 2px 6px; }
+  .s-sizes { left: auto; right: 12px; gap: 0; color: var(--above); } .s-sizes button { min-width: 62px; font-size: 13px; gap: 3px; padding: 2px 6px; }
   .s-learns { left: 16px; right: 16px; } .s-learns p { font-size: 15px; margin-bottom: 4px; } .s-learns b { display: inline; font-size: 16px; }
   .s-bubble > div { font-size: 15px; padding: 10px 13px; }
   .s-approve { left: 10px; right: 10px; margin: 0; width: auto; bottom: 62px; padding: 16px 18px; } .s-approve .s-price { font-size: 32px; } .s-approve .btn { flex: 1 0 auto; justify-content: center; white-space: nowrap; padding: 16px 14px; } .s-approve .btn.plain { flex: 0 0 70px; } .s-approve .s-row { flex-wrap: nowrap; } .s-approve .s-if { font-size: 15px; }
@@ -270,4 +287,4 @@ body:has(.shop[data-place=club]) .top.on-mist { color: var(--on-water); }
   .s-sheet { width: 100vw; margin: auto 0 0; max-height: 86dvh; border-radius: 14px 14px 0 0; } .s-five li { grid-template-columns: 1fr auto; } .s-five span { grid-column: 1 / -1; grid-row: 2; } .s-photos { gap: 8px; } .s-photos figcaption { font-size: 14px; }
 }
 @media (max-width: 380px) { .s-knows { font-size: 13px; } .s-knows b { font-size: 13px; white-space: nowrap; } .s-money { top: 142px; } .s-title, .shop[data-step=rules] .s-title { font-size: 26px; } .s-actions .btn { padding: 15px 9px; font-size: 16px; } .s-weigh b { font-size: 19px; } .s-doors .btn { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .s-touch i { opacity: 1; transform: none; } .s-wait::before { opacity: 1; transform: none; } .s-at .ripple i { opacity: .8; transform: scale(.7); } .s-at .ripple i:nth-child(2) { transform: scale(1); opacity: .5; } .s-note { display: none; } .s-lamp { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s-touch i { opacity: 1; transform: none; } .s-wait::before { opacity: 1; transform: none; } .s-note { display: none; } .s-lamp { opacity: 1; } }

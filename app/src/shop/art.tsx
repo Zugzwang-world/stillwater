@@ -1,23 +1,25 @@
 // The drawings of the shop scene. Flat paper shapes in the colours of look/tokens.css.
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Juror as Robe, Person, Sala, Scales as Beam } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
 
 const c = { paper: 'var(--paper)', mist: 'var(--mist)', mist2: 'var(--mist-2)', line: 'var(--line)', ink: 'var(--ink)', water: 'var(--water)', water2: 'var(--water-2)', deep: 'var(--deep)', sun: 'var(--sky-sun)', proof: 'var(--proof)', proof2: 'var(--proof-2)', leak: 'var(--leak)', agent: 'var(--agent)', agent2: 'var(--agent-2)', soft: 'var(--soft)' }
 
-/** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow. */
-export function Shirt({ mark, cut = 1, tape, bad, size = 120, stroke = c.ink }: { mark?: string; cut?: number; tape?: string; bad?: boolean; size?: number; stroke?: string }) {
+/** A band-collar linen shirt, as the tailors of Chiang Mai cut it. `cut` below 1 is too narrow, and one
+ *  that is known to be `wrong` is red wherever it hangs. */
+export function Shirt({ mark, cut = 1, tape, bad, wrong, size = 120, stroke = c.ink }: { mark?: string; cut?: number; tape?: string; bad?: boolean; wrong?: boolean; size?: number; stroke?: string }) {
+  const [cloth, fold, collar] = wrong ? [c.leak, 'color-mix(in oklab, var(--leak) 84%, var(--ink))', 'color-mix(in oklab, var(--leak) 70%, var(--ink))'] : [c.paper, c.mist, c.mist2]
   return (
     <svg width={size} height={size * .96} viewBox="0 0 150 144" aria-hidden="true" style={{ overflow: 'visible' }}>
       <g transform={`translate(75 0) scale(${cut} 1) translate(-75 0)`}>
-        <path d="M56 14 L34 23 L5 72 L29 87 L41 68 V138 H109 V68 L121 87 L145 72 L116 23 L94 14 Q75 27 56 14 Z" fill={c.paper} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M41 68 V136.500 H56 V40 Z" fill={c.mist} />
-        <path d="M56 14 Q75 27 94 14 L91 8 Q75 18 59 8 Z" fill={c.mist2} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M56 14 L34 23 L5 72 L29 87 L41 68 V138 H109 V68 L121 87 L145 72 L116 23 L94 14 Q75 27 56 14 Z" fill={cloth} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M41 68 V136.500 H56 V40 Z" fill={fold} />
+        <path d="M56 14 Q75 27 94 14 L91 8 Q75 18 59 8 Z" fill={collar} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
         <path d="M75 23 V76" stroke={c.line} strokeWidth="2.500" />
         {[34, 48, 62].map((y) => <circle key={y} cx="75" cy={y} r="2.600" fill={stroke} />)}
       </g>
       {mark && <g><rect x="84" y="92" width={mark.length > 1 ? 32 : 24} height="24" fill={c.water} /><text x={mark.length > 1 ? 100 : 96} y="110" textAnchor="middle" fill={c.paper} style={{ font: '700 17px var(--display)' }}>{mark}</text></g>}
-      {tape && <Tape text={tape} bad={bad} />}
+      {tape && <Tape text={tape} bad={bad && !wrong} />}
     </svg>
   )
 }
@@ -98,11 +100,13 @@ export function Clubfront({ name }: { name: string }) {
   )
 }
 
-/** Her agent, and in the water under it Ana herself. The same two people as everywhere on this site. */
-export function Figure({ below, busy }: { below?: boolean; busy?: boolean }) {
+/** Ana on her short pier. In the water under it is her agent: the same person, as a reflection. */
+export function Figure({ ai, busy }: { ai?: boolean; busy?: boolean }) {
   return (
     <svg viewBox="-60 -172 120 172" width="140" height="200" aria-hidden="true" style={{ overflow: 'visible' }}>
-      <g className={busy ? 's-figure busy' : 's-figure'}><Person ai={!below} /></g>
+      {!ai && <path d="M-32 -6 V4 M32 -6 V4" stroke={c.water2} strokeWidth="6" />}
+      <g className={busy ? 's-figure busy' : 's-figure'} transform={ai ? undefined : 'translate(0 -10)'}><Person ai={ai} /></g>
+      {!ai && <rect x="-44" y="-14" width="88" height="9" fill={c.ink} />}
     </svg>
   )
 }
@@ -127,20 +131,35 @@ export function Contract({ lit, bad }: { lit: boolean; bad?: boolean }) {
   )
 }
 
-/** Kleros: scales that stand on the water, with three jurors at the foot. A pebble says how each voted. */
-export function Court({ tilt = 0, left, right, vote, voting }: { tilt?: number; left?: ReactNode; right?: ReactNode; vote?: number; voting?: boolean }) {
+/** Kleros: scales that stand on the water, with three jurors at the foot. The votes fall one by one, and
+ *  each one moves the beam a third of its way. `r` is half the width of a vote. */
+export function Court({ tilt = 0, left, right, vote, voting, r = 14 }: { tilt?: number; left?: ReactNode; right?: ReactNode; vote?: number; voting?: boolean; r?: number }) {
+  const [cast, setCast] = useState(vote === undefined ? 0 : 3)
+  useEffect(() => {
+    if (vote === undefined) return setCast(0)
+    const falls = [1, 2, 3].map((n) => setTimeout(() => setCast((was) => Math.max(was, n)), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (n - 1) * VOTE_MS))
+    return () => falls.forEach(clearTimeout)
+  }, [vote])
   return (
-    <svg viewBox="-140 -240 280 244" width="280" height="244" aria-hidden="true" style={{ overflow: 'visible' }} className="s-court" data-voting={voting || undefined}>
-      <Beam tilt={tilt} left={left} right={right} jurors={false} />
+    <svg viewBox="-140 -240 280 244" width="280" height="244" aria-hidden="true" style={{ overflow: 'visible' }} className="s-court" data-voting={voting && !cast || undefined}>
+      <Beam tilt={tilt * cast / 3} left={left} right={right} jurors={false} />
       {[-46, 0, 46].map((x, i) => (
         <g key={x} transform={`translate(${x} -24)`}><g className="s-robe" style={{ animationDelay: `${i * .22}s` }}>
           <Robe tone={['var(--water)', 'var(--sky-hour)', 'var(--water)'][i]} head="var(--l-celadon)" />
-          {vote !== undefined && <circle key={vote} className="s-pebble" style={{ animationDelay: `${i * .28}s` }} cy="-9" r="8.500" fill={vote === 1 ? c.proof : vote === 2 ? c.leak : c.paper} stroke={c.ink} strokeWidth="2" />}
+          {vote !== undefined && i < cast && <g className="s-vote" transform="translate(0 -8)"><g><Vote vote={vote} r={r} /></g></g>}
         </g></g>
       ))}
     </svg>
   )
 }
+export const VOTE_MS = 450
+/** One vote: a white diamond with a red cross, a jade tick, or a line for a juror who will not say. */
+const Vote = ({ vote, r }: { vote: number; r: number }) => (
+  <g transform={`scale(${r / 20})`} strokeLinecap="square" fill="none">
+    <path d="M0 -20 L20 0 L0 20 L-20 0 Z" fill={c.paper} stroke={c.ink} strokeWidth="2.500" strokeLinejoin="round" />
+    {vote === 1 ? <path d="M-6.500 0.500 L-1.500 5.500 L7 -4.500" stroke={c.proof2} strokeWidth="4.500" /> : vote === 2 ? <path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke={c.leak} strokeWidth="4.500" /> : <path d="M-6 0 H6" stroke={c.ink} strokeWidth="4" />}
+  </g>
+)
 
 /** A fact that is not there yet: the outline of a fish. When it is typed in, the fish lights up. */
 export function FactFish({ fact, size, flip, label, empty }: { fact: FactName; size: number; flip?: boolean; label?: string; empty: boolean }) {
