@@ -1,8 +1,9 @@
 // A counterparty is only settings. The proof, the contract, the assistants and the screens are the
 // same for all of them, so a new one starts here and nowhere else.
-import { BIRTHDAY, CHEST, SHOULDERS, SLEEVE, WAIST, dayNumber } from './facts.ts'
+import { BIRTHDAY, dayNumber } from './facts.ts'
 import type { Offer, Terms } from './stillwater.ts'
-import { atMost, unpackQuestion, type Ask } from '../../zk/vault.ts'
+import { aboutOf, offerOf, vendor } from './vendor/vendor.ts'
+import { atMost, unpackQuestion } from '../../zk/vault.ts'
 
 export interface Choice {
   key: string
@@ -23,26 +24,14 @@ export interface Shop {
   choices: Choice[]
 }
 
-const ranges = [CHEST, WAIST, SHOULDERS, SLEEVE]
-const chart = {
-  S: { body: [[860, 940], [700, 780], [390, 430], [560, 600]], shirt: 'chest 98 to 102 cm, length 68 to 70 cm, shoulders 42 to 44 cm, sleeves 59 to 61 cm' },
-  M: { body: [[940, 1020], [780, 860], [430, 470], [590, 640]], shirt: 'chest 106 to 110 cm, length 70 to 73 cm, shoulders 45 to 47 cm, sleeves 62 to 64 cm' },
-  L: { body: [[1020, 1100], [860, 940], [470, 510], [630, 680]], shirt: 'chest 114 to 118 cm, length 73 to 76 cm, shoulders 48 to 50 cm, sleeves 65 to 67 cm' },
-}
-export type Size = keyof typeof chart
-export const sizes = Object.keys(chart) as Size[]
-export const shirtOffer = (size: Size, price = 12_500_000n): Offer => ({
-  price,
-  title: `Linen shirt, size ${size}`,
-  pledge: `A new linen shirt that matches our size ${size}. Laid flat and measured around: ${chart[size].shirt}.`,
-  jurorQuestion: `Does the delivered shirt match the shop's own chart for size ${size}?`,
-  asks: chart[size].body.map(([low, high], i): Ask => ({ fact: ranges[i], low, high })),
-})
+export const sizes = Object.keys(vendor.sizes)
+export const shirtOffer = (size: string, price?: bigint): Offer => offerOf(vendor, size, price)
 
+/** The vendor's shop, its shirt and its chart come from vendor/vendor.json. */
 export const linenHouse: Shop = {
-  id: 'linen-house', name: 'Linen House', what: 'A clothing shop in Chiang Mai', item: 'linen shirt',
-  about: `One shirt: 100% linen, off-white, made in Chiang Mai. Sizes S, M and L, 12.50 USDC each. Delivery in Chiang Mai is included and takes two to three days. If the shirt does not match the chart, the buyer gets the money back. The chart of a size has two parts, and neither can change once an offer is posted. One part is the body it is made for, which the buyer's vault is asked about. The other part is the shirt itself, which is larger so that there is room to move. The shirt in size M measures: ${chart.M.shirt}.`,
-  list: 'list', asks: ranges, neverLearns: 'your measurements', delivers: true,
+  id: 'linen-house', name: vendor.shop, what: vendor.what, item: vendor.item, about: aboutOf(vendor),
+  list: 'list', asks: [...new Set(sizes.flatMap((size) => shirtOffer(size).asks.map((ask) => ask.fact)))].sort((a, b) => a - b),
+  neverLearns: 'your measurements', delivers: true,
   choices: sizes.map((size) => ({ key: size, name: `size ${size}`, learns: `size ${size} fits`, offer: shirtOffer(size) })),
 }
 

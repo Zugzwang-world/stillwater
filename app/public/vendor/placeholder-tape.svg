@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" role="img" aria-label="Placeholder drawing: a linen shirt with a tape measure across the chest">
+<rect width="1200" height="1500" fill="#cfe5dd"/>
+<path d="M0 1180 H1200 V1500 H0 Z" fill="#b9d2ca"/>
+<g>
+<path d="M430 250 L300 310 L120 640 L270 730 L345 600 V1130 H855 V600 L930 730 L1080 640 L900 310 L770 250 C740 330 460 330 430 250 Z" fill="#fbfdfc"/>
+<path d="M345 600 V1130 H470 V420 Z" fill="#e4f1ec"/>
+<path d="M430 250 L600 420 L770 250 L720 220 H480 Z" fill="#e4f1ec"/>
+<path d="M480 220 L600 340 L720 220 C690 270 510 270 480 220 Z" fill="#b9d2ca"/>
+<path d="M600 420 V1130" stroke="#b9d2ca" stroke-width="6"/>
+<g fill="#0d1440"><circle cx="622" cy="500" r="9"/><circle cx="622" cy="620" r="9"/><circle cx="622" cy="740" r="9"/><circle cx="622" cy="860" r="9"/><circle cx="622" cy="980" r="9"/></g>
+<path d="M690 520 H800 V640 L745 670 L690 640 Z" fill="#e4f1ec"/>
+</g><rect x="150" y="700" width="900" height="110" fill="#ffb21a"/><path d="M170 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M199 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M228 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M257 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M286 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M315 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M344 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M373 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M402 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M431 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M460 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M489 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M518 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M547 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M576 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M605 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M634 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M663 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M692 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M721 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M750 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M779 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M808 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M837 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M866 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M895 700 V760" stroke="#0d1440" stroke-width="7"/><path d="M924 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M953 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M982 700 V735" stroke="#0d1440" stroke-width="4"/><path d="M1011 700 V735" stroke="#0d1440" stroke-width="4"/><rect x="120" y="690" width="40" height="130" fill="#0d1440"/>
+<rect x="0" y="1330" width="1200" height="110" fill="#ffb21a"/>
+<text x="600" y="1403" text-anchor="middle" font-family="'Bai Jamjuree','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="44" fill="#0d1440">Placeholder drawing. The real photo comes here.</text>
+</svg>

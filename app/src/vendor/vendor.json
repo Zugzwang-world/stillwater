@@ -1,0 +1,27 @@
+{
+  "placeholder": true,
+  "shop": "Linen House",
+  "what": "A clothing shop in Chiang Mai",
+  "item": "linen shirt",
+  "colour": "off-white",
+  "material": "100% linen",
+  "origin": "made in Chiang Mai",
+  "price": 12.5,
+  "delivery": "Delivery in Chiang Mai is included and takes two to three days.",
+  "thisShirt": "M",
+  "sizes": {
+    "S": {
+      "body": { "chest": [86, 94], "waist": [70, 78], "shoulders": [39, 43], "sleeve": [56, 60] },
+      "garment": { "chest": [98, 102], "length": [68, 70], "shoulders": [42, 44], "sleeves": [59, 61] }
+    },
+    "M": {
+      "body": { "chest": [94, 102], "waist": [78, 86], "shoulders": [43, 47], "sleeve": [59, 64] },
+      "garment": { "chest": [106, 110], "length": [70, 73], "shoulders": [45, 47], "sleeves": [62, 64] }
+    },
+    "L": {
+      "body": { "chest": [102, 110], "waist": [86, 94], "shoulders": [47, 51], "sleeve": [63, 68] },
+      "garment": { "chest": [114, 118], "length": [73, 76], "shoulders": [48, 50], "sleeves": [65, 67] }
+    }
+  },
+  "photos": {}
+}

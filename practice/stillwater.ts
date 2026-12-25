@@ -2,6 +2,7 @@
 import type { Account, Address, Hex } from 'viem'
 import { AGENTIC_COMMERCE_COURT, DISPUTE_RESOLVER, EVIDENCE_MODULE, USDC, artifact, type Chain } from './chain.ts'
 import { NOBODY, calls } from '../app/src/stillwater.ts'
+import { madeUp, offerOf } from '../app/src/vendor/vendor.ts'
 import { newSecret, type Vault } from '../zk/vault.ts'
 
 const file = (name: string) => new URL(`../app/public/zk/${name}`, import.meta.url).pathname
@@ -33,4 +34,5 @@ export const madeUpVault = (): Vault => ({ secret: newSecret(), facts: { 1: 1 },
 
 /** Body measurements in millimetres. Ana and Linen House are invented. */
 export const anasFacts = { 1: 983, 2: 812, 3: 451, 4: 612 }
-export { shirtOffer, sizes, type Size } from '../app/src/shops.ts'
+/** The tests keep these numbers, whichever vendor's chart the site shows. */
+export const shirtOffer = (size: string, price?: bigint) => offerOf(madeUp, size, price)
