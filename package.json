@@ -5,13 +5,16 @@
   "type": "module",
   "description": "Your AI shops for you. Each shop learns one fact, with proof that you allowed it.",
   "scripts": {
-    "build:contracts": "forge build --root contracts",
+    "build:contracts": "forge build --root contracts && node contracts/abi.ts",
     "proof": "npm run -s build:contracts && node practice/proof.ts",
     "circuit": "./zk/setup.sh",
     "types": "tsc --noEmit",
     "endings": "npm run -s build:contracts && node practice/endings.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "snarkjs": "0.8.1",
     "viem": "2.58.15"
   },
@@ -19,8 +22,12 @@
     "@kleros/kleros-sdk": "2.4.0",
     "@openzeppelin/contracts": "5.6.1",
     "@types/node": "^26.6.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "circomlib": "2.0.5",
     "circomlibjs": "0.2.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.6"
   }
 }

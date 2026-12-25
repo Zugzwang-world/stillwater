@@ -8,10 +8,10 @@
     "curve": "BLS12-381",
     "system": "Groth16"
   },
-  "proofOnThisMacInNodeMs": 464,
+  "proofOnThisMacInNodeMs": 652,
   "gas": {
-    "payWithProof": 433000,
+    "payWithProof": 432988,
     "joinList": 648461,
-    "changeASwitch": 635184
+    "changeASwitch": 635196
   }
 }
