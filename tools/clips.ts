@@ -9,8 +9,11 @@ async function open(s: Stage, base: string, hash: string) { await s.page.goto(`$
 const sealed = async (s: Stage, base: string) => { await open(s, base, '#/shop'); await s.tap('use-ana'); await s.hold(2.4); await s.tap('seal'); await s.shows('save-rules'); await s.hold(1.4) }
 const ruled = async (s: Stage, base: string) => { await sealed(s, base); for (const m of measures) await s.tap(`rule-${m}-prove`); await s.tap('save-rules'); await s.shows('buy'); await s.hold(1.4) }
 const offered = async (s: Stage, base: string) => { await ruled(s, base); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(1) }
-/** Her tap, and the proof at normal speed, so that the seconds on the screen are true. */
-const paid = async (s: Stage) => { await s.real(true); await s.tap('approve'); await s.shows('proof-time', 120_000); await s.page.waitForTimeout(900); await s.real(false); await s.shows('next', 60_000) }
+/** Her tap, and the proof at normal speed, so that the seconds on the screen are true. Then the contract says that it fits. */
+const paid = async (s: Stage) => {
+  await s.real(true); await s.tap('approve'); await s.shows('proof-time', 120_000); await s.page.waitForTimeout(900); await s.real(false)
+  await s.says('It fits.'); await s.shows('next'); await s.hold(2)
+}
 
 /** Into a layer through its sign in the picture, back at the surface first. */
 const home = async (s: Stage) => { if (await s.page.evaluate(() => document.querySelector<HTMLElement>('.layers')!.dataset.at !== 'home')) { await s.page.keyboard.press('Escape'); await s.hold(1.8) } }
@@ -55,7 +58,7 @@ export const clips: Record<string, Clip> = {
     play: async (s, base) => {
       await ruled(s, base); await s.action(); await s.hold(1)
       await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5)
-      await paid(s); await s.hold(4)
+      await paid(s); await s.hold(1.5)
     },
   },
   proof: {
@@ -63,18 +66,19 @@ export const clips: Record<string, Clip> = {
     talks: true,
     play: async (s, base) => {
       await offered(s, base); await s.action(); await s.hold(1)
-      await paid(s); await s.hold(3)
-      await s.tap('cheats'); await s.hold(1.2); await s.tap('old-proof'); await s.shows('cheat-answer', 60_000); await s.hold(4)
+      await paid(s); await s.hold(1)
+      await s.tap('cheats'); await s.hold(1.2); await s.tap('old-proof'); await s.says('Refused, the rules have changed since'); await s.hold(3)
     },
   },
   court: {
     shows: 'The wrong shirt arrives, Ana opens a case, three simulated jurors answer, and the ruling gives her the money back.',
     play: async (s, base) => {
       await offered(s, base); await paid(s); await s.tap('next'); await s.shows('pack'); await s.hold(1.2); await s.action(); await s.hold(1)
-      await s.tap('pack-mismatch'); await s.tap('to-court'); await s.shows('open-case'); await s.hold(2.5)
+      await s.tap('pack-mismatch'); await s.tap('to-court'); await s.says('gets measured, not the person.'); await s.shows('open-case'); await s.hold(2.5)
       await s.tap('open-case'); await s.shows('juror-no'); await s.hold(2)
-      await s.tap('juror-no'); await s.shows('accept', 60_000); await s.hold(2.5)
-      await s.tap('accept'); await s.shows('again', 60_000); await s.hold(4)
+      await s.tap('juror-no'); await s.says('does not match the chart.'); await s.shows('accept'); await s.hold(2.5)
+      await s.tap('accept'); await s.says('USDC back.'); await s.shows('next'); await s.hold(2)
+      await s.tap('next'); await s.says('What each side knows now.'); await s.shows('again'); await s.hold(3)
     },
   },
   attack: {
@@ -133,7 +137,7 @@ export const clips: Record<string, Clip> = {
   'order-tall': {
     shows: 'The order on a phone, from the question to the held payment. Tall, 1080 by 1920.', tall: true,
     talks: true,
-    play: async (s, base) => { await ruled(s, base); await s.action(); await s.hold(1); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5); await paid(s); await s.hold(4) },
+    play: async (s, base) => { await ruled(s, base); await s.action(); await s.hold(1); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5); await paid(s); await s.hold(1.5) },
   },
 }
 

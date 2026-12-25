@@ -38,6 +38,8 @@ export interface Stage {
   /** Presses what carries this data-guide name, or a CSS selector. */
   tap(name: string, most?: number): Promise<void>
   shows(name: string, most?: number): Promise<void>
+  /** Waits until these words stand on the page, however the scene gets there. */
+  says(words: string, most?: number): Promise<void>
   /** Lets the film run on, in the film's own seconds. */
   hold(seconds: number): Promise<void>
   /** Scrolls the way a calm hand does. */
@@ -81,6 +83,7 @@ async function film(chrome: any, name: string, clip: Clip) {
   const stage: Stage = {
     page,
     shows: (to, most = 60_000) => find(to).waitFor({ timeout: most }),
+    says: (words, most = 90_000) => page.waitForFunction((words: string) => document.body.innerText.replace(/\s+/g, ' ').includes(words), words, { timeout: most }),
     tap: async (to, most = 60_000) => {
       await find(to).waitFor({ timeout: most })
       await page.waitForFunction((e: any) => !e.disabled, await find(to).elementHandle(), { timeout: most })
