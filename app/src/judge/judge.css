@@ -1,0 +1,132 @@
+/* The app stands above the water. The guide speaks from the water. */
+.judge { --line: calc(100dvh - 214px); position: fixed; inset: 0; overflow: hidden; background: var(--mist); touch-action: manipulation; }
+.judge[data-phase='start'] { --line: 56dvh; }
+.judge[data-phase='end'] { --line: 50dvh; }
+.top[data-door='judge'] { z-index: 60; }
+.j-air { position: absolute; inset: 0; transition: background .9s var(--ease); }
+.judge[data-phase='end'] .j-air { background: var(--sky-sun); }
+.j-water { position: absolute; inset: 0; transform: translateY(var(--line)); transition: transform 1s var(--ease); z-index: 20; }
+.j-water > .waterline { position: absolute; top: -7px; left: 0; color: var(--water); }
+
+/* ---- the start */
+.j-start { position: absolute; left: var(--side); right: var(--side); bottom: calc(100% - var(--line)); }
+.j-start > * { transition: opacity .3s var(--ease); }
+.judge:not([data-phase='start']) .j-start { visibility: hidden; opacity: 0; transition: opacity .25s var(--ease), visibility 0s .25s; }
+.j-start .d1 { max-width: 11ch; line-height: .94; margin-bottom: -.06em; }
+/* Still water reflects: the same words, upside down, cut in bands like the mountain in the logo. */
+.j-mirror { position: absolute; z-index: 21; left: 0; top: 100%; transform: scaleY(-1) translateY(-.1em); transform-origin: 50% 50%; color: var(--on-water); opacity: .17; pointer-events: none; }
+.j-start .j-mirror { mask-image: repeating-linear-gradient(to top, #000 0 .17em, transparent .17em .215em), linear-gradient(to top, #000, transparent 62%); mask-composite: intersect; }
+.j-start { z-index: 21; pointer-events: none; }
+.j-trouble { position: absolute; bottom: 100%; margin: 0 0 20px; padding: 10px 14px; background: var(--leak-2); color: var(--paper); }
+.j-go { position: absolute; z-index: 3; right: var(--side); top: 0; display: grid; justify-items: start; gap: 6px; transform: translateY(-34px); }
+.j-show { font: 700 clamp(26px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.02em; padding: 22px 38px 24px; margin-bottom: 18px; }
+.btn.fact:hover:not(:disabled) { background: var(--fact-2); }
+.j-link { background: none; border: 0; padding: 8px 0; font: 500 19px/1.2 var(--text); color: var(--on-water); text-decoration: underline; text-decoration-color: var(--water); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
+.j-link:hover { text-decoration-color: var(--fact); }
+.j-keys { margin: 14px 0 0; color: var(--on-water-soft); font-size: 16px; }
+.j-shoal span { position: absolute; animation: rest 9s ease-in-out infinite alternate; }
+.j-shoal { position: absolute; inset: 0 0 calc(100% - 44dvh); overflow: hidden; pointer-events: none; }
+@keyframes rest { from { transform: translate(-50%, -50%) translateX(-10px); } to { transform: translate(-50%, -50%) translate(14px, -6px); } }
+
+/* ---- the app in its frame */
+.j-stage { position: absolute; inset: 62px var(--side) auto; height: calc(var(--line) - 62px - 14px); display: flex; flex-direction: column; transition: transform .9s var(--ease), opacity .5s var(--ease); }
+.judge[data-phase='start'] .j-stage, .judge[data-phase='end'] .j-stage { opacity: 0; transform: translateY(80px); pointer-events: none; }
+.j-rim { display: flex; justify-content: space-between; align-items: center; height: 34px; flex: none; font-size: 15px; font-weight: 500; }
+.j-source { display: inline-flex; align-items: center; gap: 8px; animation: arrive .35s var(--ease); }
+.j-source i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--proof-2); }
+.j-source[data-source='claude'] i { background: var(--agent-2); }
+.j-source[data-source='device'] i { background: var(--fact); }
+.j-source:is([data-source='jurors'], [data-source='office'], [data-source='recorded']) i { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.j-real { background: none; border: 0; padding: 6px 0; font: 500 15px/1 var(--text); color: var(--soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.j-real:hover { color: var(--ink); }
+.j-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: var(--edge); background: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+.j-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; transition: transform .75s var(--ease), opacity .4s var(--ease); }
+.judge[data-phase='loading'] .j-frame iframe { opacity: 0; }
+
+/* ---- the map on the waterline */
+.j-map { position: absolute; inset: 0 var(--side) auto; height: 0; }
+.j-map button { position: absolute; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.j-map i { width: 14px; height: 14px; transform: rotate(45deg); background: var(--mist-2); box-shadow: 0 0 0 2px var(--ink); transition: transform .4s var(--ease), background .4s var(--ease); }
+.j-map button[data-done] i { background: var(--proof); }
+.j-map button[aria-current] i { transform: rotate(45deg) scale(1.5); background: var(--fact); }
+.j-map button:hover i { background: var(--paper); }
+.j-swim { position: absolute; left: 0; right: 0; top: 17px; height: 0; transform: translateX(calc(var(--at) - 23px)); transition: transform 1.1s var(--ease); }
+.j-proves { position: absolute; top: 48px; margin: 0; transform: translateX(-50%); white-space: nowrap; font-size: 16px; line-height: 1.3; color: var(--on-water-soft); animation: arrive .5s .2s var(--ease) both; display: flex; gap: 10px; }
+.j-proves b { color: var(--on-water); font-weight: 600; }
+.j-proves[data-side='left'] { transform: translateX(calc(-100% + 23px)); }
+.j-proves[data-side='right'] { transform: translateX(-23px); }
+
+/* ---- the one line, and the controls */
+.j-desk { position: absolute; inset: 86px var(--side) auto; height: 112px; display: grid; grid-template-columns: 1fr auto; gap: var(--gap); align-items: center; }
+.j-say { font-size: clamp(30px, 3.3vw, 50px); line-height: 1.04; max-width: 24ch; animation: surface .6s var(--ease) both; }
+.j-hands { display: flex; align-items: center; gap: 18px; }
+.j-open { min-width: 262px; justify-content: center; transition: opacity .3s var(--ease), transform .25s var(--ease); }
+.j-open:disabled { opacity: .32; }
+.j-open:hover:not(:disabled) { background: var(--water); }
+.j-steps { display: flex; }
+.j-steps button { width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: var(--on-water); display: grid; place-items: center; transition: transform .16s var(--ease); }
+.j-steps button:active { transform: scale(.94); }
+.j-steps button:disabled { opacity: .3; cursor: default; }
+.j-steps svg { width: 24px; height: 24px; fill: currentColor; }
+.j-steps button:hover:not(:disabled) { color: var(--fact); }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes surface { from { opacity: 0; translate: 0 18px; } }
+
+/* ---- panels */
+.j-veil { position: absolute; inset: 0; z-index: 69; background: var(--ink); opacity: .45; animation: arrive .25s var(--ease); }
+.j-panel { position: absolute; z-index: 70; right: var(--side); bottom: 0; width: min(620px, calc(100vw - 2 * var(--side))); max-height: min(760px, 88dvh); overflow: auto; padding: 26px 30px 30px; background: var(--paper); color: var(--ink); border-radius: var(--edge) var(--edge) 0 0; animation: rise .45s var(--ease); outline: 0; }
+@keyframes rise { from { transform: translateY(100%); } }
+.j-panel header { display: flex; justify-content: space-between; gap: 20px; align-items: start; margin-bottom: 14px; }
+.j-panel header button { background: none; border: 0; padding: 6px 0; font: 600 16px/1 var(--text); color: var(--soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.j-panel dl { margin: 0; }
+.j-panel dl > div { display: grid; grid-template-columns: 190px 1fr; gap: 6px 20px; padding: 12px 0; border-top: 2px solid var(--mist); }
+.j-panel dt { color: var(--soft); font-size: 16px; }
+.j-panel dd { margin: 0; font-weight: 600; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.j-panel [data-tone='proof'] dd { color: var(--proof-2); }
+.j-panel [data-tone='leak'] dd { color: var(--leak-2); }
+.j-panel code { display: block; font: 500 14px/1.5 ui-monospace, monospace; color: var(--soft); }
+.j-panel pre { max-height: 260px; overflow: auto; margin: 10px 0 0; padding: 14px; background: var(--mist); font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.j-panel summary { padding: 12px 0; border-top: 2px solid var(--mist); font-weight: 600; cursor: pointer; }
+.j-foot { margin: 14px 0 0; color: var(--soft); font-size: 16px; }
+.j-both { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.j-both h3 { margin: 0 0 6px; font: 700 20px/1.2 var(--display); }
+.j-both ul { margin: 0; padding: 0; list-style: none; }
+.j-both li { padding: 9px 0; border-top: 2px solid var(--mist); line-height: 1.35; font-size: 16px; }
+
+/* ---- the end */
+.j-end-above { position: absolute; left: var(--side); right: var(--side); bottom: calc(100% - var(--line) + .18em); max-width: 13ch; animation: surface .9s .3s var(--ease) both; }
+.j-end-above, .j-end .d1 { font-size: clamp(38px, 6.2vw, 96px); }
+.j-end { position: absolute; inset: 0 var(--side) auto; height: 50dvh; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 0 34px; }
+.j-end .d1 { max-width: 13ch; animation: surface .9s 1s var(--ease) both; position: relative; z-index: 1; }
+.j-end nav { display: flex; flex-wrap: wrap; gap: 6px 30px; position: relative; z-index: 1; animation: arrive .6s 1.7s both; }
+.j-end nav a { color: var(--on-water); font-size: 19px; font-weight: 500; padding: 6px 0; text-underline-offset: 6px; text-decoration-color: var(--proof); text-decoration-thickness: 2px; }
+.j-end svg { position: absolute; right: 0; top: 0; transform: translateY(-50%); color: var(--water); }
+.j-last { display: flex; gap: 14px; position: relative; z-index: 1; animation: arrive .6s 1.9s both; }
+
+/* ---- the hand */
+.j-hand { position: fixed; left: 0; top: 0; z-index: 65; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); will-change: transform; }
+.j-hand[data-on='true'] { opacity: 1; }
+.j-hand svg { position: absolute; left: -13px; top: -3px; }
+.j-hand i { position: absolute; width: 120px; height: 40px; margin: -20px 0 0 -60px; border: 3px solid var(--fact-2); border-radius: 50%; opacity: 0; }
+
+@media (max-width: 720px) {
+  .judge { --line: calc(100dvh - 226px); --side: 16px; }
+  .judge[data-phase='start'] { --line: 46dvh; }
+  .j-stage { inset: 54px 8px auto; height: calc(var(--line) - 54px - 12px); }
+  .j-start .d1 { max-width: 9ch; font-size: 52px; }
+  .j-go { left: var(--side); right: auto; top: 158px; transform: none; }
+  .j-shoal span:nth-child(n + 4) { display: none; } .j-shoal span:nth-child(1) { left: 78% !important; top: 47% !important; } .j-shoal span:nth-child(2) { left: 74% !important; top: 92% !important; } .j-shoal span:nth-child(3) { left: 26% !important; top: 94% !important; }
+  .j-shoal { inset: 0 0 calc(100% - 54dvh); }
+  .j-proves { font-size: 14px; } .j-proves span { display: none; }
+  .j-map button { width: 36px; margin-left: -18px; }
+  .j-desk { inset: 74px var(--side) auto; height: 146px; grid-template-columns: 1fr; align-content: space-between; gap: 8px; }
+  .j-say { font-size: 25px; line-height: 1.08; max-width: none; }
+  .j-hands { justify-content: space-between; gap: 8px; }
+  .j-open { min-width: 0; flex: 1; font-size: 16px; padding: 14px 10px; white-space: nowrap; }
+  .j-steps button { width: 44px; }
+  .j-panel { left: 0; right: 0; width: 100%; padding: 20px 18px 24px; }
+  .j-panel dl > div { grid-template-columns: 1fr; gap: 2px; padding: 9px 0; }
+  .j-end svg { display: none; }
+  .j-end-above, .j-end .d1 { font-size: 45px; }
+  .j-end nav { flex-direction: column; gap: 0; }
+}

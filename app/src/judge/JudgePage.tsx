@@ -1,1 +1,240 @@
-export default function Page() { return <main style={{ padding: '140px var(--side)' }}><h1 className="d1">Judges</h1></main> }
+// The guided mode for judges: the real app in a frame above the water, and the guide in the water below it.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fish, type FactName } from '../look/Fish.tsx'
+import { Logo } from '../look/Logo.tsx'
+import { Waterline } from '../look/Ripple.tsx'
+import { attach } from './hand.ts'
+import { route, set, useTour } from './store.ts'
+import { close, hold, leave, pause, play, resume, step } from './tour.ts'
+import { end, lenses, real, short, sources, start } from './words.ts'
+import './judge.css'
+
+const asked = () => location.hash.replace(/^#\/?judge\/?/, '')
+
+export default function Page() {
+  // Inside the frame this page has one job: to open the stage. The app itself takes over from there.
+  const inFrame = asked() === 'stage'
+  useEffect(() => { if (inFrame) void import('./stage.ts') }, [inFrame])
+  return inFrame ? null : <Guide />
+}
+
+function Guide() {
+  const t = useTour()
+  const list = route(t.quick)
+  const now = list[t.at] ?? list[0]
+  const running = t.phase !== 'start' && t.phase !== 'end'
+  const view = useRef<HTMLIFrameElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    hold(view.current)
+    attach({ frame: frame.current!, view: view.current! })
+    return () => { close(); hold(null) }
+  }, [])
+
+  // A link to one step starts there, and the "Judges" link in the bar goes back to the start.
+  useEffect(() => {
+    const read = () => { const id = asked(); if (!location.hash.startsWith('#/judge')) return; if (id) void play(id, { quick: false, anew: true }); else leave() }
+    if (asked()) read()
+    addEventListener('hashchange', read)
+    return () => removeEventListener('hashchange', read)
+  }, [])
+
+  // Keys work on this page and inside the frame. A real press inside the frame means: I will drive.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      const on = e.target as HTMLElement | null
+      const typing = on?.matches?.('input, textarea, select, [contenteditable]')
+      const presses = on?.matches?.('button, a, summary, [role=button], [role=radio]')
+      const phase = document.querySelector('.judge')?.getAttribute('data-phase')
+      const panel = document.querySelector('.j-panel')
+      if (e.key === 'Escape') { if (panel) set({ open: undefined }); else if (phase !== 'start') leave(); return }
+      if (typing || panel || phase === 'start') return
+      if (e.key === ' ' && !presses) { e.preventDefault(); if (phase === 'paused') resume(); else step(1) }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+    }
+    const onPress = (e: Event) => { if (e.isTrusted) pause(true) }
+    const inside = () => { const w = view.current?.contentWindow; w?.addEventListener('keydown', onKey, true); w?.addEventListener('pointerdown', onPress, true) }
+    const box = view.current!
+    inside()
+    addEventListener('keydown', onKey); box.addEventListener('load', inside)
+    return () => { removeEventListener('keydown', onKey); box.removeEventListener('load', inside) }
+  }, [])
+
+  return (
+    <main className="judge" data-phase={t.phase} data-step={now.id}>
+      <div className="j-air">
+        <Start hidden={t.phase !== 'start'} trouble={t.trouble} />
+        <div className="j-stage" inert={!running}>
+          <div className="j-rim">
+            <Source />
+            <button className="j-real" onClick={() => set({ open: t.open === 'real' ? undefined : 'real' })} aria-expanded={t.open === 'real'}>{real.title}</button>
+          </div>
+          <div className="j-frame" ref={frame}>
+            <iframe ref={view} src={`${location.pathname}?stage=warm#/judge/stage`} title="The Stillwater app" />
+          </div>
+        </div>
+        {t.phase === 'end' && <p className="d1 j-end-above">{end.above}</p>}
+      </div>
+
+      <div className="j-water under">
+        <Waterline color="var(--on-water)" />
+        {running && <Map />}
+        {running && <Desk say={t.quick ? short[now.id] ?? now.say : now.say} />}
+        {t.phase === 'start' && <StartWater />}
+        {t.phase === 'end' && <End />}
+      </div>
+
+      {t.open === 'evidence' && t.evidence && <Panel title={t.evidence.title}><EvidenceBody /></Panel>}
+      {t.open === 'real' && <Panel title={real.title}><Real /></Panel>}
+      <Hand />
+    </main>
+  )
+}
+
+// ---------------------------------------------------------------- the start
+
+function Start({ hidden, trouble }: { hidden: boolean; trouble?: string }) {
+  return (
+    <div className="j-start" inert={hidden}>
+      <h1 className="d1">{start.title}</h1>
+      <p className="d1 j-mirror" aria-hidden="true">{start.title}</p>
+      {trouble && <p className="j-trouble" role="alert">{trouble}</p>}
+    </div>
+  )
+}
+const resting: [FactName, number, number, number, boolean?][] = [
+  ['chest', 46, 60, 156], ['waist', 24, 80, 126, true], ['shoulders', 62, 84, 116], ['PIN', 36, 88, 84], ['sleeve', 9, 66, 104], ['birthday', 84, 88, 128, true],
+]
+function StartWater() {
+  return (
+    <>
+      <div className="j-go">
+        <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })}>{start.go}</button>
+        <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })}>{start.quick}</button>
+        <a className="j-link" href="#/shop">{start.drive}</a>
+        <p className="j-keys">{start.keys}</p>
+      </div>
+      <div className="j-shoal" aria-hidden="true">
+        {resting.map(([fact, x, y, size, flip], i) => <span key={fact} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 1.7}s` }}><Fish fact={fact} size={size} flip={flip} /></span>)}
+      </div>
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- the water below the app
+
+/** The waterline is the map. Each step is a float on it, and one of her facts swims along below. */
+function Map() {
+  const t = useTour()
+  const list = route(t.quick)
+  const at = (i: number) => ((i + 0.5) / list.length) * 100
+  const now = list[t.at]
+  return (
+    <nav className="j-map" aria-label="Steps">
+      <span className="j-swim" style={{ '--at': `${at(t.at)}%` } as CSSProperties} aria-hidden="true"><Fish fact="chest" size={46} /></span>
+      {list.map((s, i) => (
+        <button key={s.id} style={{ left: `${at(i)}%` }} data-lens={s.lens} data-done={t.passed.includes(s.id) || undefined} aria-current={i === t.at ? 'step' : undefined}
+          aria-label={`${s.proves}. ${lenses[s.lens]}`} title={s.proves} onClick={() => void play(s.id)}><i /></button>
+      ))}
+      <p key={now.id} className="j-proves" data-side={at(t.at) > 62 ? 'left' : at(t.at) < 14 ? 'right' : 'mid'} style={{ left: `${at(t.at)}%` }}><b>{now.proves}</b><span>{now.lens === 'both' ? `${lenses.privacy}, ${lenses.kleros}` : lenses[now.lens]}</span></p>
+    </nav>
+  )
+}
+
+function Desk({ say }: { say: string }) {
+  const t = useTour()
+  const now = route(t.quick)[t.at]
+  const paused = t.phase === 'paused'
+  return (
+    <div className="j-desk">
+      <p className="d2 j-say" key={paused ? 'paused' : now.id} aria-live="polite">{paused ? (t.took ? 'You are driving.' : 'Paused.') : t.phase === 'loading' ? 'One moment.' : say}</p>
+      <div className="j-hands">
+        {paused
+          ? <button className="btn fact" autoFocus onClick={resume}>Continue</button>
+          : <button className="btn plain j-open" disabled={!t.evidence} onClick={() => set({ open: 'evidence' })}>{now.proof || 'Evidence'}</button>}
+        <div className="j-steps">
+          <button aria-label="Back" disabled={t.at === 0} onClick={() => step(-1)}><svg viewBox="0 0 24 24"><path d="M16 4 L7 12 L16 20 Z" /></svg></button>
+          <button aria-label={paused ? 'Continue' : 'Pause'} onClick={() => (paused ? resume() : pause())}><svg viewBox="0 0 24 24">{paused ? <path d="M7 4 L19 12 L7 20 Z" /> : <path d="M6 5 H10 V19 H6 Z M14 5 H18 V19 H14 Z" />}</svg></button>
+          <button aria-label="Next" onClick={() => step(1)}><svg viewBox="0 0 24 24"><path d="M8 4 L17 12 L8 20 Z" /></svg></button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Who gave what is on screen now: her device, the contract, Claude, or something simulated. */
+function Source() {
+  const { source, phase } = useTour()
+  if (!source || phase === 'loading') return <span />
+  return <span className="j-source" key={source} data-source={source} role="status"><i />{sources[source]}</span>
+}
+
+// ---------------------------------------------------------------- panels
+
+function Panel({ title, children }: { title: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); return () => was?.focus?.() }, [])
+  return (
+    <>
+      <div className="j-veil" onClick={() => set({ open: undefined })} />
+      <div className="j-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
+        <header><h2 className="d3">{title}</h2><button onClick={() => set({ open: undefined })}>Close</button></header>
+        {children}
+      </div>
+    </>
+  )
+}
+function EvidenceBody() {
+  const { evidence } = useTour()
+  if (!evidence) return null
+  return (
+    <>
+      <dl>{evidence.rows.map((r) => <div key={r.k} data-tone={r.tone}><dt>{r.k}</dt><dd>{r.v}{r.code && <code>{r.code}</code>}</dd></div>)}</dl>
+      {evidence.long && <details><summary>{evidence.long.name}</summary><pre>{evidence.long.text}</pre></details>}
+      {evidence.foot && <p className="j-foot">{evidence.foot}</p>}
+    </>
+  )
+}
+const Real = () => (
+  <div className="j-both">
+    <section><h3>Real</h3><ul>{real.real.map((x) => <li key={x}>{x}</li>)}</ul></section>
+    <section data-simulated><h3>Simulated</h3><ul>{real.simulated.map((x) => <li key={x}>{x}</li>)}</ul></section>
+  </div>
+)
+
+// ---------------------------------------------------------------- the end
+
+function End() {
+  return (
+    <div className="j-end">
+      <p className="d1">{end.below}</p>
+      <nav aria-label="Look further">
+        {end.links.map(([to, name]) => <a key={to} href={to} {...(to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{name}</a>)}
+      </nav>
+      <div className="j-last">
+        <button className="btn fact" onClick={() => void play('facts', { quick: false, anew: true })}>{end.again}</button>
+        <a className="btn plain" href="#/shop">{end.drive}</a>
+      </div>
+      <Logo size={420} />
+    </div>
+  )
+}
+
+function Hand() {
+  const hand = useRef<HTMLDivElement>(null)
+  const ring = useRef<HTMLElement>(null)
+  useLayoutEffect(() => attach({ hand: hand.current!, ring: ring.current! }) && undefined, [])
+  return (
+    <div className="j-hand" ref={hand} data-on="false" aria-hidden="true">
+      <i ref={ring} />
+      <svg width="46" height="58" viewBox="0 0 46 58">
+        <path d="M10 3 L17 3 L19 6 L19 24 L22 22 L27 23 L29 26 L33 25 L37 27 L38 30 L42 31 L44 35 L43 45 L38 55 L18 55 L13 47 L3 36 L3 31 L7 30 L10 32 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M19 24 V33 M28.5 26 V33 M37.5 30 V35" stroke="var(--ink)" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M17 49.5 H40.6 L38 55 L18 55 Z" fill="var(--agent)" stroke="var(--ink)" strokeWidth="2.6" strokeLinejoin="round" />
+      </svg>
+    </div>
+  )
+}
