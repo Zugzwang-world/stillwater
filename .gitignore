@@ -10,3 +10,4 @@ dist/
 .zk/**/*.zkey
 *.ptau
 .zk/
+attack/results/*-part.json
