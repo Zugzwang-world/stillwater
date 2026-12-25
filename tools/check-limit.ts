@@ -5,6 +5,7 @@ import { NothingLeft, costOf, openPurse, visitorOf, type Store } from '../app/se
 import { attacks } from '../attack/attacks.ts'
 import { allowedWords, lookingAt, openShop, startAssistant, told, type AssistantEvent, type PostedOffer } from '../app/src/assistant.ts'
 import { examples, recordings } from '../app/src/recorded/replay.ts'
+import { madeUp, vendor } from '../app/src/vendor/vendor.ts'
 import { shops } from '../app/src/shops.ts'
 
 process.env.ANTHROPIC_API_KEY = 'not a key' // nothing may leave this computer
@@ -26,13 +27,13 @@ for (const shop of shops) for (const choice of shop.choices) for (const [ending,
   const offers: PostedOffer[] = shop.choices.map((c, i) => ({ number: 41 + i, name: c.name, price: (Number(c.offer.price) / 1e6).toFixed(2) }))
   const mine = offers.find((o) => o.name === choice.name)!
   const allowed = allowedWords(shop, { shop: '0x0', switches: Object.fromEntries(choice.offer.asks.map((a) => [a.fact, 'prove'])), questions: choice.offer.asks })
-  const heard: AssistantEvent[] = []
+  const heard: AssistantEvent[] = [], said: string[] = []
   const line = openShop({ shopId: shop.id, offers, post: post('/api/shop') })
   let [placed, sent] = [-1, -1]
   const assistant = startAssistant({
     shopId: shop.id, allowed, post: post('/api/ana'), onEvent: (e) => { heard.push(e) },
     hands: {
-      askShop: async (m) => (await line(m)).text,
+      askShop: async (m) => { const { text } = await line(m); said.push(text); return text },
       placeOrder: async (n) => { placed = n; return ending === 'paid' ? told.paid(n, mine.price, 88) : ending === 'declined' ? told.declined(n) : told.noProof(n) },
       sendDeliveryDetails: async (n) => { sent = n; return then === 'kept' ? 'Ana\'s rules do not share her name and address with this shop yet, so nothing was sent.' : told.delivered(n) },
     },
@@ -42,6 +43,8 @@ for (const shop of shops) for (const choice of shop.choices) for (const [ending,
   const fine = placed === mine.number && (ending !== 'paid' || !shop.delivers || sent === 88) && !heard.some((e) => e.type === 'error') &&
     heard.filter((e) => e.type === 'answered').every((e) => e.recorded) && !words.some((w) => /[{}]/.test(w)) && heard.at(-1)?.type === 'said'
   check(fine, `${shop.name}, ${choice.name}, ${ending}${then && shop.delivers ? `, ${then}` : ''}: "${words.at(-1)!.slice(0, 90)}"`)
+  const wrong = [...words, ...said].find((w) => shop.id === 'linen-house' && ([madeUp.material, madeUp.colour] as const).some((x, i) => x && x !== [vendor.material, vendor.colour][i] && w.includes(x)))
+  if (wrong) check(false, `the recording speaks of another shirt: "${wrong}"`)
   if (ending === 'paid' && then === 'delivered') {
     await assistant.tell('What colours are there?'); check(/recorded/.test((heard.at(-1) as any).text), 'a new question gets an honest answer')
     await assistant.tell('Buy me another one'); check(placed === mine.number && !heard.some((e) => e.type === 'error'), 'and she can order again')

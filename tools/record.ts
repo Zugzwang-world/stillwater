@@ -5,11 +5,11 @@
 // every movement is smooth. While a proof is computed both run at normal speed: the seconds on the
 // screen are the real ones. Every click is a click on the real page. The pointer is not in the picture.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { complaints, openChrome } from './chrome.ts'
+import { chiangMaiTime, complaints, openChrome } from './chrome.ts'
 import { clips, type Clip } from './clips.ts'
 
 const base = process.env.APP ?? 'http://localhost:5400'
@@ -132,9 +132,24 @@ async function film(chrome: any, name: string, clip: Clip) {
 
 mkdirSync(out, { recursive: true })
 const wanted = process.argv.slice(2)
+const done: string[] = []
 const chrome = await openChrome()
 for (const [name, clip] of Object.entries(clips)) {
   if (wanted.length && !wanted.includes(name)) continue
-  try { await film(chrome, name, clip); rmSync(join(out, `${name}-stopped.png`), { force: true }) } catch (error) { console.log(`${name}: STOPPED, ${String(error).split('\n')[0]}`); process.exitCode = 1 }
+  try { await film(chrome, name, clip); done.push(name); rmSync(join(out, `${name}-stopped.png`), { force: true }) } catch (error) { console.log(`${name}: STOPPED, ${String(error).split('\n')[0]}`); process.exitCode = 1 }
 }
 await chrome.close()
+
+// The list of clips, for whoever cuts the film.
+const notes = join(out, 'notes.json')
+const kept: Record<string, { answers: string; filmed: string }> = existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : {}
+for (const name of done) kept[name] = { answers: process.env.ANSWERS ?? 'recorded answers, and the page says so', filmed: chiangMaiTime() }
+writeFileSync(notes, JSON.stringify(kept, null, 2))
+const seconds = (file: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' })).toFixed(1)
+const rows = Object.entries(clips).filter(([name]) => existsSync(join(out, `${name}.mp4`))).map(([name, clip]) =>
+  `## ${name}.mp4\n${clip.tall ? '1080 x 1920' : '1920 x 1080'}, 60 pictures a second, ${seconds(join(out, `${name}.mp4`))} seconds, no sound, filmed ${kept[name]?.filmed ?? 'earlier'}${clip.talks ? `, ${kept[name]?.answers ?? 'recorded answers, and the page says so'}` : ''}\n\n${clip.shows}\n`)
+writeFileSync(join(out, 'README.md'), `# Clips of the real site
+
+Made by \`node tools/record.ts\`. Every click is a click on the real page, on the practice chain inside the page. The money, the jurors and Ana are made up, and the page says so. While a proof is computed the clip runs at normal speed, so the seconds on the screen are real. The rest is filmed slowly and played at the page's own speed. The dragonfly is the page's own guide.
+
+${rows.join('\n')}`)

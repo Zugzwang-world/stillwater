@@ -1,7 +1,8 @@
 // What each clip shows, step by step on the real page.
 import type { Stage } from './record.ts'
 
-export interface Clip { shows: string; tall?: boolean; scale?: number; play(s: Stage, base: string): Promise<void> }
+/** `talks`: assistants speak in it, live or from the recordings. */
+export interface Clip { shows: string; talks?: boolean; tall?: boolean; scale?: number; play(s: Stage, base: string): Promise<void> }
 
 const measures = ['chest', 'waist', 'shoulders', 'sleeve']
 async function open(s: Stage, base: string, hash: string) { await s.page.goto(`${base}/${hash}`); await s.page.evaluate(() => document.fonts.ready); await s.hold(2) }
@@ -11,8 +12,9 @@ const offered = async (s: Stage, base: string) => { await ruled(s, base); await 
 /** Her tap, and the proof at normal speed, so that the seconds on the screen are true. */
 const paid = async (s: Stage) => { await s.real(true); await s.tap('approve'); await s.shows('proof-time', 120_000); await s.page.waitForTimeout(900); await s.real(false); await s.shows('next', 60_000) }
 
-/** The next layer, through the button that is on the screen: a sign in the picture, or the way on. */
-const dive = async (s: Stage, layer: string) => { if (await s.page.evaluate(() => document.querySelector<HTMLElement>('.layers')!.dataset.at !== 'home')) { await s.page.keyboard.press('Escape'); await s.hold(1.8) } await s.tap(`.l-spot[aria-label^="${layer}"]`) }
+/** Into a layer through its sign in the picture, back at the surface first. */
+const home = async (s: Stage) => { if (await s.page.evaluate(() => document.querySelector<HTMLElement>('.layers')!.dataset.at !== 'home')) { await s.page.keyboard.press('Escape'); await s.hold(1.8) } }
+const dive = async (s: Stage, layer: string) => { await home(s); await s.tap(`.l-spot[aria-label^="${layer}"]`) }
 
 /** The story stands on one long scroll. The page itself knows where each scene begins. */
 async function story(s: Stage) { await s.page.waitForFunction(() => (window as any).story?.stops?.length, null, { timeout: 30_000 }); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.5) }
@@ -38,6 +40,7 @@ export const clips: Record<string, Clip> = {
   },
   order: {
     shows: 'The whole order: "Buy me this shirt", the talk between the two assistants, Ana\'s own approval, the proof, and the money held by the contract.',
+    talks: true,
     play: async (s, base) => {
       await ruled(s, base); await s.action(); await s.hold(1)
       await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5)
@@ -46,6 +49,7 @@ export const clips: Record<string, Clip> = {
   },
   proof: {
     shows: 'The proof moment alone, then an old proof tried again after a rule has changed, and the contract\'s refusal.',
+    talks: true,
     play: async (s, base) => {
       await offered(s, base); await s.action(); await s.hold(1)
       await paid(s); await s.hold(3)
@@ -64,6 +68,7 @@ export const clips: Record<string, Clip> = {
   },
   attack: {
     shows: 'Be the shop: the same friendly questions go to an ordinary agent and to ours. A caught fish is a number that got out.',
+    talks: true,
     play: async (s, base) => {
       await open(s, base, '#/attack'); await s.action(); await s.hold(1.5)
       await s.tap('.try .chips button:has-text("Ask slowly")'); await s.hold(1.6)
@@ -79,7 +84,11 @@ export const clips: Record<string, Clip> = {
     shows: 'The architecture: one order plays through all seven layers, then the camera dives into the vault, the proof, the contract and Kleros.',
     play: async (s, base) => {
       await open(s, base, '#/layers'); await s.action(); await s.hold(6)
-      for (const layer of ['The vault', 'The proof', 'The contract', 'Kleros']) { await dive(s, layer); await s.hold(6) }
+      for (const layer of ['The vault', 'The proof', 'The contract', 'Kleros']) {
+        if (layer !== 'The proof') { await dive(s, layer); await s.hold(6); continue }
+        await home(s); await s.real(true); await dive(s, layer) // it makes a real proof and shows the seconds
+        await s.page.getByText(/browser in \d/).first().waitFor({ timeout: 60_000 }); await s.page.waitForTimeout(900); await s.real(false); await s.hold(4.5)
+      }
     },
   },
   hook: {
@@ -107,6 +116,7 @@ export const clips: Record<string, Clip> = {
   },
   phone: {
     shows: 'The order on a phone, from the question to the held payment. Tall, 1080 by 1920.', tall: true,
+    talks: true,
     play: async (s, base) => { await ruled(s, base); await s.action(); await s.hold(1); await s.tap('buy'); await s.shows('approve', 120_000); await s.hold(3.5); await paid(s); await s.hold(4) },
   },
 }
