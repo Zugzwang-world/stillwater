@@ -147,7 +147,7 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
       if (clock.current >= lengthOf(steps[step])) {
         clock.current = 0
         if (step === steps.length - 1) { setPlaying(false); return }
-        setStep(step + 1); return
+        draw(step + 1, 0); setStep(step + 1); return // both at once, or the last step's landing shows for a frame
       }
       draw(step, clock.current)
       frame = requestAnimationFrame(tick)
@@ -159,9 +159,9 @@ export function Layers({ full = false, open, onOpen }: { full?: boolean; open?: 
   useEffect(() => { // plays by itself once, the first time somebody sees it
     if (!seen || once.current || now || reducedMotion() || !W) return
     if (fresh) return
-    const t = setTimeout(() => { once.current = true; setStep(0); setPlaying(true) }, 1400)
+    const t = setTimeout(() => { once.current = true; draw(0, 0); setStep(0); setPlaying(true) }, 1400)
     return () => clearTimeout(t)
-  }, [seen, now, W, fresh])
+  }, [seen, now, W, fresh, draw])
 
   // ---------------------------------------------------------------- keys, focus and the header's colour
   const [built, setBuilt] = useState(false)
