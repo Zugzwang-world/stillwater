@@ -73,8 +73,7 @@ export const acts: Record<string, Act> = {
       await t.beat(1400)
       await says(t)
       await t.beat(1500)
-      await t.look(['learns', 'save-rules'], 1.5, 1500).catch(() => {})
-      await t.beat(1700)
+      await t.beat(2300)
       t.source('device')
       await t.press('save-rules', { or: () => t.stage.shop.saveRules() })
       await t.must(() => t.flow().rulesSaved && !t.flow().busy, 15_000)
@@ -105,6 +104,10 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'proof' && f.phase === 'held' && !f.busy && !f.cheats.length,
     async play(t) {
       t.source('contract')
+      // On a phone the three tricks stand in the water, below the contract.
+      const { document } = t.stage.window
+      const contract = document.querySelector('.s-actor[data-who=contract]')
+      if (contract) document.documentElement.style.setProperty('--waterline', `${Math.round(contract.getBoundingClientRect().bottom)}px`)
       await t.press('cheats', { or: () => {} })
       await t.look(['contract', '.s-cheats'], 1.4, 2500, { below: 26 }).catch(() => {})
       for (const [name, what] of [['cheat-shop', 'other shop'], ['cheat-size', 'other size'], ['old-proof', 'old proof']] as const) {

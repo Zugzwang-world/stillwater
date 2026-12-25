@@ -139,9 +139,9 @@ function Map() {
       <span className="j-swim" style={{ '--at': `${at(t.at)}%` } as CSSProperties} aria-hidden="true"><Fish fact="chest" size={46} /></span>
       {list.map((s, i) => (
         <button key={s.id} style={{ left: `${at(i)}%` }} data-lens={s.lens} data-done={t.passed.includes(s.id) || undefined} aria-current={i === t.at ? 'step' : undefined}
-          aria-label={`${s.proves}. ${lenses[s.lens]}`} title={s.proves} onClick={() => void play(s.id)}><i /></button>
+          aria-label={s.say} title={s.say} onClick={() => void play(s.id)}><i /></button>
       ))}
-      <p key={now.id} className="j-proves" data-side={at(t.at) > 62 ? 'left' : at(t.at) < 14 ? 'right' : 'mid'} style={{ left: `${at(t.at)}%` }}><b>{now.proves}</b><span>{now.lens === 'both' ? `${lenses.privacy}, ${lenses.kleros}` : lenses[now.lens]}</span></p>
+      <p key={now.lens} className="j-lens">{lenses[now.lens]}</p>
     </nav>
   )
 }

@@ -25,7 +25,8 @@ quiet.textContent = `.in-guide .top { display: none !important } .in-guide { scr
 .in-guide :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { transition: opacity .35s, visibility .35s }
 .in-guide:not(.driving) :is(.s-title, .s-rail, .s-guide, .s-say .s-quiet, .s-level[data-level=share], .s-dock [data-guide=received], .s-dock [data-guide=told]) { opacity: 0; visibility: hidden }
 .in-guide:not(.driving) .shop[data-step=end] .s-actions, .in-guide.close-up:not(.driving) .shop:is([data-step=proof], [data-step=court]) .s-actions { opacity: 0; visibility: hidden }
-/* the approval card stands in front of both, so their names would float beside it */
-.in-guide .s-actor .s-name { transition: opacity .35s } .in-guide:not(.driving) .shop:has(.s-approve) .s-actor .s-name { opacity: 0 }
-@media (max-width: 759px) { .in-guide:not(.driving) .s-guide { display: none } }`
+/* the approval card stands in front of both, so their names and words would float beside it */
+.in-guide :is(.s-actor .s-name, .s-bubble) { transition: opacity .35s } .in-guide:not(.driving) .shop:has(.s-approve) :is(.s-actor .s-name, .s-bubble) { opacity: 0 }
+@media (max-width: 759px) { .in-guide:not(.driving) .s-guide { display: none } .in-guide .s-say .s-mark { width: max-content }
+.in-guide .s-cheats { top: calc(var(--waterline, 55vh) + 24px) !important; bottom: auto !important } .in-guide .s-cheats code, .in-guide .shop:has(.s-cheats) .s-actor .s-name { display: none } }`
 document.head.append(quiet)

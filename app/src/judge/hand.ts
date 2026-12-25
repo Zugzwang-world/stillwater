@@ -108,8 +108,9 @@ const settle = (page: Window, y: number, ms: number) => new Promise<void>((done)
   requestAnimationFrame(step)
 })
 
+const CLOSEST = 1.25 // times the whole picture
 /** Brings some things to the middle, whole, and closer: at `zoom` times their real size, or as large as the
- *  frame allows. `room` keeps space around them for what is still going to appear there. Nothing: the whole picture. */
+ *  frame and the actors allow: none of them is ever cut by the edge. `room` keeps space around them for what is still going to appear there. Nothing: the whole picture. */
 export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0, room: { above?: number; below?: number; beside?: number } = {}) {
   const { view, frame } = parts
   if (!view || !frame) return
@@ -122,15 +123,25 @@ export async function focus(things: HTMLElement | HTMLElement[] | null, zoom = 0
   const boxes = all.map((e) => e.getBoundingClientRect())
   const [left, top] = [Math.min(...boxes.map((b) => b.left)) - (room.beside ?? 0), Math.min(...boxes.map((b) => b.top)) - (room.above ?? 0)]
   const box = { left, top, width: Math.max(...boxes.map((b) => b.right)) - left + (room.beside ?? 0), height: Math.max(...boxes.map((b) => b.bottom)) - top + (room.below ?? 0) }
-  const s = Math.max(base, Math.min(zoom, (w * 0.97) / box.width, (h * 0.95) / box.height))
+  const nearest = Math.max(base, Math.min(zoom, base * CLOSEST, (w * 0.97) / box.width, (h * 0.95) / box.height))
   const high = h / base // of the window inside
   const most = Math.max(0, page.document.documentElement.scrollHeight - high)
-  // A tall thing is shown from its top.
-  const middle = box.height * s > h * 0.9 ? box.top + (h * 0.45) / s : box.top + box.height / 2
-  const y = Math.max(0, Math.min(most, page.scrollY + middle - high * 0.5))
-  const [cx, cy] = [box.left + box.width / 2, middle - (y - page.scrollY)]
-  const clamp = (v: number, size: number) => Math.min(0, Math.max(size - (size / base) * s, v))
+  const clamp = (v: number, size: number, s: number) => Math.min(0, Math.max(size - (size / base) * s, v))
+  const place = (s: number) => {
+    // A tall thing is shown from its top.
+    const middle = box.height * s > h * 0.9 ? box.top + (h * 0.45) / s : box.top + box.height / 2
+    const y = Math.max(0, Math.min(most, page.scrollY + middle - high * 0.5))
+    return { s, y, x: clamp(w / 2 - (box.left + box.width / 2) * s, w, s), top: clamp(h / 2 - (middle - (y - page.scrollY)) * s, h, s) }
+  }
+  const actors = [...page.document.querySelectorAll<HTMLElement>('.s-actor[data-on]')].map((e) => e.getBoundingClientRect())
+  const cuts = ({ s, y, x, top }: ReturnType<typeof place>) => actors.some((a) => {
+    const [l, r, t, b] = [a.left * s + x, a.right * s + x, (a.top - (y - page.scrollY)) * s + top, (a.bottom - (y - page.scrollY)) * s + top]
+    return r > 0 && l < w && b > 0 && t < h && (l < -2 || r > w + 2 || t < -2)
+  })
+  let at = place(nearest)
+  for (let n = 1; n <= 12 && cuts(at); n++) at = place(nearest + ((base - nearest) * n) / 12)
+  const { s, y } = at
   close(s > base * 1.04)
-  view.style.transform = `translate(${clamp(w / 2 - cx * s, w)}px, ${clamp(h / 2 - cy * s, h)}px) scale(${s})`
+  view.style.transform = `translate(${at.x}px, ${at.top}px) scale(${s})`
   await settle(page, y, still ? 0 : 620)
 }
