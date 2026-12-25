@@ -98,7 +98,7 @@ export const clips: Record<string, Clip> = {
   layers: {
     shows: 'The architecture as one picture: one order goes through all seven layers, from the question to the money back.',
     play: async (s, base) => {
-      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.action()
+      await s.page.goto(`${base}/#/layers`); await s.shows('.l-spot'); await s.page.evaluate(() => document.fonts.ready); await s.hold(0.7); await s.action()
       await s.says('The ruling sends'); await s.hold(5.5)
     },
   },
