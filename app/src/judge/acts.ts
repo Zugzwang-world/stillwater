@@ -104,6 +104,21 @@ export const acts: Record<string, Act> = {
       await roof(t)
     },
   },
+  hood: {
+    needs: 'nothing', place: 'hood', rest: 600, tall: 780,
+    ready: () => false,
+    async play(t) {
+      t.source('code')
+      t.evidence(show.code())
+      await t.beat(500)
+      const { document } = t.stage.window
+      const play = document.querySelector<HTMLElement>('[data-guide=hood-play]') ?? [...document.querySelectorAll<HTMLElement>('main button')].find((b) => /^(play|run)\b/i.test(b.textContent?.trim() || b.ariaLabel || ''))
+      if (play) { play.dataset.guide = 'hood-play'; await t.press('hood-play', { still: true, or: () => play.click() }) }
+      t.hands(false)
+      if (t.narrow) await t.look('hood', 1, 400).catch(() => {})
+      await t.until(() => document.querySelector('main [data-done], main[data-done]'), 9500)
+    },
+  },
   cheat: {
     needs: 'paid', rest: 1800,
     ready: (f) => shirt(f) && f.step === 'proof' && f.phase === 'held' && !f.busy && !f.cheats.length,

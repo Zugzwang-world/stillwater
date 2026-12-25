@@ -18,10 +18,10 @@ const fetchPage = (door: Door) => load[door]().then((page) => { here[door] = pag
 const gone = new Set<Door>()
 const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), film: lazy(load.film) }
 type Door = keyof typeof doors
-const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Inside', false], ['attack', 'Attack it', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Under the hood', false], ['attack', 'Attack it', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
-  layers: 'Inside Stillwater', attack: 'Attack it, Stillwater', film: 'The film, Stillwater',
+  layers: 'Under the hood, Stillwater', attack: 'Attack it, Stillwater', film: 'The film, Stillwater',
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */
@@ -107,7 +107,7 @@ export function App() {
     <>
       <header className={`top ${door === 'story' || door === 'layers' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
-        <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{name}</a>)}</nav>
+        <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}</nav>
       </header>
       <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page /></Suspense></Catch>
     </>

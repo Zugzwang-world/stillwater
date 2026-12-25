@@ -102,6 +102,7 @@ function Guide() {
 function Start({ hidden }: { hidden: boolean }) {
   return (
     <div className="j-start" inert={hidden}>
+      <p className="j-proto">{start.proto}</p>
       <h1 className="d1">{start.title}</h1>
       <p className="d1 j-mirror" aria-hidden="true">{start.title}</p>
     </div>
@@ -143,9 +144,11 @@ function StartWater() {
   return (
     <>
       <div className="j-go" ref={go} onPointerOver={near} onPointerLeave={away} onFocus={near} onBlur={away}>
-        <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
+        <div className="j-two">
+          <button className="btn fact j-show" onClick={() => void play('facts', { quick: false, anew: true })} aria-busy={busy && !quick}>{busy && !quick ? start.opening : start.go}</button>
+          <a className="btn light j-use" href="#/shop">{start.use}</a>
+        </div>
         <button className="j-link" onClick={() => void play('rule', { quick: true, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>
-        <a className="j-link" href="#/shop">{start.drive}</a>
         {__FILM__.there && <a className="j-link" href="#/film">{start.film}</a>}
         <p className="j-keys"><span>{start.keys}</span><span>{start.touch}</span></p>
       </div>

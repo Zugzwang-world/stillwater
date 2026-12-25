@@ -2,6 +2,7 @@
 import numbers from '../../../zk/numbers.json'
 import type { Stage } from './stage.ts'
 import talks from '../compare/talks.json'
+import circuit from '../../../circuits/answer.circom?raw'
 
 export interface Row { k: string; v: string; code?: string; tone?: 'fact' | 'proof' | 'leak' }
 export interface Evidence { title: string; rows: Row[]; long?: { name: string; text: string }; foot?: string }
@@ -20,6 +21,21 @@ export function sealed(stage: Stage): Evidence {
       { k: 'Her facts themselves', v: 'Still in this browser, and nowhere else', tone: 'fact' },
     ],
     foot: 'A proof is checked against the seal. The facts are not on the chain.',
+  }
+}
+/** What the architecture runs on. The numbers are measured, and the circuit is the file itself. */
+export function code(): Evidence {
+  const { circuit: c, gas, proofInTheBrowser: p, costToPayWithProof: cost } = numbers
+  return {
+    title: 'The code that runs',
+    rows: [
+      { k: 'The circuit', v: `${c.system} on ${c.curve}, ${number(c.constraints)} constraints`, code: 'circuits/answer.circom' },
+      { k: 'A proof in a browser', v: `${number(p.medianMs)} ms, the middle of ${p.runsMs.length} runs`, tone: 'proof' },
+      { k: 'The contract', v: `${number(gas.payWithProof)} gas to check it and hold the money`, code: 'contracts/src/Deal.sol' },
+      { k: 'That costs on Arbitrum', v: `${cost.usdCents} US cents, measured ${cost.measured.slice(0, 10)}` },
+      { k: 'The court', v: 'Kleros, through its own interface', code: 'contracts/interfaces/IKleros.sol' },
+    ],
+    long: { name: 'Read the whole circuit', text: circuit },
   }
 }
 export function rule(stage: Stage): Evidence {

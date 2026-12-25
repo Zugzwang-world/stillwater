@@ -12,6 +12,7 @@ export const steps: StepWords[] = [
   { id: 'rule', say: 'Every new shop starts at Never. She allows one question.', lens: 'privacy', proof: 'What her AI is told' },
   { id: 'deal', say: 'Two AIs make the deal. She approves the real price.', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'The practice chain checks the proof and holds the money.', lens: 'privacy', proof: 'The five public numbers' },
+  { id: 'hood', say: 'The same steps under the hood: circuit, proof, contract, court.', lens: 'both', proof: 'The code that runs' },
   { id: 'cheat', say: 'Now we cheat. The contract refuses every try.', lens: 'privacy', proof: "The contract's own answers" },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
   { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
@@ -28,7 +29,7 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 export const start = {
   title: 'See it all work in three minutes.',
   go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
-  drive: 'I will drive',
+  proto: 'A working prototype, on a practice chain.', use: 'Use it yourself',
   keys: 'Space goes on. Click anything to take over.', touch: 'Tap anything to take over.', opening: 'Opening',
 }
 /** When a step fails twice. The picture stays. */
@@ -42,7 +43,7 @@ export const real = {
 /** Who gave the answer that is on screen. */
 export const sources = {
   device: 'On her device', contract: 'Practice contract', asking: 'Asking Claude', claude: 'Claude, live', recorded: 'Recorded conversation',
-  jurors: 'Simulated jurors', office: 'Simulated ID office',
+  code: 'Our code', jurors: 'Simulated jurors', office: 'Simulated ID office',
 } as const
 export type Source = keyof typeof sources
 export const end = {

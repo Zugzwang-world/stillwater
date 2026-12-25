@@ -18,7 +18,11 @@
 .j-start .j-mirror { mask-image: repeating-linear-gradient(to top, #000 0 .17em, transparent .17em .215em), linear-gradient(to top, #000, transparent 62%); mask-composite: intersect; }
 .j-start { z-index: 21; pointer-events: none; }
 .j-go { position: absolute; z-index: 3; right: var(--side); top: 0; display: grid; justify-items: start; gap: 6px; transform: translateY(-34px); }
-.j-show { font: 700 clamp(26px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.02em; padding: 22px 38px 24px; margin-bottom: 18px; }
+.j-show { font: 700 clamp(26px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.02em; padding: 22px 38px 24px; }
+.j-two { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin-bottom: 18px; }
+.j-use { font: 600 clamp(18px, 1.6vw, 23px)/1 var(--text); padding: 0 24px; min-height: 52px; }
+.j-proto { margin: 0 0 16px; font: 500 clamp(17px, 1.5vw, 22px)/1.2 var(--text); color: var(--ink); }
+@media (max-width: 1199px) { .j-two { flex-direction: column; align-items: flex-start; } }
 .btn.fact:hover:not(:disabled) { background: var(--fact-2); }
 .j-link { background: none; border: 0; padding: 8px 0; font: 500 19px/1.2 var(--text); color: var(--on-water); text-decoration: underline; text-decoration-color: var(--water); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
 .j-link:hover { text-decoration-color: var(--fact); }
@@ -131,7 +135,7 @@
 /* On a wide screen who is speaking stands in the bar, so the app gets the room. */
 @media (min-width: 1000px) {
   .j-stage { inset: 64px var(--side) auto; height: calc(var(--line) - 64px - 14px); }
-  .j-rim { position: absolute; z-index: 61; top: -48px; left: 160px; right: 400px; height: 36px; }
+  .j-rim { position: absolute; z-index: 61; top: -48px; left: 160px; right: 460px; height: 36px; }
 }
 @media (min-width: 721px) and (max-height: 820px) {
   .judge { --line: calc(100dvh - 152px); }
@@ -188,3 +192,5 @@
 @media (max-width: 720px) and (max-height: 720px) { .j-end[data-counted] { padding: 16px 0 18px; } .j-end[data-counted] nav a { padding: 1px 0; font-size: 17px; } .j-count { font-size: 14px; } .judge:has([data-counted]) .j-kept span:nth-child(1) { top: 60% !important; } .judge:has([data-counted]) .j-kept span:nth-child(2) { display: none; } }
 @media (hover: hover) { .j-show:hover { transform: scale(1.035); } }
 @media (prefers-reduced-motion: reduce) { .j-splash { display: none; } }
+@media (min-width: 721px) and (max-width: 1199px) { .j-shoal:not(.j-kept) span:nth-child(3) { left: 52% !important; } }
+@media (max-height: 520px) { .j-two { flex-direction: row; margin: 0; } .j-proto { display: none; } }
