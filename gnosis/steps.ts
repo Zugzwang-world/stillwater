@@ -263,8 +263,9 @@ export async function push(net: Net, run: number): Promise<string | null> {
   const go = async (functionName: string, args: unknown[], words: string) => { await net.call('deployer', functionName, args, { on: 'court', words, run }); return words }
   if (mine.order.state === IN_COURT && period >= 3) { await settle(net, run, mine.id); return 'The money moved by the ruling' }
   if (period === 0 && drawn < JURORS) {
-    if ((await net.court('phase')) === 2) return go('drawJurors', [id, JURORS], 'Kleros draws the jurors for the 3 seats')
-    return (await can('passPhase')) ? go('passPhase', [], 'Kleros gets a random number for the draw') : null
+    const phase = await net.court('phase')
+    if (phase === 2) return go('drawJurors', [id, JURORS], 'Kleros draws the jurors for the 3 seats')
+    return (await can('passPhase')) ? go('passPhase', [], phase === 1 ? 'Kleros has its random number, and the draw can begin' : 'Kleros asks for a random number for the draw') : null
   }
   if (period < 4) return (await can('passPeriod', [id])) ? go('passPeriod', [id], ['The votes begin, sealed', 'The sealed votes are opened', 'The jury has answered', 'The ruling is final'][period]) : null
   return ruled ? null : go('executeRuling', [id], 'Kleros carries its ruling to our contract')
