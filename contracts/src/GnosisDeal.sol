@@ -9,6 +9,10 @@ import {Groth16Verifier} from "./Verifier.sol";
 /// The same deal as in Deal.sol, for Kleros' AI court on Gnosis. It holds the payment in xDAI until
 /// the buyer is content, the shop's own record settles it, or the court rules.
 ///
+/// The shop has something to lose: with the parcel it locks a deposit as large as the court's fee.
+/// A buyer who is right gets her money back and the deposit, so being right costs her nothing. A shop
+/// that is right gets the payment and its deposit back.
+///
 /// Only the contract that opened a case may appeal it, and this one never does. So the jury's
 /// answer is final once the votes are open.
 contract GnosisDeal is IEvidence {
@@ -60,7 +64,8 @@ contract GnosisDeal is IEvidence {
         address buyer;
         State state;
         uint64 deadline; // for packing first, then for a complaint
-        uint96 amount;
+        uint96 amount; // what the buyer paid
+        uint96 deposit; // what the shop locked when it packed
         uint256 termsId;
         uint256 proven; // the asks the buyer's vault answered yes to, packed; 0 if none
         uint256 disputeId; // the case number at Kleros
@@ -89,7 +94,7 @@ contract GnosisDeal is IEvidence {
 
     event TermsPosted(uint256 indexed termsId, address indexed shop, string title);
     event OrderPaid(uint256 indexed orderId, uint256 indexed termsId, address indexed buyer, uint256 amount);
-    event ItemPacked(uint256 indexed orderId, uint256 packedTermsId);
+    event ItemPacked(uint256 indexed orderId, uint256 packedTermsId, uint256 deposit);
     event CaseOpened(uint256 indexed orderId, uint256 indexed disputeId, address openedBy, uint256 fee);
     event Settled(uint256 indexed orderId, uint256 toBuyer, uint256 toShop, string reason);
 
@@ -176,34 +181,38 @@ contract GnosisDeal is IEvidence {
         if (t.shop == address(0)) revert WrongState();
         if (msg.value != t.price) revert WrongPayment(t.price);
         orderId = _orders.length;
-        _orders.push(Order(msg.sender, State.Paid, uint64(block.timestamp) + packWithin, t.price, termsId, proven, 0));
+        _orders.push(Order(msg.sender, State.Paid, uint64(block.timestamp) + packWithin, t.price, 0, termsId, proven, 0));
         emit OrderPaid(orderId, termsId, msg.sender, t.price);
     }
 
-    /// The shop's own packing record: which of its posted items went into the parcel.
-    /// If that is not the item she paid for, the refund needs no jury.
-    function pack(uint256 orderId, uint256 packedTermsId) external {
+    /// The shop's own packing record: which of its posted items went into the parcel. With it the shop
+    /// locks its deposit. If that is not the item she paid for, the refund needs no jury.
+    function pack(uint256 orderId, uint256 packedTermsId) external payable {
         Order storage o = _orders[orderId];
         if (msg.sender != _terms[o.termsId].shop) revert NotAllowed();
         if (o.state != State.Paid) revert WrongState();
+        uint256 deposit = caseFee();
+        if (msg.value != deposit) revert WrongPayment(deposit);
         o.state = State.Packed;
+        o.deposit = uint96(deposit);
         o.deadline = uint64(block.timestamp) + complainWithin;
-        emit ItemPacked(orderId, packedTermsId);
-        if (packedTermsId != o.termsId) _payOut(orderId, o.amount, "the shop's own record shows another item");
+        emit ItemPacked(orderId, packedTermsId, deposit);
+        if (packedTermsId != o.termsId) _payOut(orderId, o.amount, 0, "the shop's own record shows another item");
     }
 
     /// "It arrived." The buyer lets the shop have the money, at any point before it is settled.
     function confirmArrival(uint256 orderId) external {
         Order storage o = _open(orderId);
         if (msg.sender != o.buyer) revert NotAllowed();
-        _payOut(orderId, 0, "the buyer confirmed");
+        _payOut(orderId, 0, 0, "the buyer confirmed");
     }
 
-    /// The shop gives the money back, at any point before it is settled.
+    /// The shop gives the money back, at any point before it is settled. If the buyer has already paid
+    /// the court, the deposit goes to her too.
     function refund(uint256 orderId) external {
         Order storage o = _open(orderId);
         if (msg.sender != _terms[o.termsId].shop) revert NotAllowed();
-        _payOut(orderId, o.amount, "the shop refunded");
+        _payOut(orderId, o.amount, o.state == State.InCourt ? o.deposit : 0, "the shop refunded");
     }
 
     /// Silence settles too: nothing packed in time pays the buyer back, no complaint in time pays the
@@ -212,8 +221,8 @@ contract GnosisDeal is IEvidence {
         Order storage o = _orders[orderId];
         if (o.state != State.Paid && o.state != State.Packed) revert WrongState();
         if (block.timestamp <= o.deadline) revert TooEarly();
-        if (o.state == State.Paid) _payOut(orderId, o.amount, "the shop never packed");
-        else _payOut(orderId, 0, "no complaint in time");
+        if (o.state == State.Paid) _payOut(orderId, o.amount, 0, "the shop never packed");
+        else _payOut(orderId, 0, 0, "no complaint in time");
     }
 
     // ---------------------------------------------------------------- the court
@@ -223,13 +232,14 @@ contract GnosisDeal is IEvidence {
         return court.arbitrationCost(courtData);
     }
 
-    /// Either side can take a packed order to Kleros, with a first piece of evidence. Whoever opens
-    /// the case pays the fee, and exactly the fee: Kleros would spend anything above it on extra jurors.
+    /// The buyer can take a packed order to Kleros, with a first piece of evidence. She pays the fee,
+    /// and exactly the fee: Kleros would spend anything above it on extra jurors. If she is right, the
+    /// shop's deposit makes up for it. The shop needs no case of its own, because silence pays it.
     function openCase(uint256 orderId, string calldata evidence) external payable returns (uint256 disputeId) {
         Order storage o = _orders[orderId];
         if (o.state != State.Packed) revert WrongState();
         if (block.timestamp > o.deadline) revert TooLate();
-        _requireSide(o);
+        if (msg.sender != o.buyer) revert NotAllowed();
         uint256 fee = caseFee();
         if (msg.value != fee) revert WrongPayment(fee);
 
@@ -270,16 +280,18 @@ contract GnosisDeal is IEvidence {
     }
 
     function _payByRuling(uint256 orderId, uint256 ruling) private {
-        uint256 amount = _orders[orderId].amount;
-        if (ruling == SHOP_KEPT_PROMISE) _payOut(orderId, 0, "Kleros ruled for the shop");
-        else if (ruling == SHOP_BROKE_PROMISE) _payOut(orderId, amount, "Kleros ruled for the buyer");
-        else _payOut(orderId, amount - amount / 2, "Kleros picked no side");
+        (uint256 amount, uint256 deposit) = (_orders[orderId].amount, _orders[orderId].deposit);
+        if (ruling == SHOP_KEPT_PROMISE) _payOut(orderId, 0, 0, "Kleros ruled for the shop");
+        else if (ruling == SHOP_BROKE_PROMISE) _payOut(orderId, amount, deposit, "Kleros ruled for the buyer");
+        else _payOut(orderId, amount - amount / 2, deposit - deposit / 2, "Kleros picked no side");
     }
 
-    function _payOut(uint256 orderId, uint256 toBuyer, string memory reason) private {
+    /// The buyer gets her part of the payment and of the deposit, and the shop gets the rest of both.
+    function _payOut(uint256 orderId, uint256 ofPayment, uint256 ofDeposit, string memory reason) private {
         Order storage o = _orders[orderId];
         o.state = State.Settled;
-        uint256 toShop = o.amount - toBuyer;
+        uint256 toBuyer = ofPayment + ofDeposit;
+        uint256 toShop = uint256(o.amount) + o.deposit - toBuyer;
         emit Settled(orderId, toBuyer, toShop, reason);
         _send(o.buyer, toBuyer);
         _send(_terms[o.termsId].shop, toShop);
@@ -321,6 +333,8 @@ contract GnosisDeal is IEvidence {
             _terms[o.termsId].shop.toHexString(),
             ". The contract holds the buyer's ",
             _moneyText(o.amount),
+            " xDAI and the shop's deposit of ",
+            _moneyText(o.deposit),
             " xDAI. ",
             _provenText(o.proven)
         );

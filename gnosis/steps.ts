@@ -18,10 +18,10 @@ const HOUR = 3600n
 const PACK_WITHIN = 24n * HOUR, COMPLAIN_WITHIN = 24n * HOUR
 const NOBODY: Address = '0x0000000000000000000000000000000000000000'
 const GAS_MONEY: Record<Exclude<Role, 'main'>, bigint> = { customer: parseEther('0.02'), garment: parseEther('0.02'), deployer: parseEther('0.05') }
-const POLICY = new URL('../real/policy/shirt-size-policy.pdf', import.meta.url)
+const RULES = new URL('../real/policy/shirt-size-policy.md', import.meta.url) // plain text, because AI jurors had trouble with PDFs
 const CHEAP = 'less than 0.01 xDAI for the network'
 
-export interface Order { buyer: Address; state: number; deadline: bigint; amount: bigint; termsId: bigint; proven: bigint; disputeId: bigint }
+export interface Order { buyer: Address; state: number; deadline: bigint; amount: bigint; deposit: bigint; termsId: bigint; proven: bigint; disputeId: bigint }
 export interface Terms { shop: Address; price: bigint; title: string; caseFile: string; asks: bigint; list: Address }
 export const PAID = 1, PACKED = 2, IN_COURT = 3, SETTLED = 4
 
@@ -35,14 +35,14 @@ export async function ordersOf(net: Net): Promise<{ id: bigint; order: Order; te
 }
 
 /** The files the shop puts up before anybody can order, as they would be now. */
-function shopFiles(net: Net, shirt: Shirt) {
-  const policy = readFileSync(POLICY), at = isUp(net, policy)
-  const words = (path: string) => jsonBytes(caseFile(shirt, path, addressOf('garment'), `${COMPLAIN_WITHIN / HOUR} hours`))
-  return { policy, words, caseAt: at ? isUp(net, words(at)) : undefined }
+function shopFiles(net: Net, shirt: Shirt, fee: bigint) {
+  const rules = readFileSync(RULES), at = isUp(net, rules)
+  const words = (path: string) => jsonBytes(caseFile(shirt, { path, text: rules.toString().trim() }, addressOf('garment'), `${COMPLAIN_WITHIN / HOUR} hours`, xdai(fee)))
+  return { rules, words, caseAt: at ? isUp(net, words(at)) : undefined }
 }
 /** The newest offer of our shop with exactly today's case file, price and questions. */
-async function offerFor(net: Net, shirt: Shirt): Promise<bigint | undefined> {
-  const { caseAt } = shopFiles(net, shirt)
+async function offerFor(net: Net, shirt: Shirt, fee: bigint): Promise<bigint | undefined> {
+  const { caseAt } = shopFiles(net, shirt, fee)
   if (!caseAt || !net.state().contracts) return undefined
   const [count] = await net.deal('counts')
   for (let i = BigInt(count) - 1n; i > 0n; i--) {
@@ -51,15 +51,15 @@ async function offerFor(net: Net, shirt: Shirt): Promise<bigint | undefined> {
   }
 }
 
-interface Look { shirt: Shirt | null; missing: string | null; fee: bigint; orders: Awaited<ReturnType<typeof ordersOf>>; mine?: Awaited<ReturnType<typeof ordersOf>>[number]; offer?: bigint; evidence: { list: Evidence[]; up: boolean } | null; needs: Record<string, bigint>; price: bigint }
+interface Look { shirt: Shirt | null; missing: string | null; fee: bigint; orders: Awaited<ReturnType<typeof ordersOf>>; mine?: Awaited<ReturnType<typeof ordersOf>>[number]; offer?: bigint; evidence: { list: Evidence[]; up: boolean } | null; needs: Record<string, bigint>; spare: Record<string, bigint>; price: bigint }
 
 async function look(net: Net, run: number): Promise<Look> {
   let shirt: Shirt | null = null, missing: string | null = null
   try { shirt = readShirt(net.practice) } catch (error) { missing = (error as Error).message }
   const [orders, fee] = await Promise.all([ordersOf(net), net.court('arbitrationCost', [courtData])])
   const mine = orders[run - 1]
-  const price = mine?.order.amount ?? parseEther(String(shirt?.price ?? 1))
-  const offer = shirt && !mine ? await offerFor(net, shirt) : undefined
+  const price = mine?.order.amount ?? parseEther(String(shirt?.price ?? 0.5))
+  const offer = shirt && !mine ? await offerFor(net, shirt, fee) : undefined
   let evidence: Look['evidence'] = null
   if (shirt && mine && mine.order.state >= PACKED) {
     const photos: Record<string, string> = {}
@@ -70,10 +70,12 @@ async function look(net: Net, run: number): Promise<Look> {
   }
   // What each wallet still needs for this run, on top of what it holds.
   const left = !mine ? price + fee : mine.order.state <= PACKED ? fee : 0n
-  const wants: Record<string, bigint> = { customer: left + GAS_MONEY.customer / 2n, garment: GAS_MONEY.garment / 2n, deployer: GAS_MONEY.deployer / 2n }
+  const locks = !mine || mine.order.state < PACKED ? fee : 0n // the shop's deposit
+  const wants: Record<string, bigint> = { customer: left + GAS_MONEY.customer / 2n, garment: locks + GAS_MONEY.garment / 2n, deployer: GAS_MONEY.deployer / 2n }
   const holds = await Promise.all((['customer', 'garment', 'deployer'] as const).map(async (r) => [r, await net.pub.getBalance({ address: addressOf(r) })] as const))
-  const needs = Object.fromEntries(holds.map(([r, has]) => [r, has >= wants[r] ? 0n : (r === 'customer' ? left : 0n) + GAS_MONEY[r] - has]))
-  return { shirt, missing, fee, orders, mine, offer, evidence, needs, price }
+  const needs = Object.fromEntries(holds.map(([r, has]) => [r, has >= wants[r] ? 0n : (r === 'customer' ? left : r === 'garment' ? locks : 0n) + GAS_MONEY[r] - has]))
+  const spare = Object.fromEntries(holds.map(([r, has]) => [r, has > wants[r] + GAS_MONEY[r] ? has - wants[r] - GAS_MONEY[r] : 0n]))
+  return { shirt, missing, fee, orders, mine, offer, evidence, needs, spare, price }
 }
 const courtData = `0x${[COURT_ID, JURORS].map((n) => n.toString(16).padStart(64, '0')).join('')}` as Hex
 
@@ -96,7 +98,7 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
   const total = lacking.reduce((sum, r) => sum + needs[r], 0n)
   const following = net.state().following.includes(run)
   const paidUp = !lacking.length || state >= IN_COURT
-  const files = shirt ? shopFiles(net, shirt) : null
+  const files = shirt ? shopFiles(net, shirt, fee) : null
   const price = `${xdai(at.price)} xDAI`
 
   return [
@@ -105,7 +107,12 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
       plan: lacking.map((r) => `The main wallet sends ${Number(formatEther(needs[r])).toFixed(3)} xDAI to the ${r} wallet`),
       cost: `${Number(formatEther(total)).toFixed(3)} xDAI moves between our own wallets, and ${CHEAP}`,
       act: async () => {
-        const has = await net.pub.getBalance({ address: addressOf('main') })
+        let has = await net.pub.getBalance({ address: addressOf('main') })
+        // What an earlier run left in the other wallets comes back to the main one first, if it is needed.
+        for (const [r, extra] of Object.entries(at.spare) as [Role, bigint][]) if (has < total && extra > parseEther('0.05')) {
+          await net.send(r, { to: addressOf('main'), value: extra, step: 'return', words: `The ${r} wallet sends the ${xdai(extra)} xDAI it does not need back to the main wallet`, run })
+          has += extra
+        }
         if (has < total) no(`The main wallet holds ${Number(formatEther(has)).toFixed(3)} xDAI, and this run needs ${Number(formatEther(total)).toFixed(3)}.`)
         for (const r of lacking) await net.send('main', { to: addressOf(r), value: needs[r], step: 'fund', words: `The main wallet sends ${Number(formatEther(needs[r])).toFixed(3)} xDAI to the ${r} wallet`, run })
       },
@@ -118,7 +125,7 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
     {
       key: 'files', title: 'Publish the promise and the rules', who: 'garment', done: !!files?.caseAt || !!mine, ready: !!shirt, why: missing ?? undefined,
       plan: shirt && files ? ["The rules for the jurors go on IPFS, with Kleros' own free upload", 'The case file goes up too. This is what the jurors will read:', ...files.words('/ipfs/...').toString().split('\n').filter((l) => /"(title|description|question)"/.test(l)).map((l) => l.trim().replace(/^"\w+": "|",?$/g, '').replace(/\\n\\n/g, ' ').replace(/\\"/g, '"')), 'Both are public for good'] : [],
-      cost: 'free', act: async () => { const f = shopFiles(net, shirt!); await put(net, 'case.json', f.words(await put(net, 'shirt-size-policy.pdf', f.policy))) },
+      cost: 'free', act: async () => { const f = shopFiles(net, shirt!, fee); await put(net, 'case.json', f.words(await put(net, 'shirt-size-policy.md', f.rules))) },
     },
     {
       key: 'offer', title: 'Post the offer', who: 'garment', done: offer !== undefined || !!mine, ready: !!contracts && !!files?.caseAt, why: missing ?? undefined,
@@ -126,7 +133,7 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
       cost: CHEAP,
       act: async () => {
         const asks = [...asksOf(shirt!), ...Array(4).fill({ fact: 0, low: 0, high: 0 })].slice(0, 4)
-        await net.call('garment', 'postTerms', [{ price: at.price, title, caseFile: shopFiles(net, shirt!).caseAt, asks, list: net.contracts().list }], { words: `The shop posts its offer: ${title}, ${price}` })
+        await net.call('garment', 'postTerms', [{ price: at.price, title, caseFile: shopFiles(net, shirt!, fee).caseAt, asks, list: net.contracts().list }], { words: `The shop posts its offer: ${title}, ${price}` })
       },
     },
     {
@@ -136,9 +143,10 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
       cost: `${price}, held by the contract, and ${CHEAP}`, act: () => pay(net, run, offer!),
     },
     {
-      key: 'pack', title: 'Say the parcel is packed', who: 'garment', done: state >= PACKED, ready: state === PAID,
-      plan: ['The shop records on the chain that it packed what was ordered', `From then on the buyer has ${COMPLAIN_WITHIN / HOUR} hours to complain`],
-      cost: CHEAP, act: async () => { await net.call('garment', 'pack', [mine!.id, mine!.order.termsId], { words: `The shop says order ${mine!.id} is packed`, run }) },
+      key: 'pack', title: 'Pack the parcel and lock the deposit', who: 'garment', done: state >= PACKED, ready: state === PAID && !needs.garment,
+      plan: ['The shop records on the chain that it packed what was ordered', `With it the shop locks ${xdai(fee)} xDAI, as much as the court costs. If the shop breaks its promise, the buyer gets this too`, `From then on the buyer has ${COMPLAIN_WITHIN / HOUR} hours to complain`],
+      cost: `${xdai(fee)} xDAI, held by the contract, and ${CHEAP}`,
+      act: async () => { await net.call('garment', 'pack', [mine!.id, mine!.order.termsId], { words: `The shop packs order ${mine!.id} and locks its deposit of ${xdai(fee)} xDAI`, value: fee, run }) },
     },
     {
       key: 'evidence', title: 'Publish the evidence', who: 'customer', done: state >= IN_COURT || !!evidence?.up, ready: state === PACKED && !!shirt, why: missing ?? undefined,
@@ -153,7 +161,7 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
     },
     {
       key: 'case', title: 'Open the case at Kleros', who: 'customer', done: state >= IN_COURT && !!mine && mine.order.disputeId > 0n, ready: state === PACKED && !!evidence?.up && paidUp,
-      plan: [`The customer opens a real case and pays Kleros ${xdai(fee)} xDAI for 3 seats of AI jurors. This fee does not come back`, `Right after, the other evidence is added: ${(evidence?.list.length ?? 1) - 1} more pieces, from both sides`, 'Then the app follows the case: it moves each period on as soon as Kleros allows it, and when the votes are open, it lets the contract pay by the ruling. These small steps are paid by the deployer wallet, without another click'],
+      plan: [`The customer opens a real case and pays Kleros ${xdai(fee)} xDAI for 3 seats of AI jurors. If she is right, the shop's deposit pays her back`, `Right after, the other evidence is added: ${(evidence?.list.length ?? 1) - 1} more pieces, from both sides`, 'Then the app follows the case: it moves each period on as soon as Kleros allows it, and when the votes are open, it lets the contract pay by the ruling. These small steps are paid by the deployer wallet, without another click'],
       cost: `${xdai(fee)} xDAI for Kleros, and ${CHEAP}`,
       act: async () => {
         const uris = evidence!.list.map((e) => ({ side: e.side, name: e.file.name, uri: isUp(net, jsonBytes(e.file))! }))
@@ -176,7 +184,7 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
     {
       key: 'settle', title: 'Let the ruling move the money', who: 'deployer', done: state === SETTLED, ready: state === IN_COURT && (await net.court('disputes', [mine!.order.disputeId]))[3] >= 3,
       why: state === IN_COURT ? 'The votes are not open yet.' : undefined,
-      plan: ['The contract asks Kleros for the ruling and pays by it: the shop, the buyer, or half each'],
+      plan: ['The contract asks Kleros for the ruling and pays by it: everything to the shop, everything to the buyer, or half each'],
       cost: CHEAP, act: () => settle(net, run, mine!.id),
     },
   ]

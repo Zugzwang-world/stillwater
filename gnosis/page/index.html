@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Stillwater: run the order</title>
+<style>
+:root{--ink:#18237c;--ink2:#2433a8;--sea:#cfe5dd;--paper:#fbfdfc;--soft:#eaf4f0;--line:#bfd9d0;--mute:#5d6690;--warn:#8a3b12;--warnbg:#ffe9d6}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--sea);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink2);outline-offset:3px}
+a{color:var(--ink2)}
+[hidden]{display:none!important}
+#band{padding:9px 24px;text-align:center;font-weight:700;font-size:20px;background:var(--soft)}
+#band.real{background:var(--ink);color:var(--paper)}
+#band.practice{background:repeating-linear-gradient(-45deg,#ffe2a8 0 18px,#ffecc4 18px 36px);color:#5a3a00}
+#gone{background:var(--warnbg);color:var(--warn);padding:10px 24px;text-align:center;font-weight:700}
+main{max-width:1500px;margin:0 auto;padding:14px 24px 32px}
+header{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+h1{margin:0;font-size:28px;letter-spacing:-.015em;line-height:1.15}
+#sub{color:var(--mute);font-size:17px}
+#runs{margin-left:auto;display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:999px}
+#runs button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:600}
+#runs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#runs button:disabled{opacity:.55}
+#message{margin:8px 0 0;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+#error{display:flex;gap:14px;align-items:center;margin-top:8px;background:var(--warnbg);color:var(--warn);padding:10px 16px;border-radius:14px;font-weight:600}
+#error span{flex:1;overflow-wrap:anywhere}
+#error button{border:1px solid currentColor;background:none;border-radius:999px;padding:4px 14px}
+#money{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:stretch;margin:8px 0 14px}
+.pot{background:var(--paper);border-radius:18px;padding:8px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;transition:background .5s,color .5s}
+.pot .n{font-size:17px;font-weight:600}
+.pot .v{font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}
+.pot.has{background:var(--ink2);color:var(--paper)}
+.arrow{align-self:center;height:3px;background:var(--line);margin:0 6px;border-radius:2px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.card{background:var(--paper);border-radius:30px;padding:18px 18px 20px;box-shadow:0 14px 34px -22px rgba(24,35,124,.45);min-height:420px}
+.card.turn{box-shadow:0 0 0 3px var(--ink2),0 18px 40px -20px rgba(24,35,124,.55)}
+.card h2{margin:0;font-size:23px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tag{font-size:14px;font-weight:700;background:var(--ink2);color:var(--paper);border-radius:999px;padding:3px 11px;white-space:nowrap}
+.holds{font-size:13.5px;color:var(--mute);margin:2px 0 12px}
+.holds span{display:inline-block;margin-right:12px}
+.note{font-size:15px;color:var(--mute);margin:0 0 10px;overflow-wrap:anywhere}
+.step{margin:0 0 8px}
+.step.done{display:flex;gap:9px;color:var(--mute);font-size:15.5px}
+.step.done b{color:#1d7a5f}
+.step.later{color:#69738f;background:#f0f3f3;border-radius:14px;padding:8px 14px}
+.step.later .t{font-weight:600}
+.step.later .w{font-size:14px}
+.step.next,.step.running{background:var(--soft);border-radius:20px;padding:14px;margin:4px 0 12px}
+.cost{font-size:15px;margin:0 0 10px;overflow-wrap:anywhere}
+.go{width:100%;border:0;background:var(--ink2);color:var(--paper);border-radius:16px;padding:15px 16px;font-size:21px;font-weight:700;line-height:1.25;transition:transform .15s,background .15s}
+.go:hover:enabled{background:var(--ink)}
+.go:active:enabled{transform:scale(.985)}
+.go:disabled{background:#aab3cf}
+.run-t{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.spin{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink2);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.case{border:1.5px solid var(--line);border-radius:20px;padding:13px 15px;margin:4px 0 12px}
+.period{font-size:19px;font-weight:700;line-height:1.3}
+.clock{font-size:38px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15;margin:2px 0}
+.clock.over{font-size:17px;font-weight:600;color:var(--mute)}
+.ruling{background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 13px;margin:8px 0;font-size:19px;font-weight:700}
+.votes{list-style:none;padding:0;margin:6px 0;font-size:15px}
+.votes li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--soft);padding:3px 0}
+.small{font-size:14px;color:var(--mute);margin:4px 0;overflow-wrap:anywhere}
+.feed{list-style:none;padding:10px 0 0;margin:14px 0 0;border-top:1px solid var(--line);font-size:14px}
+.feed li{margin-bottom:8px;overflow-wrap:anywhere}
+.feed .m{color:var(--mute);font-variant-numeric:tabular-nums;display:flex;gap:10px}
+dialog{border:0;border-radius:28px;padding:0;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px -20px rgba(24,35,124,.6)}
+dialog::backdrop{background:rgba(24,35,124,.55)}
+.sheet{padding:26px 30px 24px}
+.sheet h3{margin:0 0 4px;font-size:30px;line-height:1.15;outline:none}
+.sheet .where{font-weight:700;margin:0 0 14px}
+.sheet .where.real{color:var(--warn)}
+.sheet ol{margin:0 0 14px;padding-left:24px;font-size:20px}
+.sheet li{margin-bottom:8px;overflow-wrap:anywhere}
+.sheet .price{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:18px;margin-bottom:18px;overflow-wrap:anywhere}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .go{flex:2 1 260px;width:auto}
+.no{flex:1 1 130px;border:2px solid var(--line);background:none;border-radius:16px;font-size:18px;font-weight:600;padding:12px}
+.stale main{opacity:.6}
+@media (max-width:900px){#cards{grid-template-columns:1fr}.card{min-height:0}#money{grid-template-columns:1fr;gap:6px}.arrow{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spin{border-color:var(--ink2);border-style:dotted}}
+</style>
+</head>
+<body>
+<div id="band" role="status">Checking which chain this is.</div>
+<div id="gone" role="alert" hidden></div>
+<main>
+  <header>
+    <div>
+      <h1 id="title">Stillwater</h1>
+      <div id="sub">One click for each real step of the order.</div>
+    </div>
+    <nav id="runs" aria-label="Which run is shown"></nav>
+  </header>
+  <p id="message" aria-live="polite"></p>
+  <div id="error" role="alert" hidden><span></span><button type="button">Close</button></div>
+  <section id="money" aria-label="Where the money is">
+    <div class="pot" id="pot-buyer"><span class="n">Customer</span><span class="v"></span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="pot" id="pot-held"><span class="n">Held by the contract</span><span class="v"></span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="pot" id="pot-shop"><span class="n">Shop</span><span class="v"></span></div>
+  </section>
+  <div id="cards">
+    <article class="card" id="c-customer"></article>
+    <article class="card" id="c-shop"></article>
+    <article class="card" id="c-court"></article>
+  </div>
+</main>
+
+<dialog id="confirm" aria-labelledby="d-title">
+  <div class="sheet">
+    <h3 id="d-title" tabindex="-1"></h3>
+    <p class="where" id="d-where"></p>
+    <ol id="d-plan"></ol>
+    <div class="price" id="d-cost"></div>
+    <div class="row">
+      <button type="button" class="go" id="d-yes"></button>
+      <button type="button" class="no" id="d-no">Not now</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+'use strict'
+const $ = (s) => document.querySelector(s)
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e }
+const list = (x) => Array.isArray(x) ? x : []
+
+let control = null, history_ = null
+let gone = false, historyBad = false
+let sending = false      // a POST is on its way
+let waitFor = 0          // start buttons stay off until a /control asked for after this number answers
+let asked = 0, seen = 0
+let localError = '', drawn = ''
+let open = null          // the confirmation that is open: {key, run, sig, at}
+
+const running = () => !!control && list(control.steps).some((s) => s.state === 'running')
+const locked = () => !control || gone || sending || seen <= waitFor || running()
+
+// ---------------------------------------------------------------- talking to the server
+async function ask(url, body) {
+  const stop = new AbortController()
+  const t = setTimeout(() => stop.abort(), body ? 20000 : 10000)
+  try {
+    const r = await fetch(url, body
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal, cache: 'no-store' }
+      : { signal: stop.signal, cache: 'no-store' })
+    let data = null
+    try { data = await r.json() } catch (e) { /* not JSON */ }
+    if (data && typeof data.error === 'string') return data
+    if (!r.ok || !data) throw new Error('bad answer')
+    return data
+  } finally { clearTimeout(t) }
+}
+
+let timer = 0, polling = false, again = false
+async function poll() {
+  if (polling) { again = true; return }
+  polling = true; clearTimeout(timer)
+  const n = ++asked
+  await Promise.all([
+    ask('/control').then((c) => {
+      if (!c || !Array.isArray(c.steps)) throw new Error('bad answer')
+      control = c; seen = n; gone = false; draw()
+    }).catch(() => { gone = true; draw() }),
+    ask('/history').then((h) => {
+      if (!h || !Array.isArray(h.runs)) throw new Error('bad answer')
+      history_ = h; historyBad = false; draw()
+    }).catch(() => { historyBad = true; draw() }),
+  ])
+  polling = false
+  if (again) { again = false; poll(); return }
+  timer = setTimeout(poll, running() || sending ? 1000 : 2000)
+}
+
+async function post(url, body, what) {
+  sending = true; localError = ''; draw()
+  try {
+    const r = await ask(url, body)
+    if (r.error) localError = r.error
+    else if (r.ok !== true) localError = 'The server gave an answer I do not understand. Look at the page before you press again.'
+  } catch (e) {
+    localError = 'No answer from the server, so I cannot tell if "' + what + '" started. Look at the page before you press again.'
+  }
+  sending = false; waitFor = asked; draw(); poll()
+}
+
+// ---------------------------------------------------------------- the confirmation
+const dialog = $('#confirm')
+const sigOf = (s) => JSON.stringify([s.title, s.plan, s.cost, control.practice])
+const yesWords = (title) => 'Yes, ' + title.charAt(0).toLowerCase() + title.slice(1)
+
+function fillDialog(s) {
+  $('#d-title').textContent = s.title
+  const where = $('#d-where')
+  where.textContent = control.practice ? 'This is a rehearsal on a copy. Nothing here is real.' : 'This is real, on Gnosis Chain. It cannot be undone.'
+  where.className = 'where' + (control.practice ? '' : ' real')
+  $('#d-plan').replaceChildren(...list(s.plan).map((line) => el('li', '', line)))
+  $('#d-cost').textContent = 'Cost: ' + s.cost
+  $('#d-yes').textContent = yesWords(String(s.title))
+}
+// The yes button wakes a moment later, so a double click cannot run through the panel.
+function arm() {
+  open.at = performance.now(); $('#d-yes').disabled = true
+  const mine = open
+  setTimeout(() => { if (open === mine && !locked()) $('#d-yes').disabled = false }, 600)
+}
+function openStep(key) {
+  const s = control && list(control.steps).find((x) => x.key === key)
+  if (!s || s.state !== 'next' || locked()) return
+  open = { key, run: control.run, sig: sigOf(s), at: 0 }
+  fillDialog(s); dialog.showModal(); $('#d-title').focus(); arm()
+}
+function closeDialog() { open = null; if (dialog.open) dialog.close() }
+function checkDialog() {
+  if (!open) return
+  const s = list(control && control.steps).find((x) => x.key === open.key)
+  if (!s || s.state !== 'next' || control.run !== open.run || running()) return closeDialog()
+  if (sigOf(s) !== open.sig) { open.sig = sigOf(s); fillDialog(s); arm(); return }
+  $('#d-yes').disabled = locked() || performance.now() - open.at < 600
+}
+dialog.addEventListener('close', () => { if (!dialog.open) open = null })
+$('#d-no').addEventListener('click', closeDialog)
+$('#d-yes').addEventListener('click', () => {
+  if (!open || locked() || performance.now() - open.at < 600) return
+  const { key, run } = open
+  const title = $('#d-title').textContent
+  closeDialog()
+  post('/do', { step: key, run }, title)
+})
+// A held Enter key must never travel from one button to the next.
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }, true)
+$('#error button').addEventListener('click', () => { localError = ''; draw() })
+
+// ---------------------------------------------------------------- drawing
+const PERIODS = ['Evidence is being gathered', 'The jurors are voting. Votes are sealed', 'The votes are being opened', 'The jury has answered. The appeal hour is open', 'The case is final']
+const RULINGS = ['Nobody won. The money is split in half.', 'The shop kept its promise.', 'The shop did not keep its promise. The buyer gets the money back.']
+const CHOICES = ['chose neither side', 'says the shop kept it', 'says the shop did not']
+const NAMES = { main: 'Main wallet', customer: 'Customer', garment: 'Shop', deployer: 'Set-up', juror: 'Juror', kleros: 'Kleros' }
+const sideOf = (who) => who === 'customer' ? 'c-customer' : who === 'garment' ? 'c-shop' : 'c-court'
+const short = (a) => String(a).length > 12 ? String(a).slice(0, 6) + '…' + String(a).slice(-4) : String(a)
+const clockTime = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const isReal = () => (control && control.practice === false) || (history_ && history_.network === 'gnosis')
+const theRun = () => history_ && control ? history_.runs.find((r) => r.n === control.run) || null : null
+
+function link(href, text) {
+  const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a
+}
+
+function stepView(s, off) {
+  if (s.state === 'done') {
+    const d = el('div', 'step done'); d.append(el('b', '', '✓'), el('span', '', s.title)); return d
+  }
+  const d = el('div', 'step ' + s.state)
+  if (s.state === 'later') {
+    d.append(el('div', 't', s.title)); if (s.why) d.append(el('div', 'w', s.why)); return d
+  }
+  if (s.state === 'running') {
+    const t = el('div', 'run-t'); t.append(el('span', 'spin'), el('span', '', s.title))
+    d.append(t, el('div', 'small', 'Working on it now. Please wait.')); return d
+  }
+  d.append(el('p', 'cost', s.cost))
+  const b = el('button', 'go', s.title); b.type = 'button'; b.disabled = off; b.dataset.key = s.key
+  b.addEventListener('click', () => openStep(s.key))
+  d.append(b); return d
+}
+
+function caseView(run) {
+  const k = run.case
+  const box = el('div', 'case')
+  box.append(el('div', 'small', 'Case ' + k.id + ' at Kleros, ' + (k.court && k.court.name)))
+  box.append(el('div', 'period', PERIODS[k.period] || 'Unknown stage'))
+  const now = list(k.periods).find((p) => p.period === k.period)
+  if (k.period < 4 && now && now.until) {
+    const c = el('div', 'clock'); c.dataset.until = now.until; box.append(c)
+  }
+  if (k.ruling != null && RULINGS[k.ruling]) {
+    box.append(el('div', 'ruling', (k.period >= 4 ? 'Ruling: ' : 'So far: ') + RULINGS[k.ruling]))
+    box.append(el('div', 'small', k.final ? 'Kleros has carried this ruling to our contract.' : 'Not yet carried to our contract.'))
+  }
+  box.append(el('div', 'small', k.jurors + (k.jurors === 1 ? ' seat, ' : ' seats, ') + k.drawn + ' drawn. Court fee ' + k.fee + ' xDAI.'))
+  const votes = list(k.votes)
+  if (votes.length) {
+    const ul = el('ul', 'votes')
+    for (const v of votes) {
+      const li = el('li')
+      li.append(el('span', '', 'Juror ' + short(v.juror)), el('span', '', v.choice != null ? CHOICES[v.choice] || 'voted' : v.sealed ? 'sealed vote' : 'not voted yet'))
+      ul.append(li)
+    }
+    box.append(ul)
+  } else box.append(el('div', 'small', 'No votes yet.'))
+  if (control.following) box.append(el('div', 'small', 'The case is being moved along for you.'))
+  if (history_.network === 'gnosis' && /^https:\/\//.test(k.link)) {
+    const p = el('div', 'small'); p.append(link(k.link, 'See the case on Kleros')); box.append(p)
+  }
+  return box
+}
+
+function feedView(id) {
+  if (!history_) return null
+  const mine = list(history_.happened).filter((h) => sideOf(h.who) === id && (h.run == null || h.run === control.run)).slice(-3).reverse()
+  if (!mine.length) return null
+  const ul = el('ul', 'feed')
+  for (const h of mine) {
+    const li = el('li'); const m = el('div', 'm'); m.append(el('span', '', clockTime(h.time)))
+    if (history_.network === 'gnosis' && /^https:\/\//.test(history_.explorer) && /^0x[0-9a-fA-F]+$/.test(h.hash))
+      m.append(link(history_.explorer.replace(/\/$/, '') + '/tx/' + h.hash, 'See it on the explorer'))
+    li.append(m, el('div', '', h.words)); ul.append(li)
+  }
+  return ul
+}
+
+function cardView(id, name, off) {
+  const card = $('#' + id)
+  const steps = list(control.steps).filter((s) => sideOf(s.who) === id)
+  const active = steps.some((s) => s.state === 'next' || s.state === 'running')
+  card.classList.toggle('turn', active)
+  const h = el('h2', '', name)
+  if (active) h.append(el('span', 'tag', steps.some((s) => s.state === 'running') ? 'Working' : 'Next step'))
+  const holds = el('div', 'holds')
+  for (const w of list(control.holds).filter((w) => sideOf(w.who) === id)) {
+    const s = el('span', '', (id === 'c-court' ? (NAMES[w.who] || w.who) + ' ' : 'Wallet holds ') + w.xdai + ' xDAI'); s.title = w.address; holds.append(s)
+  }
+  const parts = [h, holds]
+  const run = theRun()
+  if (run && id === 'c-customer' && list(run.proven).length)
+    parts.push(el('p', 'note', 'Proven to fit: ' + run.proven.map((p) => p.fact + ' ' + p.low + ' to ' + p.high + ' cm').join(', ')))
+  if (run && id === 'c-shop' && run.promise) parts.push(el('p', 'note', 'The promise: ' + run.promise))
+  if (run && id === 'c-shop' && list(run.photos).length) parts.push(el('p', 'note', 'Photos: ' + run.photos.map((p) => p.shows || p.name).join(', ')))
+
+  if (id === 'c-court' && run && (run.case || run.claim)) {
+    // With a case open: what you can press now, then the case, then the rest.
+    const hot = (s) => s.state === 'next' || s.state === 'running'
+    parts.push(...steps.filter(hot).map((s) => stepView(s, off)))
+    if (run.claim) parts.push(el('p', 'note', 'The complaint: ' + run.claim))
+    if (run.case) parts.push(caseView(run))
+    parts.push(...steps.filter((s) => !hot(s)).map((s) => stepView(s, off)))
+  } else parts.push(...steps.map((s) => stepView(s, off)))
+
+  if (!steps.length && !(run && run.case)) parts.push(el('p', 'note', 'Nothing to do here yet.'))
+  const f = feedView(id); if (f) parts.push(f)
+  card.replaceChildren(...parts)
+}
+
+function pot(id, value, has) {
+  const p = $(id); p.querySelector('.v').textContent = value; p.classList.toggle('has', !!has)
+}
+function drawMoney(run) {
+  let buyer = '', held = 'nothing', shop = '', hb = false, hh = false, hs = false
+  if (run && run.ended) {
+    const e = run.ended
+    hb = Number(e.toBuyer) > 0; hs = Number(e.toShop) > 0
+    buyer = 'gets ' + e.toBuyer + ' xDAI'; shop = 'gets ' + e.toShop + ' xDAI'
+  } else if (run && ['paid', 'packed', 'court'].includes(run.state)) {
+    held = run.price + ' xDAI'; hh = true; buyer = 'has paid'; shop = 'waiting'
+  } else if (run) { buyer = 'not paid yet'; shop = 'not paid yet' }
+  else held = ''
+  pot('#pot-buyer', buyer, hb); pot('#pot-held', held, hh); pot('#pot-shop', shop, hs)
+}
+
+function draw() {
+  // the parts that are cheap and always set
+  const band = $('#band')
+  if (control) {
+    const h = history_ ? history_.network : null
+    const clash = h && (h === 'gnosis') === control.practice
+    band.className = isReal() ? 'real' : 'practice'
+    band.textContent = clash ? 'The server disagrees with itself about which chain this is. Treat this as real money.'
+      : control.practice ? 'Rehearsal on a copy. Nothing here is real.' : 'Real money on Gnosis Chain.'
+  }
+  $('#gone').hidden = !gone
+  $('#gone').textContent = control
+    ? 'The local server is not answering. What you see may be old. Buttons are off. Still trying.'
+    : 'The local server is not answering. Start it, and this page will pick it up. Still trying.'
+  document.body.classList.toggle('stale', gone && !!control)
+  const err = $('#error'); err.hidden = !localError; err.querySelector('span').textContent = localError
+  checkDialog()
+  if (!control) return
+
+  const msg = [control.message, historyBad && !gone ? 'The record from the chain could not be read just now.' : ''].filter(Boolean).join(' ')
+  const m = $('#message'); if (m.textContent !== msg) { m.textContent = msg; m.title = msg }
+
+  // the rest is only rebuilt when something in it changed
+  const off = locked()
+  const sig = JSON.stringify([control, history_ && { ...history_, readAt: 0 }, off])
+  if (sig === drawn) return tick()
+  drawn = sig
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null
+
+  const run = theRun()
+  $('#title').textContent = run ? run.title + ', ' + run.price + ' xDAI' : 'Stillwater'
+  $('#sub').textContent = run ? 'Run ' + run.n + (run.order != null ? ', order ' + run.order : '') : 'Run ' + control.run + '. Nothing on the chain yet.'
+
+  const nums = [...new Set([1, 2, 3, control.run, ...(history_ ? history_.runs.map((r) => r.n) : [])])].sort((a, b) => a - b)
+  $('#runs').replaceChildren(...nums.map((n) => {
+    const b = el('button', '', 'Run ' + n); b.type = 'button'; b.dataset.key = 'run:' + n
+    b.setAttribute('aria-pressed', String(n === control.run)); b.disabled = off
+    b.addEventListener('click', () => { if (!locked() && n !== control.run) post('/run', { run: n }, 'Run ' + n) })
+    return b
+  }))
+
+  drawMoney(run)
+  cardView('c-customer', 'The customer', off)
+  cardView('c-shop', 'The shop', off)
+  cardView('c-court', 'Court and set-up', off)
+  if (focus && !dialog.open) { const f = [...document.querySelectorAll('[data-key]')].find((x) => x.dataset.key === focus); if (f) f.focus({ preventScroll: true }) }
+  tick()
+}
+
+function tick() {
+  for (const c of document.querySelectorAll('.clock')) {
+    const left = Math.floor(Number(c.dataset.until) - Date.now() / 1000 - ahead)
+    c.classList.toggle('over', left <= 0)
+    if (left <= 0) { c.textContent = 'Time is up. Waiting for the court to move on.'; continue }
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60
+    c.textContent = (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0')
+  }
+}
+setInterval(tick, 500)
+poll()
+</script>
+</body>
+</html>

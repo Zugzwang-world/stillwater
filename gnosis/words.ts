@@ -52,23 +52,26 @@ export const claimOf = (s: Shirt) => {
 }
 
 /** ERC-1497 meta-evidence: what the case is about, and what each answer does. */
-export const caseFile = (s: Shirt, policy: string, shop: string, days: string) => ({
+export const caseFile = (s: Shirt, rules: { path: string; text: string }, shop: string, days: string, fee: string) => ({
   title: `${titleOf(s)}: does it match the shop's own chart?`,
   description: [
     `The shop's promise, posted before any order: ${promiseOf(s)}`,
     `The shop's chart for size ${s.size}, the garment itself: ${s.chart.map(range).join('; ')}. The range is the tolerance.`,
-    `The buyer paid ${s.price.toFixed(2)} xDAI into a contract, which holds the money until the order is settled. After the parcel is packed, the buyer has ${days} to complain. The ruling decides who gets the money: "Yes" pays the shop, "No" gives the buyer the money back, and any other outcome splits it in half.`,
-    `Rules for this case are in the attached policy. The evidence gives every measurement in words too, so the photos are not needed to judge it.`,
+    `The buyer paid ${s.price.toFixed(2)} xDAI into a contract, which holds the money until the order is settled. With the parcel the shop locks a deposit of ${fee} xDAI, as large as the court's fee. After that the buyer has ${days} to complain. The ruling decides who gets the money. "Yes" gives the payment and the deposit to the shop. "No" gives both to the buyer, so she has her money back and the court's fee too. Any other outcome splits both in half.`,
+    `The evidence gives every measurement in words, so the photos are not needed to judge this case.`,
     DEMONSTRATION,
+    `The rules for this case, in full (the attached file has the same words):`,
+    rules.text,
   ].join('\n\n'),
-  question: questionOf(s),
+  question: `${questionOf(s)} Yes means that every measurement in the evidence is within the chart, and the shop is paid. No means that at least one is outside it, and the buyer gets her money back.`, // Kleros' page shows the titles of the answers and not what they mean
   rulingOptions: {
     type: 'single-select',
-    titles: ['Yes', 'No'],
+    titles: ['Yes, it matches the chart', 'No, it does not match the chart'],
     descriptions: ['The delivered item matches the chart within tolerance. The shop kept its promise and is paid.', 'At least one chart measurement is outside the tolerance. The shop did not keep its promise, and the buyer gets the money back.'],
   },
   category: 'E-commerce',
-  fileURI: policy,
+  fileURI: rules.path,
+  fileTypeExtension: 'md',
   aliases: { [shop.toLowerCase()]: s.shop },
 })
 

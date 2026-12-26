@@ -8,7 +8,7 @@ import { no, sleep, type Net } from './net.ts'
 
 const UPLOAD = 'https://kleros-api.netlify.app/.netlify/functions/upload-to-ipfs?operation=evidence&pinToGraph=false'
 export const GATEWAY = 'https://cdn.kleros.link'
-const types: Record<string, string> = { json: 'application/json', pdf: 'application/pdf', jpg: 'image/jpeg' }
+const types: Record<string, string> = { json: 'application/json', md: 'text/markdown', jpg: 'image/jpeg' }
 export const nameOf = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 export const jsonBytes = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n')
 
@@ -47,7 +47,10 @@ export async function put(net: Net, name: string, bytes: Buffer): Promise<string
 }
 
 /** A copy of a photo with nothing in it but the picture: no place, no phone, the right way up. */
+const cleaned = new Map<string, Buffer>()
 export function cleanPhoto(file: URL): Buffer {
+  const seen = cleaned.get(file.href)
+  if (seen) return seen
   const magick = (args: string[]) => execFileSync('magick', args, { encoding: 'utf8', timeout: 30_000 })
   const folder = new URL('clean/', file), out = fileURLToPath(new URL(`${file.pathname.split('/').pop()!.replace(/\.\w+$/, '')}.jpg`, folder))
   if (!existsSync(out)) {
@@ -55,5 +58,6 @@ export function cleanPhoto(file: URL): Buffer {
     magick([`${fileURLToPath(file)}[0]`, '-auto-orient', '-resize', '2000x2000>', '-strip', '-quality', '86', out])
   }
   if (magick(['identify', '-format', '%[EXIF:*]%[IPTC:*]%[XMP:*]', out]).trim()) no('This photo still carries data about the phone or the place.')
-  return readFileSync(out)
+  cleaned.set(file.href, readFileSync(out))
+  return cleaned.get(file.href)!
 }

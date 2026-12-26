@@ -107,14 +107,14 @@ export async function history(net: Net, pictures: (name: string) => string | und
       if (log) ended = { toBuyer: xdai(log.args.toBuyer), toShop: xdai(log.args.toShop), reason: log.args.reason, time: await timeOf(net, log.blockNumber) }
     }
     runs.push({
-      n, order: Number(id), title: terms.title, price: xdai(order.amount), state: ({ [PAID]: 'paid', [PACKED]: 'packed', [IN_COURT]: 'court', [SETTLED]: 'settled' } as const)[order.state as 1] ?? 'new',
+      n, order: Number(id), title: terms.title, price: xdai(order.amount), deposit: order.state >= PACKED ? xdai(order.deposit) : null, state: ({ [PAID]: 'paid', [PACKED]: 'packed', [IN_COURT]: 'court', [SETTLED]: 'settled' } as const)[order.state as 1] ?? 'new',
       proven: unpackQuestion(order.proven).filter((a) => a.fact).map((a) => ({ fact: facts[a.fact].name, low: a.low / 10, high: a.high / 10 })),
       promise: shirt ? promiseOf(shirt) : '', question: shirt ? questionOf(shirt) : '', claim: shirt ? claimOf(shirt) : '', caseFile: terms.caseFile,
       photos: (shirt?.photos ?? []).flatMap((p) => { const path = isUp(net, cleanPhoto(new URL(p.file, photoFolder))); return path ? [{ path, name: p.file, shows: p.shows, side: p.side, image: pictures(p.file) }] : [] }),
       case: it, ended,
     })
   }
-  if (!runs.length && shirt) runs.push({ n: 1, order: null, title: titleOf(shirt), price: shirt.price.toFixed(2), state: 'new', proven: [], promise: promiseOf(shirt), question: questionOf(shirt), claim: claimOf(shirt), caseFile: null, photos: [], case: null, ended: null })
+  if (!runs.length && shirt) runs.push({ n: 1, order: null, title: titleOf(shirt), price: shirt.price.toFixed(2), deposit: null, state: 'new', proven: [], promise: promiseOf(shirt), question: questionOf(shirt), claim: claimOf(shirt), caseFile: null, photos: [], case: null, ended: null })
   happened.sort((a, b) => a.block - b.block || a.time - b.time)
   return {
     network: net.practice ? 'practice' : 'gnosis', chainId: net.chainId, readAt: Number(head.timestamp), explorer: EXPLORER,

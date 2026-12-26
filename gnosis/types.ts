@@ -40,7 +40,8 @@ export interface Run {
   n: number // 1, 2, 3
   order: number | null // the order's number in the contract
   title: string // "Linen shirt, size M"
-  price: string // "1.00"
+  price: string // "0.50"
+  deposit: string | null // "2.25", what the shop locked when it packed. null before that
   state: 'offer' | 'paid' | 'packed' | 'court' | 'settled' | 'new'
   proven: { fact: string; low: number; high: number }[] // cm, what the vault answered yes to
   promise: string

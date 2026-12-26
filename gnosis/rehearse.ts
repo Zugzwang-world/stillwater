@@ -15,9 +15,9 @@ rmSync(new URL('.state/31337/', import.meta.url), { recursive: true, force: true
 const net = await startCopy(8630)
 try {
   const endings = [
-    { votes: [2, 2, 1], buyer: '1.00', shop: '0.00', name: 'the shirt does not match, and the buyer gets her money back' },
-    { votes: [1, 1, 1], buyer: '0.00', shop: '1.00', name: 'the shirt matches, and the shop is paid' },
-    { votes: [0, 1, 2], buyer: '0.50', shop: '0.50', name: 'a tie, and the money is split' },
+    { votes: [2, 2, 1], buyer: '2.75', shop: '0.00', name: 'the shirt does not match, and the buyer gets her money and the court fee back' },
+    { votes: [1, 1, 1], buyer: '0.00', shop: '2.75', name: 'the shirt matches, and the shop is paid' },
+    { votes: [0, 1, 2], buyer: '1.375', shop: '1.375', name: 'a tie, and the money is split' },
   ]
   for (const [i, ending] of endings.entries()) {
     const run = i + 1
@@ -50,7 +50,7 @@ try {
     const got = { customer: await net.pub.getBalance({ address: addressOf('customer') }) - before.customer, garment: await net.pub.getBalance({ address: addressOf('garment') }) - before.garment }
     check(got.customer === parseEther(ending.buyer) && got.garment === parseEther(ending.shop), `The money went wrong: ${formatEther(got.customer)} and ${formatEther(got.garment)}`)
     const h = await history(net), r = h.runs[i]
-    check(r.state === 'settled' && r.ended?.toBuyer === ending.buyer && r.case?.final && r.case.votes.map((v) => v.choice).join() === ending.votes.join(), `The history is wrong: ${JSON.stringify(r)}`)
+    check(r.state === 'settled' && r.ended?.toBuyer === xdai(parseEther(ending.buyer)) && r.case?.final && r.case.votes.map((v) => v.choice).join() === ending.votes.join(), `The history is wrong: ${JSON.stringify(r)}`)
     console.log(`    The buyer got ${xdai(got.customer)}, the shop got ${xdai(got.garment)}. ${h.happened.filter((x) => x.run === run).length} transactions in the history.`)
   }
   say(`All three endings work on Kleros' real contract ${COURT}.`)

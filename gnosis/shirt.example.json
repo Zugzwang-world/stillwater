@@ -2,7 +2,7 @@
   "shop": "Example Shop (made up)",
   "item": "linen shirt",
   "size": "M",
-  "price": 1,
+  "price": 0.5,
   "body": { "chest": [94, 102], "waist": [78, 86], "shoulders": [43, 47], "sleeve": [59, 64] },
   "chart": [
     { "what": "chest, laid flat from armpit to armpit", "cm": [53, 55] },
