@@ -1,0 +1,22 @@
+{
+  "sample": true,
+  "payOnly": true,
+  "shop": "Linen House (invented)",
+  "item": "linen shirt",
+  "size": "M",
+  "price": 0.5,
+  "body": { "chest": [94, 102], "waist": [78, 86], "shoulders": [43, 47], "sleeve": [59, 64] },
+  "chart": [
+    { "what": "chest, laid flat from armpit to armpit", "cm": [53, 55] },
+    { "what": "length, from the shoulder seam to the hem", "cm": [70, 73] }
+  ],
+  "delivered": {
+    "label": "M",
+    "measured": [
+      { "what": "chest, laid flat from armpit to armpit", "cm": 54 },
+      { "what": "length, from the shoulder seam to the hem", "cm": 66 }
+    ]
+  },
+  "shopSays": "The parcel holds the shirt that was ordered. Its label says M, and we sell it as size M.",
+  "photos": []
+}

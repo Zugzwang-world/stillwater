@@ -1,7 +1,7 @@
 // The line to Gnosis Chain, our four wallets there, and the one place a transaction is signed.
 // Nothing here starts by itself: every call to `send` comes from a step that a person clicked.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createPublicClient, defineChain, encodeFunctionData, formatEther, http, isAddressEqual, keccak256, parseAbi, parseEther, type Abi, type Address, type Hex } from 'viem'
+import { createPublicClient, defineChain, encodeFunctionData, fallback, formatEther, http, isAddressEqual, keccak256, parseAbi, parseEther, type Abi, type Address, type Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { artifact } from '../practice/chain.ts'
 import type { Who } from './types.ts'
@@ -13,6 +13,7 @@ export const COURT_ID = 21n // "xDai Agentic Court (Fast)"
 export const JURORS = 3n
 export const EXPLORER = 'https://gnosisscan.io'
 export const RPC = 'https://rpc.gnosischain.com'
+const SECOND = 'https://gnosis-rpc.publicnode.com' // asked when the first one does not answer
 
 export const roles = ['main', 'customer', 'garment', 'deployer'] as const
 export type Role = (typeof roles)[number]
@@ -50,7 +51,8 @@ export interface State { contracts: Contracts | null; sent: Sent[]; uploads: Rec
 
 export async function connect(url = process.env.GNOSIS_RPC ?? RPC) {
   const local = ['127.0.0.1', 'localhost'].includes(new URL(url).hostname)
-  const transport = http(url, { batch: { batchSize: 20 }, timeout: 30_000, retryCount: 5, retryDelay: 300 })
+  const line = (to: string, timeout: number, retryCount: number) => http(to, { batch: { batchSize: 20 }, timeout, retryCount, retryDelay: 300 })
+  const transport = local ? line(url, 30_000, 5) : fallback([line(url, 8_000, 1), line(SECOND, 15_000, 3)], { retryCount: 1 })
   const chainId = await createPublicClient({ transport }).getChainId()
   const practice = local && chainId === PRACTICE
   if (!practice && chainId !== GNOSIS) no(`These steps are for Gnosis Chain. This connection is to chain ${chainId}.`)

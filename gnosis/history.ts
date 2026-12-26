@@ -108,7 +108,7 @@ export async function history(net: Net, pictures: (name: string) => string | und
     runs.push({
       n, order: Number(id), title: terms.title, sample: shirt?.sample ?? true, price: xdai(order.amount), deposit: order.state >= PACKED ? xdai(order.deposit) : null, state: ({ [PAID]: 'paid', [PACKED]: 'packed', [IN_COURT]: 'court', [SETTLED]: 'settled' } as const)[order.state as 1] ?? 'new',
       proven: unpackQuestion(order.proven).filter((a) => a.fact).map((a) => ({ fact: facts[a.fact].name, low: a.low / 10, high: a.high / 10 })),
-      promise: shirt ? promiseOf(shirt) : '', question: shirt ? questionOf(shirt) : '', claim: shirt ? claimOf(shirt) : '', caseFile: terms.caseFile,
+      promise: shirt ? promiseOf(shirt) : '', question: shirt ? questionOf(shirt) : '', claim: shirt && order.state !== PAID && !shirt.payOnly ? claimOf(shirt) : '', caseFile: terms.caseFile,
       photos: (shirt?.photos ?? []).flatMap((p) => { const path = isUp(net, cleanPhoto(new URL(p.file, photoFolder))); return path ? [{ path, name: p.file, shows: p.shows, side: p.side, image: pictures(p.file) }] : [] }),
       case: it, ended,
     })

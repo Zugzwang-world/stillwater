@@ -49,7 +49,7 @@ const pictures = (file: string) => {
 
 async function refresh() {
   const run = net.state().run, before = moves
-  const [plans, block, holds, h] = await Promise.all([plansFor(net, run), net.pub.getBlock(), Promise.all(roles.map(async (who) => ({ who, address: addressOf(who), xdai: Number(formatEther(await net.pub.getBalance({ address: addressOf(who) }))).toFixed(3) }))), history(net, pictures)])
+  const [plans, block, holds, h] = await Promise.all([plansFor(net, run), net.pub.getBlock(), Promise.all(roles.map(async (who) => ({ who, address: addressOf(who), xdai: Number(formatEther(await net.pub.getBalance({ address: addressOf(who) }))).toFixed(3) }))), history(net, pictures).catch((error) => { if (past) return past; throw error })]) // the steps work without a fresh history
   if (moves !== before) return
   const next = plans.find((p) => p.ready && !p.done)
   control = {

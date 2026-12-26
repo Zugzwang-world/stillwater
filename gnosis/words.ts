@@ -9,6 +9,7 @@ import { no } from './net.ts'
 export interface Measure { what: string; cm: number }
 export interface Shirt {
   sample?: boolean // nothing in this case exists: an open test, and the jurors are told so
+  payOnly?: boolean // this order shows the payment with a proof. It never becomes a parcel, and the shop gives the money back
   shop: string; item: string; size: string; price: number
   body: Record<string, [number, number]> // the bodies this size fits: what the vault is asked
   chart: { what: string; cm: [number, number] }[] // the shirt itself, as the shop promises it
