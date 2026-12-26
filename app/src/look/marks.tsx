@@ -1,5 +1,5 @@
 // The marks. Company marks are their own: Claude, OpenAI, Kimi and Ethereum from the simple-icons package, Kleros from
-// its kleros-v2 repository, Arbitrum from its arbitrum-token-bridge repository, USDC from cryptocurrency-icons.
+// its kleros-v2 repository, Arbitrum from its arbitrum-token-bridge repository, Gnosis from gnosischain/media-kit, USDC from cryptocurrency-icons.
 // They belong to their owners and only say what is used here. Ana, the shops and both AIs are our drawings.
 import type { CSSProperties, ReactNode } from 'react'
 import { Logo } from './Logo.tsx'
@@ -13,8 +13,10 @@ export const ETHEREUM = 'M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.3
 export const KLEROS = 'M14.0937 3L38.2287 4.079L48 25.7943L34.2145 45.6406L9.94832 44.0863L0 20.5579L14.0937 3ZM31.7879 15.5172L14.2964 23.161L29.2505 34.7256L31.7879 15.5172ZM29.7628 11.687L15.7842 5.66695L12.8478 18.3244L29.7628 11.687ZM26.2197 37.6354L11.0277 26.7851L11.3952 41.4879L26.2197 37.6354ZM45.5734 25.7464L35.2209 15.2391L32.4884 35.4442L45.5734 25.7464ZM29.7816 39.9987L16.9691 43.3482L32.0365 44.3132L29.7816 39.9987ZM43.5503 30.5136L32.3348 38.8702L34.5634 43.2263L43.5503 30.5136ZM38.2453 7.11304L36.067 11.5859L44.1752 19.8297L38.2453 7.11304ZM35.5312 4.97263L21.293 4.39456L33.0378 9.53279L35.5312 4.97263ZM12.0145 7.04105L2.04155 19.6368L8.70928 21.0494L12.0145 7.04105ZM8.30723 23.5202L1.60736 22.1014L8.59816 38.5742L8.30723 23.5202Z'
 export const USDC = 'M20.022 18.124c0-2.124-1.28-2.852-3.84-3.156-1.828-.243-2.193-.728-2.193-1.578 0-.85.61-1.396 1.828-1.396 1.097 0 1.707.364 2.011 1.275a.458.458 0 00.427.303h.975a.416.416 0 00.427-.425v-.06a3.04 3.04 0 00-2.743-2.489V9.142c0-.243-.183-.425-.487-.486h-.915c-.243 0-.426.182-.487.486v1.396c-1.829.242-2.986 1.456-2.986 2.974 0 2.002 1.218 2.791 3.778 3.095 1.707.303 2.255.668 2.255 1.639 0 .97-.853 1.638-2.011 1.638-1.585 0-2.133-.667-2.316-1.578-.06-.242-.244-.364-.427-.364h-1.036a.416.416 0 00-.426.425v.06c.243 1.518 1.219 2.61 3.23 2.914v1.457c0 .242.183.425.487.485h.915c.243 0 .426-.182.487-.485V21.34c1.829-.303 3.047-1.578 3.047-3.217z M12.892 24.497c-4.754-1.7-7.192-6.98-5.424-11.653.914-2.55 2.925-4.491 5.424-5.402.244-.121.365-.303.365-.607v-.85c0-.242-.121-.424-.365-.485-.061 0-.183 0-.244.06a10.895 10.895 0 00-7.13 13.717c1.096 3.4 3.717 6.01 7.13 7.102.244.121.488 0 .548-.243.061-.06.061-.122.061-.243v-.85c0-.182-.182-.424-.365-.546zm6.46-18.936c-.244-.122-.488 0-.548.242-.061.061-.061.122-.061.243v.85c0 .243.182.485.365.607 4.754 1.7 7.192 6.98 5.424 11.653-.914 2.55-2.925 4.491-5.424 5.402-.244.121-.365.303-.365.607v.85c0 .242.121.424.365.485.061 0 .183 0 .244-.06a10.895 10.895 0 007.13-13.717c-1.096-3.46-3.778-6.07-7.13-7.162z'
 
+export const GNOSIS = 'M12.32 33.08C12.29 30.91 12.99 28.79 14.32 27.08L27.96 40.72C26.24 42.04 24.13 42.74 21.96 42.72C19.41 42.71 16.96 41.69 15.16 39.88C13.35 38.08 12.33 35.63 12.32 33.08Z M52.9 42.71C54.18 42.72 55.44 42.47 56.62 41.98C57.8 41.5 58.88 40.78 59.78 39.88C60.68 38.98 61.4 37.9 61.89 36.72C62.38 35.54 62.62 34.28 62.62 33C62.64 30.83 61.94 28.72 60.62 27L46.94 40.68C48.64 42.01 50.74 42.73 52.9 42.71Z M63.45 24.23C65.55 26.7 66.71 29.84 66.71 33.08C66.71 36.73 65.26 40.23 62.68 42.8C60.1 45.38 56.6 46.83 52.95 46.83C49.72 46.83 46.6 45.7 44.13 43.62L37.51 50.24L30.89 43.62C28.42 45.7 25.29 46.84 22.06 46.83C20.25 46.84 18.46 46.49 16.78 45.8C15.11 45.11 13.58 44.1 12.3 42.82C11.02 41.54 10 40.03 9.3 38.35C8.61 36.68 8.25 34.89 8.25 33.08C8.25 29.85 9.39 26.73 11.46 24.25L8.37 21.16L5.42 18.16C1.87 24 -0.01 30.71 -0 37.55C-0 42.47 0.97 47.33 2.85 51.87C4.73 56.42 7.48 60.54 10.96 64.02C14.44 67.49 18.56 70.25 23.11 72.13C27.65 74.01 32.51 74.97 37.43 74.97C47.35 74.97 56.86 71.03 63.88 64.02C70.9 57.01 74.85 47.5 74.86 37.58C74.92 30.74 73.06 24.02 69.5 18.19L63.45 24.23Z M64.54 11.74C61.05 8.07 56.85 5.15 52.19 3.15C47.54 1.16 42.52 0.13 37.46 0.14C32.39 0.14 27.38 1.16 22.72 3.16C18.07 5.15 13.86 8.07 10.37 11.74C9.46 12.74 8.57 13.74 7.74 14.81L37.43 44.49L67.12 14.78C66.34 13.7 65.47 12.69 64.54 11.74ZM37.46 37.56L14.46 14.56C17.47 11.52 21.05 9.11 25 7.47C28.95 5.84 33.18 5 37.46 5.02C41.74 5 45.97 5.83 49.92 7.47C53.87 9.11 57.46 11.52 60.46 14.56L37.46 37.56Z'
+
 export const names = {
-  stillwater: 'Stillwater', claude: 'Claude', openai: 'OpenAI', kimi: 'Kimi', arbitrum: 'Arbitrum', kleros: 'Kleros', usdc: 'USDC', ethereum: 'Ethereum',
+  stillwater: 'Stillwater', claude: 'Claude', openai: 'OpenAI', kimi: 'Kimi', arbitrum: 'Arbitrum', gnosis: 'Gnosis', kleros: 'Kleros', usdc: 'USDC', ethereum: 'Ethereum',
   circom: 'circom', ana: 'Ana', linen: 'Linen House', club: 'River Club', browser: 'Her browser', court: 'The court',
 } as const
 export type MarkName = keyof typeof names
@@ -29,6 +31,7 @@ const marks: Partial<Record<MarkName, [string, ReactNode, ReactNode?]>> = {
   kimi: ['-1.5 -1.5 27 27', <path d={KIMI} />],
   ethereum: ['0 0 24 24', <path d={ETHEREUM} />],
   kleros: ['0 0 48 48', <path d={KLEROS} fillRule="evenodd" />, <path d={KLEROS} fillRule="evenodd" fill="#9013fe" />],
+  gnosis: ['0 0 75 75', <path d={GNOSIS} />, <path d={GNOSIS} fill="#3e6957" />],
   arbitrum: ['100 0 2300 2500', <><path d={HEXAGON} fill="none" stroke="currentColor" strokeWidth="150" strokeLinejoin="round" /><path d={WHITE_A} /><path d={BLUE_A} opacity=".6" /></>,
     <><path d={HEXAGON} fill="#213147" stroke="#9dcced" strokeWidth="150" strokeLinejoin="round" /><path d={BLUE_A} fill="#12aaff" /><path d="M642 2179l85-232 170 141-159 146z" fill="#213147" /><path d={WHITE_A} fill="#fff" /></>],
   usdc: ['0 0 32 32', <><circle cx="16" cy="16" r="14.9" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d={USDC} transform="translate(1.6 1.6) scale(.9)" /></>, <><circle cx="16" cy="16" r="16" fill="#2775ca" /><path d={USDC} fill="#fff" /></>],
@@ -81,10 +84,11 @@ export function AI({ of, size = 40, label, className = '', style }: Omit<Props, 
 }
 /** What it is built with, as one line for the foot of a page. */
 export const BuiltWith = ({ size = 22, className = '', words = 'Built with' }: { size?: number; className?: string; words?: string }) => (
-  <p className={`built-with ${className}`}><span>{words}</span>{(['claude', 'arbitrum', 'kleros', 'circom'] as const).map((of) => <Mark key={of} of={of} size={size} label />)}</p>
+  <p className={`built-with ${className}`}><span>{words}</span>{(['claude', 'gnosis', 'arbitrum', 'kleros', 'circom'] as const).map((of) => <Mark key={of} of={of} size={size} label />)}</p>
 )
 type Small = Omit<Props, 'label'>
 export const ClaudeMark = (p: Small) => <Mark of="claude" {...p} />
 export const KlerosMark = (p: Small) => <Mark of="kleros" {...p} />
 export const ArbitrumMark = (p: Small) => <Mark of="arbitrum" {...p} />
+export const GnosisMark = (p: Small) => <Mark of="gnosis" {...p} />
 export const StillwaterMark = (p: Small) => <Mark of="stillwater" {...p} />

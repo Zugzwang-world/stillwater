@@ -111,7 +111,7 @@ export function App() {
     <>
       <header className={`top ${door === 'story' || door === 'layers' || door === 'impact' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
-        <span className="made" title="Built with Claude, Arbitrum and Kleros">{(['claude', 'arbitrum', 'kleros'] as const).map((of) => <Mark key={of} of={of} size={19} />)}</span>
+        <span className="made" title="Built with Claude, Gnosis, Arbitrum and Kleros">{(['claude', 'gnosis', 'arbitrum', 'kleros'] as const).map((of) => <Mark key={of} of={of} size={19} />)}</span>
         <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}</nav>
       </header>
       <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page />{(door === 'layers' || door === 'attack') && !inGuide && <footer className="built-foot"><BuiltWith /></footer>}</Suspense></Catch>

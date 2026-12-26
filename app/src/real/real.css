@@ -115,3 +115,4 @@
   .rl-rows li { grid-template-columns: auto minmax(0, 1fr) auto; } .rl-rows .what { grid-column: 1 / -1; grid-row: 2; } .rl-rows .what small { display: block; margin: 2px 0 0; } .rl-places li { flex-wrap: wrap; gap: 0 16px; }
   .rl-honest { grid-template-columns: minmax(0, 1fr); } .rl-honest .btn { justify-self: start; }
 }
+.rl-chain { display: inline-flex; align-items: center; gap: 7px; }

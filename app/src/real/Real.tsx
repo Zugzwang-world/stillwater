@@ -1,6 +1,6 @@
 // It really ran: one purchase on Gnosis Chain, taken to Kleros' court, read from the chain. Made to stand in front of.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { KlerosMark, Mark, StillwaterMark } from '../look/marks.tsx'
+import { GnosisMark, KlerosMark, Mark, StillwaterMark } from '../look/marks.tsx'
 import { at, clock, day, headline, isOpened, isSealed, lasted, payment, periods, phaseOf, rulingOf, runsOf, said, short, useHistory, verdict, wallets, type Case, type Happened, type History, type Run, type Who } from './data.ts'
 import { Lock } from './Lock.tsx'
 import './real.css'
@@ -144,7 +144,7 @@ function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number 
       <section className="rl-top">
         <div className="rl-head">
           <div>
-            <div className="rl-kicker"><b>{practice ? 'A rehearsal' : phase === 'final' || phase === 'settled' ? 'It really ran' : 'Running for real'}</b><span>{practice ? 'Copy of Gnosis' : 'Gnosis Chain'}</span>{c && <span>Kleros court {c.court.id}, AI jurors</span>}{run.sample && !practice && <span className="rl-sample">A test with sample data, no real shirt</span>}
+            <div className="rl-kicker"><b>{practice ? 'A rehearsal' : phase === 'final' || phase === 'settled' ? 'It really ran' : 'Running for real'}</b><span className="rl-chain"><GnosisMark size={20} own /> {practice ? 'Copy of Gnosis' : 'Gnosis Chain'}</span>{c && <span>Kleros court {c.court.id}, AI jurors</span>}{run.sample && !practice && <span className="rl-sample">A test with sample data, no real shirt</span>}
               {runs.length > 1 && <span className="rl-runs" role="group" aria-label="Runs">{runs.map((r) => <button key={r.n} aria-pressed={r === run} onClick={() => setPick(r.n)}>Run {r.n}{r.state === 'settled' ? '' : ', open'}</button>)}</span>}
             </div>
             <h1 aria-live="polite" data-long={say.length > 44 || undefined}>{say}</h1>
