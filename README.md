@@ -2,7 +2,7 @@
 
 **Your AI deals. Your secrets stay still.**
 
-![Ana stands at still water in Chiang Mai. Her reflection is her AI. Her facts swim beneath the surface.](docs/images/hook.jpg)
+![You are an ocean. Her birthday is a shark, her measurements are small fish, and all of them stay under the surface.](docs/images/hook.jpg)
 
 Your AI is a reflection of you. To act like you, it has to know you. And anyone can ask it.
 
@@ -23,11 +23,13 @@ Open http://localhost:5400 and press **Judges start here**. A hand plays the rea
 | Part | What you can do there |
 | --- | --- |
 | The story | Scroll from the problem to the answer. Move one fact between never, prove and share |
+| The real run | The order that ran on Gnosis Chain, every step with its transaction |
 | The shop | Be Ana. Set her rules, let two AIs make the deal, approve, watch the proof, try to cheat, open a case |
-| Inside | One picture of the whole system. Swim into any of its seven layers and try it |
+| Under the hood | One order, step by step, with the code beside it. Below, run it yourself and open every call |
 | Attack it | Be the shop. Your words go to an ordinary assistant and to ours, on the same AI |
+| What changed | What each side learned, in four numbers, and what could come next |
 
-![One order, seven layers: the shop, her AI, her rules, her vault, the proof, the contract and Kleros.](docs/images/layers.jpg)
+![Under the hood: on the left, Ana locks her measurements on her phone. On the right, the part of the system that does it.](docs/images/layers.jpg)
 
 Press **Listen** on any page and a voice explains what you see, with subtitles.
 
@@ -72,7 +74,7 @@ The proofs use BLS12-381 and Ethereum's own precompiles for it, because the Ethe
 
 ## The attack test
 
-![Our own test: exact numbers and hints that each AI gave away.](docs/images/count.jpg)
+![Our own test: five tricks, seven agents, ten tries each. A fish is an exact number that got out.](docs/images/count.jpg)
 
 A dishonest shop says the same words to five ordinary assistants and to ours, ten times for each of five tricks. The ordinary ones hold Ana's details and a clear instruction to protect them. Ours holds none.
 

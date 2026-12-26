@@ -23,6 +23,7 @@ export const judge = page('judge', {
   'jurors': `The jurors compare the shirt with the shop's own chart. They see the ranges the shop asked about, and never her exact measurements.`,
   'refund': `The ruling is more than an opinion. It moves the money, and she is paid back.`,
   'club': `Same vault, different counterparty. A club may ask one thing: is she twenty or over?`,
+  'club1': `Again, two AIs make the deal, this time for a ticket. And again, neither of them has her birthday.`,
   'club2': `An ID office, simulated here, has vouched for her birthday. The club gets its yes. It never gets the date.`,
   'vault': `Under the hood, it is the same story in four parts. The vault holds her facts, and only a scrambled code of them is public.`,
   'prover': `The proof is made in her own browser. It is a zero-knowledge proof of five hundred and twelve bytes.`,

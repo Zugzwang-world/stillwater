@@ -27,7 +27,7 @@ const both = ['phone-ana', 'phone-shop']
 /** Up to the card with the real price, which waits for her. */
 async function offer(t: Tour) {
   const club = t.flow().place === 'club' // the voice has told this once, at the shop
-  if (!club) await t.tell('judge.deal')
+  await t.tell(club ? 'judge.club1' : 'judge.deal')
   const { classList } = t.stage.window.document.documentElement
   classList.remove('card')
   await t.press('buy', { or: () => t.stage.shop.buy() })

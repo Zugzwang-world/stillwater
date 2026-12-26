@@ -35,4 +35,6 @@
 @keyframes hw-cam-a { from { transform: scale(1.22); } } @keyframes hw-cam-b { from { transform: scale(1.22); } }
 /* The top bar stands on the pale sky here: dark letters where the sky is. */
 body:has([data-walk='hood'] .hw:not([data-end])) .top[data-door='layers']:not([data-bar='plate']) :is(.home, .made) { color: var(--ink); }
+/* The picture changes from light to dark in the middle of the window, and so does the writing of the menu above it. */
+@media (min-width: 721px) { body:has([data-walk='hood'] .hw:not([data-end], [data-tall])) .top[data-door='layers']:not([data-bar]:not([data-bar=''])) nav a { color: transparent; background: linear-gradient(90deg, var(--ink) 50vw, var(--on-water) 50vw) fixed; -webkit-background-clip: text; background-clip: text; } }
 body:has([data-walk='hood'] .hw[data-tall]:not([data-end])) .top[data-door='layers']:not([data-bar='plate']) { color: var(--ink); }
