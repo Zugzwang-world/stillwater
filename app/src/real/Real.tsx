@@ -109,7 +109,7 @@ function Photos({ run }: { run: Run }) {
 const Honest = ({ is, sample }: { is: 'gnosis' | 'practice' | 'none'; sample?: boolean }) => (
   <section className="rl-honest" aria-label="To be clear">
     <ul>
-      <li>{{ gnosis: 'This ran on Gnosis Chain.', practice: 'This is a rehearsal on a copy of Gnosis. No real money moved and no real juror voted.', none: 'It will run on Gnosis Chain.' }[is]}</li>
+      <li>{{ gnosis: 'This is Gnosis Chain, with real money.', practice: 'This is a rehearsal on a copy of Gnosis. No real money moved and no real juror voted.', none: 'It will run on Gnosis Chain.' }[is]}</li>
       <li>The same contract design is configured for Arbitrum One with Kleros V2. It runs on a practice copy in your browser: that is the rest of this site.</li>
       <li>One team {is === 'none' ? 'plays' : 'played'} both buyer and shop.</li>
       {is === 'gnosis' && sample === true && <li>A test with sample data: no real shirt. The money, the court and the ruling are real.</li>}
@@ -144,7 +144,7 @@ function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number 
       <section className="rl-top">
         <div className="rl-head">
           <div>
-            <div className="rl-kicker"><b>{practice ? 'A rehearsal' : 'It really ran'}</b><span>{practice ? 'Copy of Gnosis' : 'Gnosis Chain'}</span>{c && <span>Kleros court {c.court.id}, AI jurors</span>}{run.sample && !practice && <span className="rl-sample">A test with sample data, no real shirt</span>}
+            <div className="rl-kicker"><b>{practice ? 'A rehearsal' : phase === 'final' || phase === 'settled' ? 'It really ran' : 'Running for real'}</b><span>{practice ? 'Copy of Gnosis' : 'Gnosis Chain'}</span>{c && <span>Kleros court {c.court.id}, AI jurors</span>}{run.sample && !practice && <span className="rl-sample">A test with sample data, no real shirt</span>}
               {runs.length > 1 && <span className="rl-runs" role="group" aria-label="Runs">{runs.map((r) => <button key={r.n} aria-pressed={r === run} onClick={() => setPick(r.n)}>Run {r.n}{r.state === 'settled' ? '' : ', open'}</button>)}</span>}
             </div>
             <h1 aria-live="polite" data-long={say.length > 44 || undefined}>{say}</h1>

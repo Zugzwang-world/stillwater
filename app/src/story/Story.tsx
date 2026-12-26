@@ -159,7 +159,7 @@ export default function Story() {
         <Swell /><Slot className="w-lake"><Impact level={2} /></Slot>
         <Onward from="story" />
         <footer className="w-foot">
-          <div><BuiltWith className="w-built" /><p className="w-real"><span>Real here: the proofs, the contracts, the assistants and our test.</span> <span>Simulated: the chain, the jurors, the ID office and the money.</span></p></div>
+          <div><BuiltWith className="w-built" /><p className="w-real"><span>Real here: the proofs, the contracts, the assistants and our test.</span> <span>Simulated: the chain, the jurors, the ID office and the money.</span> <span>One order also <a href="#/real">really ran, on Gnosis</a>.</span></p></div>
           <p className="w-proverb"><b lang="th">น้ำนิ่งไหลลึก</b> <span>Still water runs deep.</span> <a href="https://github.com/Zugzwang-world/stillwater">Stillwater on GitHub</a></p>
         </footer>
       </section>

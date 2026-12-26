@@ -15,6 +15,7 @@ export const steps: StepWords[] = [
   { id: 'proof', say: 'The practice contract checks the proof and holds the money.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'cheat', say: 'Now we cheat. The contract refuses both tries.', lens: 'privacy', proof: 'The two refusals' },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules, and her money comes back.', lens: 'kleros', proof: 'What the jurors read' },
+  { id: 'ran', say: 'That was practice. This order is real, with AI jurors at Kleros.', lens: 'kleros', proof: '' },
   { id: 'club', say: 'Someone vouched for her birthday. The club learns only: 20 or over.', lens: 'both', proof: 'What the club got' },
   { id: 'hood', say: 'The same steps under the hood: circuit, proof, contract, court.', lens: 'both', proof: 'The code that runs' },
   { id: 'attack', say: 'Same AI, same questions. Only one was given the secret.', lens: 'privacy', proof: 'The counted test' },
@@ -26,6 +27,7 @@ export const talk: StepWords[] = [
   { id: 'deal', say: 'One question allowed: does M fit? Two AIs make the deal.', lens: 'privacy', proof: 'Search every request' },
   { id: 'proof', say: 'A proof goes out, not her numbers.', lens: 'privacy', proof: 'The five public numbers' },
   { id: 'court', say: 'The wrong shirt arrives. Kleros rules.', lens: 'kleros', proof: 'What the jurors read' },
+  { id: 'ran', say: 'That was practice. This one is real.', lens: 'kleros', proof: '' },
   { id: 'hood', say: 'The same order, under the hood.', lens: 'both', proof: 'The code that runs' },
   { id: 'attack', say: 'Now somebody attacks.', lens: 'privacy', proof: 'The counted test' },
   { id: 'end', say: 'We never gave it the secret.', lens: 'both', proof: '' },
@@ -49,18 +51,18 @@ export const start = {
 export const stuck = { say: 'This step did not finish.', once: 'Trying this step again.', again: 'Try again', skip: 'Skip', wait: 'Getting the next picture ready' }
 export const real = {
   title: 'Real or simulated',
-  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One'],
+  real: ['The contracts, the proof and every refusal', 'The Kleros contracts, copied from Arbitrum One', 'On the page "The real run": the chain, the money, the court and its AI jurors'],
   claude: { live: 'Claude, live', both: 'Claude, live, unless it says recorded', none: 'Claude, unless it says recorded', taped: "Claude's answers, recorded earlier" },
-  simulated: ['The network: a practice copy, on this device', 'The jurors, the ID office and the money', 'Ana, and all her facts'],
+  simulated: ['Everywhere else, the network: a practice copy, on this device', 'The jurors, the ID office and the money', 'Ana, and all her facts'],
 }
 /** Who gave the answer that is on screen. */
 export const sources = {
   device: 'On her device', contract: 'Practice contract', asking: 'Asking Claude', claude: 'Claude, live', recorded: 'Recorded conversation', example: 'Example talk, written for this',
-  code: 'Our code', jurors: 'Simulated jurors', office: 'Simulated ID office',
+  code: 'Our code', jurors: 'Simulated jurors', office: 'Simulated ID office', gnosis: 'Read from Gnosis Chain',
 } as const
 export type Source = keyof typeof sources
 export const end = {
   above: 'Ordinary agents are asked to keep your secret.', below: 'We never gave ours the secret.',
-  links: [['#/layers', 'Open the architecture'], [REPO, 'Read the code'], ['#/attack', 'See how we attacked it'], ['#/impact', 'What changed']] as [string, string][],
+  links: [['#/real', 'See the real run'], ['#/layers', 'Open the architecture'], [REPO, 'Read the code'], ['#/attack', 'See how we attacked it']] as [string, string][],
   again: 'Watch again', drive: 'Drive it yourself',
 }

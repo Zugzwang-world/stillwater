@@ -221,6 +221,19 @@ export const acts: Record<string, Act> = {
       t.set({ say: show.refundLine(t.stage) })
     },
   },
+  // One order that really ran, read from the chain. The page plays the way of its money by itself.
+  ran: {
+    needs: 'nothing', place: 'ran', rest: 9000, tall: 860,
+    ready: () => false,
+    async play(t) {
+      const page = await t.need('.real', 15_000)
+      if (page.dataset.phase === 'none') return t.set({ say: 'The real run on Gnosis has not started yet.' })
+      t.source('gnosis')
+      // A finished run says more than one that is still open.
+      const runs = [...page.querySelectorAll<HTMLElement>('.rl-runs button')], done = runs.find((b) => !/open/.test(b.textContent ?? ''))
+      if (done?.getAttribute('aria-pressed') === 'false') done.click()
+    },
+  },
   club: {
     needs: 'facts', place: 'club', rest: 3800,
     ready: (f) => Boolean(f.net) && !f.busy && (f.place === 'shirt' ? f.sealed : f.step === 'rules' && !f.rulesSaved),

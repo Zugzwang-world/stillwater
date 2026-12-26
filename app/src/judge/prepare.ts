@@ -4,7 +4,7 @@ import type { Stage } from './stage.ts'
 import { find } from './targets.ts'
 
 export type Needs = 'nothing' | 'facts' | 'rules' | 'paid'
-export type Place = 'shirt' | 'club' | 'attack' | 'hood'
+export type Place = 'shirt' | 'club' | 'attack' | 'hood' | 'ran'
 const ana = { 1: 983, 2: 812, 3: 451, 4: 612 }
 
 export async function prepare(stage: Stage, needs: Needs, place: Place = 'shirt', alive: () => void = () => {}) {
@@ -16,6 +16,11 @@ export async function prepare(stage: Stage, needs: Needs, place: Place = 'shirt'
   if (place === 'hood') {
     stage.open('#/layers')
     while (!stage.window.document.querySelector('main:not(.wait) :is(button, svg)')) { await new Promise((done) => setTimeout(done, 60)); alive() }
+    return
+  }
+  if (place === 'ran') {
+    stage.open('#/real')
+    while (!stage.window.document.querySelector('main.real')) { await new Promise((done) => setTimeout(done, 60)); alive() }
     return
   }
   const { vault, facts, orders, shops, shop } = stage
