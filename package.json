@@ -9,7 +9,7 @@
     "proof": "npm run -s build:contracts && node practice/proof.ts",
     "circuit": "./zk/setup.sh",
     "types": "tsc --noEmit",
-    "speak": "node --env-file=$HOME/.config/kit/keys.env tools/speak.ts",
+    "speak": "node --env-file-if-exists=.env tools/speak.ts",
     "endings": "npm run -s build:contracts && node practice/endings.ts",
     "demo": "node practice/demo.ts",
     "practice": "npm run -s build:contracts && node practice/serve.ts",

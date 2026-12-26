@@ -15,6 +15,8 @@
 .ls-off { grid-column: 3; display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 4px; font: 500 16px/1 var(--text); }
 .ls-dots { position: absolute; inset: 0 0 auto; margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; } .ls-dots li { flex: 1; height: 4px; background: var(--water-2); } .ls-dots li[data-is=past] { background: var(--on-water-soft); } .ls-dots li[data-is=now] { background: var(--fact); }
 .ls-light { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; border-radius: 6px; box-shadow: 0 0 0 2.500px var(--fact), 0 0 0 250vmax rgb(7 11 46 / .5); opacity: 0; transition: opacity .35s var(--ease); } .ls-light[data-on=true] { opacity: 1; }
+.hears body { padding-bottom: var(--hear); } .hears:has(.judge) body { padding-bottom: 0; }
+.hears .story .w-world { height: calc(100lvh - var(--hear)); }
 .presenting .ls-turn { display: none; }
 @media (max-width: 1699px) { .top[data-door=judge] .ls-turn span, .top[data-door=judge] nav a[href='#/film'], .top[data-door=judge] nav a[href='#/impact'] { display: none; } }
 /* while one thing is lit, the menu does not lie across it */

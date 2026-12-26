@@ -3,7 +3,8 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { createPortal } from 'react-dom'
 import { boxes, goOn, letGo, open, shut, step, useGuide } from './guide.ts'
 import { script } from './pages.ts'
-import { at, spoken, turn, useVoice, type Spoken } from './voice.ts'
+import { getVoice as getTalk } from '../voice/voice.ts'
+import { at, hush, say, spoken, turn, useVoice, type Spoken } from './voice.ts'
 import './listen.css'
 
 const Icon = ({ d, size = 22 }: { d: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="currentColor" /></svg>
@@ -19,11 +20,11 @@ function phrases(line: Spoken, most: number) {
   line.words.forEach(([w], i) => {
     long += w.length + 1
     const last = i === line.words.length - 1, rest = line.words.slice(i + 1).reduce((n, [x]) => n + x.length + 1, 0)
-    if (last || (/[.?!]$/.test(w) && long > most * .35 && rest > 14) || (/[,:]$/.test(w) && long > most * .6 && rest > 14) || long > most) { out.push([from, i + 1]); from = i + 1; long = 0 }
+    if (last || (/[.?!]$/.test(w) && long > most * .35 && rest > 26) || (/[,:]$/.test(w) && long > most * .6 && rest > 26) || long > most) { out.push([from, i + 1]); from = i + 1; long = 0 }
   })
   return out
 }
-function Words({ id }: { id: string }) {
+function Words({ id, all }: { id: string; all?: boolean }) {
   const line = spoken[id], cut = useMemo(() => phrases(line, innerWidth < 720 ? 74 : 124), [line]), [now, set] = useState(0)
   useEffect(() => {
     let frame = 0
@@ -31,7 +32,7 @@ function Words({ id }: { id: string }) {
     look(); return () => cancelAnimationFrame(frame)
   }, [line])
   const [from, to] = cut.find(([, end]) => now < end) ?? cut[cut.length - 1]
-  return <p className="ls-words" key={from}>{line.words.slice(from, to).map(([w], i) => <Fragment key={from + i}><span data-said={from + i <= now || undefined}>{w}</span>{' '}</Fragment>)}</p>
+  return <p className="ls-words" key={from}>{line.words.slice(from, to).map(([w], i) => <Fragment key={from + i}><span data-said={all || from + i <= now || undefined}>{w}</span>{' '}</Fragment>)}</p>
 }
 
 /** The light follows what it stands on, on every frame, and glides when that changes. */
@@ -59,8 +60,9 @@ function Light() {
 }
 
 /** Subtitles, and the keys of the guide. The judges' tour has keys of its own, so there only the words stand here. */
-function Bar({ keys, next }: { keys: boolean; next?: ReactNode }) {
-  const v = useVoice(), g = useGuide()
+function Bar({ keys, stays, next }: { keys: boolean; stays?: boolean; next?: ReactNode }) {
+  const v = useVoice(), g = useGuide(), last = useRef<string>(undefined)
+  if (v.id) last.current = v.id
   return (
     <section className="ls-bar" aria-label="Voice and subtitles" data-over={g.over || undefined}>
       {keys && <div className="ls-keys">
@@ -68,7 +70,7 @@ function Bar({ keys, next }: { keys: boolean; next?: ReactNode }) {
         <button type="button" className="main" aria-label={g.over ? 'Again' : v.held ? 'Go on' : 'Pause'} onClick={goOn}><Icon d={g.over || v.held ? icons.play : icons.pause} /></button>
         <button type="button" aria-label="Next" disabled={g.at >= g.ids.length - 1} onClick={() => step(1)}><Icon d={icons.next} /></button>
       </div>}
-      <div className="ls-text" aria-live="off">{g.over && next ? next : v.id && spoken[v.id] ? <Words id={v.id} key={v.id} /> : keys && v.held ? <p className="ls-words"><span data-said>Look around. Press play, and I go on.</span></p> : null}</div>
+      <div className="ls-text" aria-live="off">{g.over && next ? next : v.id && spoken[v.id] ? <Words id={v.id} key={v.id} /> : stays && last.current ? <Words id={last.current} all key="last" /> : keys && v.held ? <p className="ls-words"><span data-said>Look around. Press play, and I go on.</span></p> : null}</div>
       {keys && <ol className="ls-dots" aria-hidden="true">{g.ids.map((id, i) => <li key={id} data-is={g.over || i < g.at ? 'past' : i === g.at ? 'now' : undefined} />)}</ol>}
       <button type="button" className="ls-off" onClick={() => turn(false)}><Icon d={icons.off} size={18} /><span>Sound off</span></button>
     </section>
@@ -80,6 +82,18 @@ export function Listen({ door }: { door: string }) {
   // The guide of a page begins when the page stands, and ends when somebody leaves it.
   useEffect(() => {
     if (!v.on || tour || !page) return
+    if (page.follows) { // never while Ana or her AI speaks
+      let last: string | undefined, waits = 0
+      const busy = () => { const t = getTalk(); return Boolean(t.speaking) || t.state === 'listening' }
+      const look = () => {
+        if (busy()) { hush(); waits = 4; return }
+        const id = page.follows!()
+        if (id === last || !id || !spoken[id] || document.querySelector('.tide-on') || waits-- > 0) return
+        last = id; void say(id)
+      }
+      const t = setInterval(look, 250)
+      return () => { clearInterval(t); shut() }
+    }
     let gone = false, t = 0
     const look = () => { if (gone) return; if (document.querySelector('main:not(.wait)') && !document.querySelector('.tide-on')) open(page.goals, page.ids()); else t = window.setTimeout(look, 120) }
     t = window.setTimeout(look, 500)
@@ -87,7 +101,7 @@ export function Listen({ door }: { door: string }) {
   }, [v.on, page, tour])
   // Somebody who scrolls wants to look for themselves: the voice waits.
   useEffect(() => {
-    if (!v.on || tour) return
+    if (!v.on || tour || page?.follows) return
     const stop = (e: Event) => { if (!(e.target as Element).closest?.('.ls-bar')) letGo() }
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return
@@ -97,12 +111,14 @@ export function Listen({ door }: { door: string }) {
     }
     addEventListener('wheel', stop, { passive: true }); addEventListener('touchmove', stop, { passive: true }); addEventListener('keydown', key, true)
     return () => { removeEventListener('wheel', stop); removeEventListener('touchmove', stop); removeEventListener('keydown', key, true) }
-  }, [v.on, tour])
-  if (!v.on) return null
-  return createPortal(<>{!tour && <Light />}<Bar keys={!tour && Boolean(page)} next={page?.next && <a className="btn fact" href={page.next[0]}>{page.next[1]}</a>} /></>, document.body)
+  }, [v.on, tour, page])
+  useEffect(() => { document.documentElement.classList.toggle('hears', v.on && Boolean(page)) }, [v.on, page])
+  if (!v.on || !page) return null
+  return createPortal(<>{!tour && <Light />}<Bar key={door} stays={Boolean(page?.follows)} keys={!tour && Boolean(page) && !page?.follows} next={page?.next && <a className="btn fact" href={page.next[0]}>{page.next[1]}</a>} /></>, document.body)
 }
 
-export function ListenButton() {
+export function ListenButton({ door }: { door: string }) {
   const { on } = useVoice()
+  if (!script(door)) return null
   return <button type="button" className="ls-turn" aria-pressed={on} onClick={() => turn(!on)} title={on ? 'Turn the voice off' : 'A voice explains this page, with subtitles'}><Speaker on={on} /><span>{on ? 'Sound on' : 'Listen'}</span></button>
 }

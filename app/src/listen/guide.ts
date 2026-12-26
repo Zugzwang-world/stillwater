@@ -41,7 +41,7 @@ async function show(goal: Goal) {
   apply(goal)
   set({ goal: goal.on ? goal : undefined })
   const all = boxes(goal), main = scene()
-  if (!all.length || !main) { whole(); return sleep(goal.beat ? 250 : 0) }
+  if (!all.length || !main) { whole(); return sleep(goal.scene ? 900 : goal.beat ? 250 : 0) }
   const now = lens, home = main.getBoundingClientRect(), rects = all.map((e) => e.getBoundingClientRect())
   // Where it lies on the page when nothing is moved or enlarged.
   const [left, right] = [Math.min(...rects.map((r) => r.left)), Math.max(...rects.map((r) => r.right))].map((v) => (v - home.left) / now.s)

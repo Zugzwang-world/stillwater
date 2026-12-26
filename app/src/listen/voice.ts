@@ -68,4 +68,5 @@ export function turn(on: boolean) {
   if (!on) hush()
   document.documentElement.classList.toggle('hears', on)
   set({ on, held: false, id: undefined })
+  dispatchEvent(new Event('resize')) // the pages have a little less room now, or all of it again
 }

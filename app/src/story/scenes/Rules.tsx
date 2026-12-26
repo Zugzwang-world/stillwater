@@ -82,6 +82,8 @@ const says = ['It stays in the deep.', 'The shop sees that size M fits, and that
 export function RulesLines({ tall }: { tall: boolean }) {
   const [depth, set] = useState<Depth>(state.depth), grip = useRef<{ y: number; at: number; id: number } | null>(null)
   useEffect(() => { state.tell = set; return () => { state.tell = () => {} } }, [])
+  // The voice names the depths one by one, and the fish goes there (app/src/listen/targets.ts).
+  useEffect(() => { const on = (e: Event) => setDepth((e as CustomEvent<Depth>).detail, true); addEventListener('depth', on); return () => removeEventListener('depth', on) }, [])
   const unit = () => innerHeight / 1000
   return (
     <section className="w-shot w-rules" id="s-rules" aria-label="Never. Prove. Share.">

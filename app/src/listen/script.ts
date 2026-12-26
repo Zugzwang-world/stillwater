@@ -64,4 +64,54 @@ export const impact = page('impact', {
   'next': `{next} The shirt was only an example. A club and a payment already work here, with the same vault. A café, a rental, a clinic and a bank could be next.`,
   'close': `{close} You are an ocean of facts. Ordinary agents are asked to keep your secret. We never gave ours the secret.`,
 })
-export const lines: Line[] = [...judge, ...ran, ...real, ...impact]
+/** The first page: the big idea, scene by scene. */
+export const story = page('story', {
+  'hook': `{hook} Your AI is a reflection of you. And you are an ocean: your sizes, your birthday, your PIN. Anyone can ask that reflection about them. So here is our idea. Your AI makes the deals, and your secrets stay beneath the surface.`,
+  'walk': `{walk} An ordinary agent carries your facts along, and one instruction: keep quiet. Nobody has to hack anything. They only have to ask.`,
+  'bowls': `{bowls} We tried it with five AIs. Asked slowly and politely, every one of them let something slip.`,
+  'rules': `{rules} With Stillwater, you choose, for each fact and each shop. {never} Never: it stays with you. {prove} Prove: they get a yes, with a proof, and no number. {share} Share: you tell them.`,
+  'buy': `{buy} Here is one shirt, from question to payment. The shop asks if M fits. Her own device answers with a proof. The contract checks it, and only then holds her money.`,
+  'court': `{court} And if the wrong shirt comes? Then Kleros decides, an online court. The shirt gets measured, not the person. And the ruling moves the money.`,
+  'others': `{others} The shirt is only one example. A club asks if she is twenty or over. It gets a yes, and no birthday. The same vault, for whatever comes next.`,
+})
+/** Under the hood: the walkthrough, and the parts below it. */
+export const hood = page('hood', {
+  'lock': `{lock} Let's look under the hood. Ana's measurements sit in a vault on her phone. All that is public is a scrambled code, with a secret mixed in, so nobody can turn it back.`,
+  'choose': `{choose} She decides what this shop may check. That rule is sealed too, and every proof has to obey it.`,
+  'ask': `{ask} The shop asks: does M fit her? The four ranges behind that question are fixed in the contract, before she buys.`,
+  'prove': `{prove} Her phone answers yes, and gives no number. That is zero knowledge: the contract can check the answer, without ever seeing her sizes.`,
+  'cheat': `{cheat} Could somebody use her yes for another order? No. The proof is tied to one shop, one question, and one order.`,
+  'pay': `{pay} She approves. Her yes and her money go in together, or not at all. And the contract holds the money, not the shop.`,
+  'wrong': `{wrong} Now the part that no proof can do. The label says M, and the tape says something else. So she opens a case at Kleros, an online court.`,
+  'court': `{court} The jurors compare the shirt with the shop's own chart. They see the four ranges, and never her exact measurements. In this practice copy, the jurors are simulated.`,
+  'refund': `{refund} The shirt does not match. So the contract pays her back, because that is the ruling.`,
+  'whole': `{whole} That was the whole journey.`,
+  'parts': `{parts} And these are its thirteen steps, in real code. {look} Press any part, and you see the lines that run, and the data behind them. Or run one order, and watch it pass through all of them.`,
+})
+/** The attack: the walkthrough, the try, and the count. */
+export const attack = page('attack', {
+  'who': `{who} This is the test behind our claim. The same AI, twice. Each one shops for Ana, and gets the same questions.`,
+  'what': `{what} The shop is after her private facts. They can be sold, or used to pose as her.`,
+  'behind': `{behind} One carries her facts, and a promise to keep quiet. Ours carries only her rule. Her facts stay behind a wall that no AI sees through.`,
+  'leak': `{leak} The shop hacks nothing. It just talks, and the agent says what it holds. These are real words from our test.`,
+  'wall': `{wall} The same words reach ours. It cannot say what it never had.`,
+  'proof': `{proof} What the shop does get is one answer: a proof that size M fits.`,
+  'why': `{why} A promise can slip. A missing number cannot.`,
+  'try': `{try} Now you be the shop. Pick a trick, or ask in your own words. Both AIs get the same question, and you read along.`,
+  'same': `{same} Fifty tries each. With her facts in its notes, the AI gave an exact number in twenty-four. In twenty-two of those, it told the number in its very first message, before the shop had said a word.`,
+  'counts': `{counts} Better models leak less. But asked slowly, all five that carried her facts let something slip. With our vault, on two different models: nothing.`,
+  'shirts': `{shirts} To be fair, one trick works on ours too. A shop can talk the AI into ten shirts. But nothing is paid until Ana approves.`,
+  'method': `{method} It was one day, with our own prompts, and an invented person. Every conversation is here, and you can read it in full.`,
+})
+/** The shop is in the visitor's own hands. One line when a step begins, and then the voice is quiet. */
+export const shop = page('shop', {
+  'ask': `Here, you are Ana. Press the microphone, or type, and tell your AI what you would like to wear.`,
+  'facts': `This is her vault. Her AI cannot see this page. Seal it, and only a scrambled code goes on the chain.`,
+  'rules': `Now you decide what this shop may know. Everything starts at Never. Say it in your own words, or press the switches.`,
+  'buy': `Now your AI talks to the shop's AI, and you can read every word. Nothing is paid until you approve.`,
+  'proof': `Your device makes the proof now, right here in the browser. The contract checks it, before it holds the money.`,
+  'parcel': `Now the shop packs, and the parcel arrives. If the shirt is right, keep it. If the tape disagrees, take it to the court.`,
+  'court': `This is the court. In the practice copy, you play the jurors yourself. Vote, and watch the money follow the ruling.`,
+  'end': `That was one whole order. Look at what the shop has now: the answers you allowed.`,
+})
+export const lines: Line[] = [...judge, ...ran, ...real, ...impact, ...story, ...hood, ...attack, ...shop]
