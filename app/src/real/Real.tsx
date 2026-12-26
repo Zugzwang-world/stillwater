@@ -135,7 +135,8 @@ function Empty({ lost }: { lost: boolean }) {
 
 function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number }) {
   const runs = useMemo(() => runsOf(h), [h]), [pick, setPick] = useState<number | null>(null)
-  const run = runs.find((r) => r.n === pick) ?? runs[0], c = run.case, now = useNow(ahead), practice = h.network !== 'gnosis'
+  // Without a choice, a finished run stands first, because it shows the whole way.
+  const run = runs.find((r) => r.n === pick) ?? runs.find((r) => r.state === 'settled') ?? runs[0], c = run.case, now = useNow(ahead), practice = h.network !== 'gnosis'
   const mine = useMemo(() => h.happened.filter((x) => x.run === run.n), [h, run.n]), { say, more } = headline(run), phase = phaseOf(run)
   const toRecord = () => document.getElementById('rl-record')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
@@ -145,7 +146,7 @@ function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number 
         <div className="rl-head">
           <div>
             <div className="rl-kicker"><b>{practice ? 'A rehearsal' : phase === 'final' || phase === 'settled' ? 'It really ran' : 'Running for real'}</b><span className="rl-chain"><GnosisMark size={20} own /> {practice ? 'Copy of Gnosis' : 'Gnosis Chain'}</span>{c && <span>Kleros court {c.court.id}, AI jurors</span>}{run.sample && !practice && <span className="rl-sample">A test with sample data, no real shirt</span>}
-              {runs.length > 1 && <span className="rl-runs" role="group" aria-label="Runs">{runs.map((r) => <button key={r.n} aria-pressed={r === run} onClick={() => setPick(r.n)}>Run {r.n}{r.state === 'settled' ? '' : ', open'}</button>)}</span>}
+              {runs.length > 1 && <span className="rl-runs" role="group" aria-label="Runs">{runs.map((r) => <button key={r.n} aria-pressed={r === run} onClick={() => setPick(r.n)}>Run {r.n}{r.state === 'settled' ? '' : r.case ? ', open: live now' : ', open'}</button>)}</span>}
             </div>
             <h1 aria-live="polite" data-long={say.length > 44 || undefined}>{say}</h1>
             <p className="rl-more">{more}</p>
