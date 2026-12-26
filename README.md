@@ -101,12 +101,13 @@ On a plain website there is no practice service behind the page. So the page run
 | Folder | What it holds |
 | --- | --- |
 | `circuits/` | `answer.circom`, the one question a vault answers, and what has to be true for it |
-| `contracts/` | `Deal.sol` holds the payment and takes a disagreement to Kleros. `SharedList.sol` holds the sealed vaults |
+| `contracts/` | `GnosisDeal.sol` holds the payment in the real run and takes a disagreement to Kleros' AI court. `Deal.sol` does the same for Arbitrum One. `SharedList.sol` holds the sealed vaults |
 | `zk/` | The vault's arithmetic, the prover, and `setup.sh`, which makes the keys |
 | `app/` | The screens in `src/`, and the assistants' prompts and the only calls to Claude in `server/`. A shop is only settings, in `src/shops.ts` |
 | `practice/` | The practice chain, the simulated jurors and the runs above |
 | `attack/` | The attack test |
-| `real/` | The run on Arbitrum One, one command for each step |
+| `gnosis/` | The real run on Gnosis with Kleros' AI court: its steps, the page with one button for each, the case texts and a rehearsal |
+| `real/` | The same run prepared for Arbitrum One with Kleros V2. It was rehearsed on a practice copy, and no case was filed there |
 
 ## Why a proof, when she types the numbers herself?
 
@@ -120,4 +121,4 @@ Because the shop's question is not hers to choose, but the permission is. The pr
 - Anyone can join the shared list, which has 1,024 places in this version. When one owner changes a rule, everyone's unused proofs stop working, and their apps make new ones.
 - Ana types her own measurements. If she seals a wrong one, she carries the result.
 - What the owner types into the chat herself goes to Claude. Facts belong in the vault.
-- A real case costs a fee for the jurors, paid by whoever opens it.
+- A real case costs a fee for the jurors. On Gnosis the buyer pays it first, and the shop's deposit pays it back if she is right.
