@@ -69,7 +69,7 @@ function Story({ run }: { run: Run }) {
   return (
     <section className="rl-story" aria-label="What it is about">
       {run.sample && <p className="rl-made">Sample data, made up for this test. There is no real shirt.</p>}
-      <div><h3><Mark of="linen" size={30} own />The shop promised</h3><p>{run.promise}</p></div>
+      {run.promise && <div><h3><Mark of="linen" size={30} own />The shop promised</h3><p>{run.promise}</p></div>}
       {run.proven.length > 0 && <div><h3><StillwaterMark size={28} />Her vault answered yes</h3><ul>{run.proven.map((q) => <li key={q.fact}><span>{q.fact}</span><i><u style={{ left: share(q.low - from), width: share(q.high - q.low) }} /></i><b>{q.low} to {q.high} cm</b></li>)}</ul><p className="rl-soft">The court sees these ranges. Her exact measurements never reach it.</p></div>}
       {run.claim && <div><h3><Mark of="ana" size={30} own />The customer says</h3><p>{run.claim}</p></div>}
       {run.question && run.case && <div><h3><KlerosMark size={28} own />The jurors are asked</h3><p>{run.question}</p></div>}
@@ -105,7 +105,7 @@ function Photos({ run }: { run: Run }) {
   return shown.length ? <section className="rl-photos" aria-label="Photos in the case">{shown.map((p) => <figure key={p.path}><img src={p.image} alt={p.shows} loading="lazy" /><figcaption><b>{p.side === 'customer' ? 'From the customer' : 'From the shop'}{run.sample ? ', sample data' : ''}</b>{p.shows}</figcaption></figure>)}</section> : null
 }
 
-/** `sample` comes from the run that is on screen. Without a run nobody knows yet, so nothing is said about the shirt. */
+/** `sample` comes from the run that is on screen. Without a run, or without the shirt's own file (then its promise is empty), nothing is said about the shirt. */
 const Honest = ({ is, sample }: { is: 'gnosis' | 'practice' | 'none'; sample?: boolean }) => (
   <section className="rl-honest" aria-label="To be clear">
     <ul>
@@ -163,7 +163,7 @@ function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number 
       <Photos run={run} />
       <Record h={h} mine={mine} run={run} />
       <p className="rl-read">{stale ? 'No answer just now. This was ' : ''}{stale ? 'read' : 'Read'} from the chain at {at(h.readAt, true)}.</p>
-      <Honest is={practice ? 'practice' : 'gnosis'} sample={run.sample} />
+      <Honest is={practice ? 'practice' : 'gnosis'} sample={run.promise ? run.sample : undefined} />
     </main>
   )
 }
