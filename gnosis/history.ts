@@ -4,10 +4,10 @@ import { decodeEventLog, decodeFunctionData, isAddressEqual, type Address, type 
 import { facts } from '../app/src/facts.ts'
 import { unpackQuestion } from '../zk/vault.ts'
 import { COURT, COURT_ID, EXPLORER, JURORS, addressOf, courtAbi, dealAbi, xdai, type Net } from './net.ts'
-import { IN_COURT, PACKED, PAID, SETTLED, ordersOf } from './steps.ts'
+import { IN_COURT, PACKED, PAID, SETTLED, ordersOf, shirtFor } from './steps.ts'
 import type { Case, Happened, History, Run, Who } from './types.ts'
 import { isUp, cleanPhoto } from './upload.ts'
-import { claimOf, photoFolder, promiseOf, questionOf, readShirt, titleOf } from './words.ts'
+import { claimOf, photoFolder, promiseOf, questionOf, titleOf } from './words.ts'
 
 const times = new Map<bigint, number>()
 const timeOf = async (net: Net, block: bigint) => times.get(block) ?? (times.set(block, Number((await net.pub.getBlock({ blockNumber: block })).timestamp)), times.get(block)!)
@@ -87,11 +87,10 @@ export async function history(net: Net, pictures: (name: string) => string | und
   const head = await net.pub.getBlock()
   const s = net.state()
   const happened: Happened[] = s.sent.filter((t) => t.block && !t.failed).map((t) => ({ step: t.step, words: t.words, who: t.who as Who, from: t.from, to: t.to ?? t.made ?? null, hash: t.hash, block: t.block!, time: t.time!, gas: t.gas!, run: t.run }))
-  let shirt = null
-  try { shirt = readShirt(net.practice) } catch { /* the page goes without it */ }
+  const shirtOf = (run: number) => { try { return shirtFor(net, run) } catch { return null } } // the page goes without it
   const runs: Run[] = []
   for (const [i, { id, order, terms }] of (await ordersOf(net)).entries()) {
-    const n = i + 1
+    const n = i + 1, shirt = shirtOf(n)
     const opened = s.sent.find((t) => t.run === n && t.step === 'openCase' && t.block && !t.failed)
     let it: Case | null = null
     if (order.disputeId && opened) {
@@ -107,14 +106,15 @@ export async function history(net: Net, pictures: (name: string) => string | und
       if (log) ended = { toBuyer: xdai(log.args.toBuyer), toShop: xdai(log.args.toShop), reason: log.args.reason, time: await timeOf(net, log.blockNumber) }
     }
     runs.push({
-      n, order: Number(id), title: terms.title, price: xdai(order.amount), deposit: order.state >= PACKED ? xdai(order.deposit) : null, state: ({ [PAID]: 'paid', [PACKED]: 'packed', [IN_COURT]: 'court', [SETTLED]: 'settled' } as const)[order.state as 1] ?? 'new',
+      n, order: Number(id), title: terms.title, sample: !!shirt?.sample, price: xdai(order.amount), deposit: order.state >= PACKED ? xdai(order.deposit) : null, state: ({ [PAID]: 'paid', [PACKED]: 'packed', [IN_COURT]: 'court', [SETTLED]: 'settled' } as const)[order.state as 1] ?? 'new',
       proven: unpackQuestion(order.proven).filter((a) => a.fact).map((a) => ({ fact: facts[a.fact].name, low: a.low / 10, high: a.high / 10 })),
       promise: shirt ? promiseOf(shirt) : '', question: shirt ? questionOf(shirt) : '', claim: shirt ? claimOf(shirt) : '', caseFile: terms.caseFile,
       photos: (shirt?.photos ?? []).flatMap((p) => { const path = isUp(net, cleanPhoto(new URL(p.file, photoFolder))); return path ? [{ path, name: p.file, shows: p.shows, side: p.side, image: pictures(p.file) }] : [] }),
       case: it, ended,
     })
   }
-  if (!runs.length && shirt) runs.push({ n: 1, order: null, title: titleOf(shirt), price: shirt.price.toFixed(2), deposit: null, state: 'new', proven: [], promise: promiseOf(shirt), question: questionOf(shirt), claim: claimOf(shirt), caseFile: null, photos: [], case: null, ended: null })
+  const shirt = shirtOf(1)
+  if (!runs.length && shirt) runs.push({ n: 1, order: null, title: titleOf(shirt), sample: !!shirt.sample, price: shirt.price.toFixed(2), deposit: null, state: 'new', proven: [], promise: promiseOf(shirt), question: questionOf(shirt), claim: claimOf(shirt), caseFile: null, photos: [], case: null, ended: null })
   happened.sort((a, b) => a.block - b.block || a.time - b.time)
   return {
     network: net.practice ? 'practice' : 'gnosis', chainId: net.chainId, readAt: Number(head.timestamp), explorer: EXPLORER,

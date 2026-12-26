@@ -22,7 +22,7 @@ const GAS_CAP = parseEther('0.05') // the most one transaction may cost the netw
 /** A "no" that is meant for a person. */
 export class Refused extends Error {}
 export const no = (why: string): never => { throw new Refused(why) }
-export const xdai = (wei: bigint) => (Number(wei) / 1e18).toFixed(2)
+export const xdai = (wei: bigint) => (Number(wei) / 1e18).toFixed(wei % 10n ** 16n && wei % 10n ** 15n === 0n ? 3 : 2)
 export const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 function account(role: Role) {

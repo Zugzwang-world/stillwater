@@ -51,11 +51,14 @@ async function offerFor(net: Net, shirt: Shirt, fee: bigint): Promise<bigint | u
   }
 }
 
+/** The shirt of a run. From the moment its case file is public, the words stay as they were then. */
+export const shirtFor = (net: Net, run: number): Shirt => net.load<Shirt | null>(`shirt-${run}.json`, null) ?? readShirt(net.practice, run)
+
 interface Look { shirt: Shirt | null; missing: string | null; fee: bigint; orders: Awaited<ReturnType<typeof ordersOf>>; mine?: Awaited<ReturnType<typeof ordersOf>>[number]; offer?: bigint; evidence: { list: Evidence[]; up: boolean } | null; needs: Record<string, bigint>; spare: Record<string, bigint>; price: bigint }
 
 async function look(net: Net, run: number): Promise<Look> {
   let shirt: Shirt | null = null, missing: string | null = null
-  try { shirt = readShirt(net.practice) } catch (error) { missing = (error as Error).message }
+  try { shirt = shirtFor(net, run) } catch (error) { missing = (error as Error).message }
   const [orders, fee] = await Promise.all([ordersOf(net), net.court('arbitrationCost', [courtData])])
   const mine = orders[run - 1]
   const price = mine?.order.amount ?? parseEther(String(shirt?.price ?? 0.5))
@@ -123,9 +126,9 @@ export async function plansFor(net: Net, run: number): Promise<Plan[]> {
       cost: CHEAP, act: () => deploy(net),
     },
     {
-      key: 'files', title: 'Publish the promise and the rules', who: 'garment', done: !!files?.caseAt || !!mine, ready: !!shirt, why: missing ?? undefined,
+      key: 'files', title: 'Publish the promise and the rules', who: 'garment', done: !!mine || (!!files?.caseAt && !!net.load(`shirt-${run}.json`, null)), ready: !!shirt, why: missing ?? undefined,
       plan: shirt && files ? ["The rules for the jurors go on IPFS, with Kleros' own free upload", 'The case file goes up too. This is what the jurors will read:', ...files.words('/ipfs/...').toString().split('\n').filter((l) => /"(title|description|question)"/.test(l)).map((l) => l.trim().replace(/^"\w+": "|",?$/g, '').replace(/\\n\\n/g, ' ').replace(/\\"/g, '"')), 'Both are public for good'] : [],
-      cost: 'free', act: async () => { const f = shopFiles(net, shirt!, fee); await put(net, 'case.json', f.words(await put(net, 'shirt-size-policy.md', f.rules))) },
+      cost: 'free', act: async () => { const f = shopFiles(net, shirt!, fee); net.save(`shirt-${run}.json`, shirt); await put(net, 'case.json', f.words(await put(net, 'shirt-size-policy.md', f.rules))) },
     },
     {
       key: 'offer', title: 'Post the offer', who: 'garment', done: offer !== undefined || !!mine, ready: !!contracts && !!files?.caseAt, why: missing ?? undefined,

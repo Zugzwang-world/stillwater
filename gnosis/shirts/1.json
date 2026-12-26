@@ -1,5 +1,6 @@
 {
-  "shop": "Example Shop (made up)",
+  "sample": true,
+  "shop": "Linen House (invented)",
   "item": "linen shirt",
   "size": "M",
   "price": 0.5,
@@ -16,8 +17,5 @@
     ]
   },
   "shopSays": "The parcel holds the shirt that was ordered. Its label says M, and we sell it as size M.",
-  "photos": [
-    { "file": "tape.jpg", "side": "customer", "shows": "The delivered shirt laid flat, with a tape from armpit to armpit" },
-    { "file": "label.jpg", "side": "garment", "shows": "The label in the collar of the same shirt" }
-  ]
+  "photos": []
 }

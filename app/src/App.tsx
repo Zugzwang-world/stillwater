@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import { Logo } from './look/Logo.tsx'
 import { BuiltWith, Mark } from './look/marks.tsx'
 import { tide } from './look/tide.ts'
+import './real/door.css'
 
 const load = {
   story: () => import('./story/Story.tsx'),
@@ -12,18 +13,19 @@ const load = {
   layers: () => import('./layers/LayersPage.tsx'),
   attack: () => import('./compare/AttackPage.tsx'),
   impact: () => import('./impact/Impact.tsx'),
+  real: () => import('./real/Real.tsx'),
   film: () => import('./film/FilmPage.tsx'),
 }
 /** The pages that have arrived. They stand at once, with no placeholder before them. */
 const here: Partial<Record<Door, ComponentType>> = {}
 const fetchPage = (door: Door) => load[door]().then((page) => { here[door] = page.default }, () => { gone.add(door) })
 const gone = new Set<Door>()
-const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), impact: lazy(load.impact), film: lazy(load.film) }
+const doors = { story: lazy(load.story), shop: lazy(load.shop), judge: lazy(load.judge), layers: lazy(load.layers), attack: lazy(load.attack), impact: lazy(load.impact), real: lazy(load.real), film: lazy(load.film) }
 type Door = keyof typeof doors
-const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Under the hood', false], ['attack', 'Attack it', true], ['impact', 'What changed', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
+const links: [Door, string, boolean][] = [['shop', 'The shop', false], ['layers', 'Under the hood', false], ['attack', 'Attack it', true], ['impact', 'What changed', true], ['real', 'The real run', true], ...(__FILM__.there ? [['film', 'Film', true] as [Door, string, boolean]] : []), ['judge', 'Judges', false]]
 const titles: Record<Door, string> = {
   story: 'Stillwater: your AI deals, your secrets stay still', shop: 'The shop, Stillwater', judge: 'For judges, Stillwater',
-  layers: 'Under the hood, Stillwater', attack: 'Attack it, Stillwater', impact: 'What changed, Stillwater', film: 'The film, Stillwater',
+  layers: 'Under the hood, Stillwater', attack: 'Attack it, Stillwater', impact: 'What changed, Stillwater', real: 'The real run, Stillwater', film: 'The film, Stillwater',
 }
 
 /** `#/shop/club` gives ['shop', 'club']. */

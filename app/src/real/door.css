@@ -1,0 +1,3 @@
+/* One more link in the bar. Between a phone and a laptop it needs a little less air, and the bar has no more to give below that. */
+@media (min-width: 721px) and (max-width: 1099px) { .top { gap: 16px; } .top nav { gap: clamp(8px, 1.5vw, 18px); } }
+@media (min-width: 721px) and (max-width: 860px) { .top nav a[href='#/real'] { display: none; } }

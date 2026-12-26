@@ -40,6 +40,7 @@ export interface Run {
   n: number // 1, 2, 3
   order: number | null // the order's number in the contract
   title: string // "Linen shirt, size M"
+  sample: boolean // true: an open test with sample data, there is no real shirt. false: the shirt, its label and its measurements are real
   price: string // "0.50"
   deposit: string | null // "2.25", what the shop locked when it packed. null before that
   state: 'offer' | 'paid' | 'packed' | 'court' | 'settled' | 'new'

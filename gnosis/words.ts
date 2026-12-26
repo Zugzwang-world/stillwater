@@ -8,6 +8,7 @@ import { no } from './net.ts'
 
 export interface Measure { what: string; cm: number }
 export interface Shirt {
+  sample?: boolean // nothing in this case exists: an open test, and the jurors are told so
   shop: string; item: string; size: string; price: number
   body: Record<string, [number, number]> // the bodies this size fits: what the vault is asked
   chart: { what: string; cm: [number, number] }[] // the shirt itself, as the shop promises it
@@ -16,19 +17,20 @@ export interface Shirt {
   photos: { file: string; side: 'customer' | 'garment'; shows: string }[]
 }
 const parts: Record<string, number> = { chest: CHEST, waist: WAIST, shoulders: SHOULDERS, sleeve: SLEEVE }
-export const DEMONSTRATION = 'This is a demonstration at a hackathon. One team plays both the buyer and the shop. The shirt, its label and its measurements are real.'
+const told = (s: Shirt) => s.sample
+  ? 'This is an open test at a hackathon. One team plays both the buyer and the shop, and there is no real shirt: the chart, the label and the measurements are sample data, made up for this test. The contract, the payment, the deposit and the court fee are real, and the ruling really moves the money. Please judge the sample data as if the shirt were real.'
+  : 'This is a demonstration at a hackathon. One team plays both the buyer and the shop. The shirt, its label and its measurements are real.'
 export const photoFolder = new URL('photos/', import.meta.url) // not in git
 
-export function readShirt(practice: boolean): Shirt {
-  const real = new URL('shirt.json', import.meta.url)
-  if (!practice && !existsSync(real)) no('The real shirt is still missing: its chart, its label and its measurements. Send the photos and the size chart first.')
-  const s: Shirt = JSON.parse(readFileSync(practice && !existsSync(real) ? new URL('shirt.example.json', import.meta.url) : real, 'utf8'))
+/** Each run has a shirt of its own, in shirts/<run>.json. A rehearsal takes the first one again. */
+export function readShirt(practice: boolean, run: number): Shirt {
+  const file = (n: number) => new URL(`shirts/${n}.json`, import.meta.url)
+  if (!practice && !existsSync(file(run))) no('The shirt for this run is still missing: its chart, its label and its measurements.')
+  const s: Shirt = JSON.parse(readFileSync(existsSync(file(run)) ? file(run) : file(1), 'utf8'))
   const wrong: string[] = []
-  if (!practice && /example|made up/i.test(s.shop)) wrong.push('the shop still has the example name')
   if (!(s.price >= 0.01 && s.price <= 2)) wrong.push('the price has to be between 0.01 and 2 xDAI')
   if (!s.chart.length || !s.delivered.measured.length) wrong.push('the chart or the measurements are missing')
   for (const m of s.delivered.measured) if (!s.chart.some((c) => c.what === m.what)) wrong.push(`"${m.what}" was measured but is not in the chart`)
-  if (practice) s.photos = s.photos.filter((p) => existsSync(new URL(p.file, photoFolder)))
   for (const p of s.photos) if (!existsSync(new URL(p.file, photoFolder))) wrong.push(`the photo ${p.file} is missing`)
   asksOf(s)
   if (wrong.length) no(`The shirt's file needs a correction: ${wrong.join('; ')}.`)
@@ -59,7 +61,7 @@ export const caseFile = (s: Shirt, rules: { path: string; text: string }, shop: 
     `The shop's chart for size ${s.size}, the garment itself: ${s.chart.map(range).join('; ')}. The range is the tolerance.`,
     `The buyer paid ${s.price.toFixed(2)} xDAI into a contract, which holds the money until the order is settled. With the parcel the shop locks a deposit of ${fee} xDAI, as large as the court's fee. After that the buyer has ${days} to complain. The ruling decides who gets the money. "Yes" gives the payment and the deposit to the shop. "No" gives both to the buyer, so she has her money back and the court's fee too. Any other outcome splits both in half.`,
     `The evidence gives every measurement in words, so the photos are not needed to judge this case.`,
-    DEMONSTRATION,
+    told(s),
     `The rules for this case, in full (the attached file has the same words):`,
     rules.text,
   ].join('\n\n'),
@@ -79,7 +81,7 @@ export interface Evidence { side: 'customer' | 'garment'; file: { name: string; 
 
 /** Both sides' evidence. Every photo comes with what it shows and with the numbers, in words. */
 export function evidenceFor(s: Shirt, record: string, where: string, photos: Record<string, string>): Evidence[] {
-  const tape = `Measured with a tape on the delivered shirt, laid flat and not stretched. ${s.delivered.measured.map((m) => `${m.what}: ${m.cm} cm (the shop's chart says ${s.chart.find((c) => c.what === m.what)!.cm.join(' to ')} cm)`).join('; ')}. The label in the shirt says ${s.delivered.label}.`
+  const tape = `${s.sample ? 'Sample data for this test, as if measured' : 'Measured'} with a tape on the delivered shirt, laid flat and not stretched. ${s.delivered.measured.map((m) => `${m.what}: ${m.cm} cm (the shop's chart says ${s.chart.find((c) => c.what === m.what)!.cm.join(' to ')} cm)`).join('; ')}. The label in the shirt says ${s.delivered.label}.`
   const photo = (p: Shirt['photos'][number]) => ({ fileURI: photos[p.file], fileTypeExtension: 'jpg' })
   const of = (side: 'customer' | 'garment') => s.photos.filter((p) => p.side === side)
   const [first, ...more] = of('customer'), [label, ...rest] = of('garment')

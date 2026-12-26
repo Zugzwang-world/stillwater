@@ -28,6 +28,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.015em;line-height:1.15}
 #runs button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:600}
 #runs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #runs button:disabled{opacity:.55}
+#message.wrong{color:#a3231b;font-weight:600}
 #message{margin:8px 0 0;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
 #error{display:flex;gap:14px;align-items:center;margin-top:8px;background:var(--warnbg);color:var(--warn);padding:10px 16px;border-radius:14px;font-weight:600}
 #error span{flex:1;overflow-wrap:anywhere}
@@ -136,6 +137,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const list = (x) => Array.isArray(x) ? x : []
 
 let control = null, history_ = null
+let ahead = 0            // how far the chain's clock runs before the one on the wall. Only a copy does that
 let gone = false, historyBad = false
 let sending = false      // a POST is on its way
 let waitFor = 0          // start buttons stay off until a /control asked for after this number answers
@@ -170,7 +172,9 @@ async function poll() {
   await Promise.all([
     ask('/control').then((c) => {
       if (!c || !Array.isArray(c.steps)) throw new Error('bad answer')
-      control = c; seen = n; gone = false; draw()
+      control = c; seen = n; gone = false
+      ahead = c.practice && typeof c.now === 'number' ? c.now - Date.now() / 1000 : 0
+      draw()
     }).catch(() => { gone = true; draw() }),
     ask('/history').then((h) => {
       if (!h || !Array.isArray(h.runs)) throw new Error('bad answer')
@@ -361,7 +365,7 @@ function drawMoney(run) {
     hb = Number(e.toBuyer) > 0; hs = Number(e.toShop) > 0
     buyer = 'gets ' + e.toBuyer + ' xDAI'; shop = 'gets ' + e.toShop + ' xDAI'
   } else if (run && ['paid', 'packed', 'court'].includes(run.state)) {
-    held = run.price + ' xDAI'; hh = true; buyer = 'has paid'; shop = 'waiting'
+    held = (Number(run.price) + Number(run.deposit || 0)).toFixed(2) + ' xDAI'; hh = true; buyer = 'paid ' + run.price; shop = run.deposit ? 'locked ' + run.deposit : 'waiting'
   } else if (run) { buyer = 'not paid yet'; shop = 'not paid yet' }
   else held = ''
   pot('#pot-buyer', buyer, hb); pot('#pot-held', held, hh); pot('#pot-shop', shop, hs)
@@ -388,6 +392,7 @@ function draw() {
 
   const msg = [control.message, historyBad && !gone ? 'The record from the chain could not be read just now.' : ''].filter(Boolean).join(' ')
   const m = $('#message'); if (m.textContent !== msg) { m.textContent = msg; m.title = msg }
+  m.classList.toggle('wrong', !!control.wrong)
 
   // the rest is only rebuilt when something in it changed
   const off = locked()

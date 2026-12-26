@@ -1,0 +1,468 @@
+{
+ "network": "practice",
+ "chainId": 31337,
+ "readAt": 1798270000,
+ "explorer": "https://gnosisscan.io",
+ "contracts": {
+  "deal": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+  "list": "0x0c75ed912a613f91d67a2834bbda619bff801cae",
+  "verifier": "0xb5467f5cbfb7fe59d143fc5dee4b0f48dcbd8c7e",
+  "court": "0x2ed31168b94fba8e34644cd45553c86271c448b8"
+ },
+ "wallets": {
+  "customer": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+  "garment": "0xd58136ce494c704dfce43ea58bc8a87eb5f0d18d",
+  "deployer": "0x6e97780df228e61a93199808db831c6913a9808b"
+ },
+ "runs": [
+  {
+   "n": 1,
+   "order": 1,
+   "title": "Linen shirt, size M",
+   "sample": true,
+   "price": "0.50",
+   "deposit": "2.25",
+   "proven": [
+    {
+     "fact": "chest",
+     "low": 94,
+     "high": 102
+    },
+    {
+     "fact": "waist",
+     "low": 78,
+     "high": 86
+    },
+    {
+     "fact": "shoulders",
+     "low": 43,
+     "high": 47
+    },
+    {
+     "fact": "sleeve",
+     "low": 59,
+     "high": 64
+    }
+   ],
+   "promise": "A new linen shirt from Example Shop that matches the shop’s own chart for size M.",
+   "question": "Does the delivered linen shirt match the shop’s own chart for size M?",
+   "claim": "The chart says 53 to 55 cm for the chest, laid flat from armpit to armpit. The tape says 50 cm.",
+   "caseFile": "/ipfs/QmExampleExampleExampleExampleExampleExampleEx",
+   "photos": [],
+   "state": "settled",
+   "case": {
+    "id": 1871,
+    "court": {
+     "id": 21,
+     "name": "xDai Agentic Court (Fast)"
+    },
+    "jurors": 3,
+    "fee": "2.25",
+    "openedAt": 1798244900,
+    "period": 4,
+    "drawn": 3,
+    "periods": [
+     {
+      "period": 0,
+      "from": 1798244900,
+      "until": 1798245500,
+      "ended": true
+     },
+     {
+      "period": 1,
+      "from": 1798245500,
+      "until": 1798246700,
+      "ended": true
+     },
+     {
+      "period": 2,
+      "from": 1798246700,
+      "until": 1798247900,
+      "ended": true
+     },
+     {
+      "period": 3,
+      "from": 1798247900,
+      "until": 1798251500,
+      "ended": true
+     }
+    ],
+    "votes": [
+     {
+      "juror": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+      "sealed": true,
+      "choice": 2
+     },
+     {
+      "juror": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+      "sealed": true,
+      "choice": 2
+     },
+     {
+      "juror": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+      "sealed": true,
+      "choice": 2
+     }
+    ],
+    "ruling": 2,
+    "final": true,
+    "link": "https://court.kleros.io/100/cases/1871"
+   },
+   "ended": {
+    "toBuyer": "2.75",
+    "toShop": "0.00",
+    "reason": "Kleros ruled for the buyer",
+    "time": 1798247945
+   }
+  },
+  {
+   "n": 2,
+   "order": 2,
+   "title": "Linen shirt, size M",
+   "sample": false,
+   "price": "0.50",
+   "deposit": "2.25",
+   "proven": [
+    {
+     "fact": "chest",
+     "low": 94,
+     "high": 102
+    },
+    {
+     "fact": "waist",
+     "low": 78,
+     "high": 86
+    },
+    {
+     "fact": "shoulders",
+     "low": 43,
+     "high": 47
+    },
+    {
+     "fact": "sleeve",
+     "low": 59,
+     "high": 64
+    }
+   ],
+   "promise": "A new linen shirt from Example Shop that matches the shop’s own chart for size M.",
+   "question": "Does the delivered linen shirt match the shop’s own chart for size M?",
+   "claim": "The chart says 53 to 55 cm for the chest, laid flat from armpit to armpit. The tape says 50 cm.",
+   "caseFile": "/ipfs/QmExampleExampleExampleExampleExampleExampleEx",
+   "photos": [],
+   "state": "court",
+   "case": {
+    "id": 1874,
+    "court": {
+     "id": 21,
+     "name": "xDai Agentic Court (Fast)"
+    },
+    "jurors": 3,
+    "fee": "2.25",
+    "openedAt": 1798268870,
+    "period": 1,
+    "drawn": 3,
+    "periods": [
+     {
+      "period": 0,
+      "from": 1798268870,
+      "until": 1798269470,
+      "ended": true
+     },
+     {
+      "period": 1,
+      "from": 1798269470,
+      "until": 1798270670,
+      "ended": false
+     }
+    ],
+    "votes": [
+     {
+      "juror": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+      "sealed": true,
+      "choice": null
+     },
+     {
+      "juror": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+      "sealed": true,
+      "choice": null
+     },
+     {
+      "juror": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+      "sealed": false,
+      "choice": null
+     }
+    ],
+    "ruling": null,
+    "final": false,
+    "link": "https://court.kleros.io/100/cases/1874"
+   },
+   "ended": null
+  }
+ ],
+ "happened": [
+  {
+   "step": "deploy GnosisDeal",
+   "words": "The contract goes up. Nobody can change it after this",
+   "who": "deployer",
+   "from": "0x6e97780df228e61a93199808db831c6913a9808b",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xbc9aee19a41817fff51732b4ae089986702ebec3d9af176f9007832b59a5f120",
+   "block": 48210600,
+   "time": 1798243000,
+   "gas": 3912044,
+   "run": null
+  },
+  {
+   "step": "deploy SharedList",
+   "words": "The list goes up. It holds one seal for each vault",
+   "who": "deployer",
+   "from": "0x6e97780df228e61a93199808db831c6913a9808b",
+   "to": "0x0c75ed912a613f91d67a2834bbda619bff801cae",
+   "hash": "0x06378bd2152e3546808d0caafc2d0461f8bfd2bfd919fdcd74da68a8ef16fa2f",
+   "block": 48210608,
+   "time": 1798243040,
+   "gas": 1204331,
+   "run": null
+  },
+  {
+   "step": "postTerms",
+   "words": "The shop posts its offer: Linen shirt, size M, 0.50 xDAI",
+   "who": "garment",
+   "from": "0xd58136ce494c704dfce43ea58bc8a87eb5f0d18d",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xe92e33c81e1d258a9100724f01411c5fcc921a96f6fb69919efc5fc0d7fc4fdc",
+   "block": 48210800,
+   "time": 1798244000,
+   "gas": 311820,
+   "run": null
+  },
+  {
+   "step": "payWithProof",
+   "words": "The customer pays 0.50 xDAI, with a proof that the size fits",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xc2c5fffd95416dfdfa1b1cccfbfc214d7b9297bc110eee343dea15c77a34b596",
+   "block": 48210838,
+   "time": 1798244190,
+   "gas": 468211,
+   "run": 1
+  },
+  {
+   "step": "pack",
+   "words": "The shop packs order 1 and locks its deposit of 2.25 xDAI",
+   "who": "garment",
+   "from": "0xd58136ce494c704dfce43ea58bc8a87eb5f0d18d",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xeaaaf0f388d9e7c806bb501a5cc6161dd29a20912fe82e73830b0a68f8f6f58c",
+   "block": 48210884,
+   "time": 1798244420,
+   "gas": 74110,
+   "run": 1
+  },
+  {
+   "step": "openCase",
+   "words": "The customer goes to Kleros and pays the court 2.25 xDAI",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xa10f9cd6457f491e6aac2f5b42cd547a759be7194b4ec01132d4e3640f56713c",
+   "block": 48210980,
+   "time": 1798244900,
+   "gas": 402377,
+   "run": 1
+  },
+  {
+   "step": "addEvidence",
+   "words": "The customer adds a photo of the shirt on a tape",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x84f6ac120fb7002393dccf6f49c94eaf45629e14bdebc494ea885b6d9ec5d923",
+   "block": 48211002,
+   "time": 1798245010,
+   "gas": 61230,
+   "run": 1
+  },
+  {
+   "step": "castCommit",
+   "words": "Seat 1 votes, sealed",
+   "who": "juror",
+   "from": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x7da39b48d3db44d3d12961b0b14056bb2e6de555c438a7c4837d34e205b25e05",
+   "block": 48211124,
+   "time": 1798245620,
+   "gas": 88120,
+   "run": 1
+  },
+  {
+   "step": "castCommit",
+   "words": "Seat 2 votes, sealed",
+   "who": "juror",
+   "from": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0xb71a55acd9ffae60b0f3da655f2bb0afdadfd0649d6ee047e22eef78d39f9e71",
+   "block": 48211143,
+   "time": 1798245715,
+   "gas": 88120,
+   "run": 1
+  },
+  {
+   "step": "castCommit",
+   "words": "Seat 3 votes, sealed",
+   "who": "juror",
+   "from": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x5db39e2f4734193247ccfc95d0b3fb4d7bcea28fc6417aa0ceae9a25b6a191fc",
+   "block": 48211162,
+   "time": 1798245810,
+   "gas": 88120,
+   "run": 1
+  },
+  {
+   "step": "castVote",
+   "words": "Seat 1 opens its vote: the shop broke its promise",
+   "who": "juror",
+   "from": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x6a770a0ba8ce723195418761ed2cf77413d457b83bed68d48f7921716d184a8d",
+   "block": 48211356,
+   "time": 1798246780,
+   "gas": 142300,
+   "run": 1
+  },
+  {
+   "step": "castVote",
+   "words": "Seat 2 opens its vote: the shop broke its promise",
+   "who": "juror",
+   "from": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x8064a9eee1c5c60d57fd1853dafe2d38b18289e561bc1399f410fd649e023fab",
+   "block": 48211370,
+   "time": 1798246850,
+   "gas": 142300,
+   "run": 1
+  },
+  {
+   "step": "castVote",
+   "words": "Seat 3 opens its vote: the shop broke its promise",
+   "who": "juror",
+   "from": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x161d700b67ede709d20ff0e4125e8b249b27a4db481e4d0051e8e73778519990",
+   "block": 48211384,
+   "time": 1798246920,
+   "gas": 142300,
+   "run": 1
+  },
+  {
+   "step": "settleByRuling",
+   "words": "The contract reads the ruling and pays by it",
+   "who": "deployer",
+   "from": "0x6e97780df228e61a93199808db831c6913a9808b",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x8347e1e57dcf59f8ad7e5fa7c5eebcf85d7904c992fbc0d51f604a8dd87f623f",
+   "block": 48211589,
+   "time": 1798247945,
+   "gas": 91877,
+   "run": 1
+  },
+  {
+   "step": "executeRuling",
+   "words": "Kleros closes the case and carries its ruling to the contract",
+   "who": "kleros",
+   "from": "0x6e97780df228e61a93199808db831c6913a9808b",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x9bbe668d16c93e735c49cebd26c1039805fa854d21a0ce943b302772273386be",
+   "block": 48212306,
+   "time": 1798251530,
+   "gas": 66410,
+   "run": 1
+  },
+  {
+   "step": "postTerms",
+   "words": "The shop posts its offer: Linen shirt, size M, 0.50 xDAI",
+   "who": "garment",
+   "from": "0xd58136ce494c704dfce43ea58bc8a87eb5f0d18d",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0xcad91cf2dc91328a8b29ee3363c4600315c200f17d48bd3bf1a3b11589a75d5b",
+   "block": 48215594,
+   "time": 1798267970,
+   "gas": 311820,
+   "run": null
+  },
+  {
+   "step": "payWithProof",
+   "words": "The customer pays 0.50 xDAI, with a proof that the size fits",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x5055f01524cf672a07558d0c828335ea29e16c73217ae6cba4028cdf57c28af2",
+   "block": 48215632,
+   "time": 1798268160,
+   "gas": 468211,
+   "run": 2
+  },
+  {
+   "step": "pack",
+   "words": "The shop packs order 2 and locks its deposit of 2.25 xDAI",
+   "who": "garment",
+   "from": "0xd58136ce494c704dfce43ea58bc8a87eb5f0d18d",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x4e2205b52ee1d5b3871d9c544164bc88cc69bcae10af60923da9a37a22bf04a3",
+   "block": 48215678,
+   "time": 1798268390,
+   "gas": 74110,
+   "run": 2
+  },
+  {
+   "step": "openCase",
+   "words": "The customer goes to Kleros and pays the court 2.25 xDAI",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x11d3065a84fa0577788734eb5587b15874f3222ebb4670a30099f3445465b6c8",
+   "block": 48215774,
+   "time": 1798268870,
+   "gas": 402377,
+   "run": 2
+  },
+  {
+   "step": "addEvidence",
+   "words": "The customer adds a photo of the shirt on a tape",
+   "who": "customer",
+   "from": "0x28dc00792288ae7ac79afcc50d159160b10feca9",
+   "to": "0x0c39e2a8db49e1df022b59e981c556d0d291111b",
+   "hash": "0x902c7a59d77b46a488d1b28a9ca3a3272b23eaaa06c7a40fa9211a474c2b8ece",
+   "block": 48215796,
+   "time": 1798268980,
+   "gas": 61230,
+   "run": 2
+  },
+  {
+   "step": "castCommit",
+   "words": "Seat 1 votes, sealed",
+   "who": "juror",
+   "from": "0x7ad1fc69afeab50890a1ad68d9658141bac0f9ba",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x7abb7d5ac2a74d83e14602ea3b626dba0869914ea5008f99352a6dd3eb0d7706",
+   "block": 48215914,
+   "time": 1798269570,
+   "gas": 88120,
+   "run": 2
+  },
+  {
+   "step": "castCommit",
+   "words": "Seat 2 votes, sealed",
+   "who": "juror",
+   "from": "0x8f4631fa57b7c9530005c7d8a070f508a8b0d5f8",
+   "to": "0x2ed31168b94fba8e34644cd45553c86271c448b8",
+   "hash": "0x4f75f9d1cdd443513c5b32e6efe25211654df1f846868ee7995cc1455d7018f0",
+   "block": 48215936,
+   "time": 1798269680,
+   "gas": 88120,
+   "run": 2
+  }
+ ]
+}

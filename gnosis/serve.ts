@@ -8,7 +8,7 @@ import { createServer } from 'node:http'
 import { formatEther } from 'viem'
 import { jurors, startCopy } from './copy.ts'
 import { history } from './history.ts'
-import { Refused, addressOf, connect, roles, sleep, type Net } from './net.ts'
+import { Refused, addressOf, connect, keyName, roles, sleep, type Net } from './net.ts'
 import { RUNS, SETTLED, ordersOf, plansFor, push } from './steps.ts'
 import type { Control, History } from './types.ts'
 import { cleanPhoto } from './upload.ts'
@@ -28,11 +28,15 @@ const plain = (error: any): string => {
   return reasons[String(error).match(/Error: (\w+)\(/)?.[1] ?? ''] ?? `That did not work, and it can be tried again. ${String(error?.shortMessage ?? error?.message ?? error).split('\n')[0].slice(0, 200)}`
 }
 
+// The file with the keys holds others too. This program needs four of them and forgets the rest.
+for (const name of Object.keys(process.env)) if (/KEY|SECRET|TOKEN|PASSWORD|SALT/.test(name) && !roles.some((r) => keyName(r) === name)) delete process.env[name]
+
 const net: Net = practice ? await startCopy(8631) : await connect()
 const play = practice ? jurors(net, (process.env.VOTES ?? '2,2,2').split(',').map(Number)) : null
 let running: string | null = null, message: string | null = null, wrong = false
 let control: Control | null = null, past: History | null = null
 let awake: ChildProcess | null = null
+let moves = 0 // grows when a step begins or ends, so that a look from before it is never shown after it
 
 /** The photos as the website shows them: the cleaned copies, and only for a real run. */
 const pictures = (file: string) => {
@@ -44,13 +48,14 @@ const pictures = (file: string) => {
 }
 
 async function refresh() {
-  const run = net.state().run
+  const run = net.state().run, before = moves
   const [plans, block, holds, h] = await Promise.all([plansFor(net, run), net.pub.getBlock(), Promise.all(roles.map(async (who) => ({ who, address: addressOf(who), xdai: Number(formatEther(await net.pub.getBalance({ address: addressOf(who) }))).toFixed(3) }))), history(net, pictures)])
+  if (moves !== before) return
   const next = plans.find((p) => p.ready && !p.done)
   control = {
     practice, now: Number(block.timestamp), run, holds, following: net.state().following.includes(run), message, wrong,
     steps: plans.filter((p) => !(p.done && ['more', 'follow'].includes(p.key)) && !(p.key === 'more' && !p.ready)).map(({ done, ready, act, ...p }) => ({
-      ...p, state: running === p.key ? 'running' : done ? 'done' : p === next || p.key === next?.key ? 'next' : 'later',
+      ...p, state: done ? 'done' : p === next || p.key === next?.key ? 'next' : 'later',
       why: done || ready ? undefined : p.why ?? 'The step before this one comes first.',
     })),
   }
@@ -64,14 +69,14 @@ async function refresh() {
 async function start(key: string, run: number): Promise<{ ok: true } | { error: string }> {
   if (running) return { error: 'Another step is still running.' }
   if (run !== net.state().run) return { error: 'The page was showing another run. Look again, then click.' }
-  running = key; message = null; wrong = false
+  running = key; message = null; wrong = false; moves++
   try {
     const step = (await plansFor(net, run)).find((p) => p.key === key)
     if (!step || step.done) throw new Refused('This step is done already.')
     if (!step.ready) throw new Refused(step.why ?? 'The step before this one comes first.')
-    void step.act().then(() => { message = `Done: ${step.title}.` }, (error) => { message = plain(error); wrong = true }).finally(() => { running = null })
+    void step.act().then(() => { message = `Done: ${step.title}.` }, (error) => { message = plain(error); wrong = true }).finally(async () => { moves++; await refresh().catch(() => {}); running = null; })
     return { ok: true }
-  } catch (error) { running = null; return { error: plain(error) } }
+  } catch (error) { running = null; moves++; return { error: plain(error) } }
 }
 
 /** Kleros' periods go on by themselves after the click that opened the case. */
@@ -84,11 +89,11 @@ async function follow() {
   if (!going.length && awake) { awake.kill(); awake = null }
   for (const { run, order } of going) {
     if (running) return
-    running = 'follow'
+    running = 'follow'; moves++
     try {
       const moved = await push(net, run)
       if (moved) { message = `Run ${run}: ${moved}.`; wrong = false } else if (play) await play(order.disputeId)
-    } catch (error) { console.log(`Not moved this time: ${plain(error)}`) } finally { running = null }
+    } catch (error) { console.log(`Not moved this time: ${plain(error)}`) } finally { running = null; moves++ }
   }
 }
 
