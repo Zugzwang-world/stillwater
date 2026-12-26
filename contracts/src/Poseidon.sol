@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
 /// Poseidon hash of two numbers on the BLS12-381 scalar field, the same hash the circuit uses.

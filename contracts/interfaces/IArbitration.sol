@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
 /// The parts of Kleros' court on Gnosis (KlerosLiquid, 0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002)

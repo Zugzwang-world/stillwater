@@ -27,8 +27,7 @@ writeFileSync(new URL('zk/poseidon-constants.json', root), JSON.stringify({ note
 
 const word = (x: string) => big(x).toString(16).padStart(64, '0')
 const m = M[1].map((r) => r.map((x) => '0x' + word(x)))
-writeFileSync(new URL('contracts/src/Poseidon.sol', root), `// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.28;
+writeFileSync(new URL('contracts/src/Poseidon.sol', root), `pragma solidity ^0.8.28;
 
 /// Poseidon hash of two numbers on the BLS12-381 scalar field, the same hash the circuit uses.
 /// ${note}

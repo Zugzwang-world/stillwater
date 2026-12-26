@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
 /// The parts of Kleros V2 on Arbitrum One that we use, as deployed (KlerosCore version 0.10.0).
