@@ -1,7 +1,7 @@
 {
  "network": "gnosis",
  "chainId": 100,
- "readAt": 1798279640,
+ "readAt": 1798312395,
  "explorer": "https://gnosisscan.io",
  "contracts": {
   "deal": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
@@ -114,6 +114,44 @@
     "reason": "Kleros ruled for the buyer",
     "time": 1798275225
    }
+  },
+  {
+   "n": 2,
+   "order": 2,
+   "title": "Linen shirt, size M",
+   "sample": true,
+   "price": "0.50",
+   "deposit": "2.25",
+   "state": "packed",
+   "proven": [
+    {
+     "fact": "Chest",
+     "low": 94,
+     "high": 102
+    },
+    {
+     "fact": "Waist",
+     "low": 78,
+     "high": 86
+    },
+    {
+     "fact": "Shoulders",
+     "low": 43,
+     "high": 47
+    },
+    {
+     "fact": "Sleeve",
+     "low": 59,
+     "high": 64
+    }
+   ],
+   "promise": "A new linen shirt from Linen House (invented) that matches the shop's own chart for size M.",
+   "question": "Does the delivered linen shirt match the shop's own chart for size M?",
+   "claim": "The chart says 70 to 73 cm for the length, from the shoulder seam to the hem. The tape says 66 cm.",
+   "caseFile": "/ipfs/QmNU5bnBaf7HU4DaPvZbmws6A3xMhnrbKrJfh23qGsQfBh",
+   "photos": [],
+   "case": null,
+   "ended": null
   }
  ],
  "happened": [
@@ -392,6 +430,54 @@
    "time": 1798278830,
    "gas": 74449,
    "run": 1
+  },
+  {
+   "step": "fund",
+   "words": "The main wallet sends 2.250 xDAI to the garment wallet",
+   "who": "main",
+   "from": "0x7bb4db7f060f830F7F4c36c9ABF39e316862e8e4",
+   "to": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "hash": "0xda07be3b9db239f93027fc41fbf3b70aaca084f645f1b2e599199e65b13a09d4",
+   "block": 49991945,
+   "time": 1798312130,
+   "gas": 21000,
+   "run": 2
+  },
+  {
+   "step": "payWithProof",
+   "words": "The customer pays 0.50 xDAI, with a proof that the size fits",
+   "who": "customer",
+   "from": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0xc9db7dd3c488b33baf958c5e82170e32da6f7a869f159a418357fbf6e455b7d3",
+   "block": 49991957,
+   "time": 1798312190,
+   "gas": 389896,
+   "run": 2
+  },
+  {
+   "step": "pack",
+   "words": "The shop packs order 2 and locks its deposit of 2.25 xDAI",
+   "who": "garment",
+   "from": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x9fe293251a31e61025d8add12232406e1c47d53b50a5a08c6b281a8754a9cb85",
+   "block": 49991961,
+   "time": 1798312210,
+   "gas": 66665,
+   "run": 2
+  },
+  {
+   "step": "fund",
+   "words": "The main wallet sends 0.501 xDAI to the customer wallet",
+   "who": "main",
+   "from": "0x7bb4db7f060f830F7F4c36c9ABF39e316862e8e4",
+   "to": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "hash": "0x19984184c51abbc70e1bff502f43fcb659b11bf7f03fa0fb4155bbc826a6cdb5",
+   "block": 49991984,
+   "time": 1798312325,
+   "gas": 21000,
+   "run": 3
   }
  ]
 }
