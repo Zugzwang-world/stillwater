@@ -116,6 +116,13 @@ export default function Story() {
     return () => { gone = true; stage?.end(); canvas.remove(); setReady(false); delete html.dataset.sky; removeEventListener('scroll', wake); removeEventListener('resize', size); document.removeEventListener('visibilitychange', wake); el.removeEventListener('focusin', seek); el.removeEventListener('pointermove', touch); el.removeEventListener('pointerdown', touch) }
   }, [life])
 
+  // P starts the presenter's path from here too, because the menu is out of sight further down.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if ((e.key === 'p' || e.key === 'P') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); location.hash = '#/judge/present' } }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
   // Back from the shop, the page opens where it was left. Each entry of the browser's history knows its own place.
   useEffect(() => {
     let wait = 0, frame = 0
