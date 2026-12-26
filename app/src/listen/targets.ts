@@ -34,9 +34,10 @@ export const goals: Record<string, Goals> = {
   },
 }
 interface Stop { shot: { id: string }; from: number }
+const stage = () => (window as unknown as { story?: { stops?: Stop[]; again(id: string, t?: number): void } }).story
 /** Where a scene of the story stands on the long scroll. The page itself knows where each one begins. */
 function sceneAt(id: string) {
-  const stops = (window as unknown as { story?: { stops?: Stop[] } }).story?.stops, stop = stops?.find((x) => x.shot.id === id), second = stops?.find((x) => x.shot.id === 'others')
+  const stops = stage()?.stops, stop = stops?.find((x) => x.shot.id === id), second = stops?.find((x) => x.shot.id === 'others')
   if (!stop || !second) return
   const high = document.querySelector('.w-world')?.clientHeight || innerHeight // the stage ends above the subtitles
   const [one, two] = [...document.querySelectorAll('.w-film')].map((e) => e.getBoundingClientRect().top + scrollY)
@@ -44,7 +45,11 @@ function sceneAt(id: string) {
 }
 export const apply = (g: Goal) => {
   if (g.depth !== undefined) dispatchEvent(new CustomEvent('depth', { detail: g.depth }))
-  if (g.scene) { const y = sceneAt(g.scene); if (y !== undefined && Math.abs(y - scrollY) > 40) scrollTo({ top: g.scene === 'hook' ? 0 : y, behavior: 'smooth' }) }
+  if (g.scene) {
+    // The scene begins with its line. The first one is running already: from here on, its words come up as the voice says them.
+    stage()?.again(g.scene, g.scene === 'hook' ? 3.2 : 0)
+    const y = sceneAt(g.scene); if (y !== undefined && Math.abs(y - scrollY) > 40) scrollTo({ top: g.scene === 'hook' ? 0 : y, behavior: 'smooth' })
+  }
   if (g.press) { const b = document.querySelector<HTMLButtonElement>(g.press); if (b && !b.disabled) b.click() }
   if (g.beat) { document.querySelector(`[data-walk=${g.beat[0]}]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); walk(g.beat[0], 'go', g.beat[1]) }
 }

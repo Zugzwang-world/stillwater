@@ -5,7 +5,7 @@
 .f-play { position: absolute; left: 32px; bottom: 32px; width: 92px; height: 92px; border: 0; border-radius: 50%; background: var(--fact); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
 .f-play svg { transform: translateX(3px); }
 .f-play:hover { transform: scale(1.06); } .f-play:active { transform: scale(.97); }
-.f-water { position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: 56.1%; height: 100vh; background: linear-gradient(var(--water) 24vh, var(--water-2) 24vh 36vh, var(--deep) 36vh); pointer-events: none; }
+.f-water { position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: 51.9%; height: 100vh; background: linear-gradient(var(--water) 24vh, var(--water-2) 24vh 36vh, var(--deep) 36vh); pointer-events: none; }
 .f-water .waterline { position: absolute; left: 0; top: -6px; }
 .f-next { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 0; }
 @media (max-width: 720px) { .f-stage { width: 100vw; margin: 0 calc(-1 * var(--side)); } .f-screen { border-radius: 0; box-shadow: none; } .f-play { left: 16px; bottom: 16px; width: 64px; height: 64px; } .f-play svg { width: 28px; } }

@@ -81,7 +81,7 @@ export default function Story() {
       stage.extra = ({ light }) => { const day = light > 1.55 ? 'day' : 'dark'; if (html.dataset.sky !== day) html.dataset.sky = day }
       if (life) { stage.clock = clock.current; stage.world.sharp = Math.max(1, 2 - life * 0.5) }
       stage.start(); setReady(true); setBegan(true)
-      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) (window as unknown as { story: Stage }).story = stage // to look at one moment while drawing
+      ;(window as unknown as { story: Stage }).story = stage // the voice asks it where each scene stands (listen/targets.ts)
     }
     void boot()
     // A phone may take the graphics card away from a page in the background. Then a new stage goes on where this one stopped.

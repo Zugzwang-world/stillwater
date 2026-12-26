@@ -43,6 +43,13 @@ async function played(s: Stage, id: string, rest = 2) {
 }
 
 export const clips: Record<string, Clip> = {
+  'voice-story': {
+    shows: 'The story on the first page, explained by the voice.',
+    play: async (s, base) => {
+      await open(s, base, '#/'); await s.page.waitForTimeout(6000); await s.action(); await s.tap('.ls-turn')
+      await s.page.locator('.ls-bar[data-over]').waitFor({ timeout: 400_000 }); await s.hold(1.5)
+    },
+  },
   'voice-real': {
     shows: 'The page of the real run, explained by the voice: the order, the court, the ruling and the payment on Gnosis Chain.',
     play: async (s, base) => {

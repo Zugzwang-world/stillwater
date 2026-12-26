@@ -75,6 +75,8 @@ export class Stage {
   place(id: string, from: number) { const s = this.stops.find((x) => x.shot.id === id); if (s) { s.from = from; s.to = from + s.shot.hold } }
   /** Goes to the finished picture of one scene at once, for the keyboard. */
   finish(s: Stop) { s.t = s.last = s.shot.length; this.seenY = -1; this.ask() }
+  /** Plays a scene from `t` seconds on, so that a voice that begins finds it at its beginning. */
+  again(id: string, t = 0) { const s = this.stops.find((x) => x.shot.id === id); if (!s || this.still) return; s.t = s.last = Math.max(t, opened ? s.shot.opening ?? 0 : 0); s.idle = s.owed = 0; s.fired.clear(); this.ask() }
   resize = () => {
     const c = this.world.canvas, W = c.clientWidth, H = c.clientHeight
     if (!W || !H) return
