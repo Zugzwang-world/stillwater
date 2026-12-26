@@ -16,7 +16,7 @@ export default function FilmPage() {
         {!started && <button className="f-play" onClick={play} aria-label="Play the film"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z" fill="currentColor" /></svg></button>}
       </div>
       </div>
-      <p className="f-next"><a className="btn fact" href="#/judge">Judges start here</a><a className="btn light" href="#/shop">Open the shop</a></p>
+      <p className="f-next"><a className="btn fact" href="#/judge">START</a><a className="btn light" href="#/shop">Open the shop</a></p>
     </main>
   )
 }

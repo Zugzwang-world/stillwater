@@ -37,6 +37,13 @@ html[data-sky] { background: var(--deep); }
 /* What this is, and the two ways in: there from the first second, under everything the water shows. */
 .w-start { text-wrap: pretty; position: absolute; left: var(--side); right: var(--side); bottom: clamp(12px, 2.6vh, 28px); display: grid; gap: clamp(8px, 1.4vh, 14px); font-size: clamp(15px, 2vh, 18px); font-weight: 500; line-height: 1.35; }
 .w-start .btn { padding: clamp(9px, 1.4vh, 13px) 20px; }
+/* The way in. It floats on the water, right of the longest line. On a phone it is as wide as the words. */
+.w-begin { position: absolute; left: calc(var(--side) + var(--size) * 6.2); top: var(--line); translate: 0 -50%; z-index: 2; font: 700 clamp(28px, calc(var(--size) * .47), 58px)/1 var(--display); letter-spacing: .01em; padding: .5em .66em .52em; box-shadow: 0 10px 30px color-mix(in srgb, var(--bottom) 45%, transparent); }
+.w-begin:hover:not(:disabled) { background: var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+  .w-begin::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--fact); pointer-events: none; animation: w-ripple 2.6s ease-out infinite; }
+}
+@keyframes w-ripple { from { transform: none; opacity: .9; } 70%, to { transform: scale(1.22, 1.5); opacity: 0; } }
 .story[data-tall] .w-start p:not(.w-ways) { text-shadow: 0 0 3px color-mix(in srgb, var(--deep) 60%, transparent), 0 0 10px color-mix(in srgb, var(--deep) 75%, transparent); } /* her pale reflection passes behind these lines */
 .w-world:not([data-began]) #s-hook a { pointer-events: auto; }
 
@@ -124,6 +131,7 @@ html[data-sky] { background: var(--deep); }
   .w-with { display: none; } .w-plain { font-size: min(17px, 4.35vw); } .w-foot { flex-direction: column; align-items: start; gap: 12px; } .w-foot a { margin: 4px 0 0; }
   .w-start { font-size: min(14.5px, 3.75vw); bottom: max(14px, 1.9vh); gap: 10px; } .w-start .btn { padding: 13px 17px; }
   .w-ways .btn { padding: 15px 17px; font-size: 16px; }
+  .w-begin { position: relative; left: 0; top: 0; translate: none; justify-content: center; font-size: clamp(28px, 4.2vh, 36px); padding: .4em .8em .44em; margin-bottom: 4px; }
   .w-walk, .w-buy { --top: max(66px, 8.6vh); --size: clamp(29px, min(10.2vw, 4.75vh), 46px); }
   .w-bowls { --top: max(72px, 8.6vh); --size: clamp(27px, min(9.2vw, 4.3vh), 42px); }
   .w-go { padding: 12px 17px; font-size: 16px; }
@@ -207,6 +215,7 @@ html[data-sky] { background: var(--deep); }
   .w-shot *:not(.w-sr) { pointer-events: auto; }
   .w-say:not(.w-sr), .w-rule, .w-rule b, .w-note, .w-also, .w-fine, .w-ways, .w-start, .w-allowed, .w-end, .w-tag, .w-place, .w-depth, .w-depth span, .w-depth b { position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important; width: auto; margin: 0; padding: 0; color: inherit; }
   .w-in { transform: none !important; visibility: visible !important; }
+  .w-begin { position: relative; left: 0; top: 0; translate: none; opacity: 1 !important; } .w-shot > .w-begin { position: absolute; left: 56vw; top: clamp(110px, 24vh, 240px); }
   .w-go { position: static; opacity: 1 !important; visibility: visible !important; transform: none !important; }
   .w-say, .w-above .w-say, .w-below .w-say { font-size: clamp(36px, 5.4vw, 72px); }
   .w-row { display: inline; white-space: normal; }

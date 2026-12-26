@@ -10,7 +10,9 @@ ZK Stillwater lets your AI deal for you without knowing your secrets. You set wh
 
 ## See it
 
-You need Node 24. No wallet, no account.
+Open **https://zkstillwater.vercel.app** and press **START**. No wallet, no account. The two AIs replay real conversations there, and the screen says "recorded".
+
+To run it yourself, you need Node 24.
 
 ```bash
 npm install
@@ -18,7 +20,7 @@ npm run build
 node tools/built.ts 5400
 ```
 
-Open http://localhost:5400 and press **Judges start here**. A hand plays the real app for you in about three minutes, and you can take over at any moment. With a Claude key in `ANTHROPIC_API_KEY` the assistants answer live. Without one they replay real conversations, and the screen says "recorded".
+Open http://localhost:5400 and press **START**. A hand plays the real app for you in about three minutes, and you can take over at any moment. With a Claude key in `ANTHROPIC_API_KEY` the assistants answer live. Without one they replay real conversations, and the screen says "recorded".
 
 | Part | What you can do there |
 | --- | --- |

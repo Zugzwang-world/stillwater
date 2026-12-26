@@ -106,7 +106,7 @@ export const hookShot: Shot = {
     const gone = on(leave, 0, 0.35)
     say.forEach((s, i) => { const x = beat(i < 2 ? raw : t, beats[i]) * (1 - gone); lift(s, x); const m = words.pieces[i]; if (m) { m.a = x * (i === 0 ? 0.95 : i === 1 ? 0 : 0.6); m.y = (line * v.H - s.offsetTop - s.offsetHeight) / v.U - (1 - x) * s.offsetHeight / v.U } })
     low.forEach((s, i) => lift(s, beat(t, under[i]) * (1 - gone), true))
-    show(el.querySelector<HTMLElement>('.w-start'), 1 - gone, 0, true)
+    show(el.querySelector<HTMLElement>('.w-start'), 1 - gone, 0, true); show(el.querySelector<HTMLElement>('.w-begin'), 1 - gone, 0, true)
     // Below the reflection the water opens. Every creature down there is something about her.
     const down = dive(raw), seen = raw > 2.2 && raw < 9.4 ? 1 - gone : 0, z0 = v.tall ? 0.72 : 1.26
     const come1 = (from: number) => 1 - go(raw, from - 0.7, 2.2), put = (name: string, x: number, y: number, more: Partial<Piece> = {}) => { const [bx, by] = spot(v, name); beasts[name].put({ x: bx + x, y: by + y, a: seen * clamp(down * 3), ...more }) }
@@ -144,6 +144,7 @@ export const hookShot: Shot = {
   },
 }
 
+const begin = <a className="btn fact w-begin" href="#/judge">START</a>
 export const HookLines = ({ tall }: { tall: boolean }) => (
   <section className="w-shot w-hook" id="s-hook" aria-label="Your AI is a reflection of you">
     {/* The moving lines come and go, so a screen reader gets the whole text once, in order. */}
@@ -160,9 +161,11 @@ export const HookLines = ({ tall }: { tall: boolean }) => (
       <Say isTall={tall} wide={['It keeps what', 'lies beneath.']} />
       <Say isTall={tall} wide={['Your secrets', 'stay still.']} />
     </div>
+    {!tall && begin}
     <div className="w-start">
+      {tall && begin}
       <p className="w-plain">Your AI deals for you, without knowing your secrets. The shop learns that size M fits, not your exact measurements.</p>
-      <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a>
+      <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a>
         <span className="w-with"><Mark of="claude" size={20} label="Claude" /><Mark of="gnosis" size={20} label="Gnosis" /><Mark of="arbitrum" size={20} label="Arbitrum" /><Mark of="kleros" size={20} label="Kleros" /></span></p>
     </div>
   </section>
