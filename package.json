@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Your AI shops for you. Each shop learns one fact, with proof that you allowed it.",
+  "description": "ZK Stillwater lets your AI deal for you without knowing your secrets. Each shop learns one fact, with proof that you allowed it.",
   "scripts": {
     "build:contracts": "forge build --root contracts && node contracts/abi.ts",
     "proof": "npm run -s build:contracts && node practice/proof.ts",

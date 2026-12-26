@@ -161,7 +161,7 @@ export const HookLines = ({ tall }: { tall: boolean }) => (
       <Say isTall={tall} wide={['Your secrets', 'stay still.']} />
     </div>
     <div className="w-start">
-      <p className="w-plain">Your AI shops for you. The shop learns that size M fits, not your exact measurements.</p>
+      <p className="w-plain">Your AI deals for you, without knowing your secrets. The shop learns that size M fits, not your exact measurements.</p>
       <p className="w-ways"><a className="btn light" href="#/shop">Open the shop</a><a className="btn plain" href="#/judge">Judges start here</a>
         <span className="w-with"><Mark of="claude" size={20} label="Claude" /><Mark of="gnosis" size={20} label="Gnosis" /><Mark of="arbitrum" size={20} label="Arbitrum" /><Mark of="kleros" size={20} label="Kleros" /></span></p>
     </div>

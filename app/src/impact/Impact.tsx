@@ -84,7 +84,7 @@ export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
     <div className="impact" ref={root}>
       <Title className="im-sr">Her AI made the deal. Her secrets stayed home.</Title>
       <ul className="im-sr">
-        <li>For people: an AI that can shop for you without knowing your numbers. None of 50 tries got an exact number out of ours. The same AI, Claude Haiku 5.5, gave one in {r?.told.value ?? 24} of 50 when it was told her facts.</li>
+        <li>For people: an AI that can deal for you without knowing your numbers. None of 50 tries got an exact number out of ours. The same AI, Claude Haiku 5.5, gave one in {r?.told.value ?? 24} of 50 when it was told her facts.</li>
         <li>For shops: a checked yes, and a payment already waiting. One proof of {PROOF_BYTES} bytes answers four questions, and no body measurements have to be looked after.</li>
         <li>For Kleros: a court that judges the shirt, not the person. It saw four ranges, and never her exact measurements. Its ruling moves the money.</li>
         <li>For the next idea: the same engine tells a club that she is 20 or over, without her birthday. It works here today. A café, a scooter rental, a clinic and a bank are next.</li>

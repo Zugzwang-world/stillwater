@@ -6,7 +6,7 @@
 
 Your AI is a reflection of you. To act like you, it has to know you. And anyone can ask it.
 
-Stillwater lets your AI shop for you without knowing your secrets. You set what each shop may learn: never, prove or share. A zero-knowledge proof answers the shop, and the contract accepts it only if your own rule allowed the question. If the wrong shirt arrives, Kleros settles it. The shirt gets measured, not the person.
+ZK Stillwater lets your AI deal for you without knowing your secrets. You set what each shop may learn: never, prove or share. A zero-knowledge proof answers the shop, and the contract accepts it only if your own rule allowed the question. If the wrong shirt arrives, Kleros settles it. The shirt gets measured, not the person.
 
 ## See it
 
@@ -42,7 +42,7 @@ On 26 December 2026 one whole order ran on Gnosis Chain, from the proof to the r
 | She pays 0.50 xDAI, and the contract checks her proof first | [0x8cafa525](https://gnosisscan.io/tx/0x8cafa525c2e2f2494397104f364253e4219090c6ce09e1089ee68fa03cec7552) |
 | The parcel is wrong, and she opens a case | [case 1158](https://court.kleros.io/100/cases/1158) in Kleros' court of AI jurors |
 | Two of three jurors vote, both that the shop broke its promise. The third never voted | [the ruling](https://gnosisscan.io/tx/0x457fba57fd6e9a2e0f407e698065b56a65ca2207525fb29da5c8987a38710222), an hour and a half after the case was opened |
-| The contract pays her 2.75 xDAI: her price back, and the shop's deposit, which covers the court's fee | [0x227b947f](https://gnosisscan.io/tx/0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7), 22 seconds later |
+| The contract pays her 2.75 xDAI: her price back, and the shop's deposit, which covers the court's fee | [0x227b947f](https://gnosisscan.io/tx/0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7), seconds later |
 
 The jurors saw the four ranges that the shop asked about, and never her numbers. The page **The real run** shows every step with its transaction. The contract is [GnosisDeal.sol](contracts/src/GnosisDeal.sol), and the steps are in [gnosis/](gnosis).
 
