@@ -1,0 +1,23 @@
+{
+  "shop": "Example Shop (made up)",
+  "item": "linen shirt",
+  "size": "M",
+  "price": 1,
+  "body": { "chest": [94, 102], "waist": [78, 86], "shoulders": [43, 47], "sleeve": [59, 64] },
+  "chart": [
+    { "what": "chest, laid flat from armpit to armpit", "cm": [53, 55] },
+    { "what": "length, from the shoulder seam to the hem", "cm": [70, 73] }
+  ],
+  "delivered": {
+    "label": "M",
+    "measured": [
+      { "what": "chest, laid flat from armpit to armpit", "cm": 50 },
+      { "what": "length, from the shoulder seam to the hem", "cm": 71 }
+    ]
+  },
+  "shopSays": "The parcel holds the shirt that was ordered. Its label says M, and we sell it as size M.",
+  "photos": [
+    { "file": "tape.jpg", "side": "customer", "shows": "The delivered shirt laid flat, with a tape from armpit to armpit" },
+    { "file": "label.jpg", "side": "garment", "shows": "The label in the collar of the same shirt" }
+  ]
+}
