@@ -1,0 +1,397 @@
+{
+ "network": "gnosis",
+ "chainId": 100,
+ "readAt": 1798278895,
+ "explorer": "https://gnosisscan.io",
+ "contracts": {
+  "deal": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+  "list": "0x46e3d54b331b7fa97DA9e3B070ef2dBEa5a20cB3",
+  "verifier": "0xC76A25140298E82d75AD83b2eDfa3a3B5F28E123",
+  "court": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002"
+ },
+ "wallets": {
+  "customer": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+  "garment": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+  "deployer": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4"
+ },
+ "runs": [
+  {
+   "n": 1,
+   "order": 1,
+   "title": "Linen shirt, size M",
+   "sample": true,
+   "price": "0.50",
+   "deposit": "2.25",
+   "state": "settled",
+   "proven": [
+    {
+     "fact": "Chest",
+     "low": 94,
+     "high": 102
+    },
+    {
+     "fact": "Waist",
+     "low": 78,
+     "high": 86
+    },
+    {
+     "fact": "Shoulders",
+     "low": 43,
+     "high": 47
+    },
+    {
+     "fact": "Sleeve",
+     "low": 59,
+     "high": 64
+    }
+   ],
+   "promise": "A new linen shirt from Linen House (invented) that matches the shop's own chart for size M.",
+   "question": "Does the delivered linen shirt match the shop's own chart for size M?",
+   "claim": "The chart says 53 to 55 cm for the chest, laid flat from armpit to armpit. The tape says 50 cm.",
+   "caseFile": "/ipfs/QmNU5bnBaf7HU4DaPvZbmws6A3xMhnrbKrJfh23qGsQfBh",
+   "photos": [],
+   "case": {
+    "id": 1158,
+    "court": {
+     "id": 21,
+     "name": "xDai Agentic Court (Fast)"
+    },
+    "jurors": 3,
+    "fee": "2.25",
+    "openedAt": 1798269785,
+    "period": 4,
+    "drawn": 3,
+    "periods": [
+     {
+      "period": 0,
+      "from": 1798269785,
+      "until": 1798271595,
+      "ended": true
+     },
+     {
+      "period": 1,
+      "from": 1798271595,
+      "until": 1798274600,
+      "ended": true
+     },
+     {
+      "period": 2,
+      "from": 1798274600,
+      "until": 1798275205,
+      "ended": true
+     },
+     {
+      "period": 3,
+      "from": 1798275205,
+      "until": 1798278815,
+      "ended": true
+     }
+    ],
+    "votes": [
+     {
+      "juror": "0x62B32641C9Ed3C833d1afF43FF4598A12C26f2F4",
+      "sealed": true,
+      "choice": 2
+     },
+     {
+      "juror": "0x79963ef7e8cAdbcC7e885561474241C0b31b1491",
+      "sealed": false,
+      "choice": null
+     },
+     {
+      "juror": "0x245314a76FC9b8e48Fea7Abb3B9B07E34E13d8C6",
+      "sealed": true,
+      "choice": 2
+     }
+    ],
+    "ruling": 2,
+    "final": true,
+    "link": "https://court.kleros.io/100/cases/1158"
+   },
+   "ended": {
+    "toBuyer": "2.75",
+    "toShop": "0.00",
+    "reason": "Kleros ruled for the buyer",
+    "time": 1798275225
+   }
+  }
+ ],
+ "happened": [
+  {
+   "step": "fund",
+   "words": "The main wallet sends 2.770 xDAI to the customer wallet",
+   "who": "main",
+   "from": "0x7bb4db7f060f830F7F4c36c9ABF39e316862e8e4",
+   "to": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "hash": "0xf042099803f01d8d2eb99e4d0627aa5e59471a89b2e00185780207c6b5e5253c",
+   "block": 49983587,
+   "time": 1798269505,
+   "gas": 21000,
+   "run": 1
+  },
+  {
+   "step": "fund",
+   "words": "The main wallet sends 2.270 xDAI to the garment wallet",
+   "who": "main",
+   "from": "0x7bb4db7f060f830F7F4c36c9ABF39e316862e8e4",
+   "to": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "hash": "0xc0e728d7eb9e777e26397526ff3e7d08c7affb240bb17e57bdaa8152c86fefad",
+   "block": 49983588,
+   "time": 1798269510,
+   "gas": 21000,
+   "run": 1
+  },
+  {
+   "step": "fund",
+   "words": "The main wallet sends 0.050 xDAI to the deployer wallet",
+   "who": "main",
+   "from": "0x7bb4db7f060f830F7F4c36c9ABF39e316862e8e4",
+   "to": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "hash": "0x0a689c2c07b8ab811780e3fffe84fa860b9bed3a25b0d84a9669ed35e2a6d663",
+   "block": 49983589,
+   "time": 1798269515,
+   "gas": 21000,
+   "run": 1
+  },
+  {
+   "step": "deploy Poseidon",
+   "words": "Put on the chain: the hash function",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0xc87eda79462941ed543f01eba4853917c733cca0",
+   "hash": "0x759edc708068669dc02d1550337424b19977a86e0a5b57a7c2224913ecb07190",
+   "block": 49983616,
+   "time": 1798269650,
+   "gas": 1862598,
+   "run": null
+  },
+  {
+   "step": "deploy SharedList",
+   "words": "Put on the chain: the sealed list of vaults",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x46e3d54b331b7fa97da9e3b070ef2dbea5a20cb3",
+   "hash": "0xe1e8cce9ed652a736161c5e12fdb4dfbbbe52fb493b7568e10faf0cbffeaf177",
+   "block": 49983617,
+   "time": 1798269655,
+   "gas": 1286433,
+   "run": null
+  },
+  {
+   "step": "deploy Verifier",
+   "words": "Put on the chain: the proof checker",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0xc76a25140298e82d75ad83b2edfa3a3b5f28e123",
+   "hash": "0xa87a78c4490aecdf637a0c3c4a8000966a52ac55e1cc26ded165f1424dec5bfd",
+   "block": 49983618,
+   "time": 1798269660,
+   "gas": 479811,
+   "run": null
+  },
+  {
+   "step": "deploy GnosisDeal",
+   "words": "Put on the chain: the deal contract, tied to Kleros' court 21",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0xc7c3642ef17f53529aa0728f2b4b2c46dadf7641",
+   "hash": "0xc0e38786f5868eb82c14b812f474ade03f963f1e56cd5b70ca01359517dee285",
+   "block": 49983619,
+   "time": 1798269665,
+   "gas": 2731297,
+   "run": null
+  },
+  {
+   "step": "postTerms",
+   "words": "The shop posts its offer: Linen shirt, size M, 0.50 xDAI",
+   "who": "garment",
+   "from": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x13e021f9c95042ad60e81cde46a5a5ad4a03b9746198d5d6f760db277461c483",
+   "block": 49983624,
+   "time": 1798269690,
+   "gas": 196824,
+   "run": null
+  },
+  {
+   "step": "join",
+   "words": "The customer's sealed vault goes on the list. Only its seal, never what is in it",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x46e3d54b331b7fa97DA9e3B070ef2dBEa5a20cB3",
+   "hash": "0x7263dd43c75de96bca2093c85773efd93984590ce96c1564dd60bd10cf286324",
+   "block": 49983627,
+   "time": 1798269705,
+   "gas": 823685,
+   "run": 1
+  },
+  {
+   "step": "payWithProof",
+   "words": "The customer pays 0.50 xDAI, with a proof that the size fits",
+   "who": "customer",
+   "from": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x8cafa525c2e2f2494397104f364253e4219090c6ce09e1089ee68fa03cec7552",
+   "block": 49983628,
+   "time": 1798269710,
+   "gas": 389872,
+   "run": 1
+  },
+  {
+   "step": "pack",
+   "words": "The shop packs order 1 and locks its deposit of 2.25 xDAI",
+   "who": "garment",
+   "from": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x514eb7698d7506d90b08a0b26bb1e268a8006afe3da824426ce6b440a841a007",
+   "block": 49983630,
+   "time": 1798269725,
+   "gas": 66665,
+   "run": 1
+  },
+  {
+   "step": "openCase",
+   "words": "The customer opens a case at Kleros and pays the court 2.25 xDAI",
+   "who": "customer",
+   "from": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x55b06e4045cecc3c4a8e2a0a754794436503c90880d4dc6ea868ba7b94457472",
+   "block": 49983641,
+   "time": 1798269785,
+   "gas": 472708,
+   "run": 1
+  },
+  {
+   "step": "addEvidence",
+   "words": "The customer adds evidence: What the contract recorded",
+   "who": "customer",
+   "from": "0xF15BCA80FC1B72285Ef903821EaBcbD777b82BB8",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0xbf62dba633c9ec12437b2ae1a2e8e9d88a7a0d54c45d2171bfec022d008c57d4",
+   "block": 49983642,
+   "time": 1798269790,
+   "gas": 30349,
+   "run": 1
+  },
+  {
+   "step": "addEvidence",
+   "words": "The shop adds evidence: The shop answers",
+   "who": "garment",
+   "from": "0x1650A969437eDA37f305128Ce833A9A27F114Cc6",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x56941e270f39cb82109c1555e83d6ac70fda7a56bc856bac56d05c85f77497ec",
+   "block": 49983643,
+   "time": 1798269795,
+   "gas": 36823,
+   "run": 1
+  },
+  {
+   "step": "passPhase",
+   "words": "Kleros gets a random number for the draw",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0x31eef81a874b168f04aa96ee45add1eeb78cb9e9e109eb47273205191a81032d",
+   "block": 49983647,
+   "time": 1798269815,
+   "gas": 53832,
+   "run": 1
+  },
+  {
+   "step": "passPhase",
+   "words": "Kleros gets a random number for the draw",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0x01466ba70ad824944459cf243bf585547b07799faa59b3f08487b0631e437cbc",
+   "block": 49983716,
+   "time": 1798270180,
+   "gas": 56388,
+   "run": 1
+  },
+  {
+   "step": "drawJurors",
+   "words": "Kleros draws the jurors for the 3 seats",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0x35c82527df124f6f583324b18354cc9d2f27996e74ae6ae178d09fd89e5e0604",
+   "block": 49983719,
+   "time": 1798270195,
+   "gas": 260878,
+   "run": 1
+  },
+  {
+   "step": "passPeriod",
+   "words": "The votes begin, sealed",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0x573eaa863e3e1d9b48ee685bee4ddf806e4f65d0720d607a2cbf3f05717f9073",
+   "block": 49983991,
+   "time": 1798271595,
+   "gas": 75774,
+   "run": 1
+  },
+  {
+   "step": "NewPeriod",
+   "words": "The voting is over, and the votes are opened",
+   "who": "kleros",
+   "from": "0x62b32641c9ed3c833d1aff43ff4598a12c26f2f4",
+   "to": "0x9c1da9a04925bdfdedf0f6421bc7eea8305f9002",
+   "hash": "0xa7619bb3ef2149133b46871811a30e0f87701674d4386c9de94e116e7e3a1ce3",
+   "block": 49984581,
+   "time": 1798274600,
+   "gas": 49760,
+   "run": 1
+  },
+  {
+   "step": "passPeriod",
+   "words": "The jury has answered",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0x457fba57fd6e9a2e0f407e698065b56a65ca2207525fb29da5c8987a38710222",
+   "block": 49984702,
+   "time": 1798275205,
+   "gas": 51624,
+   "run": 1
+  },
+  {
+   "step": "settleByRuling",
+   "words": "The contract reads the ruling and pays by it",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
+   "hash": "0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7",
+   "block": 49984706,
+   "time": 1798275225,
+   "gas": 88475,
+   "run": 1
+  },
+  {
+   "step": "passPeriod",
+   "words": "The ruling is final",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0xb1f329961441191e7751613d8270830a73499a0424491ca907bb6b9d73c3ff8a",
+   "block": 49985410,
+   "time": 1798278815,
+   "gas": 50071,
+   "run": 1
+  },
+  {
+   "step": "executeRuling",
+   "words": "Kleros carries its ruling to our contract",
+   "who": "deployer",
+   "from": "0x747134C62f2eBbBc1868e5A76D37E9eF11936ee4",
+   "to": "0x9C1dA9A04925bDfDedf0f6421bC7EEa8305F9002",
+   "hash": "0xf06f113b45bc05dcb2b3433c00912c66240d3a127df78879d3bdb2fb0ce87423",
+   "block": 49985413,
+   "time": 1798278830,
+   "gas": 74449,
+   "run": 1
+  }
+ ]
+}

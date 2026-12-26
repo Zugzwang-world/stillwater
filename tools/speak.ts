@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { lines, type Line } from '../app/src/listen/script.ts'
 
 // The best model ElevenLabs has for speech, by its own list on 26 December 2026: elevenlabs.io/docs/overview/models
-const MODEL = 'eleven_v4', VOICE = process.env.VOICE_ID ?? 'JBFqnCBsd6RMkjVDRZzb', STABILITY = Number(process.env.STABILITY ?? 0.5)
+const MODEL = 'eleven_v4', VOICE = process.env.VOICE_ID ?? 'nPczCjzI2devNBz1zQrb' /* Brian */, STABILITY = Number(process.env.STABILITY ?? 0.5)
 /** Names the voice would otherwise spell. One word for one word, so the subtitles keep their place. */
 const ALOUD: Record<string, string> = { xDAI: 'ex-dye', USDC: 'U.S.D.C.', PIN: 'pin', 'M.': 'M.' }
 
