@@ -50,6 +50,9 @@ function Up({ to, on, wait = 0 }: { to: number; on: boolean; wait?: number }) {
   return <>{n}</>
 }
 
+/** The real ruling, as a line under the four numbers. It stays hidden until ruling.json holds a transaction. */
+const Ruled = () => ruling.transaction ? <li className="im-ruling"><KlerosMark size={22} own /> <span>{ruling.sentence}</span> <a href={ruling.link} tabIndex={-1}>Transaction {ruling.transaction.slice(0, 10)}</a></li> : null
+
 function Numbers({ on, r }: { on: boolean; r: Results | null }) {
   const ours = r ? r.same ?? sonnet(r) : undefined, told = r?.told
   return (
@@ -59,10 +62,10 @@ function Numbers({ on, r }: { on: boolean; r: Results | null }) {
       <li><span className="im-marks"><StillwaterMark size={26} /></span><b><Up to={PROOF_BYTES} on={on} wait={300} /> bytes</b><p>One proof answers four questions. She makes it on her own device, in seconds.</p></li>
       <li><span className="im-marks"><ArbitrumMark size={26} own /></span><b><Up to={1} on={on} wait={600} /> order</b><p>is all her proof can pay for. In a dispute, the ruling moves the money.</p></li>
       <li><span className="im-marks"><KlerosMark size={26} own /></span><b><Up to={4} on={on} wait={900} /> ranges</b><p>are all the court saw of her body. Never her exact measurements.</p></li>
+      <Ruled />
     </ul>
   )
 }
-const Ruled = ({ on }: { on: boolean }) => ruling.transaction ? <p className="im-ruling" data-on={on || undefined}><KlerosMark size={22} own /> <span>{ruling.sentence}</span> <a href={ruling.link}>Transaction {ruling.transaction.slice(0, 10)}</a></p> : null
 
 export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
   const Title = `h${level}` as 'h1' | 'h2', root = useRef<HTMLDivElement>(null), r = useResults(), shown = useMemo(() => beats(r), [r])
@@ -78,8 +81,9 @@ export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
         <li>For shops: a checked yes, and a payment already waiting. One proof of {PROOF_BYTES} bytes answers four questions, and no body measurements have to be looked after.</li>
         <li>For Kleros: a court that judges the shirt, not the person. It saw four ranges, and never her exact measurements. Its ruling moves the money.</li>
         <li>For the next idea: the same engine tells a club that she is 20 or over, without her birthday. It works here today. A café, a scooter rental, a clinic and a bank are next.</li>
+        {ruling.transaction && <li>{ruling.sentence} <a href={ruling.link}>The transaction of the ruling</a></li>}
       </ul>
-      <Walk id="impact" title="What changed" beats={shown} scene={(i) => <div className="im-stage" data-beat={shown[i].id}><Water at={i} /><Numbers on={i === 2} r={r} /><Ruled on={i === 2} /></div>} />
+      <Walk id="impact" title="What changed" beats={shown} scene={(i) => <div className="im-stage" data-beat={shown[i].id}><Water at={i} /><Numbers on={i === 2} r={r} /></div>} />
     </div>
   )
 }
