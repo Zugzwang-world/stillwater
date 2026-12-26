@@ -29,6 +29,21 @@ Open http://localhost:5400 and press **Judges start here**. A hand plays the rea
 
 ![One order, seven layers: the shop, her AI, her rules, her vault, the proof, the contract and Kleros.](docs/images/layers.jpg)
 
+Press **Listen** on any page and a voice explains what you see, with subtitles.
+
+## It ran for real
+
+On 26 December 2026 one whole order ran on Gnosis Chain, from the proof to the ruling. It was an open test: the buyer, her measurements and the shirt are sample data, and one team played both sides. The proof, the money, the contract and the court are real.
+
+| Step | On the chain |
+| --- | --- |
+| She pays 0.50 xDAI, and the contract checks her proof first | [0x8cafa525](https://gnosisscan.io/tx/0x8cafa525c2e2f2494397104f364253e4219090c6ce09e1089ee68fa03cec7552) |
+| The parcel is wrong, and she opens a case | [case 1158](https://court.kleros.io/100/cases/1158) in Kleros' court of AI jurors |
+| Two of three jurors vote, both that the shop broke its promise. The third never voted | [the ruling](https://gnosisscan.io/tx/0x457fba57fd6e9a2e0f407e698065b56a65ca2207525fb29da5c8987a38710222), an hour and a half after the case was opened |
+| The contract pays her 2.75 xDAI: her price back, and the shop's deposit, which covers the court's fee | [0x227b947f](https://gnosisscan.io/tx/0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7), 22 seconds later |
+
+The jurors saw the four ranges that the shop asked about, and never her numbers. The page **The real run** shows every step with its transaction. The contract is [GnosisDeal.sol](contracts/src/GnosisDeal.sol), and the steps are in [gnosis/](gnosis).
+
 ## How it works
 
 1. **Her facts are sealed on her device.** The shared list on chain holds one hash for her facts and her rules together.
@@ -46,7 +61,7 @@ Open http://localhost:5400 and press **Judges start here**. A hand plays the rea
 
 The proofs use BLS12-381 and Ethereum's own precompiles for it, because the Ethereum Foundation [called the older BN254 curve insecure](https://blog.ethereum.org/2026/12/06/bn254-security-warning) on 6 December 2026. How each number was measured is in [zk/numbers.json](zk/numbers.json).
 
-## What is real here, and what is simulated
+## What is real on the practice pages, and what is simulated
 
 | Real | Simulated |
 | --- | --- |
