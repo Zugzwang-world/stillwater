@@ -8,7 +8,7 @@
 .ls-text { grid-column: 2; min-width: 0; display: grid; justify-items: center; }
 .ls-words { margin: 0; max-width: 66ch; text-align: center; text-wrap: balance; font: 500 clamp(20px, 1.75vw, 27px)/1.28 var(--text); animation: ls-in .22s var(--ease) both; }
 @keyframes ls-in { from { opacity: 0; } }
-.hears .walk-keys { visibility: hidden; } /* one set of keys is enough */
+.hears .walk-keys { display: none; } /* one set of keys is enough */
 .ls-words span { white-space: nowrap; color: var(--on-water-soft); transition: color .12s linear; } .ls-words span[data-said] { color: var(--paper); }
 .ls-keys { display: flex; align-items: center; gap: 4px; } .ls-keys button, .ls-off { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--edge); background: none; color: var(--on-water-soft); cursor: pointer; }
 .ls-keys button:hover:not(:disabled), .ls-off:hover { color: var(--paper); } .ls-keys button:disabled { opacity: .35; cursor: default; } .ls-keys .main { width: 52px; background: var(--fact); color: var(--ink) !important; }

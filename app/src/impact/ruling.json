@@ -1,1 +1,6 @@
-{ "sentence": "", "case": "", "transaction": "", "link": "" }
+{
+  "sentence": "A real case on Gnosis Chain, with sample data: the jurors said that the shop broke its promise, and the contract paid the customer.",
+  "case": "1158",
+  "transaction": "0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7",
+  "link": "https://gnosisscan.io/tx/0x227b947f40b5e86a8faf96f23295eb2b98da576af61f5de1ee09e58b43d815c7"
+}
