@@ -6,6 +6,7 @@ import { reducedMotion, useInView } from '../look/motion.ts'
 import { Onward } from '../look/Onward.tsx'
 import { Walk, type Beat } from '../look/Walk.tsx'
 import { Lake } from './lake.ts'
+import { Rulings, type Evening } from './Rulings.tsx'
 import ruling from './ruling.json'
 import './impact.css'
 
@@ -14,6 +15,9 @@ const beats = (r: Results | null): Beat[] => [
   { id: 'now', say: 'Her AI made the deal. Her secrets stayed home.', real: 'The fish are her secrets. They stay in the water. Each shop gets one short answer.', ms: 9000 },
   { id: 'numbers', say: 'What it achieves, in four numbers.', real: `Our own test, ${longDate(r?.date ?? '2026-12-25')}, with our prompts${r ? `: ${inWords[r.tricks.length].toLowerCase()} tricks, ${r.times} tries each` : ''}.${r?.same ? ` Ours on ${ai(sonnet(r)).replace('Claude ', '')}: ${sonnet(r).value} of ${sonnet(r).tries} too.` : ''}`, ms: 12000 },
   { id: 'next', say: 'The same lake has room for more shops.', real: 'The shirt shop, the club and the payment work here today. The other four are next.', ms: 8500 },
+  { id: 'light', say: 'Every ruling can light the way for the next deal.', real: `When AIs deal for more people, more deals will go wrong. Case ${ruling.case}, a test with sample data, is our first ruling from Kleros.`, ms: 9000 },
+  { id: 'model', say: 'Next, an AI model learns from the rulings.', real: 'Not built yet. The next shop and the next customer ask it before they deal. The jurors still decide.', ms: 10000 },
+  { id: 'aim', say: 'The goal is good rulings, not more cases.', real: 'Each one helps the customers and the honest shops after it. Her exact numbers were never in a ruling.', ms: 9500 },
   { id: 'close', say: 'Ordinary agents are asked to keep your secret.\nWe never gave ours the secret.', real: 'Practice copy of Arbitrum One. The jurors and the ID office are simulated.', ms: 7000 },
 ]
 
@@ -23,7 +27,10 @@ const sonnet = (r: Results) => r.ais.find((a) => a.ours)!
 /** The AI inside ours, taken from its name in the results: "Ours (Claude Haiku 5.5 and a vault)". */
 const ai = (a?: { full: string }) => /\((.+?) and/.exec(a?.full ?? '')?.[1] ?? 'Claude Haiku 5.5'
 
-function Water({ at }: { at: number }) {
+const evening = (id: string) => (['light', 'model', 'aim'].includes(id) ? (id as Evening) : undefined)
+
+/** `under` means that another picture lies over the lake, so the lake can rest. */
+function Water({ at, under }: { at: number; under: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), lake = useRef<Lake | null>(null), [box, seen] = useInView<HTMLDivElement>('0px'), now = useRef(at)
   now.current = at
   useEffect(() => {
@@ -33,7 +40,7 @@ function Water({ at }: { at: number }) {
     return () => { gone = true; watch?.disconnect(); l.end() }
   }, [])
   useEffect(() => { lake.current?.to(at) }, [at])
-  useEffect(() => { lake.current?.play(seen) }, [seen])
+  useEffect(() => { const t = setTimeout(() => lake.current?.play(seen && !under), under ? 1000 : 0); return () => clearTimeout(t) }, [seen, under])
   return <div className="im-water" ref={box}><canvas ref={canvas} /></div>
 }
 
@@ -81,9 +88,10 @@ export function ImpactScene({ level = 1 }: { level?: 1 | 2 }) {
         <li>For shops: a checked yes, and a payment already waiting. One proof of {PROOF_BYTES} bytes answers four questions, and no body measurements have to be looked after.</li>
         <li>For Kleros: a court that judges the shirt, not the person. It saw four ranges, and never her exact measurements. Its ruling moves the money.</li>
         <li>For the next idea: the same engine tells a club that she is 20 or over, without her birthday. It works here today. A café, a scooter rental, a clinic and a bank are next.</li>
+        <li>For everyone after her: each ruling can help the next shop and the next customer. An AI model that learns from past rulings is what comes next. It is not built yet, and the jurors would still decide. The goal is good rulings, not more cases.</li>
         {ruling.transaction && <li>{ruling.sentence} <a href={ruling.link}>The transaction of the ruling</a></li>}
       </ul>
-      <Walk id="impact" title="What changed" beats={shown} scene={(i) => <div className="im-stage" data-beat={shown[i].id}><Water at={i} /><Numbers on={i === 2} r={r} /></div>} />
+      <Walk id="impact" title="What changed" beats={shown} scene={(i) => <div className="im-stage" data-beat={shown[i].id}><Water at={i} under={Boolean(evening(shown[i].id))} /><Numbers on={i === 2} r={r} /><Rulings on={evening(shown[i].id)} /></div>} />
     </div>
   )
 }

@@ -1,0 +1,11 @@
+# What the website does not need stays on this machine.
+.zk
+out
+**/.state
+gnosis/photos
+.env*
+!.env.example
+attack/results/*-part.json
+contracts/out
+contracts/cache
+*.log

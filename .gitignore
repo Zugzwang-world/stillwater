@@ -11,3 +11,6 @@ dist/
 *.ptau
 .zk/
 attack/results/*-part.json
+
+# The film is made from the finished site and is too large for the repository.
+app/public/film/

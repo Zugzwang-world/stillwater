@@ -20,7 +20,7 @@ export interface Goal {
 type Goals = Record<string, Goal>
 const beats = (id: string, names: string[]): Goals => Object.fromEntries(names.map((n, i) => [n, { beat: [id, i] }]))
 export const goals: Record<string, Goals> = {
-  impact: beats('impact', ['before', 'now', 'numbers', 'next', 'close']),
+  impact: beats('impact', ['before', 'now', 'numbers', 'next', 'light', 'model', 'aim', 'close']),
   story: { ...Object.fromEntries(['hook', 'walk', 'bowls', 'rules', 'buy', 'court', 'others'].map((scene) => [scene, { scene }])), never: { depth: 0 }, prove: { depth: 1 }, share: { depth: 2 } },
   hood: { ...beats('hood', ['lock', 'choose', 'ask', 'prove', 'cheat', 'pay', 'wrong', 'court', 'refund', 'whole']), parts: { on: ['.h-steps', '.h-scroll'], near: 1 }, look: { on: '.h-look', near: 1.1 } },
   attack: {

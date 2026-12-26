@@ -63,6 +63,9 @@ export const impact = page('impact', {
   'now': `{now} With a vault, her AI still makes the deal, and her secrets stay at home. The fish are her facts. They stay in the water, and each shop gets one short answer.`,
   'numbers': `{numbers} In our own test, none of fifty tries got an exact number out of ours. The same AI, told her facts, gave one away in twenty-four of fifty. And in a dispute, the court saw four ranges, and never her measurements.`,
   'next': `{next} The shirt was only an example. A club and a payment already work here, with the same vault. A café, a rental, a clinic and a bank could be next.`,
+  'light': `{light} One last thought. As AI agents deal for more and more of us, more deals will go wrong. So every ruling should help twice: once for Ana, and once for whoever comes next. This lantern is our first one, a real ruling from Kleros, in a test with sample data.`,
+  'model': `{model} What comes next is an AI model that reads the past rulings. It is not built yet. The next shop can ask it, and check its size chart before it sells. The next customer can ask it, and know what to look for before she pays. The jurors still decide.`,
+  'aim': `{aim} The goal is not more cases. It is cases that are ruled well, so that each one helps the customers, and the honest shops, that come after it. And nobody can learn her exact numbers from a ruling, because they were never in one.`,
   'close': `{close} You are an ocean of facts. Ordinary agents are asked to keep your secret. We never gave ours the secret.`,
 })
 /** The first page: the big idea, scene by scene. */

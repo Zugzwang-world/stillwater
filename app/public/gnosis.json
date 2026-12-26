@@ -1,7 +1,7 @@
 {
  "network": "gnosis",
  "chainId": 100,
- "readAt": 1798278895,
+ "readAt": 1798279640,
  "explorer": "https://gnosisscan.io",
  "contracts": {
   "deal": "0xC7C3642EF17F53529AA0728F2B4b2c46dADf7641",
