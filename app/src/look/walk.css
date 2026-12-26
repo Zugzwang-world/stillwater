@@ -1,5 +1,5 @@
 /* The walkthrough player: the scene takes the room, the words stand big below it. */
-.walk { --walk-ink: var(--on-water); --walk-soft: var(--on-water-soft); --walk-line: rgb(169 180 234 / .3); background: var(--deep); color: var(--walk-ink); display: grid; grid-template-rows: minmax(0, 1fr) auto; height: min(100svh, 940px); min-height: 560px; overflow: clip; }
+.walk { --walk-ink: var(--on-water); --walk-soft: var(--on-water-soft); --walk-line: rgb(169 180 234 / .3); background: var(--deep); color: var(--walk-ink); display: grid; grid-template-rows: minmax(0, 1fr) auto; height: min(calc(100svh - var(--hear, 0px)), 940px); min-height: 560px; overflow: clip; }
 .walk-mist { --walk-ink: var(--ink); --walk-soft: var(--soft); --walk-line: rgb(13 20 64 / .22); background: var(--mist); }
 .walk[data-full] { height: 100vh; }
 .walk-stage { position: relative; min-height: 0; overflow: clip; }
@@ -29,7 +29,7 @@
 @keyframes walk-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes walk-in { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 720px) {
-  .walk { height: min(100svh, 820px); }
+  .walk { height: min(calc(100svh - var(--hear, 0px)), 820px); }
   .walk-words { min-height: calc(24px * 1.14 * 3 + 1.9em); }
   .walk-key { padding: 13px 14px; }
 }

@@ -41,7 +41,7 @@ export const lenses = { privacy: 'Privacy and data sovereignty', kleros: 'Kleros
 
 export const start = {
   title: 'See it all work in three minutes.',
-  go: 'Show me', quick: 'I have a minute', film: 'Watch the film',
+  go: 'Show me', hear: 'With a voice, five minutes', quick: 'I have a minute', film: 'Watch the film',
   present: 'Present it, step by step (P)',
   proto: 'A working prototype, on a practice chain.', use: 'Use it yourself',
   example: 'Play her talk', // the presenter may also press the microphone and talk

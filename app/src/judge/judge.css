@@ -1,5 +1,5 @@
 /* The app stands above the water. The guide speaks from the water. */
-.judge { --line: calc(100dvh - 190px); position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--mist); touch-action: manipulation; }
+.judge { --line: calc(100dvh - var(--hear, 0px) - 190px); position: fixed; inset: 0 0 var(--hear, 0px); overflow: hidden; overflow: clip; background: var(--mist); touch-action: manipulation; }
 .judge[data-phase='start'] { --line: 56dvh; }
 .judge[data-phase='end'] { --line: 50dvh; }
 .top[data-door='judge'] { z-index: 60; }
@@ -139,13 +139,13 @@
   .j-rim { position: absolute; z-index: 61; top: -48px; left: 160px; justify-content: flex-start; gap: 26px; height: 36px; }
 }
 @media (min-width: 721px) and (max-height: 820px) {
-  .judge { --line: calc(100dvh - 152px); }
+  .judge { --line: calc(100dvh - var(--hear, 0px) - 152px); }
   .j-lens { top: 39px; } .j-swim { top: 10px; }
   .j-desk { inset: 65px var(--side) auto; height: 80px; } .j-say { font-size: 30px; }
 }
 @media (max-height: 800px) { .j-shoal span:nth-child(6) { display: none; } }
 @media (max-width: 720px) {
-  .judge { --line: calc(100dvh - 174px); --side: 16px; }
+  .judge { --line: calc(100dvh - var(--hear, 0px) - 174px); --side: 16px; }
   .judge[data-phase='start'] { --line: 46dvh; }
   .j-stage { inset: 50px 8px auto; height: calc(var(--line) - 50px - 12px); } .j-rim { height: 30px; }
   .j-start .d1 { max-width: 9ch; font-size: 52px; }
@@ -173,7 +173,7 @@
 /* A narrow phone: the evidence button gives way, and Next stays on the screen. */
 @media (max-width: 380px) { .j-hands { min-width: 0; gap: 6px; } .j-open { font-size: 14px; padding: 12px 6px; } .j-steps button { width: 40px; } }
 @media (max-height: 520px) {
-  .judge { --line: calc(100dvh - 116px); }
+  .judge { --line: calc(100dvh - var(--hear, 0px) - 116px); }
   .judge[data-phase='start'] { --line: 42dvh; }
   .judge[data-phase='end'] { --line: 38dvh; }
   .j-start .d1 { max-width: none; font-size: clamp(30px, 5.6vw, 46px); } .j-start .j-mirror, .j-shoal { display: none; }
@@ -199,18 +199,18 @@
 /* The presenter's path: the menu is gone, the app takes its room, and the words can be read from the last row. */
 .presenting .top[data-door=judge], .showing .top { display: none; }
 .showing .walk-keys { visibility: hidden; }
-.judge[data-present] { --line: calc(100dvh - 196px); }
+.judge[data-present] { --line: calc(100dvh - var(--hear, 0px) - 196px); }
 .judge[data-present] .j-say { font-size: clamp(34px, 4.6vw, 76px); max-width: 26ch; line-height: 1; }
 .judge[data-present] .j-say[data-long] { font-size: clamp(26px, 3vw, 50px); max-width: 34ch; }
 .judge[data-present] .j-lens { display: none; }
 .judge[data-present] .j-desk { inset: 50px var(--side) auto; height: 132px; }
 .j-next { font: 700 30px/1 var(--display); padding: 20px 34px 22px; animation: surface .5s var(--ease) both; }
 @media (min-width: 1200px) { .judge[data-present] .j-rim { left: 0; right: 0; justify-content: space-between; } }
-@media (min-width: 721px) and (max-height: 820px) { .judge[data-present] { --line: calc(100dvh - 164px); } .judge[data-present] .j-desk { inset: 44px var(--side) auto; height: 106px; } .judge[data-present] .j-say { font-size: clamp(32px, 4vw, 54px); } }
+@media (min-width: 721px) and (max-height: 820px) { .judge[data-present] { --line: calc(100dvh - var(--hear, 0px) - 164px); } .judge[data-present] .j-desk { inset: 44px var(--side) auto; height: 106px; } .judge[data-present] .j-say { font-size: clamp(32px, 4vw, 54px); } }
 @media (max-width: 720px) { .judge[data-present] .j-desk { inset: 40px var(--side) auto; height: 126px; } .judge[data-present] .j-say { font-size: min(27px, 7.4vw); max-width: none; } .j-next { font-size: 20px; padding: 13px 24px 15px; } }
 
 /* A walkthrough brings its own large words, so it gets the whole screen and ours step back. */
-.judge[data-walks] { --line: calc(100dvh - 72px) !important; }
+.judge[data-walks] { --line: calc(100dvh - var(--hear, 0px) - 72px) !important; }
 .judge[data-walks] .j-desk { inset: 14px var(--side) auto !important; height: 48px !important; grid-template-columns: 1fr; justify-items: end; }
 .judge[data-walks] :is(.j-say, .j-next) { display: none; }
 

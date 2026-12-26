@@ -139,7 +139,7 @@ function Shown({ h, stale, ahead }: { h: History; stale: boolean; ahead: number 
   const mine = useMemo(() => h.happened.filter((x) => x.run === run.n), [h, run.n]), { say, more } = headline(run), phase = phaseOf(run)
   const toRecord = () => document.getElementById('rl-record')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
-    <main className="real" data-phase={phase} data-practice={practice || undefined}>
+    <main className="real" data-phase={phase} data-paid={run.state === 'settled' && c ? c.ruling ?? undefined : undefined} data-practice={practice || undefined}>
       {practice && <p className="rl-practice" role="note"><b>Rehearsal on a copy of Gnosis, nothing here is real</b></p>}
       <section className="rl-top">
         <div className="rl-head">

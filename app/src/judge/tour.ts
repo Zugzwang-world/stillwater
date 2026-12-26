@@ -1,5 +1,6 @@
 // Plays the steps. It waits for real results, stops when the judge takes over, and can start any
 // step from nothing, so back, forward and "again" always work.
+import { getVoice, hold, hush, say, spoken } from '../listen/voice.ts'
 import { tide } from '../look/tide.ts'
 import type { Stage } from './stage.ts'
 import { find, usable } from './targets.ts'
@@ -50,6 +51,8 @@ const order = (stage: Stage, order: 'play' | 'pause' | 'go', beat = 0) => {
 }
 /** For the presenter, Next goes through the beats of a walkthrough before it leaves the page. */
 let cue: (() => void) | undefined
+/** The presenter speaks for themselves, so there the voice is silent. */
+const hears = () => getVoice().on && !get().present
 function onward(by: number) {
   if (cue && by > 0 && get().phase === 'play') { cue(); cue = undefined; return true } // after their own talk, Next leaves the step
   const stage = stageNow(), w = walkIn(stage)
@@ -170,8 +173,18 @@ function tour(mine: number, stage: Stage) {
   }
   /** Waits until the presenter presses Next, or until something else has happened. */
   const cued = async (or: () => boolean) => { let go = false; cue = () => { go = true }; await until(() => go || or(), 3_600_000); cue = undefined }
+  // The voice, when it is on. A line begins when the one before has ended, and the next picture waits for its end.
+  let line: Promise<unknown> = Promise.resolve(), over = true
+  const told = async () => { while (!over) await beat(60); alive() }
+  const tell = async (id: string) => {
+    if (!hears() || !spoken[id]) return
+    await told()
+    over = false
+    line = say(id).then(() => { over = true })
+    void line
+  }
   return {
-    walk, cued, present: get().present,
+    walk, cued, tell, told, hears: hears(), present: get().present,
     narrow: stage.window.innerWidth < 760, stage, flow, seen, offered, allow, beat, until, must, need, look, wide, point, press, type, go, alive,
     source: (source?: Source) => { alive(); set({ source }) },
     evidence: (evidence: Evidence) => { alive(); set({ evidence }) },
@@ -268,6 +281,7 @@ const impact = Object.keys(import.meta.glob('../impact/Impact.tsx')).length > 0
 const PLAYING = ['play', 'paused', 'stuck']
 export async function play(id: string, { quick = get().quick, present = get().present, anew = false } = {}) {
   const mine = ++round
+  hush(); hold(false)
   cue = undefined
   const list = route(quick, present)
   const first = Math.max(0, list.findIndex((s) => s.id === id))
@@ -303,10 +317,12 @@ export async function play(id: string, { quick = get().quick, present = get().pr
         // The chip says "live" only after a live answer, and one recorded answer makes it a recorded talk.
         line.heard = () => { if (mine === round) set({ live: get().live || line.live, taped: get().taped || line.recorded, ...(['asking', 'claude'].includes(get().source ?? '') ? { source: line.recorded ? 'recorded' : 'claude' } : {}) }) }
         hand.stand(act.tall)
-        await act.play(tour(mine, stage), quick)
+        const now = tour(mine, stage)
+        await act.play(now, quick)
+        await now.told()
         set({ passed: [...new Set([...get().passed, id])] })
         if (present) { hand.show(false); set({ waits: true }); return }
-        await tour(mine, stage).beat((quick && act.short) || (act.rest ?? 1600))
+        await now.beat(now.hears ? 700 : (quick && act.short) || (act.rest ?? 1600)) // the voice has already given the picture its time
         break
       } catch (error) {
         if (error instanceof Stopped || mine !== round) return
@@ -328,8 +344,8 @@ export async function play(id: string, { quick = get().quick, present = get().pr
 }
 
 const driving = (on: boolean) => stageNow()?.window.document.documentElement.classList.toggle('driving', on)
-export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hand.show(false); driving(took); if (took) void hand.focus(null) } }
-export const resume = () => { if (get().phase === 'paused') { driving(false); set({ phase: 'play', took: false, open: undefined }) } }
+export const pause = (took = false) => { if (get().phase === 'play') { set({ phase: 'paused', took }); hold(true); hand.show(false); driving(took); if (took) void hand.focus(null) } }
+export const resume = () => { if (get().phase === 'paused') { driving(false); hold(false); set({ phase: 'play', took: false, open: undefined }) } }
 export function step(by: number, past = false) {
   if (get().present && !past && onward(by)) return
   const list = route(get().quick, get().present)
@@ -337,6 +353,6 @@ export function step(by: number, past = false) {
   if (to < 0 || to >= list.length || !PLAYING.includes(get().phase)) return
   void play(list[to].id)
 }
-export function leave() { round++; clearTimeout(sweeping); hand.show(false); fresh({ front }); history.replaceState(null, '', '#/judge'); warm(700) }
+export function leave() { round++; hush(); clearTimeout(sweeping); hand.show(false); fresh({ front }); history.replaceState(null, '', '#/judge'); warm(700) }
 /** The page is closing, or the visitor opened another door. */
-export function close() { round++; clearTimeout(sweeping); removeEventListener('pagehide', giveBack); giveBack(); fresh({}) }
+export function close() { round++; hush(); clearTimeout(sweeping); removeEventListener('pagehide', giveBack); giveBack(); fresh({}) }

@@ -43,6 +43,21 @@ async function played(s: Stage, id: string, rest = 2) {
 }
 
 export const clips: Record<string, Clip> = {
+  'voice-real': {
+    shows: 'The page of the real run, explained by the voice: the order, the court, the ruling and the payment on Gnosis Chain.',
+    play: async (s, base) => {
+      await open(s, base, '#/real'); await s.page.waitForTimeout(2500); await s.action(); await s.tap('.ls-turn')
+      await s.page.locator('.ls-bar[data-over]').waitFor({ timeout: 400_000 }); await s.hold(1.5)
+    },
+  },
+  'voice-judges': {
+    shows: 'The whole judges\' path with the voice, from Ana\'s first question to "What changed".',
+    talks: true,
+    play: async (s, base) => {
+      await open(s, base, '#/judge'); await s.shows('.j-hear', 120_000); await s.page.waitForTimeout(6000); await s.action(); await s.tap('.j-hear')
+      await s.page.locator('.ls-bar[data-over]').waitFor({ timeout: 1_200_000 }); await s.hold(1.5)
+    },
+  },
   rules: {
     shows: 'Ana\'s facts turn into fish, are sealed, and she sets how deep the shop may see: four measurements to "prove".',
     play: async (s, base) => {

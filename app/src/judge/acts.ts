@@ -26,6 +26,8 @@ const both = ['phone-ana', 'phone-shop']
 
 /** Up to the card with the real price, which waits for her. */
 async function offer(t: Tour) {
+  const club = t.flow().place === 'club' // the voice has told this once, at the shop
+  if (!club) await t.tell('judge.deal')
   const { classList } = t.stage.window.document.documentElement
   classList.remove('card')
   await t.press('buy', { or: () => t.stage.shop.buy() })
@@ -38,7 +40,9 @@ async function offer(t: Tour) {
   if (!t.offered()) throw new Error('No offer came')
   t.evidence(show.search(t.stage, t.stage.line.recorded))
   await t.beat(200)
+  await t.told()
   classList.add('card')
+  if (!club) await t.tell('judge.price')
   if (!phones(t)) await t.look('approval', 1.5, 2000).catch(() => {})
   await t.beat(1300)
   // The price, and beside it the question jurors would be asked: she knows both before she pays.
@@ -46,6 +50,7 @@ async function offer(t: Tour) {
   await t.beat(1200)
 }
 async function approves(t: Tour) {
+  await t.told()
   await t.press('approve', { still: true, or: () => t.stage.shop.approve() })
   t.hands(false)
 }
@@ -53,10 +58,12 @@ async function buyAndApprove(t: Tour) { await offer(t); await approves(t) }
 async function held(t: Tour) {
   t.source('device')
   await t.wide()
+  await t.tell(t.flow().place === 'club' ? 'judge.club2' : 'judge.proof')
   await t.must(() => t.flow().phase === 'ring' || t.flow().phase === 'held', 15_000)
   t.source('contract')
   await t.must(() => t.flow().phase === 'held' && !t.flow().busy, 15_000)
   if (t.flow().phase !== 'held') throw new Error('Not paid')
+  if (t.flow().place !== 'club') await t.tell('judge.held')
   t.evidence(show.proof(t.stage))
 }
 
@@ -78,10 +85,13 @@ export const acts: Record<string, Act> = {
         await t.cued(() => t.flow().step !== 'ask' || t.seen('option-linen-shirt'))
         if (t.flow().step !== 'ask') return
       }
+      await t.tell('judge.ask')
       if (!t.seen('option-linen-shirt')) { t.source('example'); await t.press('hear-ana', { still: true, or: () => {} }) }
       await near()
       await t.need('option-linen-shirt', t.present ? 60_000 : 25_000)
       await t.beat(t.present ? 2500 : 900)
+      await t.tell('judge.pick')
+      if (t.hears) await t.beat(1500)
       await t.press('option-linen-shirt', { still: true, or: () => t.stage.shop.skipTalk() })
       t.hands(false)
       if (t.present) { await t.until(() => t.flow().step === 'facts', 60_000); t.set({ say: 'Her facts stay on her phone.' }) }
@@ -96,11 +106,13 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'facts' && !f.sealed && !f.busy,
     async play(t) {
       t.source('device')
+      await t.tell('judge.facts')
       const filled = () => Object.values(t.flow().typed).filter(Boolean).length >= 6
       await t.beat(700)
       if (!filled()) await t.press('use-ana', { or: () => t.stage.shop.fillAna() })
       await t.must(filled)
       await t.beat(1500)
+      await t.tell('judge.seal')
       await t.press('seal', { or: () => t.stage.shop.seal() })
       await t.must(() => t.flow().sealed, 15_000)
       t.evidence(show.sealed(t.stage))
@@ -112,7 +124,8 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'rules' && !f.rulesSaved && !f.busy,
     async play(t) {
       t.source('device')
-      await t.beat(1800)
+      await t.tell('judge.rule')
+      await t.beat(t.hears ? 6200 : 1800)
       // One press allows the one question, and saves it.
       await t.press('size-only', { or: () => t.stage.shop.sizeOnly() })
       await t.must(() => t.flow().rulesSaved && !t.flow().busy, 15_000)
@@ -149,7 +162,7 @@ export const acts: Record<string, Act> = {
       // The walkthrough at the top of the page: all of it for a presenter, its best beats in the tour.
       if (t.present) { if (await t.walk(0)) return void t.walk() }
       else if (await t.walk(0)) {
-        for (const [at, ms] of [[0, 3200], [3, 4000], [5, 3600], [7, 4400]]) { await t.walk(at); await t.beat(ms) } // vault, proof, contract, court
+        for (const [at, ms, line] of [[0, 3200, 'vault'], [3, 4000, 'prover'], [5, 3600, 'contract'], [7, 4400, 'court']] as const) { await t.told(); await t.walk(at); await t.tell(`judge.${line}`); await t.beat(t.hears ? 600 : ms) }
         return
       }
       await t.beat(500)
@@ -166,6 +179,7 @@ export const acts: Record<string, Act> = {
     ready: (f) => shirt(f) && f.step === 'proof' && f.phase === 'held' && !f.busy && !f.cheats.length,
     async play(t) {
       t.source('contract')
+      await t.tell('judge.cheat')
       // On a phone the three tricks stand in the water, below the contract.
       const { document } = t.stage.window
       const contract = document.querySelector('.s-actor[data-who=contract]')
@@ -178,6 +192,8 @@ export const acts: Record<string, Act> = {
         await t.press(name, { still: true, or: () => t.stage.shop.cheat(what) })
         await t.must(() => answered() && !t.flow().busy, 15_000)
         if (answered()) t.evidence(show.cheats(t.stage))
+        await t.tell(name === 'cheat-shop' ? 'judge.cheat2' : 'judge.cheat3')
+        if (t.hears) await t.beat(name === 'cheat-shop' ? 3600 : 0) // its last words name the next try
         await t.beat(700)
       }
     },
@@ -194,7 +210,10 @@ export const acts: Record<string, Act> = {
       if (!t.flow().busy) await t.press('pack-mismatch', { or: () => t.stage.shop.pack('mismatch') })
       await t.must(() => t.flow().order?.order.state === 2 && !t.flow().busy, 15_000)
       t.set({ say: 'The label says M. The tape disagrees.' })
+      await t.tell('judge.parcel')
       await beat(1500)
+      await t.tell('judge.case')
+      if (t.hears) await beat(3000)
       await t.press('to-court', { or: () => t.stage.shop.enter('shirt', 'court') })
       await t.must(() => t.flow().step === 'court')
       await beat(1500)
@@ -202,16 +221,20 @@ export const acts: Record<string, Act> = {
       await t.must(() => t.flow().order?.order.state === 3 && !t.flow().busy, 15_000)
       t.evidence(show.jurors(t.stage))
       t.source('jurors')
+      await t.told()
       t.set({ say: 'Simulated jurors compare the shirt and the chart.' })
+      await t.tell('judge.jurors')
       await beat(700)
       // The scales are the picture here, so they stay whole above the question.
       if (phones(t)) { if (!t.narrow) await t.look(both, 1.3, 1500).catch(() => {}) }
       else if (!t.narrow) await t.look(['.s-weigh', '.s-weigh.right', '.s-actor[data-who=court]', 'jurors'], 1.5, 2500).catch(() => {})
       await beat(2000)
+      await t.told()
       await t.press('juror-no', { still: true, or: () => t.stage.shop.juror('no') })
       await t.must(() => t.flow().order?.ruling !== undefined && !t.flow().busy, 15_000)
       await t.wide()
       await beat(1800)
+      await t.tell('judge.refund')
       t.source('contract')
       await t.press('accept', { or: () => t.stage.shop.accept() })
       t.hands(false)
@@ -232,6 +255,11 @@ export const acts: Record<string, Act> = {
       // A finished run says more than one that is still open.
       const runs = [...page.querySelectorAll<HTMLElement>('.rl-runs button')], done = runs.find((b) => !/open/.test(b.textContent ?? ''))
       if (done?.getAttribute('aria-pressed') === 'false') done.click()
+      await t.tell('ran.real')
+      if (t.hears) {
+        await t.beat(1200)
+        await t.tell(page.dataset.paid ? `ran.r${page.dataset.paid}` : 'ran.open')
+      }
     },
   },
   club: {
@@ -239,6 +267,7 @@ export const acts: Record<string, Act> = {
     ready: (f) => Boolean(f.net) && !f.busy && (f.place === 'shirt' ? f.sealed : f.step === 'rules' && !f.rulesSaved),
     async play(t) {
       t.source('office')
+      await t.tell('judge.club')
       await t.go('#/shop/club')
       await t.must(() => t.flow().place === 'club' && t.flow().net && t.flow().step === 'rules', 15_000)
       await t.beat(900)
@@ -262,10 +291,12 @@ export const acts: Record<string, Act> = {
       if (await t.walk(0)) {
         t.source('recorded')
         if (t.present) return void t.walk()
-        for (const at of [2, 3, 4]) { await t.walk(at); await t.beat(4200) }
+        for (const [at, line] of [[2, 'attack'], [3, 'leak'], [4, 'wall']] as const) { await t.told(); await t.walk(at); await t.tell(`judge.${line}`); await t.beat(t.hears ? 600 : 4200) }
+        await t.told()
         const line = await show.countLine(t.narrow)
         await (t.narrow ? t.look('.counts tr.sum', 1, 2500, { below: 420 }) : t.look(['.counts h2', '.counts tr.sum'], 1.4)).catch(() => {})
         t.set({ say: line })
+        await t.tell('judge.count')
         return
       }
       const [slow, ask, sides] = ['.try .chips button', '.try .say .btn', () => [...t.stage.window.document.querySelectorAll('.try .side')]]

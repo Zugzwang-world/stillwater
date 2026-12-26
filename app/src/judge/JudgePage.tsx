@@ -4,9 +4,11 @@ import { Mirror, Person } from '../layers/art.tsx'
 import { Fish, type FactName } from '../look/Fish.tsx'
 import { BuiltWith } from '../look/marks.tsx'
 import { Ripple, Waterline } from '../look/Ripple.tsx'
+import { Speaker } from '../listen/Listen.tsx'
+import { getVoice, turn, useVoice } from '../listen/voice.ts'
 import { countLine } from './evidence.ts'
 import { attach, fit } from './hand.ts'
-import { route, set, useTour } from './store.ts'
+import { get, route, set, useTour } from './store.ts'
 import { begin, close, decide, leave, pause, play, resume, step } from './tour.ts'
 import { end, lenses, real, short, sources, start, stuck } from './words.ts'
 import './judge.css'
@@ -45,6 +47,17 @@ function Guide() {
     addEventListener('hashchange', read)
     return () => removeEventListener('hashchange', read)
   }, [])
+
+  // Turned on, the voice begins with the first step, or with the step that is on the screen, from its start.
+  const { on } = useVoice(), heard = useRef(on)
+  useEffect(() => {
+    if (on === heard.current) return
+    heard.current = on
+    const { phase, at, quick, present } = get()
+    if (!on || present || asked().startsWith('present')) return
+    if (phase === 'start') void play('ask', { quick: false, present: false, anew: true })
+    else if (phase !== 'end') void play(route(quick)[at].id)
+  }, [on])
 
   // The presenter's path has the screen for itself.
   const shows = t.present && running
@@ -156,6 +169,7 @@ function StartWater() {
       <div className="j-go" ref={go} onPointerOver={near} onPointerLeave={away} onFocus={near} onBlur={away}>
         <div className="j-two">
           <button className="btn fact j-show" onClick={() => void play('ask', { quick: false, present: false, anew: true })} aria-busy={busy && !quick && !t.present}>{busy && !quick && !t.present ? start.opening : start.go}</button>
+          <button className="btn plain j-hear" onClick={() => { if (getVoice().on) void play('ask', { quick: false, present: false, anew: true }); else turn(true) }}><Speaker size={22} />{start.hear}</button>
           <a className="btn light j-use" href="#/shop">{start.use}</a>
         </div>
         <button className="j-link" onClick={() => void play('rule', { quick: true, present: false, anew: true })} aria-busy={busy && quick}>{busy && quick ? start.opening : start.quick}</button>

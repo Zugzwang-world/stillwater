@@ -1,0 +1,30 @@
+/* The strip along the bottom, and the light. Every page that fills the window leaves room for the strip: --hear. */
+:root { --hear: 0px; } .hears { --hear: 92px; }
+.ls-turn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 9px; border: 0; border-radius: var(--edge); background: var(--fact); color: var(--ink); font: 600 16px/1.1 var(--text); cursor: pointer; white-space: nowrap; transition: transform .2s var(--ease); }
+.ls-turn:hover { transform: translateY(-1px); } .ls-turn:active { transform: scale(.97); } .ls-turn[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.ls-speaker .w { opacity: .9; } .ls-speaker[data-on] .w { animation: ls-sound 1.6s ease-in-out infinite; } @keyframes ls-sound { 50% { opacity: .25; } }
+.ls-bar { position: fixed; z-index: 90; inset: auto 0 0; height: var(--hear); box-sizing: border-box; padding: 0 var(--side); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 28px; background: var(--ink); color: var(--paper); animation: ls-up .45s var(--ease) both; }
+@keyframes ls-up { from { transform: translateY(100%); } }
+.ls-text { grid-column: 2; min-width: 0; display: grid; justify-items: center; }
+.ls-words { margin: 0; max-width: 66ch; text-align: center; text-wrap: balance; font: 500 clamp(20px, 1.75vw, 27px)/1.28 var(--text); animation: ls-in .22s var(--ease) both; }
+@keyframes ls-in { from { opacity: 0; } }
+.hears .walk-keys { visibility: hidden; } /* one set of keys is enough */
+.ls-words span { white-space: nowrap; color: var(--on-water-soft); transition: color .12s linear; } .ls-words span[data-said] { color: var(--paper); }
+.ls-keys { display: flex; align-items: center; gap: 4px; } .ls-keys button, .ls-off { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--edge); background: none; color: var(--on-water-soft); cursor: pointer; }
+.ls-keys button:hover:not(:disabled), .ls-off:hover { color: var(--paper); } .ls-keys button:disabled { opacity: .35; cursor: default; } .ls-keys .main { width: 52px; background: var(--fact); color: var(--ink) !important; }
+.ls-off { grid-column: 3; display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 4px; font: 500 16px/1 var(--text); }
+.ls-dots { position: absolute; inset: 0 0 auto; margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; } .ls-dots li { flex: 1; height: 4px; background: var(--water-2); } .ls-dots li[data-is=past] { background: var(--on-water-soft); } .ls-dots li[data-is=now] { background: var(--fact); }
+.ls-light { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; border-radius: 6px; box-shadow: 0 0 0 2.500px var(--fact), 0 0 0 250vmax rgb(7 11 46 / .5); opacity: 0; transition: opacity .35s var(--ease); } .ls-light[data-on=true] { opacity: 1; }
+.presenting .ls-turn { display: none; }
+@media (max-width: 1699px) { .top[data-door=judge] .ls-turn span, .top[data-door=judge] nav a[href='#/film'], .top[data-door=judge] nav a[href='#/impact'] { display: none; } }
+/* while one thing is lit, the menu does not lie across it */
+.lit .top, .lit .top:focus-within { transform: translateY(-110%) !important; } .hears body { overflow-x: clip; }
+@media (max-width: 720px) {
+  .hears { --hear: 116px; } .ls-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; gap: 0 10px; padding: 8px 14px 4px; } .ls-text { grid-column: 1 / -1; grid-row: 1; } .ls-keys { grid-row: 2; } .ls-off { grid-row: 2; grid-column: 2; }
+  .ls-words { font-size: 17px; line-height: 1.24; } .ls-keys button { height: 38px; } .ls-off { height: 38px; } .ls-turn { padding: 7px 8px; } .ls-turn span { display: none; }
+  .top nav { align-items: center; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .ls-bar, .ls-words, .ls-speaker[data-on] .w { animation: none; } }
+@media (max-width: 1199px) { .top .ls-turn span { display: none; } .top .ls-turn { padding: 8px 9px; } }
+@media (min-width: 721px) and (max-width: 959px) { .top nav { gap: 11px; font-size: 15px; } }
+@media (max-width: 480px) { header.top { gap: 8px; } header.top nav { gap: 9px; font-size: 15px; } header.top .ls-turn { padding: 6px; } header.top .home { gap: 7px; font-size: 18px; } }

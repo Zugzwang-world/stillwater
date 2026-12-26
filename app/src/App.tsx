@@ -1,6 +1,7 @@
 // The shell: one page, a few doors. Each door is a folder of its own, loaded when it is opened.
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { Listen, ListenButton } from './listen/Listen.tsx'
 import { Logo } from './look/Logo.tsx'
 import { BuiltWith, Mark } from './look/marks.tsx'
 import { tide } from './look/tide.ts'
@@ -112,9 +113,10 @@ export function App() {
       <header className={`top ${door === 'story' || door === 'layers' || door === 'impact' || second === 'compare' ? '' : 'on-mist'}`} data-door={door} data-bar={bar}>
         <a className="home" href="#/"><Logo size={28} />Stillwater</a>
         <span className="made" title="Built with Claude, Gnosis, Arbitrum and Kleros">{(['claude', 'gnosis', 'arbitrum', 'kleros'] as const).map((of) => <Mark key={of} of={of} size={19} />)}</span>
-        <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}</nav>
+        <nav aria-label="Main">{links.map(([d, name, wide]) => <a key={d} href={`#/${d}`} className={wide ? 'wide' : ''} aria-current={door === d ? 'page' : undefined}>{d === 'layers' ? <><span className="long">{name}</span><span className="brief">Inside</span></> : name}</a>)}<ListenButton /></nav>
       </header>
       <Catch key={door}><Suspense fallback={<main className="wait" data-door={door} aria-busy="true" aria-label="Loading" />}><Page />{(door === 'layers' || door === 'attack') && !inGuide && <footer className="built-foot"><BuiltWith /></footer>}</Suspense></Catch>
+      {!inGuide && <Listen door={door} />}
     </>
   )
 }

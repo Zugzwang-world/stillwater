@@ -24,6 +24,7 @@ function clock() {
   const later = window.setTimeout.bind(window), every = window.setInterval.bind(window), frame = window.requestAnimationFrame.bind(window)
   let speed = parent === window ? 1 : (parent as any).__rate ?? 1, from = realNow(), at = from // a page inside the page keeps the pace of the one around it
   w.__rate = speed
+  if (parent === window) w.__said = [] // what the voice says, and when (app/src/listen/voice.ts)
   const dates = realDate() - from
   const now = () => at + (realNow() - from) * speed
   w.__speed = (to: number) => { at = now(); from = realNow(); speed = w.__rate = to }
@@ -72,7 +73,7 @@ async function film(chrome: any, name: string, clip: Clip) {
   }
   const folder = mkdtempSync(join(tmpdir(), 'film-'))
   const frames: { at: number; file: string }[] = []
-  let rolling = false
+  let rolling = false, began = 0
   line.on('Page.screencastFrame', (e: any) => {
     void line.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {})
     if (!rolling) return
@@ -104,6 +105,7 @@ async function film(chrome: any, name: string, clip: Clip) {
       await setSpeed(SLOW)
       await line.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: w, maxHeight: h, everyNthFrame: 1 })
       rolling = true
+      began = await page.evaluate(() => performance.now())
     },
   }
   try {
@@ -120,6 +122,14 @@ async function film(chrome: any, name: string, clip: Clip) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(folder, 'list.txt'),
       '-vf', `fps=60,scale=${w}:${h}:flags=lanczos:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`,
       '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', half])
+    const said = (await page.evaluate(() => (window as any).__said ?? []) as [string, number][]).filter(([, at]) => at >= began)
+    if (said.length) { // the voice, each line at the moment the page began to say it
+      const voiced = join(out, `.${name}-voice.mp4`), voice = fileURLToPath(new URL('../app/public/voice/', import.meta.url))
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', half, ...said.flatMap(([f]) => ['-i', join(voice, f)]), '-filter_complex',
+        `${said.map(([, at], i) => `[${i + 1}:a]aresample=48000,adelay=${Math.round(at - began)}:all=1[v${i}]`).join(';')};${said.map((_, i) => `[v${i}]`).join('')}amix=inputs=${said.length}:normalize=0:dropout_transition=0,apad[a]`,
+        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', voiced])
+      renameSync(voiced, half)
+    }
     renameSync(half, file) // a clip is there whole or not at all
     const long = inPage(end) - inPage(frames[0].at)
     const gaps = frames.slice(1).map((f, i) => inPage(f.at) - inPage(frames[i].at)).sort((a, b) => a - b)
@@ -153,7 +163,7 @@ for (const [name, filmed] of done) kept[name] = { answers: process.env.ANSWERS ?
 writeFileSync(notes, JSON.stringify(kept, null, 2))
 const seconds = (file: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' })).toFixed(1)
 const rows = Object.entries(clips).filter(([name]) => existsSync(join(out, `${name}.mp4`))).map(([name, clip]) =>
-  `## ${name}.mp4\n${clip.tall ? '1080 x 1920' : '1920 x 1080'}, 60 pictures a second, ${seconds(join(out, `${name}.mp4`))} seconds, no sound, filmed ${kept[name]?.filmed ?? 'earlier'}${clip.talks ? `, ${kept[name]?.answers ?? 'recorded answers, and the page says so'}` : ''}\n\n${clip.shows}\n`)
+  `## ${name}.mp4\n${clip.tall ? '1080 x 1920' : '1920 x 1080'}, 60 pictures a second, ${seconds(join(out, `${name}.mp4`))} seconds, ${name.startsWith('voice-') ? 'with the voice' : 'no sound'}, filmed ${kept[name]?.filmed ?? 'earlier'}${clip.talks ? `, ${kept[name]?.answers ?? 'recorded answers, and the page says so'}` : ''}\n\n${clip.shows}\n`)
 writeFileSync(join(out, 'README.md'), `# Clips of the real site
 
 Made by \`node tools/record.ts\`. Every click is a click on the real page, on the practice chain inside the page. The money, the jurors and Ana are made up, and the page says so. While a proof is computed the clip runs at normal speed, so the seconds on the screen are real. The rest is filmed slowly and played at the page's own speed. The dragonfly is the page's own guide.
