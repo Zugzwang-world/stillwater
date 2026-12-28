@@ -10,9 +10,7 @@ ZK Stillwater lets your AI deal for you without knowing your secrets. You set wh
 
 ## See it
 
-Open **https://zkstillwater.vercel.app** and press **START**. No wallet, no account. The two AIs replay real conversations there, and the screen says "recorded".
-
-To run it yourself, you need Node 24.
+Watch the [film](https://youtu.be/XUebeBaziY8), 3 minutes 21. The public website of the hackathon is offline, but the whole thing runs on your computer. You need Node 24, no wallet and no account.
 
 ```bash
 npm install
